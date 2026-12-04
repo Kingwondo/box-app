@@ -227,6 +227,18 @@ body:not(.unlocked) .wrap{display:none}
 .gbrand b{color:var(--sd)}
 .gby{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;font-weight:700;
   color:var(--tx3);margin-bottom:22px}
+.su .nb{padding:11px 16px;border-bottom:1px solid var(--line2);font-size:13.5px;line-height:1.6;
+  background:#0E1614;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.su .nb b{font-family:var(--mono);font-weight:700;color:var(--tx1)}
+.su .nb span{color:var(--tx2);font-size:12.5px}
+.su .nb.go{background:linear-gradient(90deg,var(--mtg),#0E1614 72%)}
+.su.s .nb.go{background:linear-gradient(90deg,var(--sdg),#0E1614 72%)}
+.su .nb.go b{color:var(--mt);font-size:15px} .su.s .nb.go b{color:var(--sd)}
+.su .nb.no{background:linear-gradient(90deg,var(--cog),#0E1614 72%)}
+.su .nb.no b{color:var(--co)}
+.su .r dd i.gap{font-style:normal;font-size:11px;font-weight:700;color:var(--tx3);margin-left:7px}
+.su .r dd i.gap.at{color:var(--mt)}
+.su.s .r dd i.gap.at{color:var(--sd)}
 </style>
 </head>
 <body>
@@ -337,25 +349,27 @@ body:not(.unlocked) .wrap{display:none}
 
   <div class="setups">
     <div class="su l" id="su-l">
-      <div class="suh"><strong>아래쪽에서 사기</strong><em>박스 하단</em></div>
+      <div class="suh"><strong>롱 오픈</strong><em>매수 진입 · 박스 하단</em></div>
+      <div class="nb" id="l-nb"><b>—</b></div>
       <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e1">—</dd></div>
       <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="l-sl">—</dd></div>
-      <div class="r"><dt>1차 목표 — 절반 정리</dt><dd class="mt" id="l-t1">—</dd></div>
-      <div class="r"><dt>2차 목표 — 나머지</dt><dd class="mt" id="l-t2">—</dd></div>
+      <div class="r"><dt>1차 목표 — 절반 매도 청산</dt><dd class="mt" id="l-t1">—</dd></div>
+      <div class="r"><dt>2차 목표 — 나머지 매도 청산</dt><dd class="mt" id="l-t2">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="l-qty">—</dd></div>
       <div class="r"><dt>최대 손실</dt><dd class="co" id="l-loss">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
     </div>
     <div class="su s" id="su-s">
-      <div class="suh"><strong>위쪽에서 팔기</strong><em>박스 상단</em></div>
+      <div class="suh"><strong>숏 오픈</strong><em>매도 진입 · 박스 상단</em></div>
+      <div class="nb" id="s-nb"><b>—</b></div>
       <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e1">—</dd></div>
       <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="s-sl">—</dd></div>
-      <div class="r"><dt>1차 목표 — 절반 정리</dt><dd class="sd" id="s-t1">—</dd></div>
-      <div class="r"><dt>2차 목표 — 나머지</dt><dd class="sd" id="s-t2">—</dd></div>
+      <div class="r"><dt>1차 목표 — 절반 매수 청산</dt><dd class="sd" id="s-t1">—</dd></div>
+      <div class="r"><dt>2차 목표 — 나머지 매수 청산</dt><dd class="sd" id="s-t2">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="s-qty">—</dd></div>
       <div class="r"><dt>최대 손실</dt><dd class="co" id="s-loss">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-be">—</dd></div>
@@ -544,15 +558,49 @@ function side(isLong,lo,hi,risk){
       loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100;
   return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,qty:qty,notional:notional,loss:loss,be:be,R1:a/d};
 }
-function fill(p,o,ok){
-  $(p+'-e1').textContent=usd(o.e1); $(p+'-e2').textContent=usd(o.e2);
+function setv(id,price,now,extra){
+  var e=$(id); e.textContent='';
+  e.appendChild(document.createTextNode(usd(price)+(extra?' · '+extra:'')));
+  if(isFinite(now)&&now>0){
+    var g=(price-now)/now*100, i=document.createElement('i');
+    i.className='gap'+(Math.abs(g)<0.04?' at':'');
+    i.textContent=(g>=0?'▲':'▼')+Math.abs(g).toFixed(2)+'%';
+    e.appendChild(i);
+  }
+}
+function nowbar(p,o,now,isLong,ok){
+  var e=$(p+'-nb'); e.textContent=''; e.className='nb';
+  function put(t,cls){var s=document.createElement(cls==='b'?'b':'span');s.textContent=t;e.appendChild(s);}
+  if(!ok){ put('이 박스에서는 진입하지 마세요','b'); e.className='nb no'; return; }
+  if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
+  var blown = isLong ? (now < o.sl) : (now > o.sl);
+  if(blown){
+    e.className='nb no';
+    put('손절선 밖입니다 — 진입하지 마세요','b');
+    put('현재가 '+usd(now));
+    return;
+  }
+  var reached = isLong ? (now <= o.e1) : (now >= o.e1);
+  if(reached){
+    e.className='nb go';
+    put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
+    put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
+  } else {
+    var d=Math.abs(o.e1-now), g=d/now*100;
+    put('현재가 '+usd(now),'b');
+    put('1차까지 '+usd(d).replace('$','')+'달러 ('+g.toFixed(2)+'%) '+(isLong?'더 내려와야':'더 올라가야')+' 합니다');
+  }
+}
+function fill(p,o,ok,now,isLong){
+  setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
   $(p+'-avg').textContent=usd(o.avg);
-  $(p+'-sl').textContent=usd(o.sl)+' · '+pct(o.d);
-  $(p+'-t1').textContent=usd(o.t1)+' · '+o.R1.toFixed(2)+'배';
-  $(p+'-t2').textContent=usd(o.t2);
-  $(p+'-qty').textContent=o.qty.toFixed(4)+' BTC';
+  setv(p+'-sl',o.sl,now,pct(o.d));
+  setv(p+'-t1',o.t1,now,o.R1.toFixed(2)+'배');
+  setv(p+'-t2',o.t2,now);
+  $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
   $(p+'-loss').textContent=ok?man(o.loss*RATE):'사용 불가';
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
+  nowbar(p,o,now,isLong,ok);
 }
 function touchLabel(id,n){
   var e=$(id);
@@ -584,7 +632,7 @@ function render(){
   var W=hi-lo, wpct=W/lo*100, risk=(acc*10000/RATE)*RISKPCT;
   var L=side(true,lo,hi,risk), S=side(false,lo,hi,risk);
   var ok=(L.d>=MINSTOP&&S.d>=MINSTOP)&&(L.notional<=MAXNOTIONAL&&S.notional<=MAXNOTIONAL);
-  fill('l',L,ok); fill('s',S,ok);
+  fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
 
   if(now<lo||now>hi){
