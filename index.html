@@ -475,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 04:50</span>
+      <span class="ver">v12.05 05:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1347,10 +1347,11 @@ function draw(){
     LBL.forEach(function(L){
       function hit(yy){ return put.some(function(P){
         return !(L.x+L.w+6<P.x || L.x>P.x+P.w+6) && Math.abs(yy-P.y)<14; }); }
-      var y=L.wy, mv=0;
-      while(hit(y)&&mv<33){ y-=3; mv+=3; }
-      if(hit(y)){ y=L.wy; mv=0; while(hit(y)&&mv<33){ y+=3; mv+=3; } }
-      y=Math.max(PT+11,Math.min(PT+ph-2,y));
+      /* 위로 먼저 비키고, 차트 위·아래 끝에 막히면 반대쪽으로 비킨다 (끝에서 눌려 겹치는 것 방지) */
+      var lo=PT+11, hi=PT+ph-2, y0=Math.max(lo,Math.min(hi,L.wy)), y=y0, mv;
+      for(mv=0; mv<=33 && hit(y); mv+=3) y=Math.max(lo,y0-mv);
+      if(hit(y)) for(mv=0; mv<=66 && hit(y); mv+=3) y=Math.min(hi,y0+mv);
+      if(hit(y)) for(mv=0; mv<=99 && hit(y); mv+=3) y=Math.max(lo,y0-mv);
       put.push({x:L.x,w:L.w,y:y});
       if(Math.abs(y-L.wy)>6){
         x.save();x.strokeStyle=L.c;x.globalAlpha=.4;x.lineWidth=1;x.setLineDash([]);
