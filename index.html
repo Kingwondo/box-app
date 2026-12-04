@@ -171,6 +171,10 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="intro">모든 투자는 <b>확률을 높여가는 싸움</b>입니다. 이 계산기는 맞는 방향을 찍어주는 게 아니라, <b>그때그때 기분으로 판단하지 않도록</b> 들어갈 자리·나올 자리·수량을 미리 숫자로 잡아주는 도구입니다. 계산 규칙은 아래에 전부 적어뒀습니다.</div>
 
   <div class="bar">
+    <div class="seg" role="group" aria-label="종목">
+      <button type="button" data-coin="BTC" aria-pressed="true">비트코인</button>
+      <button type="button" data-coin="ETH" aria-pressed="false">이더리움</button>
+    </div>
     <div class="seg" role="group" aria-label="봉 주기">
       <button type="button" data-tf="5m" aria-pressed="true">5분</button>
       <button type="button" data-tf="15m">15분</button>
@@ -200,9 +204,9 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:v
   </div>
 
   <div class="card">
-    <div class="ch"><b>BTCUSDT 무기한</b><span id="cmeta">차트 불러오는 중…</span></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span></div>
     <div class="pad">
-      <canvas id="cv" aria-label="비트코인 캔들 차트와 자동으로 찾은 박스 구간"></canvas>
+      <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
         <span><i style="background:#96A6A2"></i>현재가</span>
         <span><i style="background:#F2C879"></i>박스 상단·하단</span>
@@ -360,29 +364,34 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:v
 <script>
 (function(){
 var $=function(i){return document.getElementById(i);};
-var TF='5m', EX='binance', LIVE=true, AUTO=true;
+var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true;
+var COINS={
+  BTC:{ko:'비트코인', binance:'BTCUSDT', bybit:'BTCUSDT', okx:'BTC-USDT-SWAP'},
+  ETH:{ko:'이더리움', binance:'ETHUSDT', bybit:'ETHUSDT', okx:'ETH-USDT-SWAP'}
+};
+function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.65,t2:0.86};
 var FEE=0.08, RATE=1321, RISKPCT=0.03, MAXNOTIONAL=15000, MINSTOP=0.67;
 
 var API={
-  binance:{p:function(){return 'https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT';},
+  binance:{p:function(){return 'https://api.binance.com/api/v3/ticker/price?symbol='+sym('binance');},
     pp:function(j){return parseFloat(j.price);},
-    k:function(t){return 'https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval='+t+'&limit=120';},
+    k:function(t){return 'https://api.binance.com/api/v3/klines?symbol='+sym('binance')+'&interval='+t+'&limit=120';},
     pk:function(j){return j.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};});},
-    L:'Binance BTCUSDT'},
-  bybit:{p:function(){return 'https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT';},
+    L:function(){return 'Binance '+sym('binance');}},
+  bybit:{p:function(){return 'https://api.bybit.com/v5/market/tickers?category=linear&symbol='+sym('bybit');},
     pp:function(j){return parseFloat(j.result.list[0].lastPrice);},
     k:function(t){var m={'5m':'5','15m':'15','1h':'60','4h':'240'};
-      return 'https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval='+m[t]+'&limit=120';},
+      return 'https://api.bybit.com/v5/market/kline?category=linear&symbol='+sym('bybit')+'&interval='+m[t]+'&limit=120';},
     pk:function(j){return j.result.list.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};}).reverse();},
-    L:'Bybit BTCUSDT'},
-  okx:{p:function(){return 'https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP';},
+    L:function(){return 'Bybit '+sym('bybit');}},
+  okx:{p:function(){return 'https://www.okx.com/api/v5/market/ticker?instId='+sym('okx');},
     pp:function(j){return parseFloat(j.data[0].last);},
     k:function(t){var m={'5m':'5m','15m':'15m','1h':'1H','4h':'4H'};
-      return 'https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar='+m[t]+'&limit=120';},
+      return 'https://www.okx.com/api/v5/market/candles?instId='+sym('okx')+'&bar='+m[t]+'&limit=120';},
     pk:function(j){return j.data.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};}).reverse();},
-    L:'OKX BTC-USDT-SWAP'}
+    L:function(){return 'OKX '+sym('okx');}}
 };
 
 function usd(v){return isFinite(v)?'$'+Math.round(v).toLocaleString('en-US'):'—';}
@@ -458,7 +467,8 @@ function touchLabel(id,n){
 
 function render(){
   var lv=$('lp');
-  lv.textContent=last===null?'—':Math.round(last*10)/10;
+  var dp=(COIN==='ETH')?2:1;
+  lv.textContent=last===null?'—':last.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
   lv.className='v'+(prev!==null&&last<prev?' dn':'');
 
   if(AUTO&&box){ $('f-hi').value=Math.round(box.hi); $('f-lo').value=Math.round(box.lo);
@@ -585,13 +595,13 @@ function pullP(){
   get(a.p()).then(function(j){
     var p=a.pp(j); if(!isFinite(p))throw new Error('형식 오류');
     prev=last;last=p;neterr(null);$('dot').className='dot';
-    $('srctxt').textContent=a.L;
+    $('srctxt').textContent=a.L();
     var d=new Date();
     $('tstamp').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+' · 3초마다';
     render();
   }).catch(function(e){
     $('dot').className='dot err';
-    neterr(a.L+' 접속 실패 ('+e.message+'). 위에서 다른 거래소를 골라보세요. 파일을 직접 열었다면 웹에 올려야 동작합니다.');
+    neterr(a.L()+' 접속 실패 ('+e.message+'). 위에서 다른 거래소를 골라보세요. 파일을 직접 열었다면 웹에 올려야 동작합니다.');
   });
 }
 function pullK(){
@@ -606,6 +616,17 @@ function pullK(){
   }).catch(function(){ $('cmeta').textContent='차트를 못 불러왔습니다'; });
 }
 
+document.querySelectorAll('[data-coin]').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(COIN===b.dataset.coin) return;
+    document.querySelectorAll('[data-coin]').forEach(function(o){o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    COIN=b.dataset.coin;
+    $('chtitle').textContent=COINS[COIN].ko+' 무기한';
+    last=null; prev=null; candles=[]; box=null;
+    $('lp').textContent='—'; $('cmeta').textContent='차트 불러오는 중…';
+    pullP(); pullK();});
+});
 document.querySelectorAll('[data-tf]').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('[data-tf]').forEach(function(o){o.setAttribute('aria-pressed','false');});
