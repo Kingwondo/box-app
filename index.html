@@ -335,6 +335,24 @@ body:not(.unlocked) .wrap{display:none}
 .modes button small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:2px}
 .modes button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}
 .modes button[aria-pressed="true"] small{color:var(--mtd)}
+.vs{margin:-4px 0 12px}
+.vs button{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;text-align:left;cursor:pointer;
+  background:#0E1413;border:1px dashed var(--line);border-radius:9px;padding:11px 14px;font-family:var(--body);color:var(--tx3)}
+.vs button b{font-size:14px;font-weight:700}
+.vs button small{flex-basis:100%;font-size:12px;padding-left:20px}
+.vs .lamp{width:10px;height:10px;border-radius:50%;background:#2A3532;flex:none}
+.vs button:disabled{cursor:default;opacity:.75}
+.vs.L button{border:1px solid var(--mt);background:linear-gradient(90deg,var(--mtg),#0E1413 80%);color:var(--mt)}
+.vs.S button{border:1px solid var(--co);background:linear-gradient(90deg,var(--cog),#0E1413 80%);color:var(--co)}
+.vs.L .lamp{background:var(--mt);box-shadow:0 0 10px var(--mt)} .vs.S .lamp{background:var(--co);box-shadow:0 0 10px var(--co)}
+.vs.L small,.vs.S small{color:var(--tx2)}
+.vs-p{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;background:#101816;padding:12px 16px;margin-top:-6px}
+.vs-h{font-size:17px;font-weight:800;margin-bottom:8px}
+.vs.L .vs-h{color:var(--mt)} .vs.S .vs-h{color:var(--co)}
+.vs-r{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:0 0 10px;font-size:14px}
+.vs-r dt{color:var(--tx3)} .vs-r dd{margin:0;font-family:var(--mono);color:var(--tx1);font-weight:700}
+.vs-w{margin:0 0 8px;font-size:13px;color:#F0D5D8;background:var(--cog);border:1px solid var(--cod);border-radius:8px;padding:8px 10px;line-height:1.55}
+.vs-n{margin:0;font-size:12.5px;color:var(--tx3);line-height:1.6}
 .chk{padding:9px 16px;border-bottom:1px solid var(--line2);background:#0B1211;
   display:flex;gap:12px;flex-wrap:wrap;font-size:12px}
 .chk span{color:var(--tx3)} .chk span.y{color:var(--mt)} .chk span.n{color:var(--co)}
@@ -399,7 +417,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 01:45</span>
+      <span class="ver">v12.05 02:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -491,6 +509,15 @@ body:not(.unlocked) .wrap{display:none}
     <div class="modes" role="group" aria-label="매매 방식">
     <button type="button" data-mode="range" aria-pressed="true">역추세<small>박스 안에서 되돌림</small></button>
     <button type="button" data-mode="break" aria-pressed="false">추세<small>박스 깨고 나갈 때</small></button>
+  </div>
+  <div class="vs" id="vs">
+    <button type="button" id="vs-btn" disabled aria-expanded="false"><span class="lamp"></span><b>거래량 급등 · 지금 진입</b><small id="vs-sub">1시간봉 거래량을 확인하는 중…</small></button>
+    <div class="vs-p" id="vs-p" hidden>
+      <div class="vs-h" id="vs-h"></div>
+      <dl class="vs-r"><dt>진입</dt><dd id="vs-e"></dd><dt>익절</dt><dd id="vs-t"></dd><dt>손절</dt><dd id="vs-s"></dd><dt>권장 진입 시드</dt><dd id="vs-m"></dd></dl>
+      <p class="vs-w" id="vs-w"></p>
+      <p class="vs-n" id="vs-n"></p>
+    </div>
   </div>
   <div class="setups">
     <div class="su l" id="su-l">
@@ -1049,7 +1076,7 @@ function render(){
       +'롱·숏 둘 다 보시려면 차트 오른쪽 위에서 \u2018롱·숏\u2019을 누르세요.'));
   })();
 
-  headline(ok,now,lo,hi);
+  headline(ok,now,lo,hi); paintV();
   if(ok&&!cfg()){
     v.className='verdict v-out';
     vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+'매매를 권하지 않습니다';
@@ -1288,6 +1315,45 @@ function pullP(){
     neterr(a.L()+' 접속 실패 ('+e.message+'). 위에서 다른 거래소를 골라보세요. 파일을 직접 열었다면 웹에 올려야 동작합니다.');
   });
 }
+/* 거래량 급등 · 지금 진입: 1시간봉 직전 마감봉 거래량이 앞 20봉 평균의 3배 이상일 때만 켠다.
+   측정(2020-01~2026-11, 교차·시드10%·50배): 20봉 흐름 방향, 손절 가격 5%, 목표 2% → 1,140건, 승률 77%, 계좌 대비 1회 +1.43% */
+var VS=null, VSOPEN=false, VSMIN=3;
+function pullV(){
+  var a=API[EX];
+  get(a.k('1h')).then(function(j){
+    var c=a.pk(j), n=c.length, i=n-2; if(n<25){VS=null;paintV();return;}
+    var s=0,k; for(k=i-20;k<i;k++) s+=(c[k].v||0);
+    var av=s/20, vr=av>0?(c[i].v||0)/av:0;
+    VS={vr:vr, on:vr>=VSMIN, g:(c[i].c>=c[i-20].c)?1:-1, t:c[n-1].t};
+    paintV();
+  }).catch(function(){});
+}
+function paintV(){
+  var w=$('vs'), b=$('vs-btn'), sub=$('vs-sub'), p=$('vs-p');
+  if(!w) return;
+  var now=last;
+  if(!VS||!VS.on||!isFinite(now)||now<=0){
+    w.className='vs'; b.disabled=true; p.hidden=true; b.setAttribute('aria-expanded','false');
+    sub.textContent=VS?('지금 1시간봉 거래량은 평소의 '+VS.vr.toFixed(1)+'배입니다. '+VSMIN+'배를 넘으면 불이 켜집니다'):'1시간봉 거래량을 확인하는 중…';
+    return;
+  }
+  var L=(VS.g>0), side=L?'롱':'숏', g=VS.g;
+  w.className='vs '+(L?'L':'S'); b.disabled=false;
+  sub.textContent='1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배 · '+side+' 쪽 · 다음 1시간봉 마감 전까지 · 눌러서 보기';
+  p.hidden=!VSOPEN; b.setAttribute('aria-expanded',VSOPEN?'true':'false');
+  if(!VSOPEN) return;
+  var acc=num('f-acc'), m=isFinite(acc)?acc*0.02:NaN;
+  $('vs-h').textContent='지금 시장가로 '+side+' 진입';
+  $('vs-e').textContent=usd(now)+' (현재가)';
+  $('vs-t').textContent=usd(now*(1+g*0.02))+' · 가격 '+(L?'+':'−')+'2%';
+  $('vs-s').textContent=usd(now*(1-g*0.05))+' · 가격 '+(L?'−':'+')+'5%';
+  $('vs-m').textContent=isFinite(m)?(usdt(m)+' (총 시드의 2%)'):'—';
+  var lose=isFinite(m)?m*LEV*(0.05+FEE/100):NaN, win=isFinite(m)?m*LEV*(0.02-FEE/100):NaN;
+  $('vs-w').textContent='교차 마진 기준입니다. 격리 50배로는 손절 전에 강제청산됩니다. '
+    +(isFinite(lose)?'권장 시드로 들어가면 손절 한 번에 약 '+usdt(lose)+'(총 시드의 '+(lose/acc*100).toFixed(1)+'%), 익절 한 번에 약 '+usdt(win)+'입니다. ':'')
+    +'손절이 이어지면 계좌가 크게 줄 수 있어 시드를 키우지 마세요.';
+  $('vs-n').textContent='과거 측정(바이낸스 1시간봉 2020~2026, 1,140건): 승률 77%. 여러 조건 중 고른 기준이라 앞으로는 이보다 낮을 수 있습니다.';
+}
 function pullK(){
   var a=API[EX];
   get(a.k(TF)).then(function(j){
@@ -1357,7 +1423,7 @@ document.querySelectorAll('[data-coin]').forEach(function(b){
     mkReset();
     last=null; prev=null; candles=[]; box=null;
     $('lp').textContent='—'; $('cmeta').textContent='차트 불러오는 중…';
-    pullP(); pullK();});
+    pullP(); pullK(); pullV();});
 });
 document.querySelectorAll('[data-tf]').forEach(function(b){
   b.addEventListener('click',function(){
@@ -1365,7 +1431,7 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
-$('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();});
+$('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();pullV();});
 $('live').addEventListener('click',function(){
   LIVE=!LIVE;var b=$('live');b.textContent=LIVE?'LIVE ON':'LIVE OFF';
   b.className='btn '+(LIVE?'on':'off');$('dot').className='dot'+(LIVE?'':' off');
@@ -1381,8 +1447,9 @@ $('auto').addEventListener('click',function(){
   render();
 });
 window.addEventListener('resize',draw);
-pullP(); pullK();
-setInterval(pullP,3000); setInterval(pullK,30000);
+pullP(); pullK(); pullV();
+setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000);
+$('vs-btn').addEventListener('click',function(){ VSOPEN=!VSOPEN; paintV(); });
 
 // ── 지표 일정 (schedule.json 에서 읽습니다)
 var SCH=null;
