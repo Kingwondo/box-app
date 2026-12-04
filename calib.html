@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>돌파 기준 측정</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#0B1211;--panel:#141D1B;--line:#283734;--line2:#1E2A28;
+  --mt:#4ADE9E;--mtd:#1C6B4A;--mtg:#0C2A1F;--co:#FF7A85;--cod:#80343C;--cog:#2A1418;
+  --sd:#F2C879;--tx1:#EAF0EE;--tx2:#96A6A2;--tx3:#64756F;
+  --body:"Noto Sans KR",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--tx1);font-family:var(--body);font-size:15px;line-height:1.7;margin:0}
+.wrap{max-width:820px;margin:0 auto;padding:max(20px,calc(env(safe-area-inset-top,0px) + 20px)) 16px 70px}
+h1{font-size:20px;margin:0 0 6px}
+.sub{color:var(--tx3);font-size:13.5px;margin:0 0 18px;line-height:1.7}
+button{width:100%;background:var(--mt);border:0;color:#0B1211;font-family:var(--body);
+  font-size:15px;font-weight:700;padding:14px;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.5}
+#prog{margin:14px 0;font-size:13.5px;color:var(--tx2);min-height:22px}
+.tf{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;margin-bottom:12px}
+.tf h2{font-size:16px;margin:0 0 4px;color:var(--mt)}
+.tf .n{color:var(--tx3);font-size:12.5px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.g div{background:#101816;border:1px solid var(--line2);border-radius:9px;padding:10px 12px}
+.g .k{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:3px;line-height:1.45}
+.g .v{display:block;font-family:var(--mono);font-size:17px;font-weight:700}
+.g .v.good{color:var(--mt)} .g .v.bad{color:var(--co)} .g .v.mid{color:var(--sd)}
+.sum{background:var(--mtg);border:1px solid var(--mtd);border-radius:12px;padding:15px 17px;
+  margin-bottom:16px;font-size:14.5px;line-height:1.75;display:none}
+.sum.show{display:block}
+.err{background:var(--cog);border:1px solid var(--cod);color:#F0D5D8;border-radius:11px;
+  padding:13px 15px;margin-bottom:12px;font-size:13.5px;display:none}
+.err.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>돌파 기준 측정</h1>
+  <p class="sub">바이낸스 무기한 선물 과거 봉 1,000개를 받아서, 실제로 박스를 깼던 경우들을 전부 찾아
+     거래량이 얼마나 터졌는지 · 얼마나 되돌아왔는지 · 속임수였던 비율이 얼마인지 계산합니다.<br>
+     1~2분 걸립니다. 끝나면 화면을 캡처해서 보내주세요.</p>
+  <button type="button" id="go">측정 시작</button>
+  <div class="err" id="err"></div>
+  <div id="prog"></div>
+  <div class="sum" id="sum"></div>
+  <div id="out"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var TFS=[['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간']];
+  var WIN=120, AHEAD=40;
+
+  function median(a){ if(!a.length) return 0; var s=a.slice().sort(function(x,y){return x-y;});
+    var m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+  function pctile(a,p){ if(!a.length) return 0; var s=a.slice().sort(function(x,y){return x-y;});
+    return s[Math.min(s.length-1,Math.floor(s.length*p))]; }
+
+  function detect(cs){
+    if(cs.length<20) return null;
+    var ref=cs[cs.length-1].c;
+    var med=median(cs.map(function(c){return (c.h-c.l)/c.c*100;}));
+    var tol=Math.max(0.35,Math.min(1.5,med*2.5))/100*ref;
+    var wlo=Infinity,whi=-Infinity;
+    cs.forEach(function(c){if(c.l<wlo)wlo=c.l;if(c.h>whi)whi=c.h;});
+    var rng=whi-wlo,k=2,H=[],L=[];
+    for(var i=k;i<cs.length-k;i++){
+      var isH=true,isL=true;
+      for(var j=i-k;j<=i+k;j++){ if(j===i)continue;
+        if(cs[j].h>=cs[i].h)isH=false; if(cs[j].l<=cs[i].l)isL=false; }
+      if(isH)H.push(cs[i].h); if(isL)L.push(cs[i].l);
+    }
+    function cl(pts){ var out=[],cur=null;
+      pts.slice().sort(function(a,b){return a-b;}).forEach(function(p){
+        if(cur&&p-cur.min<=tol){cur.s+=p;cur.n++;} else {cur={s:p,n:1,min:p};out.push(cur);} });
+      return out.map(function(c){return{price:c.s/c.n,n:c.n};}); }
+    var sc=cl(L).filter(function(c){return c.price<=wlo+rng*0.40;});
+    var rc=cl(H).filter(function(c){return c.price>=whi-rng*0.40;});
+    function best(arr,low){ if(!arr.length) return null;
+      return arr.reduce(function(a,b){ if(b.n!==a.n) return b.n>a.n?b:a;
+        return (low?b.price<a.price:b.price>a.price)?b:a; }); }
+    var s=best(sc,true), r=best(rc,false);
+    return {lo:s?s.price:wlo, hi:r?r.price:whi};
+  }
+
+  function study(cs){
+    var ev=[], i, j;
+    for(i=WIN;i<cs.length-AHEAD;i++){
+      var box=detect(cs.slice(i-WIN,i)); if(!box) continue;
+      var W=box.hi-box.lo; if(W<=0) continue;
+      if(W/box.lo*100<1.0) continue;
+      var c=cs[i];
+      var up=c.c>box.hi, dn=c.c<box.lo;
+      if(!up&&!dn) continue;
+      // 직전 봉도 이미 밖이었으면 같은 돌파의 연속 — 첫 봉만 센다
+      var p=cs[i-1];
+      if(up&&p.c>box.hi) continue;
+      if(dn&&p.c<box.lo) continue;
+      var vs=0; for(j=i-20;j<i;j++) vs+=cs[j].v;
+      var av=vs/20; if(!(av>0)) continue;
+      var edge=up?box.hi:box.lo, sign=up?1:-1;
+      // 이후 AHEAD봉: 최대 되돌림(깬 자리 기준, 박스 쪽으로), 최대 진행, 박스 복귀 여부
+      var back=0, fwd=0, fake=false, hitT1=false, hitT2=false, stopped=false;
+      for(j=i+1;j<=i+AHEAD&&j<cs.length;j++){
+        var q=cs[j];
+        var ex = up ? (edge-q.l) : (q.h-edge);     // 깬 자리 안쪽으로 되돌아온 깊이
+        if(ex>back) back=ex;
+        var fe = up ? (q.h-edge) : (edge-q.l);
+        if(fe>fwd) fwd=fe;
+        if(up && q.c < box.lo+W*0.5) fake=true;
+        if(dn && q.c > box.hi-W*0.5) fake=true;
+        if(fwd>=W*0.65) hitT1=true;
+        if(fwd>=W*1.00) hitT2=true;
+        if(!stopped && !hitT1 && back>=W*0.15) stopped=true;   // 손절이 1차 TP보다 먼저
+      }
+      ev.push({vr:c.v/av, backW:back/W, fwdW:fwd/W, fake:fake, t1:hitT1, t2:hitT2,
+               stopped:stopped, t1NoStop: hitT1 && !stopped});
+    }
+    return ev;
+  }
+
+  function cell(k,v,cls){
+    var d=document.createElement('div');
+    var a=document.createElement('span'); a.className='k'; a.textContent=k; d.appendChild(a);
+    var b=document.createElement('span'); b.className='v'+(cls?' '+cls:''); b.textContent=v; d.appendChild(b);
+    return d;
+  }
+
+  function fetchTF(tf){
+    return fetch('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval='+tf+'&limit=1000')
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){ return j.map(function(r){
+        return {t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}; }); });
+  }
+
+  var ALL={};
+  function runTF(idx){
+    if(idx>=TFS.length){ finish(); return; }
+    var tf=TFS[idx][0], nm=TFS[idx][1];
+    $('prog').textContent=nm+'봉 받는 중… ('+(idx+1)+'/'+TFS.length+')';
+    fetchTF(tf).then(function(cs){
+      $('prog').textContent=nm+'봉 계산 중…';
+      setTimeout(function(){
+        var ev=study(cs); ALL[tf]=ev;
+        var box=document.createElement('div'); box.className='tf';
+        var h=document.createElement('h2'); h.textContent=nm+'봉'; box.appendChild(h);
+        var n=document.createElement('p'); n.className='n';
+        n.textContent='최근 '+cs.length+'봉에서 찾은 돌파 '+ev.length+'건'; box.appendChild(n);
+        var g=document.createElement('div'); g.className='g';
+        if(ev.length<5){
+          g.appendChild(cell('표본','부족','bad'));
+        } else {
+          var vrs=ev.map(function(e){return e.vr;});
+          var backs=ev.map(function(e){return e.backW;});
+          var fakes=ev.filter(function(e){return e.fake;}).length/ev.length*100;
+          var t1=ev.filter(function(e){return e.t1;}).length/ev.length*100;
+          var t2=ev.filter(function(e){return e.t2;}).length/ev.length*100;
+          var stopped=ev.filter(function(e){return e.stopped;}).length/ev.length*100;
+          var strong=ev.filter(function(e){return e.vr>=1.5;});
+          var t1s=strong.length?strong.filter(function(e){return e.t1;}).length/strong.length*100:0;
+          g.appendChild(cell('돌파 봉 거래량 (중앙값)', median(vrs).toFixed(2)+'배'));
+          g.appendChild(cell('거래량 상위 25% 경계', pctile(vrs,0.75).toFixed(2)+'배','mid'));
+          g.appendChild(cell('1.5배 넘은 비율', Math.round(strong.length/ev.length*100)+'%'));
+          g.appendChild(cell('되돌림 깊이 (중앙값, 박스폭 대비)', (median(backs)*100).toFixed(1)+'%'));
+          g.appendChild(cell('되돌림 상위 75% 경계', (pctile(backs,0.75)*100).toFixed(1)+'%','mid'));
+          g.appendChild(cell('속임수 비율 (박스 절반 복귀)', Math.round(fakes)+'%', fakes>50?'bad':''));
+          g.appendChild(cell('1차 TP(폭 65%) 도달', Math.round(t1)+'%', t1>=50?'good':'bad'));
+          g.appendChild(cell('2차 TP(폭 100%) 도달', Math.round(t2)+'%', t2>=35?'good':''));
+          g.appendChild(cell('손절 먼저 맞은 비율', Math.round(stopped)+'%', stopped>50?'bad':''));
+          g.appendChild(cell('거래량 1.5배 이상만 → 1차 TP 도달', Math.round(t1s)+'% (표본 '+strong.length+'건)', t1s>t1?'good':'bad'));
+          var clean=ev.filter(function(e){return e.t1NoStop;}).length/ev.length*100;
+          g.appendChild(cell('손절 안 맞고 1차 TP 도달', Math.round(clean)+'%', clean>=40?'good':'bad'));
+        }
+        box.appendChild(g); $('out').appendChild(box);
+        runTF(idx+1);
+      },30);
+    }).catch(function(e){
+      $('err').className='err show';
+      $('err').textContent='데이터를 못 받았습니다: '+e.message+' — 잠시 뒤 다시 눌러 주세요.';
+      $('go').disabled=false; $('prog').textContent='';
+    });
+  }
+
+  function finish(){
+    $('prog').textContent=''; $('go').disabled=false;
+    var s=$('sum'); s.className='sum show';
+    s.textContent='측정이 끝났습니다. 이 화면 전체를 캡처해서 보내주세요. 숫자를 보고 거래량 기준과 되돌림 구간을 다시 잡겠습니다.';
+  }
+
+  $('go').addEventListener('click',function(){
+    $('go').disabled=true; $('out').textContent=''; $('err').className='err';
+    $('sum').className='sum'; ALL={}; runTF(0);
+  });
+})();
+</script>
+</body>
+</html>
