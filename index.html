@@ -430,15 +430,17 @@ body:not(.unlocked) .wrap{display:none}
   <details>
     <summary>진입·손절·목표는 어떻게 나오나요</summary>
     <div class="body">
-      <p>박스 폭을 기준으로 자리를 잡습니다.</p>
+      <p>전부 <b>실제 데이터로 재서</b> 정한 값입니다. 2026년 12월 4일, 바이낸스 BTCUSDT 무기한 <b>4,500봉</b>을 봉 종류마다 받아서, 매 시점 박스를 다시 그리고 실제 주문처럼 굴려봤습니다. 왕복 수수료 0.08%를 뺀 <b>1회당 평균 수익률</b>이 가장 높은 조합을 골랐습니다.</p>
+      <p><b>역추세</b> — 진입은 박스 끝에서 안쪽으로 7%·18% 두 군데, <b>1차 목표는 박스의 40% 지점</b>, 2차는 65%. 손절은 1시간봉이 박스 끝 바깥 10%, 4시간봉이 30%입니다.</p>
+      <p><b>추세</b> — 깬 자리에서 안쪽으로 되돌아올 때 진입, 1차 목표는 깬 자리에서 박스 폭의 65%, 2차는 100%. 손절은 15분봉이 30%, 4시간봉이 40%입니다.</p>
       <ul>
-        <li><b>진입</b> — 박스 끝에서 안쪽으로 박스 폭의 7%와 18% 두 군데에 나눠서</li>
-        <li><b>손절</b> — 박스 끝 바깥으로 박스 폭의 10%</li>
-        <li><b>1차 목표</b> — 박스의 65% 지점 (여기서 절반 정리)</li>
-        <li><b>2차 목표</b> — 86% 지점</li>
-        <li><b>수량</b> — 계좌의 3%를 잃는 선에서 역산. 손절이 멀면 수량이 줄고 가까우면 늘어서 <b>잃는 금액은 항상 같습니다</b></li>
+        <li><b>5분봉</b> — 역추세·추세 둘 다 마이너스였습니다. 막아뒀습니다</li>
+        <li><b>15분봉</b> — 추세만 가능 (거래량 1.5배 이상일 때)</li>
+        <li><b>1시간봉</b> — 역추세만 가능. 추세는 178건 전부 마이너스였습니다</li>
+        <li><b>4시간봉</b> — 둘 다 가능. 역추세가 1회당 +26.5%로 가장 좋았습니다</li>
       </ul>
-      <p><b>박스가 3%보다 좁으면 쓸 수 없습니다.</b> 손절폭이 0.67% 아래로 내려가면서 수량이 한도를 넘기 때문입니다. 그때는 빨간 경고가 뜹니다.</p>
+      <p><b>목표를 길게 잡을수록 나빴습니다.</b> 역추세에서 목표를 박스의 65%나 90%로 늘리면 모든 봉에서 마이너스였습니다. 40%에서 끊는 쪽이 수수료를 이깁니다.</p>
+      <p>이건 <b>지나간 데이터</b>입니다. 앞으로도 같다는 보장은 없고, 표본이 20건 안팎인 칸은 운일 수 있습니다. 숫자는 카드마다 몇 건짜리인지 같이 적어뒀습니다.</p>
     </div>
   </details>
 
@@ -511,7 +513,15 @@ var COINS={
 };
 function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
-var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.65,t2:0.86};
+// 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
+var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
+var CFG={
+  '5m' :{range:null, brk:null},
+  '15m':{range:null, brk:{sl:0.30, vol:1.5, roi:9.0,  wr:36, n:33}},
+  '1h' :{range:{sl:0.10, roi:4.5,  wr:57, n:181}, brk:null},
+  '4h' :{range:{sl:0.30, roi:26.5, wr:73, n:164}, brk:{sl:0.40, vol:3.0, roi:12.9, wr:53, n:17}}
+};
+function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
 var FEE=0.08, LEV=50, ACCMULT=5;
 
 var API={
@@ -577,17 +587,19 @@ function detect(cs){
   return {lo:s?s.price:wlo, hi:r?r.price:whi, nlo:s?s.n:0, nhi:r?r.n:0, tol:tol/ref*100};
 }
 
-// 2026-12-04 바이낸스 무기한 4,500봉 측정 결과로 정한 값
-var BR={e1:0.00,e2:-0.25,sl:-0.525,t1:0.65,t2:1.00};
-var VOLMIN={'5m':1.5,'15m':1.5,'1h':null,'4h':3.0};
-var MEAS={'5m':{wr:37,be:34,n:27},'15m':{wr:42,be:34,n:31},'1h':null,'4h':{wr:53,be:34,n:17}};
+var BR={e1:0.00,e2:-0.25,t1:0.65,t2:1.00};
 function side(isLong,lo,hi,margin,risk,mode){
   var W=hi-lo,e1,e2,sl,t1,t2,E;
+  var cf=cfg(), g=isLong?1:-1;
   if(mode==='break'){
-    E=isLong?hi:lo; var g=isLong?1:-1;
-    e1=E+g*W*BR.e1; e2=E+g*W*BR.e2; sl=E+g*W*BR.sl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
-  } else if(isLong){e1=lo+W*R.e1;e2=lo+W*R.e2;sl=lo+W*R.sl;t1=lo+W*R.t1;t2=lo+W*R.t2;}
-  else{e1=hi-W*R.e1;e2=hi-W*R.e2;sl=hi-W*R.sl;t1=hi-W*R.t1;t2=hi-W*R.t2;}
+    E=isLong?hi:lo;
+    var bsl=(cf?cf.sl:0.40)+0.125;
+    e1=E+g*W*BR.e1; e2=E+g*W*BR.e2; sl=E-g*W*bsl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
+  } else {
+    E=isLong?lo:hi;
+    var rsl=(cf?cf.sl:0.10);
+    e1=E+g*W*R.e1; e2=E+g*W*R.e2; sl=E-g*W*rsl; t1=E+g*W*R.t1; t2=E+g*W*R.t2;
+  }
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
       a=Math.abs(t1-avg)/avg*100,b=Math.abs(t2-avg)/avg*100,
       notional=margin*LEV,qty=notional/avg,
@@ -599,14 +611,15 @@ function side(isLong,lo,hi,margin,risk,mode){
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
 function measTxt(){
-  var m=MEAS[TF]; if(!m) return '';
-  return '과거 측정 기준 이 봉의 승률은 '+m.wr+'%였습니다 (본전 '+m.be+'%, 표본 '+m.n+'건).';
+  var c=cfg(); if(!c) return '';
+  return '과거 4,500봉 측정: 1회당 평균 '+(c.roi>=0?'+':'')+c.roi+'% (50배·수수료 차감), 승률 '
+    +c.wr+'%, 표본 '+c.n+'건'+(c.n<30?' — 표본이 적어 참고만 하세요':'')+'.';
 }
 function brk(lo,hi){
   var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
   var i=n-2, c=candles[i], s=0, k;
   for(k=i-20;k<i;k++) s+=(candles[k].v||0);
-  var av=s/20, up=c.c>hi, dn=c.c<lo, vmin=VOLMIN[TF]||1.5;
+  var cf=(CFG[TF]||{}).brk, av=s/20, up=c.c>hi, dn=c.c<lo, vmin=cf?cf.vol:1.5;
   return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0,
           vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin};
 }
@@ -629,10 +642,10 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
 
   if(MODE==='break'){
-    if(!MEAS[TF]){
+    if(!cfg()){
       e.className='nb no';
       put('이 봉에서는 추세매매를 권하지 않습니다','b');
-      put('측정 결과 본전선 아래였습니다. 4시간봉으로 바꾸시거나 역추세 탭을 쓰세요.');
+      put('측정 결과 1회당 평균이 마이너스였습니다. 15분봉이나 4시간봉으로 바꾸세요.');
       return;
     }
     ck.hidden=false;
@@ -668,6 +681,12 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
     return;
   }
 
+  if(!cfg()){
+    e.className='nb no';
+    put('이 봉에서는 역추세매매를 권하지 않습니다','b');
+    put('측정 결과 1회당 평균이 마이너스였습니다. 1시간봉이나 4시간봉으로 바꾸세요.');
+    return;
+  }
   var blown = isLong ? (now < o.sl) : (now > o.sl);
   if(blown){
     e.className='nb no';
@@ -753,10 +772,11 @@ function render(){
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
 
-  if(brkMode&&ok&&!MEAS[TF]){
+  if(ok&&!cfg()){
     v.className='verdict v-out';
-    vb.textContent='1시간봉 추세매매는 권하지 않습니다';
-    vd.textContent='과거 4,500봉으로 재봤을 때 1시간봉 돌파는 손절 깊이와 거래량 조건을 어떻게 바꿔도 전부 본전선 아래였습니다(178건). 4시간봉으로 바꾸시거나, 역추세 탭을 쓰세요.';
+    vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+'매매를 권하지 않습니다';
+    vd.textContent='과거 4,500봉을 수수료까지 넣어 돌려봤을 때, 이 조합은 손절·목표·거래량을 어떻게 바꿔도 1회당 평균이 마이너스였습니다. '
+      +(brkMode?'역추세 탭으로 바꾸시거나 15분·4시간봉을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.');
   } else if(brkMode&&ok){
     if(!BRK||!BRK.dir){
       vb.textContent='아직 박스를 깨지 않았습니다';
@@ -796,11 +816,11 @@ function render(){
   } else if(pos<=20){
     v.className='verdict v-long'; $('su-l').classList.add('on');
     vb.textContent='규칙상 아래쪽 매수 구간입니다';
-    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 왼쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. 닿자마자 누르지 말고 되돌아서는 것까지 확인하세요.';
+    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 왼쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. '+measTxt();
   } else if(pos>=80){
     v.className='verdict v-short'; $('su-s').classList.add('on');
     vb.textContent='규칙상 위쪽 매도 구간입니다';
-    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 오른쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. 닿자마자 누르지 말고 되돌아서는 것까지 확인하세요.';
+    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 오른쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. '+measTxt();
   } else {
     $('su-l').classList.add('on'); $('su-s').classList.add('on');
     vb.textContent='지금은 기다릴 자리입니다';
