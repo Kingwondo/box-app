@@ -334,8 +334,9 @@ body:not(.unlocked) .wrap{display:none}
         <span><i style="background:#96A6A2"></i>현재가</span>
         <span><i style="background:#F2C879"></i>박스 상단·하단</span>
         <span><i style="background:#4ADE9E"></i>롱 오픈·클로즈</span>
-        <span><i style="background:#F2C879;opacity:.7"></i>숏 오픈·클로즈</span>
-        <span><i style="background:#FF7A85"></i>손절</span>
+        <span><i style="background:#FF9BA3"></i>숏 오픈·클로즈</span>
+        <span><i style="background:#FF3B4E"></i>손절 (긴 점선)</span>
+        <span style="color:var(--tx3)">%는 50배 기준 수익률</span>
       </div>
     </div>
   </div>
@@ -830,9 +831,9 @@ function draw(){
     var w=bh-bl;
     x.fillStyle='rgba(242,200,121,0.07)';
     x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bl)-Y(bh)));
-    x.fillStyle='rgba(74,222,158,0.16)';
+    x.fillStyle='rgba(74,222,158,0.15)';
     x.fillRect(PL,Y(bl+w*0.20),pw,Math.max(1,Y(bl)-Y(bl+w*0.20)));
-    x.fillStyle='rgba(242,200,121,0.16)';
+    x.fillStyle='rgba(255,122,133,0.15)';
     x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bh-w*0.20)-Y(bh)));
   }
   x.strokeStyle='#1E2A28';x.lineWidth=1;x.fillStyle='#64756F';x.font='10px ui-monospace,monospace';
@@ -860,22 +861,26 @@ function draw(){
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w2=bh-bl;
-    line(bl+w2*R.sl,'#FF7A85',[4,4]); line(bh-w2*R.sl,'#FF7A85',[4,4]);
     line(bl,'#F2C879',[], box&&AUTO?('하단 '+box.nlo+'회'):'하단');
     line(bh,'#F2C879',[], box&&AUTO?('상단 '+box.nhi+'회'):'상단');
   }
-  function mark(v,col,label,xf){
+  function mark(v,col,label,xf,dash){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT+6||y>PT+ph-2)return;
-    x.save();x.strokeStyle=col;x.globalAlpha=.5;x.lineWidth=1;x.setLineDash([2,4]);
+    x.save();x.strokeStyle=col;x.globalAlpha=dash?.8:.5;x.lineWidth=dash?1.3:1;
+    x.setLineDash(dash||[2,4]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     x.fillStyle=col;x.font='bold 9.5px ui-monospace,monospace';
     x.fillText(label,PL+pw*xf,y-3);
   }
   if(SETUP){
-    mark(SETUP.L.avg,'#4ADE9E','롱 오픈',0.30);
-    mark(SETUP.L.t1,'#4ADE9E','롱 클로즈',0.30);
-    mark(SETUP.S.avg,'#F2C879','숏 오픈',0.62);
-    mark(SETUP.S.t1,'#F2C879','숏 클로즈',0.62);
+    var LC='#4ADE9E', SC='#FF9BA3', XC='#FF3B4E';
+    function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
+    mark(SETUP.L.avg,LC,'롱 오픈',0.26);
+    mark(SETUP.L.t1, LC,'롱 클로즈 '+roi(SETUP.L.roi1),0.26);
+    mark(SETUP.S.avg,SC,'숏 오픈',0.60);
+    mark(SETUP.S.t1, SC,'숏 클로즈 '+roi(SETUP.S.roi1),0.60);
+    mark(SETUP.L.sl, XC,'롱 손절 '+roi(SETUP.L.roiSL),0.26,[9,5]);
+    mark(SETUP.S.sl, XC,'숏 손절 '+roi(SETUP.S.roiSL),0.60,[9,5]);
   }
   line(last,'#96A6A2',[5,4]);
   x.fillStyle='#64756F';x.font='10px ui-monospace,monospace';

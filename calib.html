@@ -39,6 +39,8 @@ button:disabled{opacity:.5}
 .tb td.bad{color:var(--co)} .tb td.dim{color:var(--tx3)}
 .vd{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx2)}
 .vd.good{color:var(--mt)} .vd.mid{color:var(--sd)} .vd.bad{color:var(--co)}
+.sh{font-size:14px;margin:18px 0 6px;color:var(--tx1);border-top:1px solid var(--line);padding-top:14px}
+.tf h2 + .n + .sh{border-top:none;padding-top:0;margin-top:10px}
 .sum{background:var(--mtg);border:1px solid var(--mtd);border-radius:12px;padding:15px 17px;
   margin-bottom:16px;font-size:14.5px;line-height:1.75;display:none}
 .sum.show{display:block}
@@ -97,6 +99,62 @@ button:disabled{opacity:.5}
         return (low?b.price<a.price:b.price>a.price)?b:a; }); }
     var s=best(sc,true), r=best(rc,false);
     return {lo:s?s.price:wlo, hi:r?r.price:whi};
+  }
+
+
+  // ── 역추세: 박스 끝에서 반대편으로 되돌아오는 매매
+  var RSTOPS=[0.05,0.10,0.20,0.30], RTPS=[0.40,0.65,0.90];
+  function rangeEvents(cs){
+    var ev=[], i;
+    for(i=WIN;i<cs.length-AHEAD;i++){
+      var box=detect(cs.slice(i-WIN,i)); if(!box) continue;
+      var W=box.hi-box.lo; if(W<=0||W/box.lo*100<1.0) continue;
+      var c=cs[i], p=cs[i-1], en=ENTRY*W;
+      if(c.l<=box.lo+en && p.l>box.lo+en && c.c>=box.lo)
+        ev.push({i:i,W:W,lo:box.lo,hi:box.hi,up:true});
+      if(c.h>=box.hi-en && p.h<box.hi-en && c.c<=box.hi)
+        ev.push({i:i,W:W,lo:box.lo,hi:box.hi,up:false});
+    }
+    return ev;
+  }
+  function rsim(cs,e,sx,tp){
+    var g=e.up?1:-1, base=e.up?e.lo:e.hi, W=e.W;
+    var sl=base-g*sx*W, t=base+g*tp*W, j;
+    for(j=e.i;j<=e.i+AHEAD&&j<cs.length;j++){
+      var q=cs[j];
+      if(e.up){ if(q.l<=sl) return 'stop'; if(q.h>=t) return 'win'; }
+      else    { if(q.h>=sl) return 'stop'; if(q.l<=t) return 'win'; }
+    }
+    return 'open';
+  }
+  function rangeTable(cs,ev,box){
+    var t=document.createElement('table'); t.className='tb';
+    var hr=document.createElement('tr'); hr.appendChild(th('손절 (박스 바깥)'));
+    RTPS.forEach(function(tp){ hr.appendChild(th('TP 박스폭 '+Math.round(tp*100)+'%')); });
+    t.appendChild(hr);
+    var best=null;
+    RSTOPS.forEach(function(sx){
+      var tr=document.createElement('tr');
+      tr.appendChild(td('박스폭 '+Math.round(sx*100)+'% 바깥',''));
+      RTPS.forEach(function(tp){
+        var R=(tp-ENTRY)/(sx+ENTRY), bewr=1/(1+R)*100, w=0,l=0;
+        ev.forEach(function(e){ var r=rsim(cs,e,sx,tp); if(r==='win')w++; else if(r==='stop')l++; });
+        var tot=w+l, wr=tot?w/tot*100:0, edge=tot?(wr-bewr):-99;
+        if(tot>=15 && (!best||edge>best.edge)) best={sx:sx,tp:tp,wr:wr,tot:tot,R:R,edge:edge,bewr:bewr};
+        var cls = tot<15 ? 'dim' : (wr>bewr+8?'good':(wr>bewr?'mid':'bad'));
+        tr.appendChild(td(tot?(Math.round(wr)+'% ('+w+'승 '+l+'패) '+R.toFixed(1)+'R·본전'+Math.round(bewr)+'%'):'—',cls));
+      });
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+    var v=document.createElement('p'); v.className='vd';
+    if(best){
+      v.textContent='역추세 가장 나은 조합 — 손절 박스폭 '+Math.round(best.sx*100)+'% 바깥, TP 박스폭 '
+        +Math.round(best.tp*100)+'% → 승률 '+Math.round(best.wr)+'% (본전 '+Math.round(best.bewr)+'%, '
+        +best.tot+'건)'+(best.edge>0?'  · 본전선 위':'  · 본전선 아래');
+      v.className='vd '+(best.edge>8?'good':(best.edge>0?'mid':'bad'));
+    } else { v.textContent='역추세: 표본 부족'; v.className='vd bad'; }
+    box.appendChild(v);
   }
 
   var ENTRY=0.125, T1=0.65;
@@ -183,7 +241,7 @@ button:disabled{opacity:.5}
         var box=document.createElement('div'); box.className='tf';
         var h=document.createElement('h2'); h.textContent=nm+'봉'; box.appendChild(h);
         var n=document.createElement('p'); n.className='n';
-        n.textContent=cs.length.toLocaleString('en-US')+'봉에서 찾은 돌파 '+ev.length+'건 · 진입은 깬 자리에서 박스폭의 12.5% 안쪽으로 되돌아올 때';
+        n.textContent=cs.length.toLocaleString('en-US')+'봉 분석';
         box.appendChild(n);
 
         if(ev.length<8){
@@ -191,12 +249,26 @@ button:disabled{opacity:.5}
           box.appendChild(w); $('out').appendChild(box); runTF(idx+1); return;
         }
 
+        var rh=document.createElement('h3'); rh.className='sh'; rh.textContent='역추세 — 박스 끝에서 반대편 노림';
+        box.appendChild(rh);
+        var rev=rangeEvents(cs);
+        var rn=document.createElement('p'); rn.className='n';
+        rn.textContent='진입 기회 '+rev.length+'건 (박스 끝에서 박스폭 12.5% 안쪽까지 들어왔을 때)';
+        box.appendChild(rn);
+        if(rev.length>=15) rangeTable(cs,rev,box);
+        else { var rp=document.createElement('p'); rp.className='vd bad'; rp.textContent='역추세: 표본 부족'; box.appendChild(rp); }
+
+        var bh2=document.createElement('h3'); bh2.className='sh'; bh2.textContent='추세 — 박스 깨고 나갈 때';
+        box.appendChild(bh2);
         var t=document.createElement('table'); t.className='tb';
         var hr=document.createElement('tr');
         hr.appendChild(th('손절 깊이 (박스폭)'));
         VOLS.forEach(function(v){ hr.appendChild(th(v?('거래량 '+v+'배↑'):'전체')); });
         t.appendChild(hr);
 
+        var n2=document.createElement('p'); n2.className='n';
+        n2.textContent='돌파 '+ev.length+'건 · 진입은 깬 자리에서 박스폭 12.5% 안쪽으로 되돌아올 때';
+        box.appendChild(n2);
         var best=null;
         STOPS.forEach(function(sx){
           var R=(T1+ENTRY)/sx, bewr=1/(1+R)*100;
