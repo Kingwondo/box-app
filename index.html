@@ -389,7 +389,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 00:35</span>
+      <span class="ver">v12.05 00:45</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -442,8 +442,8 @@ body:not(.unlocked) .wrap{display:none}
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
         <span><i style="background:#FFFFFF"></i>현재가 (흰 점선)</span>
-        <span><i style="background:#F2C879"></i>박스 상단·하단</span>
-        <span><i style="background:#6FB8FF"></i>진입 (굵은 실선)</span>
+        <span><i style="background:#FF4FD8"></i>박스 상단·하단</span>
+        <span><i style="background:#FFE600"></i>진입 (굵은 실선)</span>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
         <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
         <span><i style="background:#4ADE9E"></i>롱</span>
@@ -830,7 +830,7 @@ function setv(id,price,now,extra){
 }
 function nowbar(p,o,now,isLong,ok,W,lo,hi){
   var e=$(p+'-nb'), ck=$(p+'-chk');
-  e.textContent=''; e.className='nb'; ck.hidden=true; ck.textContent='';
+  e.textContent=''; e.className='nb'; ck.hidden=true; ck.textContent=''; o.goNow=false;
   function put(t,cls){var s=document.createElement(cls==='b'?'b':'span');s.textContent=t;e.appendChild(s);}
   function mark(t,st){var s=document.createElement('span');s.className=st;s.textContent=t;ck.appendChild(s);}
   if(!ok){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no';
@@ -868,7 +868,7 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
       return;
     }
     if(inZone){
-      e.className='nb go'; mark('되돌림 구간 ✓','y');
+      e.className='nb go'; o.goNow=true; mark('되돌림 구간 ✓','y');
       put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
       put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
     } else {
@@ -895,7 +895,7 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   }
   var reached = isLong ? (now <= o.e1) : (now >= o.e1);
   if(reached){
-    e.className='nb go';
+    e.className='nb go'; o.goNow=true;
     put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
     put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
   } else {
@@ -1057,11 +1057,11 @@ function render(){
     }
   } else if(pos<=20){
     v.className='verdict v-long'; $('su-l').classList.add('on');
-    vb.textContent='규칙상 아래쪽 매수 구간입니다';
+    vb.textContent='규칙상 아래쪽 롱 구간입니다';
     vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 왼쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. '+measTxt();
   } else if(pos>=80){
     v.className='verdict v-short'; $('su-s').classList.add('on');
-    vb.textContent='규칙상 위쪽 매도 구간입니다';
+    vb.textContent='규칙상 위쪽 숏 구간입니다';
     vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 오른쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. '+measTxt();
   } else {
     $('su-l').classList.add('on'); $('su-s').classList.add('on');
@@ -1095,7 +1095,7 @@ function draw(){
 
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w=bh-bl;
-    x.fillStyle='rgba(242,200,121,0.045)';
+    x.fillStyle='rgba(255,79,216,0.045)';
     x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bl)-Y(bh)));
     x.fillStyle='rgba(74,222,158,0.075)';
     x.fillRect(PL,Y(bl+w*0.20),pw,Math.max(1,Y(bl)-Y(bl+w*0.20)));
@@ -1160,8 +1160,8 @@ function draw(){
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w2=bh-bl;
-    line(bl,'#F2C879',[], box&&AUTO?('하단 '+box.nlo+'회'):'하단');
-    line(bh,'#F2C879',[], box&&AUTO?('상단 '+box.nhi+'회'):'상단');
+    line(bl,'#FF4FD8',[], box&&AUTO?('하단 '+box.nlo+'회'):'하단');
+    line(bh,'#FF4FD8',[], box&&AUTO?('상단 '+box.nhi+'회'):'상단');
   }
   function mark(v,col,label,xf,dash,side,lw){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT+6||y>PT+ph-2)return;
@@ -1180,32 +1180,42 @@ function draw(){
   }
   if(SETUP){
     /* 색은 "무슨 선인지", 네모 표시는 "롱이냐 숏이냐" */
-    var EN='#6FB8FF', TP='#00E57A', SL='#FF2D45',
+    var EN='#FFE600', TP='#00E57A', SL='#FF2D45',
         LS='#4ADE9E', SS='#FF7A85', sw=(LSET==='swing');
     function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
+    /* 카드가 '지금 시장가로 오픈'이면 실제 체결은 현재가 근처 → 진입선과 %를 현재가 기준으로 */
+    function live(o,g){
+      var ep=(o.goNow&&isFinite(last)&&last>0)?last:o.avg;
+      var r=function(p){return (g*(p-ep)/ep*100-FEE)*LEV;};
+      var sl=-(Math.abs(o.sl-ep)/ep*100+FEE)*LEV;
+      return {ep:ep, now:ep!==o.avg, t1:r(o.t1),
+        sl:(-sl>80?'50배 불가(청산)':roi(sl)),
+        q12:ep*(1+g*(12+FEE*LEV)/LEV/100), qsl:ep*(1-g*(20-FEE*LEV)/LEV/100)};
+    }
+    var VL=live(SETUP.L,1), VS=live(SETUP.S,-1);
     var showL=(!ONLY||ACT==='L'), showS=(!ONLY||ACT==='S');
     if(!sw){
-      if(showL) band(SETUP.L.q12,SETUP.L.qsl,LS);
-      if(showS) band(SETUP.S.q12,SETUP.S.qsl,SS);
+      if(showL) band(VL.q12,VL.qsl,LS);
+      if(showS) band(VS.q12,VS.qsl,SS);
     }
     if(showL){
-      mark(SETUP.L.avg,EN,'롱 진입 '+usdn(SETUP.L.avg),0.24,[],LS,2.4);
+      mark(VL.ep,EN,'롱 진입 '+usdn(VL.ep)+(VL.now?' (지금 시장가)':''),0.24,[],LS,2.4);
       if(sw){
-        mark(SETUP.L.t1,TP,'롱 익절 '+roi(SETUP.L.roi1),0.24,[3,4],LS,1.8);
-        mark(SETUP.L.sl,SL,'롱 손절 '+roi(SETUP.L.roiSL),0.04,[11,6],LS,2);
+        mark(SETUP.L.t1,TP,'롱 익절 '+roi(VL.t1),0.24,[3,4],LS,1.8);
+        mark(SETUP.L.sl,SL,'롱 손절 '+VL.sl,0.04,[11,6],LS,2);
       } else {
-        mark(SETUP.L.q12,TP,'롱 익절 +12%',0.24,[3,4],LS,1.8);
-        mark(SETUP.L.qsl,SL,'롱 손절 -20%',0.04,[11,6],LS,2);
+        mark(VL.q12,TP,'롱 익절 +12%',0.24,[3,4],LS,1.8);
+        mark(VL.qsl,SL,'롱 손절 -20%',0.04,[11,6],LS,2);
       }
     }
     if(showS){
-      mark(SETUP.S.avg,EN,'숏 진입 '+usdn(SETUP.S.avg),0.56,[],SS,2.4);
+      mark(VS.ep,EN,'숏 진입 '+usdn(VS.ep)+(VS.now?' (지금 시장가)':''),0.56,[],SS,2.4);
       if(sw){
-        mark(SETUP.S.t1,TP,'숏 익절 '+roi(SETUP.S.roi1),0.56,[3,4],SS,1.8);
-        mark(SETUP.S.sl,SL,'숏 손절 '+roi(SETUP.S.roiSL),0.72,[11,6],SS,2);
+        mark(SETUP.S.t1,TP,'숏 익절 '+roi(VS.t1),0.56,[3,4],SS,1.8);
+        mark(SETUP.S.sl,SL,'숏 손절 '+VS.sl,0.72,[11,6],SS,2);
       } else {
-        mark(SETUP.S.q12,TP,'숏 익절 +12%',0.56,[3,4],SS,1.8);
-        mark(SETUP.S.qsl,SL,'숏 손절 -20%',0.72,[11,6],SS,2);
+        mark(VS.q12,TP,'숏 익절 +12%',0.56,[3,4],SS,1.8);
+        mark(VS.qsl,SL,'숏 손절 -20%',0.72,[11,6],SS,2);
       }
     }
   }
