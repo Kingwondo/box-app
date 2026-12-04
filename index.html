@@ -449,7 +449,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 02:20</span>
+      <span class="ver">v12.05 02:50</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -771,28 +771,82 @@ function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
 var ONLY=true, ACT='L';
-/* 현재가 옆 한 줄 미리보기: 아래 카드가 이미 낸 판정을 요약만 한다 (새 숫자 없음) */
-function headline(ok,now,lo,hi){
-  var e=$('hl'), b=$('hl-b'), s=$('hl-s');
-  if(!e) return;
-  var brkMode=(MODE==='break'), kind=(LSET==='swing'?'스윙':'단타')+' '+(brkMode?'추세':'역추세');
-  var isL=(ACT==='L'), o=SETUP?(isL?SETUP.L:SETUP.S):null, side=isL?'롱':'숏';
-  e.hidden=false; e.className='hl';
-  if(!ok||!o||!isFinite(now)){ e.className='hl off'; b.textContent=kind+' · 계산할 수 없습니다'; s.textContent='아래 박스 구간 숫자를 확인해 주세요'; return; }
-  if(!cfg()){ e.className='hl off'; b.textContent=kind+' · 이 봉은 권하지 않습니다'; s.textContent='과거 측정 1회당 평균이 마이너스였습니다'; return; }
-  if(!brkMode&&(now<lo||now>hi)){ e.className='hl off'; b.textContent='역추세 · 박스 밖입니다'; s.textContent='추세 탭에서 돌파 자리를 보세요'; return; }
-  if(brkMode&&(!BRK||!BRK.dir)){ e.className='hl off'; b.textContent=kind+' · 아직 박스 안입니다'; s.textContent='봉이 박스 밖으로 마감되면 자리가 생깁니다'; return; }
-  if(brkMode&&now<=hi&&now>=lo&&!o.goNow){ e.className='hl off'; b.textContent=kind+' · 박스 안으로 되돌아왔습니다'; s.textContent='속임수 돌파일 수 있어 대기'; return; }
-  e.className='hl '+(isL?'L':'S');
-  if(o.goNow){ e.className+=' go'; b.textContent=kind+' · 시장가 '+side+' 바로 진입'; var g=isL?1:-1, sl=(LSET==='swing')?o.sl:now*(1-g*(20-FEE*LEV)/LEV/100);
-    s.textContent='체결되면 손절 '+usd(sl)+'부터 거세요'; return; }
-  var pos=(now-lo)/(hi-lo)*100;
-  if(!brkMode&&pos>20&&pos<80){ var d0=Math.abs(o.e1-now);
-    e.className='hl off'; b.textContent=kind+' · 박스 가운데, 기다릴 자리';
-    s.textContent='가까운 쪽은 '+side+' — 1차 '+usd(o.e1)+'까지 '+(d0/now*100).toFixed(2)+'%'; return; }
-  b.textContent=kind+' 시장가 '+side+' 오픈 우세';
-  if(brkMode){ s.textContent='깬 자리 부근으로 되돌아올 때까지 대기'; }
-  else { var d=Math.abs(o.e1-now); s.textContent='1차 '+usd(o.e1)+'까지 '+(d/now*100).toFixed(2)+'% '+(isL?'더 내려오면':'더 올라가면')+' 진입'; }
+/* AI 추천픽: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
+   과거 측정 1회 평균(원금 대비)이 플러스이고 표본 30건 이상인 것 중 지금 자리가 온 것을 고른다.
+   여럿이면 1회 평균이 높은 순, 같으면 표본이 큰 순. 손절 한 번에 증거금 이상 잃는 스윙(50배 불가)은 뺀다. */
+var PK={}, PICK=null, TFS=['1m','3m','5m','15m','1h','4h','1d'],
+    TFN={'1m':'1분','3m':'3분','5m':'5분','15m':'15분','1h':'1시간','4h':'4시간','1d':'1일'};
+function pullPick(){
+  var a=API[EX];
+  TFS.forEach(function(t){
+    get(a.k(t)).then(function(j){ PK[t]=a.pk(j); paintPick(); }).catch(function(){});
+  });
+}
+function pickList(now){
+  var out=[];
+  TFS.forEach(function(t){
+    var cs=PK[t], C=CFG[t]; if(!cs||cs.length<40||!C) return;
+    var bx=detect(cs.slice(-120)); if(!bx) return;
+    var lo=bx.lo, hi=bx.hi, W=hi-lo; if(!(W>0)||W/lo*100<1.5) return;
+    /* 역추세 */
+    (function(){
+      var L=now<(lo+hi)/2, g=L?1:-1, E=L?lo:hi;
+      var e1=E+g*W*R.e1, e2=E+g*W*R.e2, cf=C.range, rsl=cf?cf.sl:0.10, sl=E-g*W*rsl, avg=(e1+e2)/2;
+      var inBox=now>=lo&&now<=hi, reached=L?now<=e1:now>=e1, blown=L?now<sl:now>sl;
+      var go=inBox&&reached&&!blown, dist=Math.abs(e1-now)/now*100;
+      var lossRoi=Math.abs(sl-avg)/avg*100*LEV+FEE*LEV;
+      if(cf&&cf.roi>0&&cf.n>=30&&lossRoi<=100) out.push({t:t,m:'range',ls:'swing',L:L,go:go,dist:inBox?dist:NaN,roi:cf.roi,n:cf.n,sl:sl});
+      var sc=C.scR; if(sc&&sc.roi>0&&sc.n>=30) out.push({t:t,m:'range',ls:'scalp',L:L,go:go,dist:inBox?dist:NaN,roi:sc.roi,n:sc.n,sl:now*(1-g*(20-FEE*LEV)/LEV/100)});
+    })();
+    /* 추세 */
+    (function(){
+      var n=cs.length, i=n-2, c=cs[i]; if(i<21) return;
+      var up=c.c>hi, dn=c.c<lo; if(!up&&!dn) return;
+      var L=up, g=L?1:-1, E=L?hi:lo, z=zone(E,W);
+      var zHi=L?(E+z.ch):(E+z.pb), zLo=L?(E-z.pb):(E-z.ch), go=(now<=zHi&&now>=zLo);
+      var cf=C.brk, bsl=(cf?cf.sl:0.40)+0.125, sl=E-g*W*bsl, avg=E-g*z.pb/4;
+      var dist=go?0:Math.min(Math.abs(now-zHi),Math.abs(now-zLo))/now*100;
+      var lossRoi=Math.abs(sl-avg)/avg*100*LEV+FEE*LEV;
+      if(cf&&cf.roi>0&&cf.n>=30&&lossRoi<=100) out.push({t:t,m:'break',ls:'swing',L:L,go:go,dist:dist,roi:cf.roi,n:cf.n,sl:sl});
+      var sc=C.scB; if(sc&&sc.roi>0&&sc.n>=30) out.push({t:t,m:'break',ls:'scalp',L:L,go:go,dist:dist,roi:sc.roi,n:sc.n,sl:now*(1-g*(20-FEE*LEV)/LEV/100)});
+    })();
+  });
+  /* 거래량 급등 (계좌 대비 +1.43% = 시드 10% 기준 증거금 대비 +14.3%) */
+  if(VS&&VS.on) out.push({t:'1h',m:'vs',ls:'vs',L:VS.g>0,go:true,dist:0,roi:14.3,n:1140,sl:now*(1-VS.g*0.05)});
+  return out;
+}
+function pickName(c){
+  if(c.m==='vs') return '1시간 거래량 급등';
+  return TFN[c.t]+' '+(c.ls==='swing'?'스윙':'단타')+' '+(c.m==='break'?'추세':'역추세');
+}
+function paintPick(){
+  var e=$('hl'), b=$('hl-b'), s=$('hl-s'), now=last;
+  if(!e||!isFinite(now)||now<=0) return;
+  var list=pickList(now), go=list.filter(function(c){return c.go;});
+  go.sort(function(x,y){return (y.roi-x.roi)||(y.n-x.n);});
+  e.hidden=false;
+  if(go.length){
+    var c=go[0], side=c.L?'롱':'숏'; PICK=c;
+    e.className='hl go '+(c.L?'L':'S');
+    b.textContent='AI 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
+    s.textContent=(c.m==='vs'?'과거 측정 1회 평균 계좌 대비 +1.43% (1,140건)':'과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n+'건)')+(go.length>1?' · 외 '+(go.length-1)+'곳':'')+' · 손절 '+usd(c.sl)+' · 눌러서 보기';
+    return;
+  }
+  var near=list.filter(function(c){return isFinite(c.dist);}).sort(function(x,y){return x.dist-y.dist;})[0];
+  PICK=near||null;
+  e.className='hl off';
+  b.textContent='AI 추천 · 지금은 진입 자리 없음 · 대기';
+  s.textContent=(near?'가장 가까운 자리: '+pickName(near)+' '+(near.L?'롱':'숏')+' — '+near.dist.toFixed(2)+'% 남음':'측정상 플러스인 자리가 지금은 멀리 있습니다')
+    +(VS&&!VS.on?' · 1시간 거래량 평소의 '+VS.vr.toFixed(1)+'배':'');
+}
+function goPick(){
+  var c=PICK; if(!c) return;
+  if(c.m==='vs'){ VSOPEN=true; paintV(); $('vs').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  var tb=document.querySelector('[data-tf="'+c.t+'"]'); if(tb&&TF!==c.t) tb.click();
+  var mb=document.querySelector('[data-mode="'+c.m+'"]'); if(mb&&MODE!==c.m) mb.click();
+  var lb=document.querySelector('[data-lset="'+c.ls+'"]'); if(lb&&LSET!==c.ls) lb.click();
+  var ob=document.querySelector('[data-only="1"]'); if(ob) ob.click();
+  setTimeout(function(){ $('verdict').scrollIntoView({behavior:'smooth',block:'start'}); },300);
 }
 function activeSide(lo,hi,now){
   if(!isFinite(lo)||!isFinite(hi)||hi<=lo||!isFinite(now)||now<=0) return 'L';
@@ -1064,7 +1118,6 @@ function render(){
   if(!isFinite(hi)||!isFinite(lo)||!isFinite(acc)||hi<=lo||acc<=0||now===null){
     vb.textContent='숫자를 확인해 주세요';
     vd.textContent='박스 상단이 하단보다 커야 하고, 시세가 들어와야 계산됩니다.';
-    $('hl').hidden=true;
     draw(); return;
   }
   var rp=0.03, mar=num('f-seed');
@@ -1110,7 +1163,7 @@ function render(){
       +'롱·숏 둘 다 보시려면 차트 오른쪽 위에서 \u2018롱·숏\u2019을 누르세요.'));
   })();
 
-  headline(ok,now,lo,hi); paintV();
+  paintPick(); paintV();
   if(ok&&!cfg()){
     v.className='verdict v-out';
     vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+'매매를 권하지 않습니다';
@@ -1465,7 +1518,7 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
-$('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();pullV();});
+$('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();pullV();pullPick();});
 $('live').addEventListener('click',function(){
   LIVE=!LIVE;var b=$('live');b.textContent=LIVE?'LIVE ON':'LIVE OFF';
   b.className='btn '+(LIVE?'on':'off');$('dot').className='dot'+(LIVE?'':' off');
@@ -1481,8 +1534,9 @@ $('auto').addEventListener('click',function(){
   render();
 });
 window.addEventListener('resize',draw);
-pullP(); pullK(); pullV();
-setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000);
+pullP(); pullK(); pullV(); pullPick();
+setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000); setInterval(pullPick,60000);
+$('hl').addEventListener('click',goPick); $('hl').style.cursor='pointer';
 $('vs-btn').addEventListener('click',function(){ VSOPEN=!VSOPEN; paintV(); });
 
 // ── 지표 일정 (schedule.json 에서 읽습니다)
