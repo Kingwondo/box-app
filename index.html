@@ -314,7 +314,7 @@ body:not(.unlocked) .wrap{display:none}
 @media (max-width:640px){#cpc{display:none!important}}
 @media (min-width:1180px){.side{display:block}}
 .wrap{position:relative;z-index:1;background:var(--bg);
-  box-shadow:0 0 60px 30px rgba(11,18,17,.9)}
+  box-shadow:0 0 14px rgba(0,0,0,.35)}
 
 .brand{position:relative;overflow:hidden;border-radius:0 0 16px 16px;
   margin:-16px calc(-1 * max(14px,env(safe-area-inset-left,0px))) 16px;padding:24px 18px 20px;
@@ -449,7 +449,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 02:50</span>
+      <span class="ver">v12.05 03:05</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -771,7 +771,7 @@ function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
 var ONLY=true, ACT='L';
-/* AI 추천픽: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
+/* 킹스 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
    과거 측정 1회 평균(원금 대비)이 플러스이고 표본 30건 이상인 것 중 지금 자리가 온 것을 고른다.
    여럿이면 1회 평균이 높은 순, 같으면 표본이 큰 순. 손절 한 번에 증거금 이상 잃는 스윙(50배 불가)은 뺀다. */
 var PK={}, PICK=null, TFS=['1m','3m','5m','15m','1h','4h','1d'],
@@ -828,14 +828,14 @@ function paintPick(){
   if(go.length){
     var c=go[0], side=c.L?'롱':'숏'; PICK=c;
     e.className='hl go '+(c.L?'L':'S');
-    b.textContent='AI 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
+    b.textContent='킹스 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
     s.textContent=(c.m==='vs'?'과거 측정 1회 평균 계좌 대비 +1.43% (1,140건)':'과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n+'건)')+(go.length>1?' · 외 '+(go.length-1)+'곳':'')+' · 손절 '+usd(c.sl)+' · 눌러서 보기';
     return;
   }
   var near=list.filter(function(c){return isFinite(c.dist);}).sort(function(x,y){return x.dist-y.dist;})[0];
   PICK=near||null;
   e.className='hl off';
-  b.textContent='AI 추천 · 지금은 진입 자리 없음 · 대기';
+  b.textContent='킹스 추천 · 지금은 진입 자리 없음 · 대기';
   s.textContent=(near?'가장 가까운 자리: '+pickName(near)+' '+(near.L?'롱':'숏')+' — '+near.dist.toFixed(2)+'% 남음':'측정상 플러스인 자리가 지금은 멀리 있습니다')
     +(VS&&!VS.on?' · 1시간 거래량 평소의 '+VS.vr.toFixed(1)+'배':'');
 }
