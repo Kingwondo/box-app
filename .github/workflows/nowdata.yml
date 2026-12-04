@@ -1,0 +1,14 @@
+name: 지금 진입 측정 (임시)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/nowhold.py', '.github/workflows/nowdata.yml']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/nowhold.py
