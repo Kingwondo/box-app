@@ -49,6 +49,17 @@ def when(s):
 
 # ───────────────────────────── 파일별 메시지
 
+def _stale(s, hours):
+    import datetime as _dt
+    try:
+        t = _dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=_dt.timezone(_dt.timedelta(hours=9)))
+        return (_dt.datetime.now(_dt.timezone.utc) - t).total_seconds() > hours * 3600
+    except Exception:
+        return True
+
+
 def msg_brief():
     """앱 '지금 시장 읽기'와 같은 글을 그대로 보낸다 (사용자 지시: 앱과 텔레그램 내용 일치)."""
     d = load("brief.json")
@@ -67,7 +78,10 @@ def msg_brief():
             L.append("[%s] <b>%s</b>" % (esc(n.get("tag", "중립")), esc(n.get("t", ""))))
             if n.get("why"):
                 L.append(esc(n["why"]))
+    # 순서·소제목은 앱 index.html brFill 과 똑같이 맞춘다. 한쪽을 바꾸면 다른 쪽도 같이 바꾼다.
     ta = d.get("ta4h") or {}
+    if _stale(ta.get("updated"), 9):
+        ta = {}  # 앱처럼 9시간 넘은 분석은 뺀다
     if ta.get("lines") or ta.get("up") or ta.get("down"):
         L += ["", "<b>📊 비트코인 4시간봉</b>"]
         for x in (ta.get("lines") or [])[:2]:
@@ -78,6 +92,8 @@ def msg_brief():
                 L += ["", "%s <b>%s</b>" % (face, esc(o["range"]))]
                 if o.get("t"):
                     L.append(esc(o["t"]))
+        if ta.get("src"):
+            L += ["", "<i>시세: %s</i>" % esc(ta["src"])]
     tips = [x if isinstance(x, dict) else {"t": x} for x in (d.get("tips") or [])]
     if tips:
         L += ["", "<b>💡 오늘의 꿀팁</b>"]
