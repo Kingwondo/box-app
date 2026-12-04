@@ -340,10 +340,14 @@ body:not(.unlocked) .wrap{display:none}
 .brand{position:relative;overflow:hidden;border-radius:0 0 16px 16px;
   margin:-16px calc(-1 * max(14px,env(safe-area-inset-left,0px))) 16px;padding:24px 18px 20px;
   padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 18px));
-  background-image:url(art-sm.jpg);background-size:cover;background-position:center 34%}
-@media (min-width:860px){.brand{background-image:url(art.jpg)}}
+  background-image:url(art-sm.jpg);background-color:#0B1211;background-size:100% auto;background-repeat:no-repeat;
+  background-position:center top;min-height:285px;display:flex;flex-direction:column;justify-content:flex-end}
+@media (min-width:860px){.brand{background-image:url(art.jpg);background-size:75% auto;background-position:right top;
+  min-height:205px;justify-content:center}}
 .brand::after{content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(11,18,17,.52) 0%,rgba(11,18,17,.74) 55%,rgba(11,18,17,.93) 100%)}
+@media (min-width:860px){.brand::after{background:linear-gradient(90deg,#0B1211 0%,#0B1211 25%,rgba(11,18,17,.55) 42%,rgba(11,18,17,.25) 70%,rgba(11,18,17,.6) 100%),
+    linear-gradient(180deg,rgba(11,18,17,0) 50%,rgba(11,18,17,.85) 100%)}}
 .brand > *{position:relative;z-index:1}
 .brand .nm{font-family:var(--mono);font-size:clamp(23px,6.4vw,31px);font-weight:700;
   letter-spacing:.13em;line-height:1.1;color:#FFF3D6;
@@ -471,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 04:10</span>
+      <span class="ver">v12.05 04:50</span>
     </div>
   </div>
   <div class="inst" id="inst">
