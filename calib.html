@@ -29,6 +29,16 @@ button:disabled{opacity:.5}
 .g .k{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:3px;line-height:1.45}
 .g .v{display:block;font-family:var(--mono);font-size:17px;font-weight:700}
 .g .v.good{color:var(--mt)} .g .v.bad{color:var(--co)} .g .v.mid{color:var(--sd)}
+.tb{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.tb th{text-align:left;color:var(--tx3);font-weight:700;font-size:11.5px;padding:7px 6px;
+  border-bottom:1px solid var(--line);line-height:1.35}
+.tb td{padding:8px 6px;border-bottom:1px solid var(--line2);font-family:var(--mono);
+  font-size:12px;color:var(--tx2)}
+.tb td:first-child{font-family:var(--body);color:var(--tx2);font-size:12px}
+.tb td.good{color:var(--mt);font-weight:700} .tb td.mid{color:var(--sd)}
+.tb td.bad{color:var(--co)} .tb td.dim{color:var(--tx3)}
+.vd{margin:12px 0 0;font-size:13.5px;line-height:1.7;color:var(--tx2)}
+.vd.good{color:var(--mt)} .vd.mid{color:var(--sd)} .vd.bad{color:var(--co)}
 .sum{background:var(--mtg);border:1px solid var(--mtd);border-radius:12px;padding:15px 17px;
   margin-bottom:16px;font-size:14.5px;line-height:1.75;display:none}
 .sum.show{display:block}
@@ -42,7 +52,8 @@ button:disabled{opacity:.5}
   <h1>돌파 기준 측정</h1>
   <p class="sub">바이낸스 무기한 선물 과거 봉 1,000개를 받아서, 실제로 박스를 깼던 경우들을 전부 찾아
      거래량이 얼마나 터졌는지 · 얼마나 되돌아왔는지 · 속임수였던 비율이 얼마인지 계산합니다.<br>
-     1~2분 걸립니다. 끝나면 화면을 캡처해서 보내주세요.</p>
+     봉마다 4,500개씩 받아서 돌립니다. 2~4분 걸리니 화면을 켜두세요. 끝나면 전체를 캡처해서 보내주세요.<br>
+     회색으로 흐린 칸은 <b>표본 15건 미만</b>이라 믿을 수 없는 숫자입니다.</p>
   <button type="button" id="go">측정 시작</button>
   <div class="err" id="err"></div>
   <div id="prog"></div>
@@ -88,42 +99,50 @@ button:disabled{opacity:.5}
     return {lo:s?s.price:wlo, hi:r?r.price:whi};
   }
 
+  var ENTRY=0.125, T1=0.65;
+  var STOPS=[0.10,0.20,0.30,0.40], VOLS=[0,1.5,2.0,3.0];
+
   function study(cs){
     var ev=[], i, j;
     for(i=WIN;i<cs.length-AHEAD;i++){
       var box=detect(cs.slice(i-WIN,i)); if(!box) continue;
-      var W=box.hi-box.lo; if(W<=0) continue;
-      if(W/box.lo*100<1.0) continue;
-      var c=cs[i];
+      var W=box.hi-box.lo; if(W<=0||W/box.lo*100<1.0) continue;
+      var c=cs[i], p=cs[i-1];
       var up=c.c>box.hi, dn=c.c<box.lo;
       if(!up&&!dn) continue;
-      // 직전 봉도 이미 밖이었으면 같은 돌파의 연속 — 첫 봉만 센다
-      var p=cs[i-1];
       if(up&&p.c>box.hi) continue;
       if(dn&&p.c<box.lo) continue;
       var vs=0; for(j=i-20;j<i;j++) vs+=cs[j].v;
       var av=vs/20; if(!(av>0)) continue;
-      var edge=up?box.hi:box.lo, sign=up?1:-1;
-      // 이후 AHEAD봉: 최대 되돌림(깬 자리 기준, 박스 쪽으로), 최대 진행, 박스 복귀 여부
-      var back=0, fwd=0, fake=false, hitT1=false, hitT2=false, stopped=false;
-      for(j=i+1;j<=i+AHEAD&&j<cs.length;j++){
-        var q=cs[j];
-        var ex = up ? (edge-q.l) : (q.h-edge);     // 깬 자리 안쪽으로 되돌아온 깊이
-        if(ex>back) back=ex;
-        var fe = up ? (q.h-edge) : (edge-q.l);
-        if(fe>fwd) fwd=fe;
-        if(up && q.c < box.lo+W*0.5) fake=true;
-        if(dn && q.c > box.hi-W*0.5) fake=true;
-        if(fwd>=W*0.65) hitT1=true;
-        if(fwd>=W*1.00) hitT2=true;
-        if(!stopped && !hitT1 && back>=W*0.15) stopped=true;   // 손절이 1차 TP보다 먼저
-      }
-      ev.push({vr:c.v/av, backW:back/W, fwdW:fwd/W, fake:fake, t1:hitT1, t2:hitT2,
-               stopped:stopped, t1NoStop: hitT1 && !stopped});
+      ev.push({i:i,W:W,edge:up?box.hi:box.lo,up:up,vr:c.v/av});
     }
     return ev;
   }
 
+  // 한 건을 실제 주문처럼 굴려본다: 되돌림 체결 → 손절/TP 중 먼저 닿는 쪽
+  function sim(cs,e,stopX){
+    var g=e.up?1:-1, W=e.W;
+    var entry=e.edge-g*ENTRY*W, sl=entry-g*stopX*W, tp=e.edge+g*T1*W;
+    var filled=false, j;
+    for(j=e.i+1;j<=e.i+AHEAD&&j<cs.length;j++){
+      var q=cs[j];
+      if(!filled){
+        if(e.up ? q.l<=entry : q.h>=entry) filled=true; else continue;
+      }
+      if(e.up){
+        if(q.l<=sl) return 'stop';
+        if(q.h>=tp) return 'win';
+      } else {
+        if(q.h>=sl) return 'stop';
+        if(q.l<=tp) return 'win';
+      }
+    }
+    return filled?'open':'nofill';
+  }
+
+
+  function th(t){var e=document.createElement('th');e.textContent=t;return e;}
+  function td(t,cls){var e=document.createElement('td');e.textContent=t;if(cls)e.className=cls;return e;}
   function cell(k,v,cls){
     var d=document.createElement('div');
     var a=document.createElement('span'); a.className='k'; a.textContent=k; d.appendChild(a);
@@ -131,18 +150,32 @@ button:disabled{opacity:.5}
     return d;
   }
 
-  function fetchTF(tf){
-    return fetch('https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval='+tf+'&limit=1000')
-      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  function page(tf,endTime){
+    var u='https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval='+tf+'&limit=1500';
+    if(endTime) u+='&endTime='+endTime;
+    return fetch(u).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
       .then(function(j){ return j.map(function(r){
         return {t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]}; }); });
+  }
+  function fetchTF(tf){
+    var all=[];
+    function step(k,endTime){
+      if(k===0) return Promise.resolve(all);
+      return page(tf,endTime).then(function(cs){
+        if(!cs.length) return all;
+        all=cs.concat(all);
+        return new Promise(function(res){ setTimeout(res,250); })
+          .then(function(){ return step(k-1, cs[0].t-1); });
+      });
+    }
+    return step(3,null);
   }
 
   var ALL={};
   function runTF(idx){
     if(idx>=TFS.length){ finish(); return; }
     var tf=TFS[idx][0], nm=TFS[idx][1];
-    $('prog').textContent=nm+'봉 받는 중… ('+(idx+1)+'/'+TFS.length+')';
+    $('prog').textContent=nm+'봉 받는 중… ('+(idx+1)+'/'+TFS.length+') · 4,500봉';
     fetchTF(tf).then(function(cs){
       $('prog').textContent=nm+'봉 계산 중…';
       setTimeout(function(){
@@ -150,33 +183,49 @@ button:disabled{opacity:.5}
         var box=document.createElement('div'); box.className='tf';
         var h=document.createElement('h2'); h.textContent=nm+'봉'; box.appendChild(h);
         var n=document.createElement('p'); n.className='n';
-        n.textContent='최근 '+cs.length+'봉에서 찾은 돌파 '+ev.length+'건'; box.appendChild(n);
-        var g=document.createElement('div'); g.className='g';
-        if(ev.length<5){
-          g.appendChild(cell('표본','부족','bad'));
-        } else {
-          var vrs=ev.map(function(e){return e.vr;});
-          var backs=ev.map(function(e){return e.backW;});
-          var fakes=ev.filter(function(e){return e.fake;}).length/ev.length*100;
-          var t1=ev.filter(function(e){return e.t1;}).length/ev.length*100;
-          var t2=ev.filter(function(e){return e.t2;}).length/ev.length*100;
-          var stopped=ev.filter(function(e){return e.stopped;}).length/ev.length*100;
-          var strong=ev.filter(function(e){return e.vr>=1.5;});
-          var t1s=strong.length?strong.filter(function(e){return e.t1;}).length/strong.length*100:0;
-          g.appendChild(cell('돌파 봉 거래량 (중앙값)', median(vrs).toFixed(2)+'배'));
-          g.appendChild(cell('거래량 상위 25% 경계', pctile(vrs,0.75).toFixed(2)+'배','mid'));
-          g.appendChild(cell('1.5배 넘은 비율', Math.round(strong.length/ev.length*100)+'%'));
-          g.appendChild(cell('되돌림 깊이 (중앙값, 박스폭 대비)', (median(backs)*100).toFixed(1)+'%'));
-          g.appendChild(cell('되돌림 상위 75% 경계', (pctile(backs,0.75)*100).toFixed(1)+'%','mid'));
-          g.appendChild(cell('속임수 비율 (박스 절반 복귀)', Math.round(fakes)+'%', fakes>50?'bad':''));
-          g.appendChild(cell('1차 TP(폭 65%) 도달', Math.round(t1)+'%', t1>=50?'good':'bad'));
-          g.appendChild(cell('2차 TP(폭 100%) 도달', Math.round(t2)+'%', t2>=35?'good':''));
-          g.appendChild(cell('손절 먼저 맞은 비율', Math.round(stopped)+'%', stopped>50?'bad':''));
-          g.appendChild(cell('거래량 1.5배 이상만 → 1차 TP 도달', Math.round(t1s)+'% (표본 '+strong.length+'건)', t1s>t1?'good':'bad'));
-          var clean=ev.filter(function(e){return e.t1NoStop;}).length/ev.length*100;
-          g.appendChild(cell('손절 안 맞고 1차 TP 도달', Math.round(clean)+'%', clean>=40?'good':'bad'));
+        n.textContent=cs.length.toLocaleString('en-US')+'봉에서 찾은 돌파 '+ev.length+'건 · 진입은 깬 자리에서 박스폭의 12.5% 안쪽으로 되돌아올 때';
+        box.appendChild(n);
+
+        if(ev.length<8){
+          var w=document.createElement('p'); w.className='n'; w.textContent='표본이 부족합니다.';
+          box.appendChild(w); $('out').appendChild(box); runTF(idx+1); return;
         }
-        box.appendChild(g); $('out').appendChild(box);
+
+        var t=document.createElement('table'); t.className='tb';
+        var hr=document.createElement('tr');
+        hr.appendChild(th('손절 깊이 (박스폭)'));
+        VOLS.forEach(function(v){ hr.appendChild(th(v?('거래량 '+v+'배↑'):'전체')); });
+        t.appendChild(hr);
+
+        var best=null;
+        STOPS.forEach(function(sx){
+          var R=(T1+ENTRY)/sx, bewr=1/(1+R)*100;
+          var tr=document.createElement('tr');
+          tr.appendChild(td('박스폭 '+Math.round(sx*100)+'%  ·  '+R.toFixed(1)+'R  ·  본전 '+Math.round(bewr)+'%',''));
+          VOLS.forEach(function(vmin){
+            var sel=ev.filter(function(e){return e.vr>=vmin;});
+            var w=0,l=0;
+            sel.forEach(function(e){ var r=sim(cs,e,sx); if(r==='win')w++; else if(r==='stop')l++; });
+            var tot=w+l, wr=tot?w/tot*100:0;
+            var edge=tot?(wr-bewr):-99;
+            if(tot>=15 && (!best||edge>best.edge)) best={sx:sx,vmin:vmin,wr:wr,tot:tot,R:R,edge:edge,bewr:bewr};
+            var cls = tot<15 ? 'dim' : (wr>bewr+8?'good':(wr>bewr?'mid':'bad'));
+            tr.appendChild(td(tot? (Math.round(wr)+'%  ('+w+'승 '+l+'패)') : '—', cls));
+          });
+          t.appendChild(tr);
+        });
+        box.appendChild(t);
+
+        var v=document.createElement('p'); v.className='vd';
+        if(best){
+          v.textContent='가장 나은 조합 — 손절 박스폭 '+Math.round(best.sx*100)+'%, 거래량 '
+            +(best.vmin?best.vmin+'배 이상':'조건 없음')+' → 승률 '+Math.round(best.wr)+'% (본전 '
+            +Math.round(best.bewr)+'%, '+best.tot+'건)'
+            +(best.edge>0?'  · 본전선 위':'  · 본전선 아래 — 쓰지 않는 게 낫습니다');
+          v.className='vd '+(best.edge>8?'good':(best.edge>0?'mid':'bad'));
+        } else { v.textContent='15건 이상인 조합이 없습니다 — 표본 부족으로 판정하지 않습니다.'; v.className='vd bad'; }
+        box.appendChild(v);
+        $('out').appendChild(box);
         runTF(idx+1);
       },30);
     }).catch(function(e){
