@@ -1,0 +1,16 @@
+name: 커플링 측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-qhars5]
+    paths: ['tools/coupling.py', '.github/workflows/coupling-measure.yml']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q yfinance pandas numpy
+      - run: python tools/coupling.py
