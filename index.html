@@ -334,6 +334,7 @@ body:not(.unlocked) .wrap{display:none}
 .onlynote{background:#101816;border:1px solid var(--line2);border-radius:11px;
   padding:11px 15px;margin-bottom:12px;font-size:13px;line-height:1.65;color:var(--tx2)}
 .onlynote b{color:var(--mt)}
+.su .liq.ok{background:var(--mtg);color:var(--mt)}
 .su .liq{padding:10px 16px;border-bottom:1px solid var(--line2);background:var(--cog);
   color:var(--co);font-size:12.5px;line-height:1.6;font-weight:600}
 .zm{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;
@@ -373,7 +374,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 22:10</span>
+      <span class="ver">v12.04 22:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -480,6 +481,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt><b>손절</b> — 스윙</dt><dd class="co" id="l-sl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
       <div class="sec">단타 — 짧게 끊을 때 (50배 기준)</div>
+      <div class="liq" id="l-sc" hidden></div>
       <div class="r"><dt>단타 롱 TP <b>+12%</b></dt><dd class="mt" id="l-q12">—</dd></div>
       <div class="r"><dt>단타 롱 SL <b>−20%</b></dt><dd class="co" id="l-qsl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="l-qbe">—</dd></div>
@@ -503,6 +505,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt><b>손절</b> — 스윙</dt><dd class="co" id="s-sl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-be">—</dd></div>
       <div class="sec">단타 — 짧게 끊을 때 (50배 기준)</div>
+      <div class="liq" id="s-sc" hidden></div>
       <div class="r"><dt>단타 숏 TP <b>+12%</b></dt><dd class="sd" id="s-q12">—</dd></div>
       <div class="r"><dt>단타 숏 SL <b>−20%</b></dt><dd class="co" id="s-qsl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-qbe">—</dd></div>
@@ -644,16 +647,29 @@ function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 // 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
+// 2026-12-04 재측정 (바이낸스 BTCUSDT 무기한, 봉당 4,500개 · 1일봉은 2,645개)
+// scR/scB = 단타(평단 ±0.32%)를 역추세/추세 각각에서 재본 결과
 var CFG={
-  '1m' :{range:{sl:0.10}, brk:{sl:0.30, vol:1.5}, est:true},
-  '3m' :{range:{sl:0.10}, brk:{sl:0.30, vol:1.5}, est:true},
-  '5m' :{range:null, brk:null},
-  '15m':{range:null, brk:{sl:0.30, vol:1.5, roi:9.0,  wr:36, n:33}},
-  '1h' :{range:{sl:0.10, roi:4.5,  wr:57, n:181}, brk:null},
-  '4h' :{range:{sl:0.30, roi:26.5, wr:73, n:164}, brk:{sl:0.40, vol:3.0, roi:12.9, wr:53, n:17}},
-  '1d' :{range:{sl:0.30}, brk:{sl:0.40, vol:3.0}, est:true}
+  '1m' :{range:null,
+         brk:{sl:0.40, vol:1.5, roi:6.4,  wr:36, n:22},
+         scR:{wr:49, roi:-4.4,  n:80},  scB:{wr:72, roi:3.1,   n:79}},
+  '3m' :{range:{sl:0.30, roi:4.7,  wr:66, n:67}, brk:null,
+         scR:{wr:51, roi:-3.6,  n:86},  scB:{wr:69, roi:2.1,   n:123}},
+  '5m' :{range:null, brk:null,
+         scR:{wr:49, roi:-4.2,  n:130}, scB:{wr:60, roi:-0.9,  n:156}},
+  '15m':{range:null,
+         brk:{sl:0.40, vol:1.5, roi:5.1,  wr:38, n:34},
+         scR:{wr:61, roi:-0.6,  n:160}, scB:{wr:69, roi:2.2,   n:190}},
+  '1h' :{range:{sl:0.10, roi:4.3,  wr:57, n:182}, brk:null,
+         scR:{wr:66, roi:1.1,   n:188}, scB:{wr:60, roi:-0.8,  n:170}},
+  '4h' :{range:{sl:0.30, roi:26.5, wr:73, n:164},
+         brk:{sl:0.30, vol:2.0, roi:17.1, wr:36, n:55},
+         scR:{wr:49, roi:-4.3,  n:183}, scB:{wr:25, roi:-11.9, n:213}},
+  '1d' :{range:{sl:0.10, roi:115.7, wr:52, n:75}, brk:null,
+         scR:{wr:21, roi:-13.2, n:85}, scB:{wr:6,  roi:-18.1,  n:83}}
 };
-function est(){ return !!(CFG[TF]||{}).est; }
+function est(){ return false; }
+function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
 var ONLY=true, ACT='L';
 function activeSide(lo,hi,now){
@@ -762,8 +778,9 @@ function side(isLong,lo,hi,margin,risk,mode){
 function measTxt(){
   var c=cfg(); if(!c) return '';
   if(est()) return '이 봉은 아직 과거 데이터로 재보지 않았습니다. 가까운 봉의 기준을 그대로 적용한 값이니 참고만 하세요.';
-  return '과거 4,500봉 측정: 1회당 평균 '+(c.roi>=0?'+':'')+c.roi+'% (50배·수수료 차감), 승률 '
-    +c.wr+'%, 표본 '+c.n+'건'+(c.n<30?' — 표본이 적어 참고만 하세요':'')+'.';
+  return '과거 측정: 1회당 평균 '+(c.roi>=0?'+':'')+c.roi+'% (50배·수수료 차감), 승률 '
+    +c.wr+'%, 표본 '+c.n+'건'+(c.n<30?' — 표본이 적어 참고만 하세요':'')
+    +'. 손절까지 버틸 수 있는 배율이라는 전제입니다.';
 }
 function brk(lo,hi){
   var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
@@ -884,6 +901,15 @@ function fill(p,o,ok,now,isLong){
   setv(p+'-q12',o.q12,now);
   setv(p+'-qsl',o.qsl,now);
   $(p+'-qbe').textContent='6.3번';
+  (function(){
+    var sc=scfg(), e2=$(p+'-sc');
+    if(!sc){ e2.hidden=true; return; }
+    var good=sc.roi>0;
+    e2.hidden=false; e2.className='liq'+(good?' ok':'');
+    e2.textContent='과거 측정: 승률 '+sc.wr+'%, 1회당 평균 '+(good?'+':'')+sc.roi+'% ('+sc.n+'건). '
+      +(good ? '본전 승률 6.3번을 넘겼습니다.'
+             : '이 봉에서는 단타도 1회당 평균이 마이너스였습니다. 다른 봉을 보시는 편이 낫습니다.');
+  })();
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
   nowbar(p,o,now,isLong,ok,o.W,o.bl,o.bh);
 }
