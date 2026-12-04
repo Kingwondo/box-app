@@ -1,0 +1,51 @@
+name: 텔레그램 알림
+
+# brief.json · calib.json · schedule.json 이 올라오면 텔레그램으로 한 줄 보고를 보낸다.
+# 토큰은 저장소 금고(Settings → Secrets and variables → Actions)에서 읽는다.
+#   TELEGRAM_TOKEN : BotFather 가 준 토큰
+#   TELEGRAM_CHAT  : 받을 주소(숫자)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'brief.json'
+      - 'calib.json'
+      - 'schedule.json'
+  workflow_dispatch:        # 저장소 Actions 탭에서 손으로도 돌릴 수 있게
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tg-notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 바뀐 파일 확인
+        id: ch
+        run: |
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            files=$(git diff --name-only HEAD^ HEAD | tr '\n' ' ')
+          else
+            files="brief.json calib.json schedule.json"
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            files="brief.json calib.json schedule.json"
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "바뀐 파일: $files"
+
+      - name: 텔레그램으로 보내기
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          CHANGED: ${{ steps.ch.outputs.files }}
+        run: python3 tools/tg.py
