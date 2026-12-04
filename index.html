@@ -73,6 +73,16 @@ input:disabled{color:var(--tx3);background:#0E1413}
 .price .k{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:3px}
 .price .v{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1;color:var(--mt)}
 .price .v.dn{color:var(--co)}
+.price .hl{flex:1 1 260px;min-width:0;text-align:center;padding:9px 14px;border-radius:10px;
+  border:1px solid var(--line);background:#101816;line-height:1.35}
+.price .hl b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--tx1)}
+.price .hl span{display:block;font-size:12.5px;color:var(--tx2);margin-top:3px}
+.price .hl.L{border-color:var(--mtd);background:linear-gradient(90deg,var(--mtg),#101816)}.price .hl.L b{color:var(--mt)}
+.price .hl.S{border-color:var(--cod);background:linear-gradient(90deg,var(--cog),#101816)}.price .hl.S b{color:var(--co)}
+.price .hl.go b{font-size:21px}
+.price .hl.off b{color:var(--tx3);font-size:16px}
+.price .hl b{word-break:keep-all}
+@media(max-width:480px){.price .hl b,.price .hl.go b{font-size:16.5px}.price .hl.off b{font-size:15px}}
 .price .meta{margin-left:auto;text-align:right;font-size:11.5px;color:var(--tx3);line-height:1.6}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mt);margin-right:5px}
 .dot.off{background:var(--tx3)} .dot.err{background:var(--co)}
@@ -389,7 +399,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 00:55</span>
+      <span class="ver">v12.05 01:45</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -430,6 +440,7 @@ body:not(.unlocked) .wrap{display:none}
       <span class="k">현재가 (USDT)</span>
       <span class="v" id="lp">—</span>
     </div>
+    <div class="hl" id="hl" hidden><b id="hl-b"></b><span id="hl-s"></span></div>
     <div class="meta">
       <span id="dot" class="dot"></span><span id="srctxt">연결 중…</span><br>
       <span id="tstamp">—</span>
@@ -699,6 +710,29 @@ function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
 var ONLY=true, ACT='L';
+/* 현재가 옆 한 줄 미리보기: 아래 카드가 이미 낸 판정을 요약만 한다 (새 숫자 없음) */
+function headline(ok,now,lo,hi){
+  var e=$('hl'), b=$('hl-b'), s=$('hl-s');
+  if(!e) return;
+  var brkMode=(MODE==='break'), kind=(LSET==='swing'?'스윙':'단타')+' '+(brkMode?'추세':'역추세');
+  var isL=(ACT==='L'), o=SETUP?(isL?SETUP.L:SETUP.S):null, side=isL?'롱':'숏';
+  e.hidden=false; e.className='hl';
+  if(!ok||!o||!isFinite(now)){ e.className='hl off'; b.textContent=kind+' · 계산할 수 없습니다'; s.textContent='아래 박스 구간 숫자를 확인해 주세요'; return; }
+  if(!cfg()){ e.className='hl off'; b.textContent=kind+' · 이 봉은 권하지 않습니다'; s.textContent='과거 측정 1회당 평균이 마이너스였습니다'; return; }
+  if(!brkMode&&(now<lo||now>hi)){ e.className='hl off'; b.textContent='역추세 · 박스 밖입니다'; s.textContent='추세 탭에서 돌파 자리를 보세요'; return; }
+  if(brkMode&&(!BRK||!BRK.dir)){ e.className='hl off'; b.textContent=kind+' · 아직 박스 안입니다'; s.textContent='봉이 박스 밖으로 마감되면 자리가 생깁니다'; return; }
+  if(brkMode&&now<=hi&&now>=lo&&!o.goNow){ e.className='hl off'; b.textContent=kind+' · 박스 안으로 되돌아왔습니다'; s.textContent='속임수 돌파일 수 있어 대기'; return; }
+  e.className='hl '+(isL?'L':'S');
+  if(o.goNow){ e.className+=' go'; b.textContent=kind+' · 시장가 '+side+' 바로 진입'; var g=isL?1:-1, sl=(LSET==='swing')?o.sl:now*(1-g*(20-FEE*LEV)/LEV/100);
+    s.textContent='체결되면 손절 '+usd(sl)+'부터 거세요'; return; }
+  var pos=(now-lo)/(hi-lo)*100;
+  if(!brkMode&&pos>20&&pos<80){ var d0=Math.abs(o.e1-now);
+    e.className='hl off'; b.textContent=kind+' · 박스 가운데, 기다릴 자리';
+    s.textContent='가까운 쪽은 '+side+' — 1차 '+usd(o.e1)+'까지 '+(d0/now*100).toFixed(2)+'%'; return; }
+  b.textContent=kind+' 시장가 '+side+' 오픈 우세';
+  if(brkMode){ s.textContent='깬 자리 부근으로 되돌아올 때까지 대기'; }
+  else { var d=Math.abs(o.e1-now); s.textContent='1차 '+usd(o.e1)+'까지 '+(d/now*100).toFixed(2)+'% '+(isL?'더 내려오면':'더 올라가면')+' 진입'; }
+}
 function activeSide(lo,hi,now){
   if(!isFinite(lo)||!isFinite(hi)||hi<=lo||!isFinite(now)||now<=0) return 'L';
   if(MODE==='break'){
@@ -969,6 +1003,7 @@ function render(){
   if(!isFinite(hi)||!isFinite(lo)||!isFinite(acc)||hi<=lo||acc<=0||now===null){
     vb.textContent='숫자를 확인해 주세요';
     vd.textContent='박스 상단이 하단보다 커야 하고, 시세가 들어와야 계산됩니다.';
+    $('hl').hidden=true;
     draw(); return;
   }
   var rp=0.03, mar=num('f-seed');
@@ -1014,6 +1049,7 @@ function render(){
       +'롱·숏 둘 다 보시려면 차트 오른쪽 위에서 \u2018롱·숏\u2019을 누르세요.'));
   })();
 
+  headline(ok,now,lo,hi);
   if(ok&&!cfg()){
     v.className='verdict v-out';
     vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+'매매를 권하지 않습니다';
@@ -1286,7 +1322,7 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
     b.setAttribute('aria-pressed','true');
     LSET=b.dataset.lset;
     if(LSET==='scalp'&&ZI>1){ZI=1;$('zin').disabled=false;$('zout').disabled=false;}
-    draw(); meta();
+    render(); meta();
   });
 });
 $('zin').addEventListener('click',function(){zoom(-1);});
