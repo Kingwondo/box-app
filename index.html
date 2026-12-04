@@ -249,8 +249,8 @@ body:not(.unlocked) .wrap{display:none}
   background:#101816}
 #mkt .tvcp a{color:var(--tx3);text-decoration:none}
 #mkt .mtabs{padding:11px 16px;border-bottom:1px solid var(--line2);background:#0B1211}
-@media (min-width:1500px){.side .tv{display:block} .side.l .pnl{display:block}
-  #mkt,#brief{display:none}}
+@media (min-width:1500px){.side .tv{display:block} .side.l .pnl{display:block} .side.r .kt{display:flex}
+  #mkt,#brief,#tipsc{display:none}}
 .br .hl{font-size:14.5px;font-weight:700;line-height:1.55;margin-bottom:9px;color:var(--tx1)}
 .br .hl.pos{color:var(--mt)} .br .hl.neg{color:var(--co)}
 .br p{margin:0 0 9px;font-size:13px;line-height:1.75;color:var(--tx2);white-space:pre-line}
@@ -270,6 +270,38 @@ body:not(.unlocked) .wrap{display:none}
 .br .dis{border-top:1px solid var(--line2);margin-top:10px;padding-top:9px;
   font-size:11px;line-height:1.65;color:var(--tx3)}
 #brief .bb2{padding:14px 16px}
+/* 오늘의 꿀팁 (brief.json tips) */
+.kt{border:1px solid var(--sdd);border-radius:14px;overflow:hidden;background:rgba(16,24,22,.96);
+  display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.side.r .kt{position:absolute;z-index:2;left:16px;right:16px;top:70px;bottom:calc(50% + 14px);pointer-events:auto;display:none}
+.kt .kh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--sdg);border-bottom:1px solid var(--sdd)}
+.kt .kh b{font-size:13.5px;color:var(--sd)} .kt .kh span{margin-left:auto;font-family:var(--mono);font-size:11px;color:#a08850}
+.kt .led{background:#050706;border-bottom:1px solid var(--sdg);padding:12px 0;overflow:hidden;white-space:nowrap}
+.kt .led div{display:inline-block;padding-left:100%;animation:ktmq 24s linear infinite paused;will-change:transform;font-family:var(--mono);
+  font-size:16px;font-weight:700;color:#FFC94A;text-shadow:0 0 6px rgba(255,190,60,.75),0 0 16px rgba(255,170,40,.3)}
+.kt .led i{font-style:normal;color:#6b5320;margin:0 18px}
+@keyframes ktmq{to{transform:translateX(-100%)}}
+.kt .led.on div{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.kt .led div{animation:none;padding-left:14px}}
+.kt ul{list-style:none;margin:0;padding:4px 14px 8px;overflow-y:auto;flex:1}
+.kt li{display:flex;gap:9px;font-size:13px;line-height:1.55;color:#D7E2DE;padding:8px 0;border-bottom:1px solid var(--line2)}
+.kt li:last-child{border-bottom:0}
+.kt li em{font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;
+  height:18px;line-height:16px;margin-top:1px;background:#1A2422;color:var(--tx2)}
+.kt li em.rt{background:var(--cog);color:var(--co)}
+#tipsc{margin-bottom:14px}
+@media (min-width:1500px){.side.r .kt{display:flex}}
+.kt[hidden]{display:none!important}
+/* 커플링 표시 (지금 같이 움직이는지, 참고용) */
+.cp{display:inline-flex;align-items:center;font-family:var(--body);font-size:11.5px;font-weight:700;letter-spacing:0;
+  padding:2px 9px;border-radius:6px;border:1px solid;white-space:nowrap;pointer-events:auto;cursor:help}
+.cp[hidden]{display:none}
+.cp.l{color:var(--mt);background:var(--mtg);border-color:var(--mtd)}
+.cp.s{color:var(--co);background:var(--cog);border-color:var(--cod)}
+.cp.d{color:var(--sd);background:var(--sdg);border-color:var(--sdd)}
+.cp.n{color:var(--tx3);background:#101816;border-color:var(--line)}
+#cpc{margin-left:8px}
+@media (max-width:640px){#cpc{display:none!important}}
 @media (min-width:1180px){.side{display:block}}
 .wrap{position:relative;z-index:1;background:var(--bg);
   box-shadow:0 0 60px 30px rgba(11,18,17,.9)}
@@ -362,7 +394,7 @@ body:not(.unlocked) .wrap{display:none}
 </style>
 </head>
 <body>
-<div class="side l"><div class="pnl"><div class="bh"><b>지금 시장 읽기</b><span id="br-at-s">—</span></div><div class="bb br" id="br-body-s"></div></div><div class="tv"><div class="tvh"><span>NASDAQ&nbsp;100</span><span class="mseg" data-for="nq"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-nq"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div><div class="side r"><div class="tv"><div class="tvh"><span>WTI&nbsp;유가</span><span class="mseg" data-for="oil"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-oil"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div>
+<div class="side l"><div class="pnl"><div class="bh"><b>지금 시장 읽기</b><span id="br-at-s">—</span></div><div class="bb br" id="br-body-s"></div></div><div class="tv"><div class="tvh"><span>NASDAQ&nbsp;100</span><span class="mseg" data-for="nq"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span><span class="cp" data-cp hidden></span></div><div class="tvbox" id="tv-nq"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div><div class="side r"><div class="kt" id="kt-s" hidden></div><div class="tv"><div class="tvh"><span class="cp" data-cp hidden></span><span>WTI&nbsp;유가</span><span class="mseg" data-for="oil"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-oil"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div>
 <div id="gate">
   <div class="gbox">
     <div class="gbrand">KING'S <b>BOX</b></div>
@@ -389,7 +421,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 00:55</span>
+      <span class="ver">v12.05 01:25</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -437,7 +469,7 @@ body:not(.unlocked) .wrap{display:none}
   </div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="sp"></span><div class="zm" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
@@ -546,6 +578,8 @@ body:not(.unlocked) .wrap{display:none}
 
   <div class="bo" id="bo"></div>
 
+  <div class="card kt" id="tipsc" hidden></div>
+
   <div class="card" id="brief">
     <div class="ch"><b>지금 시장 읽기</b><span id="br-at">—</span></div>
     <div class="bb2 br" id="br-body"></div>
@@ -556,7 +590,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="mtabs"><div class="seg" role="group">
       <button type="button" data-mkt="nq" aria-pressed="true">나스닥 100</button>
       <button type="button" data-mkt="oil" aria-pressed="false">WTI 유가</button>
-    </div><span class="mseg" data-for=""><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div>
+    </div><span class="cp" data-cp hidden></span><span class="mseg" data-for=""><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div>
     <div class="tvbox" id="tv-main"></div>
     <div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">차트 제공 · TradingView</a></div>
   </div>
@@ -1549,11 +1583,36 @@ function brTime(s){
   function z(n){return n<10?'0'+n:''+n;}
   return (t.getMonth()+1)+'/'+t.getDate()+' '+z(t.getHours())+':'+z(t.getMinutes());
 }
+// ── 오늘의 꿀팁 (brief.json 의 tips). 항목은 "문구" 또는 {"when":"밤사이","t":"문구"}
+function ktFill(el,d){
+  if(!el) return;
+  var tips=((d&&d.tips)||[]).map(function(x){ return typeof x==='string'?{t:x}:x; })
+    .filter(function(x){ return x&&x.t; }).slice(0,6);
+  el.textContent='';
+  if(!tips.length){ el.hidden=true; return; }
+  el.hidden=false;
+  function E(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;(par||el).appendChild(e);return e;}
+  var h=E('div','kh'); E('b',null,'💡 오늘의 꿀팁',h); E('span',null,brTime(d.updated)+' 갱신',h);
+  var led=E('div','led'), mq=E('div',null,undefined,led);
+  tips.forEach(function(x,i){ if(i) E('i',null,'◆',mq); mq.appendChild(document.createTextNode(x.t)); });
+  mq.style.animationDuration=Math.max(16,Math.round(mq.textContent.length*0.32))+'s';
+  // 화면에 보일 때만 흐르게 (휴대폰 배터리·차트 그리기 부담을 줄입니다)
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ led.classList.toggle('on',e.isIntersecting); }); }).observe(led);
+  } else led.classList.add('on');
+  var ul=E('ul');
+  tips.forEach(function(x){
+    var li=E('li',null,undefined,ul);
+    if(x.when){ E('em',x.when==='실시간'?'rt':null,x.when,li); }
+    E('span',null,x.t,li);
+  });
+}
 function brLoad(){
   fetch('brief.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       if(d && d.hidden===true) d=null;
+      ktFill($('kt-s'),d); ktFill($('tipsc'),d);
       brFill($('br-body'),d); brFill($('br-body-s'),d);
       var at=brTime(d&&d.updated);
       if($('br-at')) $('br-at').textContent=at;
@@ -1563,6 +1622,44 @@ function brLoad(){
 }
 brLoad();
 setInterval(brLoad, 10*60*1000);
+
+// ── 커플링 표시: 최근 1시간 나스닥(QQQ)·유가(WTI)·코인 방향이 같이 가는지 (바이낸스 선물 시세)
+// 측정(2024-12~2026-12, 1시간봉): 신호 때 같은 시간 동행 약 75%, 다음 1시간 방향은 48%.
+// 그래서 예측이 아니라 "지금 상태" 표시입니다. 기준 나스닥 0.1%, 유가 0.2%.
+var CP_NQ=0.1, CP_OIL=0.2;
+function cpChg(symbol){
+  return fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+symbol+'&interval=1m&limit=61',{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(k){
+      if(!k || k.length<30) throw 0;
+      var a=+k[0][4], b=+k[k.length-1][4];
+      if(!(a>0) || !(b>0)) throw 0;
+      return (b/a-1)*100;
+    });
+}
+function cpSet(cls,txt,tip){
+  document.querySelectorAll('[data-cp]').forEach(function(el){
+    if(!cls){ el.hidden=true; return; }
+    el.hidden=false; el.className='cp '+cls; el.textContent=txt; el.title=tip;
+  });
+}
+function cpLoad(){
+  var coin=fsym();
+  Promise.all([cpChg('QQQUSDT'),cpChg('CLUSDT'),cpChg(coin)]).then(function(v){
+    var nq=v[0], oil=v[1], bt=v[2];
+    function f(x){ return (x>=0?'+':'')+x.toFixed(2)+'%'; }
+    var nm=(COINS[COIN]||COINS.BTC).ko;
+    var tip='최근 1시간 · 나스닥(QQQ) '+f(nq)+' · 유가 '+f(oil)+' · '+nm+' '+f(bt)+
+      '\n지금 같이 움직이는지 보여주는 참고 표시입니다. 다음 방향을 알려주지는 않습니다.'+
+      '\n(지난 2년 1시간봉: 신호가 났을 때 같은 시간 동행 약 75%, 다음 1시간 48%)';
+    var sig = (nq>=CP_NQ && oil<=-CP_OIL) ? 'L' : ((nq<=-CP_NQ && oil>=CP_OIL) ? 'S' : '');
+    if(sig==='L') bt>0 ? cpSet('l','▲ 롱 커플링 적중',tip) : cpSet('d','◆ 디커플링',tip+'\n나스닥↑·유가↓인데 '+nm+'은 내려가는 중');
+    else if(sig==='S') bt<0 ? cpSet('s','▼ 숏 커플링 적중',tip) : cpSet('d','◆ 디커플링',tip+'\n나스닥↓·유가↑인데 '+nm+'은 올라가는 중');
+    else cpSet('n','커플링 신호 없음',tip+'\n지금은 나스닥·유가가 신호를 낼 만큼 갈리지 않았습니다.');
+  }).catch(function(){ cpSet(null); });
+}
+cpLoad();
+setInterval(cpLoad, 60*1000);
 
 // ── 시장 상태: 펀딩비 · 미결제약정 · 롱숏비율 · 실시간 강제청산 (바이낸스 공개 데이터)
 var MKWS=null, MKQ=[], mkTimer=null;
