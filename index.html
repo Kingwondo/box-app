@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KING'S BOX · 박스 구간 계산기</title>
 <meta name="theme-color" content="#0B1211">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KING'S BOX">
+<meta property="og:url" content="https://dykingsbox.com/">
+<meta property="og:title" content="KING'S BOX · 박스 구간 계산기">
+<meta property="og:description" content="BY MR. WON · 회원 전용 · 실시간 박스 구간과 진입·손절 자리를 자동으로 계산합니다.">
+<meta property="og:image" content="https://dykingsbox.com/og.jpg?v=2">
+<meta property="og:image:secure_url" content="https://dykingsbox.com/og.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KING'S BOX · 박스 구간 계산기">
+<meta name="twitter:description" content="BY MR. WON · 회원 전용 · 실시간 박스 구간과 진입·손절 자리를 자동으로 계산합니다.">
+<meta name="twitter:image" content="https://dykingsbox.com/og.jpg?v=2">
+<meta name="description" content="BY MR. WON · 회원 전용 · 실시간 박스 구간과 진입·손절 자리를 자동으로 계산합니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -255,6 +271,8 @@ body:not(.unlocked) .wrap{display:none}
 .su .r dd em{font-style:normal;font-size:11px;font-weight:700;color:var(--tx3);margin-left:6px}.su .sec{padding:9px 16px;background:#0B1211;border-bottom:1px solid var(--line2);
   font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--tx3)}
 .su .r dt b{color:var(--tx1)}
+.su .liq{padding:10px 16px;border-bottom:1px solid var(--line2);background:var(--cog);
+  color:var(--co);font-size:12.5px;line-height:1.6;font-weight:600}
 .zm{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;
   overflow:hidden;margin-left:8px}
 .zm button{background:#101816;border:0;color:var(--tx2);font-family:var(--mono);font-size:14px;
@@ -292,7 +310,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 17:54</span>
+      <span class="ver">v12.04 19:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -383,13 +401,14 @@ body:not(.unlocked) .wrap{display:none}
       <div class="suh"><strong id="l-ttl">롱 오픈</strong><em id="l-sub">매수 진입 · 박스 하단</em></div>
       <div class="nb" id="l-nb"><b>—</b></div>
       <div class="chk" id="l-chk" hidden></div>
-      <div class="r"><dt>1차 — 이 값 오면 시장가 매수</dt><dd class="mt" id="l-e1">—</dd></div>
-      <div class="r"><dt>2차 — 이 값 오면 시장가 매수</dt><dd class="mt" id="l-e2">—</dd></div>
+      <div class="r"><dt><b>진입</b> 1차 — 여기서 롱 오픈 (시장가 매수)</dt><dd class="mt" id="l-e1">—</dd></div>
+      <div class="r"><dt><b>진입</b> 2차 — 여기서 롱 추가 (시장가 매수)</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
       <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
-      <div class="r"><dt>스윙 롱 TP — 절반 매도</dt><dd class="mt" id="l-t1">—</dd></div>
-      <div class="r"><dt>스윙 롱 2차 TP — 나머지 매도</dt><dd class="mt" id="l-t2">—</dd></div>
-      <div class="r"><dt>스윙 롱 손절</dt><dd class="co" id="l-sl">—</dd></div>
+      <div class="liq" id="l-liq" hidden></div>
+      <div class="r"><dt><b>익절</b> 1차 — 절반 청산</dt><dd class="mt" id="l-t1">—</dd></div>
+      <div class="r"><dt><b>익절</b> 2차 — 나머지 청산</dt><dd class="mt" id="l-t2">—</dd></div>
+      <div class="r"><dt><b>손절</b> — 스윙</dt><dd class="co" id="l-sl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
       <div class="sec">단타 — 짧게 끊을 때 (50배 기준)</div>
       <div class="r"><dt>단타 롱 TP <b>+12%</b></dt><dd class="mt" id="l-q12">—</dd></div>
@@ -405,13 +424,14 @@ body:not(.unlocked) .wrap{display:none}
       <div class="suh"><strong id="s-ttl">숏 오픈</strong><em id="s-sub">매도 진입 · 박스 상단</em></div>
       <div class="nb" id="s-nb"><b>—</b></div>
       <div class="chk" id="s-chk" hidden></div>
-      <div class="r"><dt>1차 — 이 값 오면 시장가 매도</dt><dd class="sd" id="s-e1">—</dd></div>
-      <div class="r"><dt>2차 — 이 값 오면 시장가 매도</dt><dd class="sd" id="s-e2">—</dd></div>
+      <div class="r"><dt><b>진입</b> 1차 — 여기서 숏 오픈 (시장가 매도)</dt><dd class="sd" id="s-e1">—</dd></div>
+      <div class="r"><dt><b>진입</b> 2차 — 여기서 숏 추가 (시장가 매도)</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
       <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
-      <div class="r"><dt>스윙 숏 TP — 절반 매도</dt><dd class="sd" id="s-t1">—</dd></div>
-      <div class="r"><dt>스윙 숏 2차 TP — 나머지 매도</dt><dd class="sd" id="s-t2">—</dd></div>
-      <div class="r"><dt>스윙 숏 손절</dt><dd class="co" id="s-sl">—</dd></div>
+      <div class="liq" id="s-liq" hidden></div>
+      <div class="r"><dt><b>익절</b> 1차 — 절반 청산</dt><dd class="sd" id="s-t1">—</dd></div>
+      <div class="r"><dt><b>익절</b> 2차 — 나머지 청산</dt><dd class="sd" id="s-t2">—</dd></div>
+      <div class="r"><dt><b>손절</b> — 스윙</dt><dd class="co" id="s-sl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-be">—</dd></div>
       <div class="sec">단타 — 짧게 끊을 때 (50배 기준)</div>
       <div class="r"><dt>단타 숏 TP <b>+12%</b></dt><dd class="sd" id="s-q12">—</dd></div>
@@ -611,13 +631,16 @@ function detect(cs){
 }
 
 var BR={e1:0.00,e2:-0.25,t1:0.65,t2:1.00};
+var PBMAX=0.008, CHMAX=0.004;
+function zone(edge,W){return {pb:Math.min(W*0.25,edge*PBMAX), ch:Math.min(W*0.10,edge*CHMAX)};}
 function side(isLong,lo,hi,margin,risk,mode){
   var W=hi-lo,e1,e2,sl,t1,t2,E;
   var cf=cfg(), g=isLong?1:-1;
   if(mode==='break'){
     E=isLong?hi:lo;
     var bsl=(cf?cf.sl:0.40)+0.125;
-    e1=E+g*W*BR.e1; e2=E+g*W*BR.e2; sl=E-g*W*bsl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
+    var z=zone(E,W);
+    e1=E+g*W*BR.e1; e2=E-g*z.pb/2; sl=E-g*W*bsl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
   } else {
     E=isLong?lo:hi;
     var rsl=(cf?cf.sl:0.10);
@@ -630,7 +653,9 @@ function side(isLong,lo,hi,margin,risk,mode){
       loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100,
       rec=risk/((d+FEE)/100)/LEV,
       q12=avg*(1+g2*(12+FEE*LEV)/LEV/100), qsl=avg*(1-g2*(20-FEE*LEV)/LEV/100);
+  var lossRoi=d*LEV+FEE*LEV, liq=lossRoi>80;
   return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,a:a,b:b,qty:qty,notional:notional,
+          liq:liq,maxLev:Math.max(1,Math.floor(80/(d+FEE))),
           loss:loss,be:be,R1:a/d,rec:rec,q12:q12,qsl:qsl,
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
@@ -683,7 +708,8 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
       put((isLong?'상단 ':'하단 ')+usd(edge)+' '+(isLong?'위로':'아래로')+' 봉이 마감돼야 이 자리가 살아납니다');
       return;
     }
-    var zHi=isLong?(hi+W*0.10):(lo+W*0.25), zLo=isLong?(hi-W*0.25):(lo-W*0.10);
+    var edge0=isLong?hi:lo, zz=zone(edge0,W);
+    var zHi=isLong?(edge0+zz.ch):(edge0+zz.pb), zLo=isLong?(edge0-zz.pb):(edge0-zz.ch);
     var inZone=(now<=zHi&&now>=zLo);
     var back = isLong ? (now<zLo) : (now>zHi);
     if(back){
@@ -732,7 +758,15 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
 function fill(p,o,ok,now,isLong){
   setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
   $(p+'-avg').textContent=usd(o.avg);
-  setv(p+'-sl',o.sl,now,Math.round(o.roiSL)+'%');
+  setv(p+'-sl',o.sl,now,Math.round(o.roiSL)+'%'+(o.liq?' · 청산':''));
+  var lq=$(p+'-liq');
+  if(o.liq){ lq.hidden=false;
+    var hard=(-o.roiSL>100);
+    lq.textContent=(hard
+      ? '스윙은 50배로 불가능합니다 — 손절까지 '+o.d.toFixed(2)+'%라 닿기 전에 강제청산됩니다. '
+      : '스윙을 50배로 하면 손절 한 번에 증거금의 '+Math.round(-o.roiSL)+'%가 날아갑니다 — 청산 직전입니다. ')
+      +'스윙으로 가시려면 배율을 '+o.maxLev+'배 이하로 낮추세요. 50배 그대로 쓰실 거면 아래 단타만 쓰시면 됩니다.'; }
+  else { lq.hidden=true; lq.textContent=''; }
   setv(p+'-t1',o.t1,now,'+'+Math.round(o.roi1)+'%');
   setv(p+'-t2',o.t2,now,'+'+Math.round(o.roi2)+'%');
   $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
@@ -786,7 +820,9 @@ function render(){
   var W=hi-lo, wpct=W/lo*100;
   BRK=brk(lo,hi);
   var L=side(true,lo,hi,mar,risk,MODE), S=side(false,lo,hi,mar,risk,MODE);
-  [L,S].forEach(function(o){o.lossPct=o.loss/acc*100;o.riskPct=rp*100;o.W=W;o.bl=lo;o.bh=hi;});
+  [L,S].forEach(function(o){
+    if(o.liq) o.loss=Math.min(o.loss,o.notional/LEV);
+    o.lossPct=o.loss/acc*100;o.riskPct=rp*100;o.W=W;o.bl=lo;o.bh=hi;});
   SETUP={L:L,S:S};
   var brkMode=(MODE==='break');
   $('l-ttl').textContent=brkMode?'롱 돌파':'롱 오픈';
