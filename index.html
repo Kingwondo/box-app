@@ -370,7 +370,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 21:05</span>
+      <span class="ver">v12.04 21:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -419,11 +419,13 @@ body:not(.unlocked) .wrap{display:none}
     <div class="pad">
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
-        <span><i style="background:#96A6A2"></i>현재가</span>
+        <span><i style="background:#FFFFFF"></i>현재가 (흰 점선)</span>
         <span><i style="background:#F2C879"></i>박스 상단·하단</span>
-        <span><i style="background:#4ADE9E"></i>롱 오픈·수익</span>
-        <span><i style="background:#FF9BA3"></i>숏 오픈·수익</span>
-        <span><i style="background:#FF3B4E"></i>손절 (긴 점선)</span>
+        <span><i style="background:#6FB8FF"></i>진입 (굵은 실선)</span>
+        <span><i style="background:#00E57A"></i>익절 (점선)</span>
+        <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
+        <span><i style="background:#4ADE9E"></i>롱</span>
+        <span><i style="background:#FF7A85"></i>숏</span>
         <span style="color:var(--tx3)">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
     </div>
@@ -966,6 +968,7 @@ function render(){
   draw();
 }
 
+function usdn(v){return Math.round(v).toLocaleString('en-US');}
 function draw(){
   var cv=$('cv'); if(!cv) return;
   var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
@@ -1009,12 +1012,12 @@ function draw(){
     x.fillRect(cx-bw2/2,y1,bw2,Math.max(1,y2-y1));
   });
   var LBL=[];
-  function lab(t,col,y,xf){
+  function lab(t,col,y,xf,side){
     if(!t||!isFinite(y))return;
     x.font='bold 11.5px ui-monospace,monospace';
-    var w=x.measureText(t).width;
+    var w=x.measureText(t).width+(side?13:0);
     var lx=Math.max(PL+4,Math.min(PL+pw*xf,PL+pw-w-4));
-    LBL.push({t:t,c:col,ly:y,wy:y-5,x:lx,w:w});
+    LBL.push({t:t,c:col,s:side||null,ly:y,wy:y-5,x:lx,w:w});
   }
   function flushLab(){
     LBL.sort(function(a,b){return a.wy-b.wy;});
@@ -1031,18 +1034,24 @@ function draw(){
         x.save();x.strokeStyle=L.c;x.globalAlpha=.4;x.lineWidth=1;x.setLineDash([]);
         x.beginPath();x.moveTo(L.x-5,y-4);x.lineTo(L.x-5,L.ly);x.stroke();x.restore();
       }
-      x.fillStyle=L.c;x.font='bold 11.5px ui-monospace,monospace';x.fillText(L.t,L.x,y);
+      /* 캔들 위에 글씨가 겹쳐도 읽히게 어두운 판을 깐다 */
+      x.save(); x.globalAlpha=.82; x.fillStyle='#08100F';
+      x.fillRect(L.x-4,y-11.5,L.w+8,15); x.restore();
+      var tx=L.x;
+      if(L.s){ x.fillStyle=L.s; x.fillRect(L.x,y-8.5,8,8); tx=L.x+13; }
+      x.fillStyle=L.c;x.font='bold 11.5px ui-monospace,monospace';x.fillText(L.t,tx,y);
     });
     LBL=[];
+    window.__LBL=put;
   }
-  function line(v,col,dash,tag){
+  function line(v,col,dash,tag,lw,side){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT-1||y>PT+ph+1)return;
-    x.save();x.strokeStyle=col;x.lineWidth=1.4;x.setLineDash(dash||[]);
+    x.save();x.strokeStyle=col;x.lineWidth=lw||1.4;x.setLineDash(dash||[]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     x.fillStyle=col;x.fillRect(PL+pw+2,y-8,66,16);
     x.fillStyle='#0B1211';x.font='bold 11.5px ui-monospace,monospace';
     x.fillText(Math.round(v).toLocaleString('en-US'),PL+pw+5,y+4);
-    lab(tag,col,y,0);
+    lab(tag,col,y,0,side);
     x.font='11.5px ui-monospace,monospace';
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
@@ -1050,12 +1059,12 @@ function draw(){
     line(bl,'#F2C879',[], box&&AUTO?('하단 '+box.nlo+'회'):'하단');
     line(bh,'#F2C879',[], box&&AUTO?('상단 '+box.nhi+'회'):'상단');
   }
-  function mark(v,col,label,xf,dash){
+  function mark(v,col,label,xf,dash,side,lw){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT+6||y>PT+ph-2)return;
-    x.save();x.strokeStyle=col;x.globalAlpha=dash?.8:.5;x.lineWidth=dash?1.3:1;
-    x.setLineDash(dash||[2,4]);
+    x.save();x.strokeStyle=col;x.globalAlpha=.95;x.lineWidth=lw||1.7;
+    x.setLineDash(dash||[]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
-    lab(label,col,y,xf);
+    lab(label,col,y,xf,side);
   }
   function band(a,b,col){
     if(!isFinite(a)||!isFinite(b))return;
@@ -1066,31 +1075,26 @@ function draw(){
     x.fillRect(PL,ya,pw,Math.max(2,yb-ya));x.restore();
   }
   if(SETUP){
-    var LC='#4ADE9E', SC='#FF9BA3', XC='#FF3B4E', sw=(LSET==='swing'), tag=sw?'스윙':'단타';
+    /* 색은 "무슨 선인지", 네모 표시는 "롱이냐 숏이냐" */
+    var EN='#6FB8FF', TP='#00E57A', SL='#FF2D45',
+        LS='#4ADE9E', SS='#FF7A85', sw=(LSET==='swing');
     function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
+    if(!sw){ band(SETUP.L.q12,SETUP.L.qsl,LS); band(SETUP.S.q12,SETUP.S.qsl,SS); }
+    mark(SETUP.L.avg,EN,'롱 진입 '+usdn(SETUP.L.avg),0.24,[],LS,2.4);
+    mark(SETUP.S.avg,EN,'숏 진입 '+usdn(SETUP.S.avg),0.56,[],SS,2.4);
     if(sw){
-      mark(SETUP.L.avg,LC,'롱 오픈',0.26);
-      mark(SETUP.S.avg,SC,'숏 오픈',0.60);
-      mark(SETUP.L.t1, LC,'스윙 롱 수익 '+roi(SETUP.L.roi1),0.26);
-      mark(SETUP.S.t1, SC,'스윙 숏 수익 '+roi(SETUP.S.roi1),0.60);
-      mark(SETUP.L.sl, XC,'스윙 롱 손절 '+roi(SETUP.L.roiSL),0.06,[9,5]);
-      mark(SETUP.S.sl, XC,'스윙 숏 손절 '+roi(SETUP.S.roiSL),0.76,[9,5]);
+      mark(SETUP.L.t1,TP,'롱 익절 '+roi(SETUP.L.roi1),0.24,[3,4],LS,1.8);
+      mark(SETUP.S.t1,TP,'숏 익절 '+roi(SETUP.S.roi1),0.56,[3,4],SS,1.8);
+      mark(SETUP.L.sl,SL,'롱 손절 '+roi(SETUP.L.roiSL),0.04,[11,6],LS,2);
+      mark(SETUP.S.sl,SL,'숏 손절 '+roi(SETUP.S.roiSL),0.72,[11,6],SS,2);
     } else {
-      /* 단타는 익절·손절이 평단에서 0.32% 밖에 안 떨어져 있어
-         선을 각각 글씨로 달면 겹친다. 띠로 묶고 한 줄만 붙인다. */
-      band(SETUP.L.q12,SETUP.L.qsl,LC);
-      band(SETUP.S.q12,SETUP.S.qsl,SC);
-      mark(SETUP.L.avg,LC,null,0.26);
-      mark(SETUP.S.avg,SC,null,0.60);
-      mark(SETUP.L.q12,LC,null,0.22);
-      mark(SETUP.S.q12,SC,null,0.56);
-      mark(SETUP.L.qsl,XC,null,0.06,[9,5]);
-      mark(SETUP.S.qsl,XC,null,0.76,[9,5]);
-      lab('단타 롱  익절 +12% · 손절 -20%',LC,Y(SETUP.L.avg),0.22);
-      lab('단타 숏  익절 +12% · 손절 -20%',SC,Y(SETUP.S.avg),0.50);
+      mark(SETUP.L.q12,TP,'롱 익절 +12%',0.24,[3,4],LS,1.8);
+      mark(SETUP.S.q12,TP,'숏 익절 +12%',0.56,[3,4],SS,1.8);
+      mark(SETUP.L.qsl,SL,'롱 손절 -20%',0.04,[11,6],LS,2);
+      mark(SETUP.S.qsl,SL,'숏 손절 -20%',0.72,[11,6],SS,2);
     }
   }
-  line(last,'#96A6A2',[5,4]);
+  line(last,'#FFFFFF',[5,4],null,1.8);
   flushLab();
   x.fillStyle='#8DA09B';x.font='11px ui-monospace,monospace';
   var step=Math.max(1,Math.floor(n/5));
