@@ -67,6 +67,11 @@ def msg_brief():
             L.append("[%s] <b>%s</b>" % (esc(n.get("tag", "중립")), esc(n.get("t", ""))))
             if n.get("why"):
                 L.append(esc(n["why"]))
+    tips = [x if isinstance(x, dict) else {"t": x} for x in (d.get("tips") or [])]
+    if tips:
+        L += ["", "<b>💡 오늘의 꿀팁</b>"]
+        for x in tips[:6]:
+            L.append("• " + (("[%s] " % esc(x["when"])) if x.get("when") else "") + esc(x.get("t", "")))
     w = d.get("watch") or []
     if w:
         L += ["", "<b>오늘 조심할 것</b>"]
