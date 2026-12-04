@@ -50,31 +50,46 @@ def when(s):
 # ───────────────────────────── 파일별 메시지
 
 def msg_brief():
+    """앱 '지금 시장 읽기'와 같은 글을 그대로 보낸다 (사용자 지시: 앱과 텔레그램 내용 일치)."""
     d = load("brief.json")
     if not d:
         return None
-    L = ["<b>🏆 킹스박스 · 시장 읽기</b>  <i>%s</i>" % esc(when(d.get("updated")))]
+    L = ["<b>🏆 킹스박스 · 지금 시장 읽기</b>  <i>%s</i>" % esc(when(d.get("updated")))]
     face = {"pos": "🟢", "neg": "🔴"}.get(d.get("stance"), "🟠")
-    L.append("")
-    L.append("%s <b>%s</b>" % (face, esc(d.get("headline", ""))))
+    L += ["", "%s <b>%s</b>" % (face, esc(d.get("headline", "")))]
+    for x in d.get("lines") or []:
+        L += ["", esc(x)]
     news = d.get("news") or []
-    cnt = {}
-    for n in news:
-        cnt[n.get("tag", "중립")] = cnt.get(n.get("tag", "중립"), 0) + 1
-    if cnt:
-        L.append("  " + " · ".join("%s %d" % (esc(k), v) for k, v in cnt.items()))
-    big = [n for n in news if n.get("tag") in ("호재", "악재")]
-    if big:
-        L.append("")
-        L.append("• " + esc(big[0].get("t", "")))
+    if news:
+        L += ["", "<b>주요 소식</b>"]
+        for n in news[:6]:
+            L.append("")
+            L.append("[%s] <b>%s</b>" % (esc(n.get("tag", "중립")), esc(n.get("t", ""))))
+            if n.get("why"):
+                L.append(esc(n["why"]))
     w = d.get("watch") or []
     if w:
-        L.append("")
-        L.append("<b>오늘 조심할 것</b>")
-        L.append(esc(w[0]))
-    L.append("")
-    L.append(SITE)
+        L += ["", "<b>오늘 조심할 것</b>"]
+        for x in w[:4]:
+            L.append("• " + esc(x))
+    L += ["", SITE]
     return "\n".join(L)
+
+
+def chunks(text, limit=3900):
+    """텔레그램 한 통 한도(4096자)를 넘으면 빈 줄 기준으로 나눈다."""
+    out, cur = [], ""
+    for para in text.split("\n\n"):
+        add = para if not cur else cur + "\n\n" + para
+        if len(add) <= limit:
+            cur = add
+            continue
+        if cur:
+            out.append(cur)
+        cur = para[:limit]
+    if cur:
+        out.append(cur)
+    return out
 
 
 def _one(o):
@@ -176,8 +191,9 @@ def main():
             t = "<b>🏆 킹스박스</b>\n%s 를 읽다가 문제가 있었습니다: %s" % (esc(name), esc(e))
         if not t:
             continue
-        send(t)
-        sent += 1
+        for part in chunks(t):
+            send(part)
+            sent += 1
         print("보냈습니다:", name)
     if not sent:
         print("보낼 것이 없습니다. 바뀐 파일:", CHANGED)
