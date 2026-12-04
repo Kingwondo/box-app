@@ -66,19 +66,18 @@ def run2(cs, S, rule, vmin, stop, tgt):
     return out
 import datetime
 cs = load("1h", (2020, 1), (2026, 11)); S = calib.Series(cs)
-print("== 1h 전체 %d봉 2020-01~2026-11" % len(cs))
-for rule, vmin, stop, tgt in [("D3", 3, 5, 2), ("D5", 3, 5, 2), ("D3", 2, 5, 2), ("D3", 3, 3, 1), ("D3", 3, 2, 1), ("D3", 3, 3, 2), ("D3", 3, 5, 3), ("D3", 0, 5, 2)]:
+print("== 1h 크기별 낙폭 %d봉" % len(cs))
+for rule, vmin, stop, tgt in [("D3", 3, 5, 2), ("D3", 3, 5, 3), ("D3", 4, 5, 2), ("D3", 2.5, 5, 2)]:
     v = run2(cs, S, rule, vmin, stop, tgt); x = [a[0] for a in v]
-    k = m = 0; eq = 1.0; pk = 1.0; dd = 0.0
-    for a in x:
-        k = k + 1 if a < 0 else 0; m = max(m, k)
-        eq *= (1 + a / 100); pk = max(pk, eq); dd = min(dd, eq / pk - 1)
-    L = [a[0] for a in v if a[1] > 0]; Sh = [a[0] for a in v if a[1] < 0]
-    yrs = {}
-    for a in v:
-        y = datetime.datetime.utcfromtimestamp(a[2] / 1000).year; yrs.setdefault(y, []).append(a[0])
-    print("  %s 거래량%s배 손절%s%% 목표%s%%: %d건 1회 %+.2f%% 승률 %d%% 최장연패 %d 최대낙폭 %.0f%% 평균보유 %.0f봉 | 롱 %d건 %+.2f 숏 %d건 %+.2f" % (
-        rule, vmin, stop, tgt, len(x), st.mean(x), round(sum(1 for a in x if a > 0) / len(x) * 100), m, dd * 100,
-        st.mean(a[3] for a in v), len(L), st.mean(L) if L else 0, len(Sh), st.mean(Sh) if Sh else 0))
-    print("     연도별 " + " ".join("%d:%+.1f(%d)" % (y, st.mean(z), len(z)) for y, z in sorted(yrs.items())))
+    yrs = (v[-1][2] - v[0][2]) / 1000 / 86400 / 365
+    line = []
+    for seed in (10, 5, 2):
+        f = seed / 10.0; eq = 1.0; pk = 1.0; dd = 0.0
+        for a in x:
+            eq *= (1 + a * f / 100); pk = max(pk, eq); dd = min(dd, eq / pk - 1)
+        line.append("시드%d%%: 1회 %+.2f%% 손절1번 %.1f%% 최대낙폭 %.0f%% 7년 누적 x%.1f" % (seed, st.mean(x) * f, -(stop / 100 + FEE) * NOTIONAL * f * 100, dd * 100, eq))
+    yr = {}
+    for a in v: yr.setdefault(datetime.datetime.utcfromtimestamp(a[2] / 1000).year, []).append(a[0])
+    print("  %s 거래량%s배 손절%s%% 목표%s%%: %d건 (주당 %.1f건) 1회 %+.2f%% 승률 %d%% | %s" % (rule, vmin, stop, tgt, len(x), len(x) / yrs / 52, st.mean(x), round(sum(1 for a in x if a > 0) / len(x) * 100), " / ".join(line)))
+    print("     연도별 " + " ".join("%d:%+.1f(%d)" % (y, st.mean(z), len(z)) for y, z in sorted(yr.items())))
     sys.stdout.flush()
