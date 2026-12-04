@@ -343,14 +343,6 @@ body:not(.unlocked) .wrap{display:none}
         <span class="touch none" id="t-acc">—</span></div>
       <div class="bf"><label for="f-seed">진입 시드 (USDT)</label><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
         <span class="touch none" id="t-seed">—</span></div>
-      <div class="bf"><label for="f-risk">한 번에 잃을 한도</label>
-        <select id="f-risk">
-          <option value="0.01">1%</option>
-          <option value="0.02">2%</option>
-          <option value="0.03" selected>3%</option>
-          <option value="0.05">5%</option>
-        </select>
-        <span class="touch none" id="t-risk">—</span></div>
     </div>
     <div class="verdict v-wait" id="verdict">
       <span class="vb" id="vb">계산 중</span>
@@ -373,7 +365,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>수량</dt><dd id="l-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="l-not">—</dd></div>
       <div class="r"><dt>손절 시 손실</dt><dd class="co" id="l-loss">—</dd></div>
-      <div class="r"><dt>한도 맞추려면 진입 시드</dt><dd class="mono" id="l-rec">—</dd></div>
+      <div class="r"><dt>시드 3%만 잃으려면</dt><dd class="mono" id="l-rec">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
     </div>
     <div class="su s" id="su-s">
@@ -388,7 +380,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>수량</dt><dd id="s-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="s-not">—</dd></div>
       <div class="r"><dt>손절 시 손실</dt><dd class="co" id="s-loss">—</dd></div>
-      <div class="r"><dt>한도 맞추려면 진입 시드</dt><dd class="mono" id="s-rec">—</dd></div>
+      <div class="r"><dt>시드 3%만 잃으려면</dt><dd class="mono" id="s-rec">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-be">—</dd></div>
     </div>
   </div>
@@ -623,10 +615,10 @@ function fill(p,o,ok,now,isLong){
   else{
     e.appendChild(document.createTextNode(usdt(o.loss).replace(' USDT','')));
     var i=document.createElement('i'); i.className='gap'+(o.lossPct>o.riskPct?'':' at');
-    i.textContent='총 시드의 '+o.lossPct.toFixed(2)+'%';
+    i.textContent='총 시드의 '+o.lossPct.toFixed(1)+'%';
     e.appendChild(i);
   }
-  $(p+'-rec').textContent=ok?usdt(o.rec).replace(' USDT',''):'—';
+  $(p+'-rec').textContent=ok?('진입 시드 '+usdt(o.rec).replace(' USDT','')):'—';
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
   nowbar(p,o,now,isLong,ok);
 }
@@ -657,12 +649,10 @@ function render(){
     vd.textContent='박스 상단이 하단보다 커야 하고, 시세가 들어와야 계산됩니다.';
     draw(); return;
   }
-  var rp=parseFloat($('f-risk').value)||0.03;
-  var mar=num('f-seed');
+  var rp=0.03, mar=num('f-seed');
   var risk=acc*rp, maxN=acc*ACCMULT, maxMar=maxN/LEV;
-  $('t-acc').textContent='한 번에 '+usdt(risk).replace(' USDT','')+'까지가 한도';
-  $('t-seed').textContent='명목 '+usdt(mar*LEV).replace(' USDT','')+'어치 · 최대 '+usdt(maxMar).replace(' USDT','');
-  $('t-risk').textContent='총 시드의 '+Math.round(rp*100)+'% · 보유 한도는 총 시드의 '+ACCMULT+'배';
+  $('t-acc').textContent='거래소에 들어 있는 전체 금액';
+  $('t-seed').textContent='이번에 넣을 증거금 · 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치';
   var W=hi-lo, wpct=W/lo*100;
   var L=side(true,lo,hi,mar,risk), S=side(false,lo,hi,mar,risk);
   [L,S].forEach(function(o){o.lossPct=o.loss/acc*100;o.riskPct=rp*100;});
@@ -688,7 +678,7 @@ function render(){
       bw.appendChild(document.createTextNode('더 큰 봉(1시간·4시간)으로 넓은 박스를 보시거나, 박스가 넓어질 때까지 기다리세요.'));
     } else {
       vb.textContent='진입 시드가 너무 큽니다';
-      vd.textContent='진입 시드 '+usdt(mar).replace(' USDT','')+'면 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치입니다. 총 시드의 '+ACCMULT+'배 한도를 넘습니다.';
+      vd.textContent='진입 시드 '+usdt(mar).replace(' USDT','')+'면 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치가 되는데, 총 시드 '+usdt(acc).replace(' USDT','')+'의 '+ACCMULT+'배를 넘습니다.';
       b.textContent='진입 시드를 '+usdt(maxMar).replace(' USDT','')+' 이하로 낮추세요. ';
       bw.appendChild(b);
       bw.appendChild(document.createTextNode('한도를 넘기면 작은 역행에도 계좌 전체가 강제 청산 구간에 들어갑니다.'));
@@ -825,7 +815,6 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
-$('f-risk').addEventListener('change',render);
 $('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();});
 $('live').addEventListener('click',function(){
   LIVE=!LIVE;var b=$('live');b.textContent=LIVE?'LIVE ON':'LIVE OFF';
