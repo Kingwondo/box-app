@@ -67,6 +67,17 @@ def msg_brief():
             L.append("[%s] <b>%s</b>" % (esc(n.get("tag", "중립")), esc(n.get("t", ""))))
             if n.get("why"):
                 L.append(esc(n["why"]))
+    ta = d.get("ta4h") or {}
+    if ta.get("lines") or ta.get("up") or ta.get("down"):
+        L += ["", "<b>📊 비트코인 4시간봉</b>"]
+        for x in (ta.get("lines") or [])[:2]:
+            L.append(esc(x))
+        for k, face in (("up", "🟢"), ("down", "🔴")):
+            o = ta.get(k) or {}
+            if o.get("range"):
+                L += ["", "%s <b>%s</b>" % (face, esc(o["range"]))]
+                if o.get("t"):
+                    L.append(esc(o["t"]))
     tips = [x if isinstance(x, dict) else {"t": x} for x in (d.get("tips") or [])]
     if tips:
         L += ["", "<b>💡 오늘의 꿀팁</b>"]
