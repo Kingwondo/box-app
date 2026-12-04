@@ -242,6 +242,17 @@ body:not(.unlocked) .wrap{display:none}
 .bf select{width:100%;background:#0B1211;border:1px solid var(--line);border-radius:8px;
   color:var(--tx1);font-family:var(--mono);font-size:16px;font-weight:700;padding:9px 10px}
 .bf select:focus{outline:2px solid var(--mt);outline-offset:1px}
+.modes{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9px;
+  overflow:hidden;margin-bottom:12px}
+.modes button{flex:1;background:#101816;border:0;color:var(--tx2);font-family:var(--body);
+  font-size:14px;font-weight:700;padding:11px 8px;cursor:pointer;line-height:1.35}
+.modes button small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:2px}
+.modes button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}
+.modes button[aria-pressed="true"] small{color:var(--mtd)}
+.chk{padding:9px 16px;border-bottom:1px solid var(--line2);background:#0B1211;
+  display:flex;gap:12px;flex-wrap:wrap;font-size:12px}
+.chk span{color:var(--tx3)} .chk span.y{color:var(--mt)} .chk span.n{color:var(--co)}
+.su .r dd em{font-style:normal;font-size:11px;font-weight:700;color:var(--tx3);margin-left:6px}
 </style>
 </head>
 <body>
@@ -322,8 +333,8 @@ body:not(.unlocked) .wrap{display:none}
       <div class="leg">
         <span><i style="background:#96A6A2"></i>현재가</span>
         <span><i style="background:#F2C879"></i>박스 상단·하단</span>
-        <span><i style="background:#4ADE9E"></i>매수 구간</span>
-        <span><i style="background:#F2C879;opacity:.5"></i>매도 구간</span>
+        <span><i style="background:#4ADE9E"></i>롱 오픈·클로즈</span>
+        <span><i style="background:#F2C879;opacity:.7"></i>숏 오픈·클로즈</span>
         <span><i style="background:#FF7A85"></i>손절</span>
       </div>
     </div>
@@ -352,16 +363,22 @@ body:not(.unlocked) .wrap{display:none}
 
   <div class="warn" id="boxwarn" hidden></div>
 
+    <div class="modes" role="group" aria-label="매매 방식">
+    <button type="button" data-mode="range" aria-pressed="true">역추세<small>박스 안에서 되돌림</small></button>
+    <button type="button" data-mode="break" aria-pressed="false">추세<small>박스 깨고 나갈 때</small></button>
+  </div>
   <div class="setups">
     <div class="su l" id="su-l">
-      <div class="suh"><strong>롱 오픈</strong><em>매수 진입 · 박스 하단</em></div>
+      <div class="suh"><strong id="l-ttl">롱 오픈</strong><em id="l-sub">매수 진입 · 박스 하단</em></div>
       <div class="nb" id="l-nb"><b>—</b></div>
+      <div class="chk" id="l-chk" hidden></div>
       <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e1">—</dd></div>
       <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="l-sl">—</dd></div>
       <div class="r"><dt>1차 TP — 롱 절반 시장가 매도</dt><dd class="mt" id="l-t1">—</dd></div>
       <div class="r"><dt>2차 TP — 나머지 시장가 매도</dt><dd class="mt" id="l-t2">—</dd></div>
+      <div class="r"><dt>빠른 익절 +12% (50배)</dt><dd class="mono" id="l-q12">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="l-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="l-not">—</dd></div>
       <div class="r"><dt>손절 시 손실</dt><dd class="co" id="l-loss">—</dd></div>
@@ -369,14 +386,16 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
     </div>
     <div class="su s" id="su-s">
-      <div class="suh"><strong>숏 오픈</strong><em>매도 진입 · 박스 상단</em></div>
+      <div class="suh"><strong id="s-ttl">숏 오픈</strong><em id="s-sub">매도 진입 · 박스 상단</em></div>
       <div class="nb" id="s-nb"><b>—</b></div>
+      <div class="chk" id="s-chk" hidden></div>
       <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e1">—</dd></div>
       <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="s-sl">—</dd></div>
       <div class="r"><dt>1차 TP — 숏 절반 시장가 매수</dt><dd class="sd" id="s-t1">—</dd></div>
       <div class="r"><dt>2차 TP — 나머지 시장가 매수</dt><dd class="sd" id="s-t2">—</dd></div>
+      <div class="r"><dt>빠른 익절 +12% (50배)</dt><dd class="mono" id="s-q12">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="s-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="s-not">—</dd></div>
       <div class="r"><dt>손절 시 손실</dt><dd class="co" id="s-loss">—</dd></div>
@@ -484,7 +503,7 @@ body:not(.unlocked) .wrap{display:none}
 <script>
 window.__startApp=function(){
 var $=function(i){return document.getElementById(i);};
-var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true;
+var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true, MODE='range', SETUP=null, BRK=null;
 var COINS={
   BTC:{ko:'비트코인', binance:'BTCUSDT', bybit:'BTCUSDT', okx:'BTC-USDT-SWAP'},
   ETH:{ko:'이더리움', binance:'ETHUSDT', bybit:'ETHUSDT', okx:'ETH-USDT-SWAP'}
@@ -498,19 +517,19 @@ var API={
   binance:{p:function(){return 'https://fapi.binance.com/fapi/v1/ticker/price?symbol='+sym('binance');},
     pp:function(j){return parseFloat(j.price);},
     k:function(t){return 'https://fapi.binance.com/fapi/v1/klines?symbol='+sym('binance')+'&interval='+t+'&limit=120';},
-    pk:function(j){return j.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};});},
+    pk:function(j){return j.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]};});},
     L:function(){return 'Binance 선물 '+sym('binance');}},
   bybit:{p:function(){return 'https://api.bybit.com/v5/market/tickers?category=linear&symbol='+sym('bybit');},
     pp:function(j){return parseFloat(j.result.list[0].lastPrice);},
     k:function(t){var m={'5m':'5','15m':'15','1h':'60','4h':'240'};
       return 'https://api.bybit.com/v5/market/kline?category=linear&symbol='+sym('bybit')+'&interval='+m[t]+'&limit=120';},
-    pk:function(j){return j.result.list.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};}).reverse();},
+    pk:function(j){return j.result.list.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]};}).reverse();},
     L:function(){return 'Bybit 선물 '+sym('bybit');}},
   okx:{p:function(){return 'https://www.okx.com/api/v5/market/ticker?instId='+sym('okx');},
     pp:function(j){return parseFloat(j.data[0].last);},
     k:function(t){var m={'5m':'5m','15m':'15m','1h':'1H','4h':'4H'};
       return 'https://www.okx.com/api/v5/market/candles?instId='+sym('okx')+'&bar='+m[t]+'&limit=120';},
-    pk:function(j){return j.data.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4]};}).reverse();},
+    pk:function(j){return j.data.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]};}).reverse();},
     L:function(){return 'OKX 선물 '+sym('okx');}}
 };
 
@@ -557,17 +576,30 @@ function detect(cs){
   return {lo:s?s.price:wlo, hi:r?r.price:whi, nlo:s?s.n:0, nhi:r?r.n:0, tol:tol/ref*100};
 }
 
-function side(isLong,lo,hi,margin,risk){
-  var W=hi-lo,e1,e2,sl,t1,t2;
-  if(isLong){e1=lo+W*R.e1;e2=lo+W*R.e2;sl=lo+W*R.sl;t1=lo+W*R.t1;t2=lo+W*R.t2;}
+var BR={e:0.05,sl:-0.15,t1:0.65,t2:1.00};
+function side(isLong,lo,hi,margin,risk,mode){
+  var W=hi-lo,e1,e2,sl,t1,t2,E;
+  if(mode==='break'){
+    E=isLong?hi:lo; var g=isLong?1:-1;
+    e1=E+g*W*BR.e; e2=E; sl=E+g*W*BR.sl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
+  } else if(isLong){e1=lo+W*R.e1;e2=lo+W*R.e2;sl=lo+W*R.sl;t1=lo+W*R.t1;t2=lo+W*R.t2;}
   else{e1=hi-W*R.e1;e2=hi-W*R.e2;sl=hi-W*R.sl;t1=hi-W*R.t1;t2=hi-W*R.t2;}
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
       a=Math.abs(t1-avg)/avg*100,b=Math.abs(t2-avg)/avg*100,
       notional=margin*LEV,qty=notional/avg,
       loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100,
-      rec=risk/((d+FEE)/100)/LEV;
-  return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,qty:qty,notional:notional,
-          loss:loss,be:be,R1:a/d,rec:rec};
+      rec=risk/((d+FEE)/100)/LEV,
+      q12=avg*(1+(isLong?1:-1)*(12+FEE*LEV)/LEV/100);
+  return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,a:a,b:b,qty:qty,notional:notional,
+          loss:loss,be:be,R1:a/d,rec:rec,q12:q12,
+          roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
+}
+function brk(lo,hi){
+  var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
+  var i=n-2, c=candles[i], s=0, k;
+  for(k=i-20;k<i;k++) s+=(candles[k].v||0);
+  var av=s/20, up=c.c>hi, dn=c.c<lo;
+  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0, volOk:av>0&&(c.v||0)>=av*1.5};
 }
 function setv(id,price,now,extra){
   var e=$(id); e.textContent='';
@@ -579,11 +611,48 @@ function setv(id,price,now,extra){
     e.appendChild(i);
   }
 }
-function nowbar(p,o,now,isLong,ok){
-  var e=$(p+'-nb'); e.textContent=''; e.className='nb';
+function nowbar(p,o,now,isLong,ok,W,lo,hi){
+  var e=$(p+'-nb'), ck=$(p+'-chk');
+  e.textContent=''; e.className='nb'; ck.hidden=true; ck.textContent='';
   function put(t,cls){var s=document.createElement(cls==='b'?'b':'span');s.textContent=t;e.appendChild(s);}
-  if(!ok){ put('이 박스에서는 진입하지 마세요','b'); e.className='nb no'; return; }
+  function mark(t,st){var s=document.createElement('span');s.className=st;s.textContent=t;ck.appendChild(s);}
+  if(!ok){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no'; return; }
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
+
+  if(MODE==='break'){
+    ck.hidden=false;
+    var want=isLong?'up':'dn', edge=isLong?hi:lo;
+    if(!BRK){ put('봉 데이터를 기다리는 중입니다','b'); mark('봉 마감 확인 대기',''); return; }
+    var hit=(BRK.dir===want);
+    mark(hit?'봉 마감 돌파 ✓':'봉 마감 돌파 ✗', hit?'y':'n');
+    if(hit) mark('거래량 '+BRK.vr.toFixed(1)+'배 '+(BRK.volOk?'✓':'(1.5배 미만)'), BRK.volOk?'y':'n');
+    if(!hit){
+      put((isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
+      put((isLong?'상단 ':'하단 ')+usd(edge)+' '+(isLong?'위로':'아래로')+' 봉이 마감돼야 이 자리가 살아납니다');
+      return;
+    }
+    var zHi=isLong?(hi+W*0.08):(lo+W*0.03), zLo=isLong?(hi-W*0.03):(lo-W*0.08);
+    var inZone=(now<=zHi&&now>=zLo);
+    var back = isLong ? (now<zLo) : (now>zHi);
+    if(back){
+      e.className='nb no'; mark('박스 안으로 되돌아옴','n');
+      put('박스 안으로 되돌아왔습니다 — 속임수 돌파일 수 있습니다','b');
+      put('현재가 '+usd(now)+' · 다시 나갈 때까지 기다리세요');
+      return;
+    }
+    if(inZone){
+      e.className='nb go'; mark('되돌림 구간 ✓','y');
+      put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
+      put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
+    } else {
+      mark('되돌림 대기','');
+      var dd=Math.abs(now-(isLong?zHi:zLo));
+      put('현재가 '+usd(now),'b');
+      put('너무 멀리 갔습니다 — '+usd(isLong?zHi:zLo)+'까지 되돌아오면 들어가세요 ('+usd(dd).replace('$','')+'달러)');
+    }
+    return;
+  }
+
   var blown = isLong ? (now < o.sl) : (now > o.sl);
   if(blown){
     e.className='nb no';
@@ -597,17 +666,17 @@ function nowbar(p,o,now,isLong,ok){
     put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
     put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
   } else {
-    var d=Math.abs(o.e1-now), g=d/now*100;
+    var d2=Math.abs(o.e1-now), g=d2/now*100;
     put('현재가 '+usd(now),'b');
-    put('1차까지 '+usd(d).replace('$','')+'달러 ('+g.toFixed(2)+'%) '+(isLong?'더 내려와야':'더 올라가야')+' 합니다');
+    put('1차까지 '+usd(d2).replace('$','')+'달러 ('+g.toFixed(2)+'%) '+(isLong?'더 내려와야':'더 올라가야')+' 합니다');
   }
 }
 function fill(p,o,ok,now,isLong){
   setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
   $(p+'-avg').textContent=usd(o.avg);
-  setv(p+'-sl',o.sl,now,pct(o.d));
-  setv(p+'-t1',o.t1,now,o.R1.toFixed(2)+'배');
-  setv(p+'-t2',o.t2,now);
+  setv(p+'-sl',o.sl,now,pct(o.d)+' · '+Math.round(o.roiSL)+'%');
+  setv(p+'-t1',o.t1,now,o.R1.toFixed(2)+'배 · +'+Math.round(o.roi1)+'%');
+  setv(p+'-t2',o.t2,now,'+'+Math.round(o.roi2)+'%');
   $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
   $(p+'-not').textContent=ok?usdt(o.notional):'—';
   var e=$(p+'-loss'); e.textContent='';
@@ -619,8 +688,9 @@ function fill(p,o,ok,now,isLong){
     e.appendChild(i);
   }
   $(p+'-rec').textContent=ok?('진입 시드 '+usdt(o.rec).replace(' USDT','')):'—';
+  $(p+'-q12').textContent=ok?usd(o.q12):'—';
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
-  nowbar(p,o,now,isLong,ok);
+  nowbar(p,o,now,isLong,ok,o.W,o.bl,o.bh);
 }
 function touchLabel(id,n){
   var e=$(id);
@@ -654,17 +724,38 @@ function render(){
   $('t-acc').textContent='거래소에 들어 있는 전체 금액';
   $('t-seed').textContent='이번에 넣을 증거금 · 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치';
   var W=hi-lo, wpct=W/lo*100;
-  var L=side(true,lo,hi,mar,risk), S=side(false,lo,hi,mar,risk);
-  [L,S].forEach(function(o){o.lossPct=o.loss/acc*100;o.riskPct=rp*100;});
+  BRK=brk(lo,hi);
+  var L=side(true,lo,hi,mar,risk,MODE), S=side(false,lo,hi,mar,risk,MODE);
+  [L,S].forEach(function(o){o.lossPct=o.loss/acc*100;o.riskPct=rp*100;o.W=W;o.bl=lo;o.bh=hi;});
+  SETUP={L:L,S:S};
+  var brkMode=(MODE==='break');
+  $('l-ttl').textContent=brkMode?'롱 돌파':'롱 오픈';
+  $('s-ttl').textContent=brkMode?'숏 돌파':'숏 오픈';
+  $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'매수 진입 · 박스 하단';
+  $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'매도 진입 · 박스 상단';
   var boxOk=(wpct>=1.5), sizeOk=(mar>0&&mar<=maxMar);
   var ok=boxOk&&sizeOk;
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
 
-  if(now<lo||now>hi){
+  if(brkMode&&ok){
+    if(!BRK||!BRK.dir){
+      vb.textContent='아직 박스를 깨지 않았습니다';
+      vd.textContent='마지막으로 마감된 봉이 박스 안에 있습니다. 상단 '+usd(hi)+' 위나 하단 '+usd(lo)+' 아래로 봉이 마감돼야 추세 자리가 생깁니다. 그때까지는 역추세 탭을 보세요.';
+      $('su-l').classList.add('on'); $('su-s').classList.add('on');
+    } else if(BRK.dir==='up'){
+      v.className='verdict v-long'; $('su-l').classList.add('on');
+      vb.textContent='상단을 깨고 올라갔습니다 — 롱 돌파 자리';
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' (1.5배 미만이라 약합니다)')+'. 바로 들어가지 말고 상단 '+usd(hi)+' 부근으로 되돌아올 때 시장가로 들어가세요.';
+    } else {
+      v.className='verdict v-short'; $('su-s').classList.add('on');
+      vb.textContent='하단을 깨고 내려갔습니다 — 숏 돌파 자리';
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' (1.5배 미만이라 약합니다)')+'. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요.';
+    }
+  } else if(!brkMode&&(now<lo||now>hi)){
     v.className='verdict v-out';
-    vb.textContent='박스 밖입니다 — 이 방법을 쓰지 마세요';
-    vd.textContent=(now<lo?'하단':'상단')+'을 '+pct(Math.abs(now-(now<lo?lo:hi))/(now<lo?lo:hi)*100)+' 벗어났습니다. 새 박스가 만들어질 때까지 쉬세요. 깨진 직후 반대로 들어가는 것이 가장 크게 잃는 자리입니다.';
+    vb.textContent='박스 밖입니다 — 역추세로는 쓰지 마세요';
+    vd.textContent=(now<lo?'하단':'상단')+'을 '+pct(Math.abs(now-(now<lo?lo:hi))/(now<lo?lo:hi)*100)+' 벗어났습니다. 깨진 직후 반대로 들어가는 것이 가장 크게 잃는 자리입니다. 위 추세 탭을 눌러 돌파 자리를 보세요.';
   } else if(!ok){
     v.className='verdict v-out';
     v.className='verdict v-out';
@@ -711,6 +802,7 @@ function draw(){
   candles.forEach(function(c){if(c.l<lo)lo=c.l;if(c.h>hi)hi=c.h;});
   var bl=num('f-lo'), bh=num('f-hi');
   var extra=[last]; if(isFinite(bl)&&isFinite(bh)){var w=bh-bl;extra.push(bl+w*R.sl,bh-w*R.sl);}
+  if(SETUP){[SETUP.L,SETUP.S].forEach(function(o){extra.push(o.avg,o.t1,o.t2,o.sl);});}
   extra.forEach(function(v){if(isFinite(v)&&v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});
   var pad=(hi-lo)*0.05||1; lo-=pad; hi+=pad;
   var pw=W-PR-PL, ph=H-PB-PT, Y=function(p){return PT+(hi-p)/(hi-lo)*ph;};
@@ -753,6 +845,19 @@ function draw(){
     line(bl+w2*R.sl,'#FF7A85',[4,4]); line(bh-w2*R.sl,'#FF7A85',[4,4]);
     line(bl,'#F2C879',[], box&&AUTO?('하단 '+box.nlo+'회'):'하단');
     line(bh,'#F2C879',[], box&&AUTO?('상단 '+box.nhi+'회'):'상단');
+  }
+  function mark(v,col,label,xf){
+    if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT+6||y>PT+ph-2)return;
+    x.save();x.strokeStyle=col;x.globalAlpha=.5;x.lineWidth=1;x.setLineDash([2,4]);
+    x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
+    x.fillStyle=col;x.font='bold 9.5px ui-monospace,monospace';
+    x.fillText(label,PL+pw*xf,y-3);
+  }
+  if(SETUP){
+    mark(SETUP.L.avg,'#4ADE9E','롱 오픈',0.30);
+    mark(SETUP.L.t1,'#4ADE9E','롱 클로즈',0.30);
+    mark(SETUP.S.avg,'#F2C879','숏 오픈',0.62);
+    mark(SETUP.S.t1,'#F2C879','숏 클로즈',0.62);
   }
   line(last,'#96A6A2',[5,4]);
   x.fillStyle='#64756F';x.font='10px ui-monospace,monospace';
@@ -798,6 +903,14 @@ function pullK(){
   }).catch(function(){ $('cmeta').textContent='차트를 못 불러왔습니다'; });
 }
 
+document.querySelectorAll('[data-mode]').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(MODE===b.dataset.mode) return;
+    document.querySelectorAll('[data-mode]').forEach(function(o){o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    MODE=b.dataset.mode; render();
+  });
+});
 document.querySelectorAll('[data-coin]').forEach(function(b){
   b.addEventListener('click',function(){
     if(COIN===b.dataset.coin) return;
