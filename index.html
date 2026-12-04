@@ -576,12 +576,15 @@ function detect(cs){
   return {lo:s?s.price:wlo, hi:r?r.price:whi, nlo:s?s.n:0, nhi:r?r.n:0, tol:tol/ref*100};
 }
 
-var BR={e:0.05,sl:-0.15,t1:0.65,t2:1.00};
+// 2026-12-04 바이낸스 무기한 4,500봉 측정 결과로 정한 값
+var BR={e1:0.00,e2:-0.25,sl:-0.525,t1:0.65,t2:1.00};
+var VOLMIN={'5m':1.5,'15m':1.5,'1h':null,'4h':3.0};
+var MEAS={'5m':{wr:37,be:34,n:27},'15m':{wr:42,be:34,n:31},'1h':null,'4h':{wr:53,be:34,n:17}};
 function side(isLong,lo,hi,margin,risk,mode){
   var W=hi-lo,e1,e2,sl,t1,t2,E;
   if(mode==='break'){
     E=isLong?hi:lo; var g=isLong?1:-1;
-    e1=E+g*W*BR.e; e2=E; sl=E+g*W*BR.sl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
+    e1=E+g*W*BR.e1; e2=E+g*W*BR.e2; sl=E+g*W*BR.sl; t1=E+g*W*BR.t1; t2=E+g*W*BR.t2;
   } else if(isLong){e1=lo+W*R.e1;e2=lo+W*R.e2;sl=lo+W*R.sl;t1=lo+W*R.t1;t2=lo+W*R.t2;}
   else{e1=hi-W*R.e1;e2=hi-W*R.e2;sl=hi-W*R.sl;t1=hi-W*R.t1;t2=hi-W*R.t2;}
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
@@ -594,12 +597,17 @@ function side(isLong,lo,hi,margin,risk,mode){
           loss:loss,be:be,R1:a/d,rec:rec,q12:q12,
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
+function measTxt(){
+  var m=MEAS[TF]; if(!m) return '';
+  return '과거 측정 기준 이 봉의 승률은 '+m.wr+'%였습니다 (본전 '+m.be+'%, 표본 '+m.n+'건).';
+}
 function brk(lo,hi){
   var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
   var i=n-2, c=candles[i], s=0, k;
   for(k=i-20;k<i;k++) s+=(candles[k].v||0);
-  var av=s/20, up=c.c>hi, dn=c.c<lo;
-  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0, volOk:av>0&&(c.v||0)>=av*1.5};
+  var av=s/20, up=c.c>hi, dn=c.c<lo, vmin=VOLMIN[TF]||1.5;
+  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0,
+          vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin};
 }
 function setv(id,price,now,extra){
   var e=$(id); e.textContent='';
@@ -620,18 +628,24 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
 
   if(MODE==='break'){
+    if(!MEAS[TF]){
+      e.className='nb no';
+      put('이 봉에서는 추세매매를 권하지 않습니다','b');
+      put('측정 결과 본전선 아래였습니다. 4시간봉으로 바꾸시거나 역추세 탭을 쓰세요.');
+      return;
+    }
     ck.hidden=false;
     var want=isLong?'up':'dn', edge=isLong?hi:lo;
     if(!BRK){ put('봉 데이터를 기다리는 중입니다','b'); mark('봉 마감 확인 대기',''); return; }
     var hit=(BRK.dir===want);
     mark(hit?'봉 마감 돌파 ✓':'봉 마감 돌파 ✗', hit?'y':'n');
-    if(hit) mark('거래량 '+BRK.vr.toFixed(1)+'배 '+(BRK.volOk?'✓':'(1.5배 미만)'), BRK.volOk?'y':'n');
+    if(hit) mark('거래량 '+BRK.vr.toFixed(1)+'배 '+(BRK.volOk?'✓':'('+BRK.vmin+'배 미만)'), BRK.volOk?'y':'n');
     if(!hit){
       put((isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
       put((isLong?'상단 ':'하단 ')+usd(edge)+' '+(isLong?'위로':'아래로')+' 봉이 마감돼야 이 자리가 살아납니다');
       return;
     }
-    var zHi=isLong?(hi+W*0.08):(lo+W*0.03), zLo=isLong?(hi-W*0.03):(lo-W*0.08);
+    var zHi=isLong?(hi+W*0.10):(lo+W*0.25), zLo=isLong?(hi-W*0.25):(lo-W*0.10);
     var inZone=(now<=zHi&&now>=zLo);
     var back = isLong ? (now<zLo) : (now>zHi);
     if(back){
@@ -738,7 +752,11 @@ function render(){
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
 
-  if(brkMode&&ok){
+  if(brkMode&&ok&&!MEAS[TF]){
+    v.className='verdict v-out';
+    vb.textContent='1시간봉 추세매매는 권하지 않습니다';
+    vd.textContent='과거 4,500봉으로 재봤을 때 1시간봉 돌파는 손절 깊이와 거래량 조건을 어떻게 바꿔도 전부 본전선 아래였습니다(178건). 4시간봉으로 바꾸시거나, 역추세 탭을 쓰세요.';
+  } else if(brkMode&&ok){
     if(!BRK||!BRK.dir){
       vb.textContent='아직 박스를 깨지 않았습니다';
       vd.textContent='마지막으로 마감된 봉이 박스 안에 있습니다. 상단 '+usd(hi)+' 위나 하단 '+usd(lo)+' 아래로 봉이 마감돼야 추세 자리가 생깁니다. 그때까지는 역추세 탭을 보세요.';
@@ -746,11 +764,11 @@ function render(){
     } else if(BRK.dir==='up'){
       v.className='verdict v-long'; $('su-l').classList.add('on');
       vb.textContent='상단을 깨고 올라갔습니다 — 롱 돌파 자리';
-      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' (1.5배 미만이라 약합니다)')+'. 바로 들어가지 말고 상단 '+usd(hi)+' 부근으로 되돌아올 때 시장가로 들어가세요.';
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' ('+BRK.vmin+'배 미만이라 약합니다)')+'. 바로 들어가지 말고 상단 '+usd(hi)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     } else {
       v.className='verdict v-short'; $('su-s').classList.add('on');
       vb.textContent='하단을 깨고 내려갔습니다 — 숏 돌파 자리';
-      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' (1.5배 미만이라 약합니다)')+'. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요.';
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' ('+BRK.vmin+'배 미만이라 약합니다)')+'. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     }
   } else if(!brkMode&&(now<lo||now>hi)){
     v.className='verdict v-out';
