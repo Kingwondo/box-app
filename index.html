@@ -339,9 +339,11 @@ body:not(.unlocked) .wrap{display:none}
         <span class="touch" id="t-hi">—</span></div>
       <div class="bf"><label for="f-lo">박스 하단</label><input id="f-lo" type="number" inputmode="decimal" step="1" disabled>
         <span class="touch" id="t-lo">—</span></div>
-      <div class="bf"><label for="f-acc">운용 계좌 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
+      <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
         <span class="touch none" id="t-acc">—</span></div>
-      <div class="bf"><label for="f-risk">한 번에 잃을 비율</label>
+      <div class="bf"><label for="f-seed">진입 시드 (USDT)</label><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
+        <span class="touch none" id="t-seed">—</span></div>
+      <div class="bf"><label for="f-risk">한 번에 잃을 한도</label>
         <select id="f-risk">
           <option value="0.01">1%</option>
           <option value="0.02">2%</option>
@@ -369,8 +371,9 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>1차 TP — 롱 절반 시장가 매도</dt><dd class="mt" id="l-t1">—</dd></div>
       <div class="r"><dt>2차 TP — 나머지 시장가 매도</dt><dd class="mt" id="l-t2">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="l-qty">—</dd></div>
-      <div class="r"><dt>진입 증거금 (50배)</dt><dd class="mono" id="l-mar">—</dd></div>
-      <div class="r"><dt>최대 손실</dt><dd class="co" id="l-loss">—</dd></div>
+      <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="l-not">—</dd></div>
+      <div class="r"><dt>손절 시 손실</dt><dd class="co" id="l-loss">—</dd></div>
+      <div class="r"><dt>한도 맞추려면 진입 시드</dt><dd class="mono" id="l-rec">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="mt" id="l-be">—</dd></div>
     </div>
     <div class="su s" id="su-s">
@@ -383,8 +386,9 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>1차 TP — 숏 절반 시장가 매수</dt><dd class="sd" id="s-t1">—</dd></div>
       <div class="r"><dt>2차 TP — 나머지 시장가 매수</dt><dd class="sd" id="s-t2">—</dd></div>
       <div class="r"><dt>수량</dt><dd id="s-qty">—</dd></div>
-      <div class="r"><dt>진입 증거금 (50배)</dt><dd class="mono" id="s-mar">—</dd></div>
-      <div class="r"><dt>최대 손실</dt><dd class="co" id="s-loss">—</dd></div>
+      <div class="r"><dt>명목 금액 (50배)</dt><dd class="mono" id="s-not">—</dd></div>
+      <div class="r"><dt>손절 시 손실</dt><dd class="co" id="s-loss">—</dd></div>
+      <div class="r"><dt>한도 맞추려면 진입 시드</dt><dd class="mono" id="s-rec">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 맞아야 본전</dt><dd class="sd" id="s-be">—</dd></div>
     </div>
   </div>
@@ -561,15 +565,17 @@ function detect(cs){
   return {lo:s?s.price:wlo, hi:r?r.price:whi, nlo:s?s.n:0, nhi:r?r.n:0, tol:tol/ref*100};
 }
 
-function side(isLong,lo,hi,risk){
+function side(isLong,lo,hi,margin,risk){
   var W=hi-lo,e1,e2,sl,t1,t2;
   if(isLong){e1=lo+W*R.e1;e2=lo+W*R.e2;sl=lo+W*R.sl;t1=lo+W*R.t1;t2=lo+W*R.t2;}
   else{e1=hi-W*R.e1;e2=hi-W*R.e2;sl=hi-W*R.sl;t1=hi-W*R.t1;t2=hi-W*R.t2;}
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
       a=Math.abs(t1-avg)/avg*100,b=Math.abs(t2-avg)/avg*100,
-      qty=risk/Math.abs(avg-sl),notional=qty*avg,
-      loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100;
-  return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,qty:qty,notional:notional,loss:loss,be:be,R1:a/d};
+      notional=margin*LEV,qty=notional/avg,
+      loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100,
+      rec=risk/((d+FEE)/100)/LEV;
+  return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,qty:qty,notional:notional,
+          loss:loss,be:be,R1:a/d,rec:rec};
 }
 function setv(id,price,now,extra){
   var e=$(id); e.textContent='';
@@ -611,8 +617,16 @@ function fill(p,o,ok,now,isLong){
   setv(p+'-t1',o.t1,now,o.R1.toFixed(2)+'배');
   setv(p+'-t2',o.t2,now);
   $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
-  $(p+'-mar').textContent=ok?usdt(o.notional/LEV):'—';
-  $(p+'-loss').textContent=ok?usdt(o.loss):'사용 불가';
+  $(p+'-not').textContent=ok?usdt(o.notional):'—';
+  var e=$(p+'-loss'); e.textContent='';
+  if(!ok){ e.textContent='사용 불가'; }
+  else{
+    e.appendChild(document.createTextNode(usdt(o.loss).replace(' USDT','')));
+    var i=document.createElement('i'); i.className='gap'+(o.lossPct>o.riskPct?'':' at');
+    i.textContent='총 시드의 '+o.lossPct.toFixed(2)+'%';
+    e.appendChild(i);
+  }
+  $(p+'-rec').textContent=ok?usdt(o.rec).replace(' USDT',''):'—';
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
   nowbar(p,o,now,isLong,ok);
 }
@@ -644,13 +658,16 @@ function render(){
     draw(); return;
   }
   var rp=parseFloat($('f-risk').value)||0.03;
-  var accUsd=acc, risk=accUsd*rp, maxN=accUsd*ACCMULT, minStop=rp/ACCMULT*100;
-  $('t-acc').textContent='한 번에 '+usdt(accUsd*rp).replace(' USDT','')+'까지 잃는 기준';
-  $('t-risk').textContent='보유 한도 '+usdt(maxN).replace(' USDT','')+'어치 (계좌의 '+ACCMULT+'배)';
+  var mar=num('f-seed');
+  var risk=acc*rp, maxN=acc*ACCMULT, maxMar=maxN/LEV;
+  $('t-acc').textContent='한 번에 '+usdt(risk).replace(' USDT','')+'까지가 한도';
+  $('t-seed').textContent='명목 '+usdt(mar*LEV).replace(' USDT','')+'어치 · 최대 '+usdt(maxMar).replace(' USDT','');
+  $('t-risk').textContent='총 시드의 '+Math.round(rp*100)+'% · 보유 한도는 총 시드의 '+ACCMULT+'배';
   var W=hi-lo, wpct=W/lo*100;
-  var L=side(true,lo,hi,risk), S=side(false,lo,hi,risk);
-  var stopOk=(L.d>=minStop&&S.d>=minStop), sizeOk=(L.notional<=maxN&&S.notional<=maxN);
-  var ok=stopOk&&sizeOk;
+  var L=side(true,lo,hi,mar,risk), S=side(false,lo,hi,mar,risk);
+  [L,S].forEach(function(o){o.lossPct=o.loss/acc*100;o.riskPct=rp*100;});
+  var boxOk=(wpct>=1.5), sizeOk=(mar>0&&mar<=maxMar);
+  var ok=boxOk&&sizeOk;
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
 
@@ -660,11 +677,22 @@ function render(){
     vd.textContent=(now<lo?'하단':'상단')+'을 '+pct(Math.abs(now-(now<lo?lo:hi))/(now<lo?lo:hi)*100)+' 벗어났습니다. 새 박스가 만들어질 때까지 쉬세요. 깨진 직후 반대로 들어가는 것이 가장 크게 잃는 자리입니다.';
   } else if(!ok){
     v.className='verdict v-out';
-    vb.textContent='박스가 너무 좁습니다 — 쓸 수 없습니다';
-    vd.textContent='손절폭이 '+pct(Math.min(L.d,S.d))+'인데, 설정하신 비율에서는 최소 '+pct(minStop)+'는 되어야 합니다. 더 좁으면 수량이 보유 한도를 넘습니다.';
+    v.className='verdict v-out';
     bw.hidden=false; bw.textContent='';
-    var b=document.createElement('b'); b.textContent='이 박스에서는 매매하지 마세요. ';
-    bw.appendChild(b); bw.appendChild(document.createTextNode('박스 폭이 '+pct(wpct)+'라 손절 자리를 제대로 둘 수 없습니다. 더 큰 봉(1시간·4시간)으로 넓은 박스를 보시거나, 박스가 넓어질 때까지 기다리세요.'));
+    var b=document.createElement('b');
+    if(!boxOk){
+      vb.textContent='박스가 너무 좁습니다 — 쓸 수 없습니다';
+      vd.textContent='박스 폭이 '+pct(wpct)+'입니다. 1.5% 아래면 수수료가 수익을 다 먹습니다.';
+      b.textContent='이 박스에서는 매매하지 마세요. ';
+      bw.appendChild(b);
+      bw.appendChild(document.createTextNode('더 큰 봉(1시간·4시간)으로 넓은 박스를 보시거나, 박스가 넓어질 때까지 기다리세요.'));
+    } else {
+      vb.textContent='진입 시드가 너무 큽니다';
+      vd.textContent='진입 시드 '+usdt(mar).replace(' USDT','')+'면 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치입니다. 총 시드의 '+ACCMULT+'배 한도를 넘습니다.';
+      b.textContent='진입 시드를 '+usdt(maxMar).replace(' USDT','')+' 이하로 낮추세요. ';
+      bw.appendChild(b);
+      bw.appendChild(document.createTextNode('한도를 넘기면 작은 역행에도 계좌 전체가 강제 청산 구간에 들어갑니다.'));
+    }
   } else if(pos<=20){
     v.className='verdict v-long'; $('su-l').classList.add('on');
     vb.textContent='규칙상 아래쪽 매수 구간입니다';
@@ -796,7 +824,7 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     document.querySelectorAll('[data-tf]').forEach(function(o){o.setAttribute('aria-pressed','false');});
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
-['f-hi','f-lo','f-acc'].forEach(function(i){$(i).addEventListener('input',render);});
+['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
 $('f-risk').addEventListener('change',render);
 $('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();});
 $('live').addEventListener('click',function(){
