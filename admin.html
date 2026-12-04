@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="admin.webmanifest">
+<meta name="theme-color" content="#0B1211">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BOX 관리자">
+<link rel="apple-touch-icon" href="admin-touch.png">
+<link rel="icon" href="admin-192.png">
 <title>KING'S BOX · 회원 코드 관리</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -38,6 +45,14 @@ h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
   font-family:var(--body);font-size:15px;font-weight:700;padding:13px;border-radius:10px;cursor:pointer}
 #login button:disabled{opacity:.5}
 #lmsg{margin-top:13px;font-size:13.5px;min-height:20px;color:var(--co)}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  z-index:60;background:var(--panel);border:1px solid var(--mtd);border-radius:12px;
+  padding:13px 15px;display:none;align-items:center;gap:10px;font-size:13.5px;
+  color:var(--tx2);line-height:1.6;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.inst.show{display:flex}
+.inst button{width:auto;margin:0;padding:8px 13px;font-size:13px;border-radius:8px}
+.inst button#instx{background:none;border:1px solid var(--line);color:var(--tx3);
+  font-size:17px;line-height:1;padding:5px 10px}
 
 /* 새 코드 발급 */
 .new{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px;
@@ -98,6 +113,11 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 </head>
 <body>
 
+<div class="inst" id="inst">
+  <span id="insttxt"></span>
+  <button type="button" id="instgo">설치</button>
+  <button type="button" id="instx" aria-label="닫기">&times;</button>
+</div>
 <div id="login">
   <div style="font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.13em;color:#FFF3D6;margin-bottom:4px">KING'S <span style="color:var(--sd)">BOX</span></div>
   <h1 style="font-size:16px;color:var(--tx2);font-weight:700">회원 코드 관리</h1>
@@ -152,19 +172,35 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   var $ = function(i){ return document.getElementById(i); };
   var token = null, rows = [];
 
-  function ss(k,v){ try{ if(v===undefined) return sessionStorage.getItem(k);
-                        if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v);
+  function ss(k,v){ try{ if(v===undefined) return localStorage.getItem(k);
+                        if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);
                   }catch(e){ return null; } }
+  function refresh(){
+    var rt=ss('bx_rt'); if(!rt) return Promise.reject();
+    return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{
+      method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({refresh_token:rt})
+    }).then(function(r){return r.json();}).then(function(j){
+      if(j&&j.access_token){ token=j.access_token; ss('bx_tok',token);
+        if(j.refresh_token) ss('bx_rt',j.refresh_token); return true; }
+      throw new Error('refresh');
+    });
+  }
 
   function hdr(){
     return { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
   }
 
-  function api(path, opts){
+  function api(path, opts, retried){
     opts = opts || {};
-    opts.headers = Object.assign(hdr(), opts.headers || {});
-    return fetch(SB + '/rest/v1/' + path, opts).then(function(r){
-      if(r.status === 401 || r.status === 403){ signOut('세션이 만료되었습니다. 다시 로그인해 주세요.'); throw new Error('auth'); }
+    var o = { method: opts.method, body: opts.body,
+              headers: Object.assign({}, opts.headers || {}, hdr()) };
+    return fetch(SB + '/rest/v1/' + path, o).then(function(r){
+      if((r.status === 401 || r.status === 403) && !retried){
+        return refresh().then(function(){ return api(path, opts, true); })
+          .catch(function(){ signOut('다시 로그인해 주세요.'); throw new Error('auth'); });
+      }
+      if(r.status === 401 || r.status === 403){ signOut('다시 로그인해 주세요.'); throw new Error('auth'); }
       if(!r.ok) return r.text().then(function(t){ throw new Error(t || ('http ' + r.status)); });
       if(r.status === 204) return null;
       return r.json();
@@ -313,6 +349,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       $('lbtn').disabled = false;
       if(j && j.access_token){
         token = j.access_token; ss('bx_tok', token);
+        if(j.refresh_token) ss('bx_rt', j.refresh_token); ss('bx_mail', mail);
         $('lpw').value = '';
         enter(mail);
       } else {
@@ -332,7 +369,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   }
 
   function signOut(msg){
-    token = null; ss('bx_tok', null);
+    token = null; ss('bx_tok', null); ss('bx_rt', null);
     $('app').hidden = true; $('login').hidden = false;
     $('lmsg').textContent = msg || '';
   }
@@ -372,7 +409,31 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   $('logout').addEventListener('click', function(){ signOut(''); });
 
   var saved = ss('bx_tok');
-  if(saved){ token = saved; enter(''); }
+  if(saved){ token = saved; enter(ss('bx_mail')||''); }
+  else if(ss('bx_rt')){ refresh().then(function(){ enter(ss('bx_mail')||''); }).catch(function(){}); }
+  if(ss('bx_mail')) $('lmail').value = ss('bx_mail');
+
+  /* 앱 설치 */
+  if('serviceWorker' in navigator && location.protocol!=='file:'){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+  }
+  (function(){
+    var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+    var dismissed=false; try{dismissed=localStorage.getItem('bx_instD')==='1';}catch(e){}
+    var def=null,bx=$('inst');
+    function show(m,btn){ if(standalone||dismissed) return;
+      $('insttxt').textContent=m; $('instgo').style.display=btn?'':'none'; bx.classList.add('show'); }
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def=e;
+      show('관리자 페이지를 홈 화면에 추가하면 바로 열립니다.',true);});
+    $('instgo').addEventListener('click',function(){ if(!def) return; def.prompt();
+      def.userChoice.then(function(){def=null;bx.classList.remove('show');}); });
+    $('instx').addEventListener('click',function(){ bx.classList.remove('show');
+      try{localStorage.setItem('bx_instD','1');}catch(e){} });
+    if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&!standalone){
+      setTimeout(function(){show('아이폰은 공유 버튼 → "홈 화면에 추가"를 누르면 앱처럼 설치됩니다.',false);},1200);
+    }
+    window.addEventListener('appinstalled',function(){bx.classList.remove('show');});
+  })();
 })();
 </script>
 </body>
