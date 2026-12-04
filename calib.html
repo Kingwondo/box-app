@@ -55,7 +55,8 @@ button:disabled{opacity:.5}
   <p class="sub">바이낸스 무기한 선물 과거 봉 1,000개를 받아서, 실제로 박스를 깼던 경우들을 전부 찾아
      거래량이 얼마나 터졌는지 · 얼마나 되돌아왔는지 · 속임수였던 비율이 얼마인지 계산합니다.<br>
      봉마다 4,500개씩 받아서 돌립니다. 2~4분 걸리니 화면을 켜두세요. 끝나면 전체를 캡처해서 보내주세요.<br>
-     회색으로 흐린 칸은 <b>표본 15건 미만</b>이라 믿을 수 없는 숫자입니다.</p>
+     회색으로 흐린 칸은 <b>표본 15건 미만</b>이라 믿을 수 없는 숫자입니다.<br>
+     칸의 숫자는 <b>1회 매매당 평균 수익률(50배 기준, 왕복 수수료 0.08% 차감)</b>입니다. 양수면 반복했을 때 남는 쪽입니다.</p>
   <button type="button" id="go">측정 시작</button>
   <div class="err" id="err"></div>
   <div id="prog"></div>
@@ -119,13 +120,14 @@ button:disabled{opacity:.5}
   }
   function rsim(cs,e,sx,tp){
     var g=e.up?1:-1, base=e.up?e.lo:e.hi, W=e.W;
-    var sl=base-g*sx*W, t=base+g*tp*W, j;
+    var entry=base+g*ENTRY*W, sl=base-g*sx*W, t=base+g*tp*W, j;
+    var win=Math.abs(t-entry)/entry*100-FEE, lose=-(Math.abs(entry-sl)/entry*100+FEE);
     for(j=e.i;j<=e.i+AHEAD&&j<cs.length;j++){
       var q=cs[j];
-      if(e.up){ if(q.l<=sl) return 'stop'; if(q.h>=t) return 'win'; }
-      else    { if(q.h>=sl) return 'stop'; if(q.l<=t) return 'win'; }
+      if(e.up){ if(q.l<=sl) return {r:'stop',p:lose}; if(q.h>=t) return {r:'win',p:win}; }
+      else    { if(q.h>=sl) return {r:'stop',p:lose}; if(q.l<=t) return {r:'win',p:win}; }
     }
-    return 'open';
+    return {r:'open',p:0};
   }
   function rangeTable(cs,ev,box){
     var t=document.createElement('table'); t.className='tb';
@@ -137,27 +139,29 @@ button:disabled{opacity:.5}
       var tr=document.createElement('tr');
       tr.appendChild(td('박스폭 '+Math.round(sx*100)+'% 바깥',''));
       RTPS.forEach(function(tp){
-        var R=(tp-ENTRY)/(sx+ENTRY), bewr=1/(1+R)*100, w=0,l=0;
-        ev.forEach(function(e){ var r=rsim(cs,e,sx,tp); if(r==='win')w++; else if(r==='stop')l++; });
-        var tot=w+l, wr=tot?w/tot*100:0, edge=tot?(wr-bewr):-99;
-        if(tot>=15 && (!best||edge>best.edge)) best={sx:sx,tp:tp,wr:wr,tot:tot,R:R,edge:edge,bewr:bewr};
-        var cls = tot<15 ? 'dim' : (wr>bewr+8?'good':(wr>bewr?'mid':'bad'));
-        tr.appendChild(td(tot?(Math.round(wr)+'% ('+w+'승 '+l+'패) '+R.toFixed(1)+'R·본전'+Math.round(bewr)+'%'):'—',cls));
+        var R=(tp-ENTRY)/(sx+ENTRY), w=0,l=0,sum=0;
+        ev.forEach(function(e){ var o=rsim(cs,e,sx,tp);
+          if(o.r==='win'){w++;sum+=o.p;} else if(o.r==='stop'){l++;sum+=o.p;} });
+        var tot=w+l, wr=tot?w/tot*100:0, avg=tot?sum/tot:0, roi=avg*LEV;
+        if(tot>=15 && (!best||roi>best.roi)) best={sx:sx,tp:tp,wr:wr,tot:tot,R:R,roi:roi};
+        var cls = tot<15 ? 'dim' : (roi>5?'good':(roi>0?'mid':'bad'));
+        tr.appendChild(td(tot?((roi>=0?'+':'')+roi.toFixed(1)+'%  ·  승률 '+Math.round(wr)+'% ('+tot+'건)'):'—',cls));
       });
       t.appendChild(tr);
     });
     box.appendChild(t);
     var v=document.createElement('p'); v.className='vd';
     if(best){
-      v.textContent='역추세 가장 나은 조합 — 손절 박스폭 '+Math.round(best.sx*100)+'% 바깥, TP 박스폭 '
-        +Math.round(best.tp*100)+'% → 승률 '+Math.round(best.wr)+'% (본전 '+Math.round(best.bewr)+'%, '
-        +best.tot+'건)'+(best.edge>0?'  · 본전선 위':'  · 본전선 아래');
-      v.className='vd '+(best.edge>8?'good':(best.edge>0?'mid':'bad'));
+      v.textContent='역추세 최선 — 손절 박스폭 '+Math.round(best.sx*100)+'% 바깥, TP 박스폭 '
+        +Math.round(best.tp*100)+'% ('+best.R.toFixed(1)+'R) → 1회당 평균 '
+        +(best.roi>=0?'+':'')+best.roi.toFixed(1)+'% (50배 기준, 승률 '+Math.round(best.wr)+'%, '+best.tot+'건)'
+        +(best.roi>0?'':'  · 전부 손실 — 쓰지 마세요');
+      v.className='vd '+(best.roi>5?'good':(best.roi>0?'mid':'bad'));
     } else { v.textContent='역추세: 표본 부족'; v.className='vd bad'; }
     box.appendChild(v);
   }
 
-  var ENTRY=0.125, T1=0.65;
+  var ENTRY=0.125, T1=0.65, FEE=0.08, LEV=50;
   var STOPS=[0.10,0.20,0.30,0.40], VOLS=[0,1.5,2.0,3.0];
 
   function study(cs){
@@ -181,21 +185,15 @@ button:disabled{opacity:.5}
   function sim(cs,e,stopX){
     var g=e.up?1:-1, W=e.W;
     var entry=e.edge-g*ENTRY*W, sl=entry-g*stopX*W, tp=e.edge+g*T1*W;
+    var win=Math.abs(tp-entry)/entry*100-FEE, lose=-(Math.abs(entry-sl)/entry*100+FEE);
     var filled=false, j;
     for(j=e.i+1;j<=e.i+AHEAD&&j<cs.length;j++){
       var q=cs[j];
-      if(!filled){
-        if(e.up ? q.l<=entry : q.h>=entry) filled=true; else continue;
-      }
-      if(e.up){
-        if(q.l<=sl) return 'stop';
-        if(q.h>=tp) return 'win';
-      } else {
-        if(q.h>=sl) return 'stop';
-        if(q.l<=tp) return 'win';
-      }
+      if(!filled){ if(e.up ? q.l<=entry : q.h>=entry) filled=true; else continue; }
+      if(e.up){ if(q.l<=sl) return {r:'stop',p:lose}; if(q.h>=tp) return {r:'win',p:win}; }
+      else    { if(q.h>=sl) return {r:'stop',p:lose}; if(q.l<=tp) return {r:'win',p:win}; }
     }
-    return filled?'open':'nofill';
+    return {r:filled?'open':'nofill',p:0};
   }
 
 
@@ -273,16 +271,16 @@ button:disabled{opacity:.5}
         STOPS.forEach(function(sx){
           var R=(T1+ENTRY)/sx, bewr=1/(1+R)*100;
           var tr=document.createElement('tr');
-          tr.appendChild(td('박스폭 '+Math.round(sx*100)+'%  ·  '+R.toFixed(1)+'R  ·  본전 '+Math.round(bewr)+'%',''));
+          tr.appendChild(td('박스폭 '+Math.round(sx*100)+'%  ·  '+R.toFixed(1)+'R',''));
           VOLS.forEach(function(vmin){
             var sel=ev.filter(function(e){return e.vr>=vmin;});
-            var w=0,l=0;
-            sel.forEach(function(e){ var r=sim(cs,e,sx); if(r==='win')w++; else if(r==='stop')l++; });
-            var tot=w+l, wr=tot?w/tot*100:0;
-            var edge=tot?(wr-bewr):-99;
-            if(tot>=15 && (!best||edge>best.edge)) best={sx:sx,vmin:vmin,wr:wr,tot:tot,R:R,edge:edge,bewr:bewr};
-            var cls = tot<15 ? 'dim' : (wr>bewr+8?'good':(wr>bewr?'mid':'bad'));
-            tr.appendChild(td(tot? (Math.round(wr)+'%  ('+w+'승 '+l+'패)') : '—', cls));
+            var w=0,l=0,sum=0;
+            sel.forEach(function(e){ var o=sim(cs,e,sx);
+              if(o.r==='win'){w++;sum+=o.p;} else if(o.r==='stop'){l++;sum+=o.p;} });
+            var tot=w+l, wr=tot?w/tot*100:0, avg=tot?sum/tot:0, roi=avg*LEV;
+            if(tot>=15 && (!best||roi>best.roi)) best={sx:sx,vmin:vmin,wr:wr,tot:tot,roi:roi};
+            var cls = tot<15 ? 'dim' : (roi>5?'good':(roi>0?'mid':'bad'));
+            tr.appendChild(td(tot? ((roi>=0?'+':'')+roi.toFixed(1)+'%  ·  승률 '+Math.round(wr)+'% ('+tot+'건)') : '—', cls));
           });
           t.appendChild(tr);
         });
@@ -290,11 +288,11 @@ button:disabled{opacity:.5}
 
         var v=document.createElement('p'); v.className='vd';
         if(best){
-          v.textContent='가장 나은 조합 — 손절 박스폭 '+Math.round(best.sx*100)+'%, 거래량 '
-            +(best.vmin?best.vmin+'배 이상':'조건 없음')+' → 승률 '+Math.round(best.wr)+'% (본전 '
-            +Math.round(best.bewr)+'%, '+best.tot+'건)'
-            +(best.edge>0?'  · 본전선 위':'  · 본전선 아래 — 쓰지 않는 게 낫습니다');
-          v.className='vd '+(best.edge>8?'good':(best.edge>0?'mid':'bad'));
+          v.textContent='추세 최선 — 손절 박스폭 '+Math.round(best.sx*100)+'%, 거래량 '
+            +(best.vmin?best.vmin+'배 이상':'조건 없음')+' → 1회당 평균 '
+            +(best.roi>=0?'+':'')+best.roi.toFixed(1)+'% (50배 기준, 승률 '+Math.round(best.wr)+'%, '+best.tot+'건)'
+            +(best.roi>0?'':'  · 전부 손실 — 쓰지 마세요');
+          v.className='vd '+(best.roi>5?'good':(best.roi>0?'mid':'bad'));
         } else { v.textContent='15건 이상인 조합이 없습니다 — 표본 부족으로 판정하지 않습니다.'; v.className='vd bad'; }
         box.appendChild(v);
         $('out').appendChild(box);
