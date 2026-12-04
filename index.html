@@ -389,7 +389,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 00:10</span>
+      <span class="ver">v12.05 00:35</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -833,14 +833,15 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   e.textContent=''; e.className='nb'; ck.hidden=true; ck.textContent='';
   function put(t,cls){var s=document.createElement(cls==='b'?'b':'span');s.textContent=t;e.appendChild(s);}
   function mark(t,st){var s=document.createElement('span');s.className=st;s.textContent=t;ck.appendChild(s);}
-  if(!ok){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no'; return; }
+  if(!ok){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no';
+    if(isFinite(now)&&now>0) put('현재가 '+usd(now)); return; }
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
 
   if(MODE==='break'){
     if(!cfg()){
       e.className='nb no';
       put('이 봉에서는 추세매매를 권하지 않습니다','b');
-      put('측정 결과 1회당 평균이 마이너스였습니다. 15분봉이나 4시간봉으로 바꾸세요.');
+      put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. 15분봉이나 4시간봉으로 바꾸세요.');
       return;
     }
     ck.hidden=false;
@@ -850,8 +851,10 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
     mark(hit?'봉 마감 돌파 ✓':'봉 마감 돌파 ✗', hit?'y':'n');
     if(hit) mark('거래량 '+BRK.vr.toFixed(1)+'배 '+(BRK.volOk?'✓':'('+BRK.vmin+'배 미만)'), BRK.volOk?'y':'n');
     if(!hit){
-      put((isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
-      put((isLong?'상단 ':'하단 ')+usd(edge)+' '+(isLong?'위로':'아래로')+' 봉이 마감돼야 이 자리가 살아납니다');
+      put('현재가 '+usd(now)+' — '+(isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
+      var gap=Math.abs(now-edge), gp=gap/now*100;
+      put((isLong?'상단 ':'하단 ')+usd(edge)+'까지 '+usd(gap).replace('$','')+'달러('+gp.toFixed(2)+'%) 남았습니다. '
+        +'거기서 봉이 '+(isLong?'위로':'아래로')+' 마감돼야 이 자리가 살아납니다');
       return;
     }
     var edge0=isLong?hi:lo, zz=zone(edge0,W);
@@ -880,7 +883,7 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   if(!cfg()){
     e.className='nb no';
     put('이 봉에서는 역추세매매를 권하지 않습니다','b');
-    put('측정 결과 1회당 평균이 마이너스였습니다. 1시간봉이나 4시간봉으로 바꾸세요.');
+    put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. 1시간봉이나 4시간봉으로 바꾸세요.');
     return;
   }
   var blown = isLong ? (now < o.sl) : (now > o.sl);
