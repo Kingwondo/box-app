@@ -157,9 +157,54 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:v
 .ti .e .bo2{display:block;font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin-top:3px}
 @media (max-width:520px){.ti{grid-template-columns:1fr;gap:3px}}
 .schmeta{font-size:11.5px;color:var(--tx3);padding:0 16px 13px}
+/* ── 입장 화면 ───────────────────────────────── */
+body:not(.unlocked) .wrap{display:none}
+#gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:none;
+  align-items:center;justify-content:center;padding:24px;
+  padding-top:max(24px,calc(env(safe-area-inset-top,0px) + 24px))}
+#gate.show{display:flex}
+.gbox{width:100%;max-width:380px;text-align:center}
+.glogo{font-family:var(--mono);font-size:11px;letter-spacing:.18em;font-weight:700;
+  color:var(--mt);margin-bottom:18px}
+.gbox h1{font-family:var(--body);font-size:22px;font-weight:700;margin:0 0 10px;
+  line-height:1.45;letter-spacing:-.02em}
+.gbox p.gl{color:var(--tx2);font-size:14.5px;line-height:1.8;margin:0 0 24px}
+#gcode{width:100%;background:#101816;border:1px solid var(--line);border-radius:11px;
+  color:var(--tx1);font-family:var(--mono);font-size:19px;font-weight:700;letter-spacing:.12em;
+  padding:15px 14px;text-align:center;text-transform:uppercase}
+#gcode:focus{outline:2px solid var(--mt);outline-offset:1px;border-color:var(--mtd)}
+#gbtn{width:100%;margin-top:11px;background:var(--mt);border:0;color:#0B1211;
+  font-family:var(--body);font-size:16px;font-weight:700;padding:15px;border-radius:11px;
+  cursor:pointer}
+#gbtn:disabled{opacity:.5;cursor:default}
+#gmsg{margin-top:15px;font-size:14px;line-height:1.7;min-height:21px}
+#gmsg.err{color:var(--co)} #gmsg.ok{color:var(--mt)} #gmsg.wait{color:var(--tx2)}
+.gfoot{margin-top:30px;padding-top:18px;border-top:1px solid var(--line2);
+  color:var(--tx3);font-size:12.5px;line-height:1.8}
+#lockbar{position:fixed;left:0;right:0;bottom:0;z-index:998;background:var(--cog);
+  border-top:1px solid var(--cod);color:#F0D5D8;font-size:13.5px;line-height:1.6;
+  padding:13px 18px calc(13px + env(safe-area-inset-bottom,0px));display:none}
+#lockbar.show{display:block}
 </style>
 </head>
 <body>
+<div id="gate">
+  <div class="gbox">
+    <div class="glogo">MEMBERS ONLY</div>
+    <h1>회원 코드를 입력해 주세요</h1>
+    <p class="gl">받으신 코드를 넣으시면 계속 열립니다. 매번 입력하실 필요는 없습니다.</p>
+    <input id="gcode" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters"
+           spellcheck="false" placeholder="코드 입력" aria-label="회원 코드">
+    <button type="button" id="gbtn">들어가기</button>
+    <div id="gmsg" role="status" aria-live="polite"></div>
+    <div class="gfoot">
+      코드 하나당 기기 2대까지 쓰실 수 있습니다.<br>
+      세 번째 기기에서 들어오면 가장 오래된 기기는 자동으로 잠깁니다.<br>
+      코드가 없으시거나 잠긴 경우 담당자에게 문의해 주세요.
+    </div>
+  </div>
+</div>
+<div id="lockbar"></div>
 <div class="wrap">
 
   <div class="inst" id="inst">
@@ -362,7 +407,7 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:v
 </div>
 
 <script>
-(function(){
+window.__startApp=function(){
 var $=function(i){return document.getElementById(i);};
 var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true;
 var COINS={
@@ -740,7 +785,120 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
   }
   window.addEventListener('appinstalled',function(){bx.classList.remove('show');});
 })();
+};
+</script>
+
+<script>
+/* ── 회원 코드 입장 ───────────────────────────── */
+(function(){
+  var SB  = 'https://xturinwrucsexxnbkmfl.supabase.co';
+  var KEY = 'sb_publishable_ng1lBin-JDDXpuX3eEmXHA_gvuFx3iI';
+  var $ = function(i){return document.getElementById(i);};
+  var started=false, timer=null;
+
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k);
+                        if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);
+                  }catch(e){ return null; } }
+
+  function devId(){
+    var d = ls('bx_dev');
+    if(!d || d.length < 12){
+      d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+          : 'd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,14);
+      ls('bx_dev', d);
+    }
+    return d;
+  }
+
+  function rpc(fn, code){
+    return fetch(SB + '/rest/v1/rpc/' + fn, {
+      method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+      body: JSON.stringify({ p_code: code, p_device: devId() })
+    }).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    });
+  }
+
+  var WHY = {
+    not_found:   '없는 코드입니다. 다시 확인해 주세요.',
+    blocked:     '사용이 중지된 코드입니다. 담당자에게 문의해 주세요.',
+    other_device:'다른 기기에서 이 코드로 접속했습니다. 계속 쓰시려면 코드를 다시 입력하세요.',
+    bad_input:   '코드 형식이 맞지 않습니다.'
+  };
+
+  function showGate(msg, cls){
+    document.body.classList.remove('unlocked');
+    $('lockbar').classList.remove('show');
+    $('gate').classList.add('show');
+    $('gmsg').textContent = msg || '';
+    $('gmsg').className = cls || '';
+    $('gbtn').disabled = false;
+    if(!msg) setTimeout(function(){ try{$('gcode').focus();}catch(e){} }, 120);
+  }
+
+  function unlock(){
+    $('gate').classList.remove('show');
+    document.body.classList.add('unlocked');
+    if(!started && typeof window.__startApp === 'function'){ started = true; window.__startApp(); }
+    if(!timer) timer = setInterval(beat, 60000);
+  }
+
+  function beat(){
+    var code = ls('bx_code');
+    if(!code){ return; }
+    rpc('check_device', code).then(function(j){
+      if(j && j.ok){
+        $('lockbar').classList.remove('show');
+      } else {
+        var reason = (j && j.reason) || 'other_device';
+        ls('bx_code', null);
+        if(timer){ clearInterval(timer); timer = null; }
+        showGate(WHY[reason] || '다시 입력해 주세요.', 'err');
+      }
+    }).catch(function(){
+      /* 네트워크가 끊긴 것뿐이면 잠그지 않습니다 */
+      $('lockbar').textContent = '연결이 끊겨 확인하지 못했습니다. 가격이 멈춰 있으면 새로고침해 주세요.';
+      $('lockbar').classList.add('show');
+    });
+  }
+
+  function submit(){
+    var code = ($('gcode').value || '').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+    if(code.length < 6){ showGate('코드를 정확히 입력해 주세요.','err'); return; }
+    $('gbtn').disabled = true;
+    $('gmsg').textContent = '확인 중…'; $('gmsg').className = 'wait';
+    rpc('redeem_code', code).then(function(j){
+      if(j && j.ok){
+        ls('bx_code', code);
+        $('gcode').value = '';
+        unlock();
+      } else {
+        showGate(WHY[(j && j.reason) || 'not_found'] || '다시 확인해 주세요.','err');
+      }
+    }).catch(function(){
+      showGate('연결에 실패했습니다. 인터넷 상태를 확인하고 다시 눌러 주세요.','err');
+    });
+  }
+
+  $('gbtn').addEventListener('click', submit);
+  $('gcode').addEventListener('keydown', function(e){ if(e.key === 'Enter') submit(); });
+
+  /* 시작 */
+  var saved = ls('bx_code');
+  if(!saved){ showGate('', ''); }
+  else {
+    rpc('check_device', saved).then(function(j){
+      if(j && j.ok){ unlock(); }
+      else { ls('bx_code', null); showGate(WHY[(j && j.reason)] || '다시 입력해 주세요.','err'); }
+    }).catch(function(){
+      /* 오프라인이면 일단 열어주고, 1분 뒤부터 다시 확인합니다 */
+      unlock();
+    });
+  }
 })();
 </script>
+
 </body>
 </html>
