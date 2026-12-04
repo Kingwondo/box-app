@@ -282,6 +282,16 @@ body:not(.unlocked) .wrap{display:none}
 .br .dis{border-top:1px solid var(--line2);margin-top:10px;padding-top:9px;
   font-size:11px;line-height:1.65;color:var(--tx3)}
 #brief .bb2{padding:14px 16px}
+.br .bsh{margin:16px 0 9px;padding-top:12px;border-top:1px solid var(--line2);font-size:13.5px;font-weight:700;color:var(--tx1)}
+.br .bsh+.nw,.br .bsh+.wt{border-top:0;padding-top:0;margin-top:0}
+.br .wt.tp em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:7px;background:var(--sdg);color:var(--sd)}
+.br .wt.tp em.rt{background:var(--cog);color:var(--co)}
+.br .wt.tp div::before{content:none}
+.br .t4 p{font-size:12.5px;line-height:1.7;color:var(--tx2);margin:0 0 6px}
+.br .t4 .sn{font-size:12.5px;line-height:1.65;margin-top:8px}
+.br .t4 .sn b{display:block;font-family:var(--mono);color:var(--tx1)}
+.br .t4 .sn span{color:var(--tx2)}
+.br .t4 i{display:block;font-style:normal;color:var(--tx3);font-size:11px;margin-top:8px}
 /* 오늘의 꿀팁 (brief.json tips) */
 .kt{border:1px solid var(--sdd);border-radius:14px;overflow:hidden;background:rgba(16,24,22,.96);
   display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -461,7 +471,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 04:00</span>
+      <span class="ver">v12.05 04:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1770,7 +1780,10 @@ function brFill(el,d){
     h.textContent=d.headline; el.appendChild(h);
   }
   (d.lines||[]).forEach(function(t){ P(t); });
+  // 순서·소제목은 텔레그램(tools/tg.py msg_brief)과 똑같이 맞춥니다. 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다.
+  function H(txt){ var h=document.createElement('div'); h.className='bsh'; h.textContent=txt; el.appendChild(h); }
   if((d.news||[]).length){
+    H('주요 소식');
     var nw=document.createElement('div'); nw.className='nw';
     (d.news||[]).slice(0,6).forEach(function(n){
       var it=document.createElement('div'); it.className='ni';
@@ -1783,7 +1796,34 @@ function brFill(el,d){
     });
     el.appendChild(nw);
   }
+  var ta=d.ta4h;
+  if(ta && (!ta.updated || Date.now()-new Date(ta.updated).getTime()>9*3600*1000)) ta=null;
+  if(ta && ((ta.lines||[]).length || (ta.up&&ta.up.range) || (ta.down&&ta.down.range))){
+    H('📊 비트코인 4시간봉');
+    var tb=document.createElement('div'); tb.className='t4'; el.appendChild(tb);
+    (ta.lines||[]).slice(0,2).forEach(function(t){ var p=document.createElement('p'); p.textContent=t; tb.appendChild(p); });
+    [['up','u','🟢 '],['down','d','🔴 ']].forEach(function(k){
+      var o=ta[k[0]]; if(!o||!o.range) return;
+      var sn=document.createElement('div'); sn.className='sn '+k[1];
+      var b=document.createElement('b'); b.textContent=k[2]+o.range; sn.appendChild(b);
+      if(o.t){ var sp=document.createElement('span'); sp.textContent=o.t; sn.appendChild(sp); }
+      tb.appendChild(sn);
+    });
+    if(ta.src){ var sr=document.createElement('i'); sr.textContent='시세: '+ta.src; tb.appendChild(sr); }
+  }
+  var tips=(d.tips||[]).map(function(x){ return typeof x==='string'?{t:x}:x; }).filter(function(x){ return x&&x.t; }).slice(0,6);
+  if(tips.length){
+    H('💡 오늘의 꿀팁');
+    var tl=document.createElement('div'); tl.className='wt tp';
+    tips.forEach(function(x){
+      var v=document.createElement('div');
+      if(x.when){ var w=document.createElement('em'); if(x.when==='실시간') w.className='rt'; w.textContent=x.when; v.appendChild(w); }
+      v.appendChild(document.createTextNode(x.t)); tl.appendChild(v);
+    });
+    el.appendChild(tl);
+  }
   if((d.watch||[]).length){
+    H('오늘 조심할 것');
     var wt=document.createElement('div'); wt.className='wt';
     (d.watch||[]).slice(0,4).forEach(function(w){
       var v=document.createElement('div'); v.textContent=w; wt.appendChild(v);
