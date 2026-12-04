@@ -67,7 +67,7 @@ button:disabled{opacity:.5}
 <script>
 (function(){
   var $=function(i){return document.getElementById(i);};
-  var TFS=[['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간']];
+  var TFS=[['1m','1분'],['3m','3분'],['5m','5분'],['15m','15분'],['1h','1시간'],['4h','4시간'],['1d','1일']];
   var WIN=120, AHEAD=40;
 
   function median(a){ if(!a.length) return 0; var s=a.slice().sort(function(x,y){return x-y;});
@@ -182,9 +182,11 @@ button:disabled{opacity:.5}
   }
 
   // 한 건을 실제 주문처럼 굴려본다: 되돌림 체결 → 손절/TP 중 먼저 닿는 쪽
+  function pbk(edge,W){ return Math.min(0.25*W, edge*0.008); }
   function sim(cs,e,stopX){
     var g=e.up?1:-1, W=e.W;
-    var entry=e.edge-g*ENTRY*W, sl=entry-g*stopX*W, tp=e.edge+g*T1*W;
+    /* 앱과 같은 규칙: 1차는 깬 자리, 2차는 되돌림 허용폭의 절반 → 평단은 1/4 지점 */
+    var entry=e.edge-g*pbk(e.edge,W)/4, sl=e.edge-g*stopX*W, tp=e.edge+g*T1*W;
     var win=Math.abs(tp-entry)/entry*100-FEE, lose=-(Math.abs(entry-sl)/entry*100+FEE);
     var filled=false, j;
     for(j=e.i+1;j<=e.i+AHEAD&&j<cs.length;j++){
@@ -197,6 +199,35 @@ button:disabled{opacity:.5}
   }
 
 
+  /* 단타: 평단에서 ±0.32% (50배로 +12% / -20%). 먼저 닿는 쪽으로 끝난다 */
+  var SC=0.0032;
+  function scalp(cs,i,entry,up,ahead){
+    /* 체결부터 기다린다. 체결 전 움직임을 수익으로 세면 안 된다 */
+    var tp=entry*(1+(up?SC:-SC)), sl=entry*(1-(up?SC:-SC)), j, filled=false;
+    for(j=i;j<=i+ahead&&j<cs.length;j++){
+      var q=cs[j];
+      if(!filled){ if(up ? q.l<=entry : q.h>=entry) filled=true; else continue; }
+      if(up){ if(q.l<=sl) return -1; if(q.h>=tp) return 1; }
+      else  { if(q.h>=sl) return -1; if(q.l<=tp) return 1; }
+    }
+    return filled?0:2;
+  }
+  function scalpRow(cs,list,label,box){
+    var w=0,l=0,o=0,nf=0;
+    list.forEach(function(e){
+      var r=scalp(cs,e.i,e.entry,e.up,AHEAD);
+      if(r===1)w++; else if(r===-1)l++; else if(r===2)nf++; else o++;
+    });
+    var done=w+l;
+    var p=document.createElement('p'); p.className='vd '+(done<15?'bad':((w/done*100)>=38.5?'good':'bad'));
+    if(done<15){ p.textContent=label+' 단타: 표본 부족 ('+done+'건)'; }
+    else{
+      var wr=w/done*100, exp=wr/100*12+(1-wr/100)*(-20);
+      p.textContent=label+' 단타 ±0.32%: 승률 '+wr.toFixed(0)+'% ('+w+'승 '+l+'패, 미결 '+o+'건, 미체결 '+nf+'건) · '
+        +'1회당 평균 '+(exp>=0?'+':'')+exp.toFixed(1)+'% · 본전 승률 38.5%';
+    }
+    box.appendChild(p);
+  }
   function th(t){var e=document.createElement('th');e.textContent=t;return e;}
   function td(t,cls){var e=document.createElement('td');e.textContent=t;if(cls)e.className=cls;return e;}
   function cell(k,v,cls){
@@ -265,7 +296,7 @@ button:disabled{opacity:.5}
         t.appendChild(hr);
 
         var n2=document.createElement('p'); n2.className='n';
-        n2.textContent='돌파 '+ev.length+'건 · 진입은 깬 자리에서 박스폭 12.5% 안쪽으로 되돌아올 때';
+        n2.textContent='돌파 '+ev.length+'건 · 진입은 깬 자리 바로 옆(되돌림 허용폭은 가격의 0.8%와 박스폭 25% 중 작은 쪽)';
         box.appendChild(n2);
         var best=null;
         STOPS.forEach(function(sx){
@@ -295,6 +326,18 @@ button:disabled{opacity:.5}
           v.className='vd '+(best.roi>5?'good':(best.roi>0?'mid':'bad'));
         } else { v.textContent='15건 이상인 조합이 없습니다 — 표본 부족으로 판정하지 않습니다.'; v.className='vd bad'; }
         box.appendChild(v);
+
+        /* ── 단타 (50배 +12% / -20%) ── */
+        var sh=document.createElement('h3'); sh.className='sh';
+        sh.textContent='단타 — 평단에서 ±0.32% (50배로 +12% / -20%)';
+        box.appendChild(sh);
+        scalpRow(cs, rev.map(function(e){
+          return {i:e.i, up:e.up, entry:(e.up?e.lo:e.hi)+(e.up?1:-1)*ENTRY*e.W};
+        }), '역추세', box);
+        scalpRow(cs, ev.map(function(e){
+          return {i:e.i, up:e.up, entry:e.edge-(e.up?1:-1)*pbk(e.edge,e.W)/4};
+        }), '추세', box);
+
         $('out').appendChild(box);
         runTF(idx+1);
       },30);
