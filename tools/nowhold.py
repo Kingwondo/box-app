@@ -46,21 +46,39 @@ def run(cs, S, rule, vmin, stop, tgt):
             j = min(j, n - 1); r = (g * (cs[j]["c"] - e) / e - FEE) * NOTIONAL
         out.append(r * 100); i = j
     return out
-EX = [(0.32, 0.32), (1, 1), (2, 1), (5, 2)]
-PERIODS = {"5m": [((2026, 5), (2026, 11)), ((2025, 6), (2026, 4))],
-           "15m": [((2025, 12), (2026, 11)), ((2023, 6), (2025, 11))],
-           "1h": [((2024, 12), (2026, 11)), ((2021, 1), (2024, 11))],
-           "1m": [((2026, 9), (2026, 11)), ((2026, 5), (2026, 8))]}
-for tf, ps in PERIODS.items():
-    data = [load(tf, a, b) for a, b in ps]
-    Ss = [calib.Series(cs) for cs in data]
-    print("== %s  최근 %s~%s (%d봉) / 옛 %s~%s (%d봉)" % (tf, ps[0][0], ps[0][1], len(data[0]), ps[1][0], ps[1][1], len(data[1]))); sys.stdout.flush()
-    for vmin in (0, 1.5, 2, 3):
-        for rule in ("D5", "D3", "D1"):
-            for stop, tgt in EX:
-                res = []
-                for cs, S in zip(data, Ss):
-                    v = run(cs, S, rule, vmin, stop, tgt)
-                    res.append("%+.2f%%(%d건 승률%d%%)" % (st.mean(v), len(v), round(sum(1 for x in v if x > 0) / len(v) * 100)) if len(v) >= 30 else "표본부족(%d)" % len(v))
-                print("  거래량 %s배 %s 손절%s%% 목표%s%%: 최근 %s / 옛 %s" % (vmin or "조건없음", rule, stop, tgt, res[0], res[1]))
-        sys.stdout.flush()
+def run2(cs, S, rule, vmin, stop, tgt):
+    out = []; i = calib.WIN; n = len(cs)
+    while i < n - 1:
+        av = sum(cs[k]["v"] for k in range(i - 20, i)) / 20.0
+        if av <= 0 or cs[i]["v"] < av * vmin: i += 1; continue
+        box = S.box(i + 1)
+        if not box: i += 1; continue
+        g = dirn(rule, cs, i, box); e = cs[i]["c"]
+        sl = e * (1 - g * stop / 100); tp = e * (1 + g * tgt / 100); r = None; j = i + 1
+        while j < min(i + 2001, n):
+            q = cs[j]
+            if (q["l"] <= sl) if g > 0 else (q["h"] >= sl): r = (-stop / 100 - FEE) * NOTIONAL; break
+            if (q["h"] >= tp) if g > 0 else (q["l"] <= tp): r = (tgt / 100 - FEE) * NOTIONAL; break
+            j += 1
+        if r is None:
+            j = min(j, n - 1); r = (g * (cs[j]["c"] - e) / e - FEE) * NOTIONAL
+        out.append((r * 100, g, cs[i]["t"], j - i)); i = j
+    return out
+import datetime
+cs = load("1h", (2020, 1), (2026, 11)); S = calib.Series(cs)
+print("== 1h 전체 %d봉 2020-01~2026-11" % len(cs))
+for rule, vmin, stop, tgt in [("D3", 3, 5, 2), ("D5", 3, 5, 2), ("D3", 2, 5, 2), ("D3", 3, 3, 1), ("D3", 3, 2, 1), ("D3", 3, 3, 2), ("D3", 3, 5, 3), ("D3", 0, 5, 2)]:
+    v = run2(cs, S, rule, vmin, stop, tgt); x = [a[0] for a in v]
+    k = m = 0; eq = 1.0; pk = 1.0; dd = 0.0
+    for a in x:
+        k = k + 1 if a < 0 else 0; m = max(m, k)
+        eq *= (1 + a / 100); pk = max(pk, eq); dd = min(dd, eq / pk - 1)
+    L = [a[0] for a in v if a[1] > 0]; Sh = [a[0] for a in v if a[1] < 0]
+    yrs = {}
+    for a in v:
+        y = datetime.datetime.utcfromtimestamp(a[2] / 1000).year; yrs.setdefault(y, []).append(a[0])
+    print("  %s 거래량%s배 손절%s%% 목표%s%%: %d건 1회 %+.2f%% 승률 %d%% 최장연패 %d 최대낙폭 %.0f%% 평균보유 %.0f봉 | 롱 %d건 %+.2f 숏 %d건 %+.2f" % (
+        rule, vmin, stop, tgt, len(x), st.mean(x), round(sum(1 for a in x if a > 0) / len(x) * 100), m, dd * 100,
+        st.mean(a[3] for a in v), len(L), st.mean(L) if L else 0, len(Sh), st.mean(Sh) if Sh else 0))
+    print("     연도별 " + " ".join("%d:%+.1f(%d)" % (y, st.mean(z), len(z)) for y, z in sorted(yrs.items())))
+    sys.stdout.flush()
