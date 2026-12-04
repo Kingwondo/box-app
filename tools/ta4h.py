@@ -9,7 +9,8 @@
 사용법:  python3 tools/ta4h.py            → 표준출력에 JSON
         python3 tools/ta4h.py --write    → brief.json 의 ta4h 를 정해진 문장틀로 채움 (GitHub Actions 가 4시간마다 실행)
 시세 순서: 바이낸스 선물 → 바이비트 선물 → OKX 선물 → 크라켄 현물 → 코인베이스 현물
-(GitHub Actions 미국 서버에서는 바이낸스 451 등으로 막혀 보통 크라켄 현물이 쓰입니다. src 에 그렇게 적힙니다)
+(GitHub Actions 미국 서버에서는 바이낸스·바이비트 실시간 API가 막혀 보통 OKX 선물이 쓰입니다.
+ 그래서 매번 data.binance.vision 의 어제 바이낸스 1시간봉과 종가 차이를 재서 src 에 적습니다)
 
 벽(지지·저항)은 회원 앱과 같은 규칙입니다:
   좌우 2봉보다 높은/낮은 봉 = 피벗, 봉 범위 중앙값 x2.5 (0.35~1.5%) 안의 피벗을 한 묶음,
@@ -79,6 +80,56 @@ def candles():
     sys.exit(1)
 
 
+def binance_gap(src):
+    """바이낸스 선물(data.binance.vision 어제 1시간봉)과 지금 쓰는 시세의 종가 차이를 잰다.
+    GitHub Actions 미국 서버는 바이낸스 실시간 API가 451로 막히지만 일별 공개 파일은 받을 수 있다.
+    반환: 어제 24개 1시간봉 종가 차이(절대값) 중앙값 달러, 못 재면 None."""
+    if "바이낸스" in src:
+        return 0
+    import io, zipfile, datetime as dt
+    fn = {"OKX": okx_1h, "바이비트": bybit_1h}.get(src.split()[0])
+    if not fn:
+        return None
+    for back in (1, 2):
+        day = (dt.datetime.utcnow() - dt.timedelta(days=back)).strftime("%Y-%m-%d")
+        url = "https://data.binance.vision/data/futures/um/daily/klines/BTCUSDT/1h/BTCUSDT-1h-%s.zip" % day
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            raw = urllib.request.urlopen(req, timeout=20).read()
+            z = zipfile.ZipFile(io.BytesIO(raw))
+            b = {}
+            for ln in z.read(z.namelist()[0]).decode().splitlines():
+                x = ln.split(",")
+                if x[0].isdigit():
+                    b[int(x[0])] = float(x[4])
+            o = fn(min(b), max(b))
+            d = [abs(b[t] - o[t]) for t in b if t in o]
+            if len(d) >= 12:
+                return round(statistics.median(d))
+        except Exception:                                        # noqa: BLE001
+            continue
+    return None
+
+
+def okx_1h(t0, t1):
+    j = get("https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT-SWAP&bar=1H&limit=100&after=%d" % (t1 + 3600000))
+    return {int(x[0]): float(x[4]) for x in j["data"] if t0 <= int(x[0]) <= t1}
+
+
+def bybit_1h(t0, t1):
+    j = get("https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=60&start=%d&end=%d&limit=200" % (t0, t1))
+    return {int(x[0]): float(x[4]) for x in j["result"]["list"]}
+
+
+def spaced(lv, p, sign):
+    """가까운 순으로 정렬된 가격대에서, 앞 단계와 0.6% 이상 떨어진 것만 남긴다 (벽은 항상 남김)."""
+    out = []
+    for x in lv:
+        if not out or x[1] == "벽" or (x[0] - out[-1][0]) * sign > p * 0.006:
+            out.append(x)
+    return out
+
+
 def K(p):
     return "%.1fK" % (p / 1000.0)
 
@@ -104,18 +155,57 @@ def write_brief(o):
         pos = ""
     lines = [" ".join(x for x in (move, trend, pos) if x)]
     ta = {"updated": o["at"], "lines": lines, "src": o["src"]}
-    if "현물" in o["src"]:
-        ta["src"] = o["src"].replace(" (선물 아님)", "") + " 기준 · 바이낸스 선물과 수십 달러 차이 날 수 있음"
-    if r:
-        ta["up"] = {"range": K(r[0]["price"]) + (" → " + K(r[1]["price"]) if len(r) > 1 else " 위"),
-                    "t": ("%s 벽을 넘고 지키면 %s 벽까지 열어둘 수 있습니다." % (K(r[0]["price"]), K(r[1]["price"])))
-                    if len(r) > 1 else ("%s 벽을 넘고 지키면 위쪽이 조금 더 열릴 수 있습니다." % K(r[0]["price"]))}
+    gap = o.get("gap_binance")
+    if "바이낸스" not in o["src"]:
+        base = o["src"].replace(" (선물 아님)", "") + " 기준"
+        if gap is not None:
+            ta["src"] = base + " · 어제 바이낸스 선물과 1시간봉 종가 차이 중앙값 $%d (가격대는 그만큼 다를 수 있음)" % gap
+        else:
+            ta["src"] = base + " · 바이낸스 선물과 수십 달러 차이 날 수 있음"
+    p_now = o["price"]
+
+    def rnd_below(x):            # x 보다 1% 이상 아래의 1K 단위 라운드 넘버
+        k = int(x * 0.99 // 1000) * 1000
+        return k
+
+    def rnd_above(x):
+        return (int(x * 1.01 // 1000) + 1) * 1000
+
+    # 위쪽: 벽 → 120봉 최고 → 라운드 넘버 순으로 항상 두 단계
+    up = [(w["price"], "벽") for w in r]
+    for x, why in ((o.get("high_6"), "직전 고점"), (o["ma"]["ma20"], "20봉 평균선"),
+                   (o["ma"]["ma60"], "60봉 평균선"), (o["range_120"]["high"], "최근 20일 고점")):
+        if x and x > p_now * 1.002 and all(abs(x - y) > p_now * 0.003 for y, _ in up):
+            up.append((x, why))
+    up.sort()
+    up = spaced(up, p_now, 1)
+    while len(up) < 2:
+        up.append((rnd_above(up[-1][0] if up else p_now), "라운드 넘버"))
+    # 아래쪽: 벽 → 최근 6봉(하루) 저점·120봉 최저 → 라운드 넘버 순으로 항상 두 단계
+    dn = [(w["price"], "벽") for w in s]
+    for x, why in ((o.get("low_6"), "직전 저점"), (o["ma"]["ma20"], "20봉 평균선"),
+                   (o["ma"]["ma60"], "60봉 평균선"), (o["range_120"]["low"], "최근 20일 저점")):
+        if x and x < p_now * 0.998 and all(abs(x - y) > p_now * 0.003 for y, _ in dn):
+            dn.append((x, why))
+    dn.sort(reverse=True)
+    dn = spaced(dn, p_now, -1)
+    while len(dn) < 2:
+        dn.append((rnd_below(dn[-1][0] if dn else p_now), "라운드 넘버"))
+    u1, u2 = up[0], up[1]; d1, d2 = dn[0], dn[1]
+
+    def nm(x):
+        return K(x[0]) if x[1] == "벽" else "%s(%s)" % (K(x[0]), x[1])
+    ta["up"] = {"range": K(u1[0]) + " → " + K(u2[0]),
+                "t": "%s 넘고 지키면 %s까지 열어둘 수 있습니다." % (nm(u1), nm(u2))}
     if s:
-        ta["down"] = {"range": K(s[0]["price"]) + (" → " + K(s[1]["price"]) if len(s) > 1 else " 아래"),
-                      "t": ("%s 벽이 무너지고 거래량이 붙으면 %s 벽까지 밀릴 수 있습니다." % (K(s[0]["price"]), K(s[1]["price"])))
-                      if len(s) > 1 else ("%s 벽이 무너지면 아래쪽이 조금 더 열릴 수 있습니다." % K(s[0]["price"]))}
-    if r and s:
-        ta["tip"] = "4시간봉: %s 넘으면 롱 우세, %s 깨지면 숏 우세" % (K(r[0]["price"]), K(s[0]["price"]))
+        dt_ = "%s 무너지고 거래량이 붙으면 %s까지 밀릴 수 있습니다." % (nm(d1), nm(d2))
+    else:
+        dt_ = ("아래쪽은 받쳐줄 벽이 뚜렷하지 않아 숏 쪽 시나리오를 더 크게 보셔야 합니다. "
+               "%s 깨지면 %s까지 빠르게 열릴 수 있습니다." % (nm(d1), nm(d2)))
+    ta["down"] = {"range": K(d1[0]) + " → " + K(d2[0]), "t": dt_}
+    if not r:
+        ta["up"]["t"] = "위쪽은 막는 벽이 뚜렷하지 않습니다. " + ta["up"]["t"]
+    ta["tip"] = "4시간봉: %s 넘으면 롱 우세, %s 깨지면 숏 우세" % (K(u1[0]), K(d1[0]))
     with open("brief.json", encoding="utf-8") as f:
         d = json.load(f)
     d["ta4h"] = ta
@@ -178,6 +268,7 @@ def main():
         "price": round(now),
         "chg_24h_pct": round((now / C[-6] - 1) * 100, 2),
         "range_120": {"high": round(max(H[-120:])), "low": round(min(L[-120:]))},
+        "low_6": round(min(L[-6:])), "high_6": round(max(H[-6:])),
         "ma": {"ma20": ma(20), "ma60": ma(60), "ma120": ma(120),
                "slope20": slope(20), "slope60": slope(60)},
         "last_closed_vol_vs_20avg": vol_ratio,
@@ -185,6 +276,10 @@ def main():
         "support": below[:3],
         "wall_tol_pct": round(tolp, 2),
     }
+    try:
+        out["gap_binance"] = binance_gap(src)
+    except Exception:                                            # noqa: BLE001
+        out["gap_binance"] = None
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if "--write" in sys.argv:
         ta = write_brief(out)
