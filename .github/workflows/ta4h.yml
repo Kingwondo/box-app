@@ -1,0 +1,45 @@
+name: 4시간봉 분석
+
+# 비트코인 4시간봉이 닫힌 직후(한국시간 01·05·09·13·17·21시 7분) 숫자를 계산해
+# brief.json 의 ta4h(회원 앱 '오늘의 꿀팁' 맨 위)를 채운다.
+# 예약 작업 서버에서는 거래소 시세가 막혀 있어서 여기서 돌린다.
+# 이 서버(미국)에서는 바이낸스가 막혀 보통 크라켄 현물 시세가 쓰이고, 화면에 그렇게 적힌다.
+
+on:
+  schedule:
+    - cron: '7 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brief-write
+  cancel-in-progress: false
+
+jobs:
+  ta4h:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 4시간봉 계산하고 brief.json 에 넣기
+        run: python3 tools/ta4h.py --write
+
+      - name: 올리기
+        run: |
+          git config user.name "kingsbox-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add brief.json
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          P=$(python3 -c "import json;print(json.load(open('brief.json'))['ta4h']['lines'][0].split('지금 ')[1].split(' ')[0])" 2>/dev/null || echo "")
+          git commit -m "4시간봉 분석: ${P}"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            # 그사이 시장 읽기 등이 먼저 올렸으면, 최신 brief.json 에 ta4h 만 다시 넣는다
+            git fetch origin main && git reset --hard origin/main
+            python3 tools/ta4h.py --write >/dev/null
+            git add brief.json && git commit -m "4시간봉 분석: ${P}" || exit 0
+            sleep $((i*5))
+          done
+          exit 1

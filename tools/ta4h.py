@@ -7,7 +7,9 @@
 기억이나 기사에서 가져온 가격을 쓰지 않습니다.
 
 사용법:  python3 tools/ta4h.py            → 표준출력에 JSON
-시세 순서: 바이낸스 선물 → 바이비트 선물 → OKX 선물 → 크라켄 현물(마지막 수단, src 에 현물이라고 적힘)
+        python3 tools/ta4h.py --write    → brief.json 의 ta4h 를 정해진 문장틀로 채움 (GitHub Actions 가 4시간마다 실행)
+시세 순서: 바이낸스 선물 → 바이비트 선물 → OKX 선물 → 크라켄 현물 → 코인베이스 현물
+(GitHub Actions 미국 서버에서는 바이낸스 451 등으로 막혀 보통 크라켄 현물이 쓰입니다. src 에 그렇게 적힙니다)
 
 벽(지지·저항)은 회원 앱과 같은 규칙입니다:
   좌우 2봉보다 높은/낮은 봉 = 피벗, 봉 범위 중앙값 x2.5 (0.35~1.5%) 안의 피벗을 한 묶음,
@@ -48,9 +50,24 @@ def kraken():
     return [(int(x[0]) * 1000, float(x[1]), float(x[2]), float(x[3]), float(x[4]), float(x[6])) for x in k], "크라켄 현물 XBTUSD (선물 아님)"
 
 
+def coinbase():
+    k = get("https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600")
+    k = sorted(k)                                   # [time, low, high, open, close, volume]
+    out = []
+    for i in range(len(k)):
+        t = k[i][0]
+        if t % 14400:
+            continue
+        g = [x for x in k if t <= x[0] < t + 14400]
+        if len(g) < 1:
+            continue
+        out.append((t * 1000, g[0][3], max(x[2] for x in g), min(x[1] for x in g), g[-1][4], sum(x[5] for x in g)))
+    return out, "코인베이스 현물 BTC-USD (선물 아님)"
+
+
 def candles():
     errs = []
-    for fn in (binance, bybit, okx, kraken):
+    for fn in (binance, bybit, okx, kraken, coinbase):
         try:
             c, src = fn()
             if len(c) >= 130:
@@ -60,6 +77,55 @@ def candles():
             errs.append("%s: %s" % (fn.__name__, e))
     print(json.dumps({"error": "시세를 못 받았습니다", "detail": errs}, ensure_ascii=False))
     sys.exit(1)
+
+
+def K(p):
+    return "%.1fK" % (p / 1000.0)
+
+
+def write_brief(o):
+    """정해진 문장틀로 ta4h 를 만든다. 확정형·매수/매도 단어 없이, 숫자는 o 에서만."""
+    p = o["price"]; m = o["ma"]; ch = o["chg_24h_pct"]
+    r = o["resist"]; s = o["support"]
+    move = "24시간 %.1f%% %s 지금 %s 부근입니다." % (abs(ch), "올라" if ch >= 0 else "내려", K(p))
+    below = [x for x in (m["ma20"], m["ma60"]) if x and p < x]
+    above = [x for x in (m["ma20"], m["ma60"]) if x and p > x]
+    if m["slope20"] == "하락" and m["slope60"] == "하락":
+        trend = "20봉·60봉 평균선이 모두 아래를 향해 아직은 하락 흐름이 우세해 보입니다."
+    elif m["slope20"] == "상승" and m["slope60"] == "상승":
+        trend = "20봉·60봉 평균선이 모두 위를 향해 상승 흐름이 우세해 보입니다."
+    else:
+        trend = "평균선 방향이 엇갈려 아직 방향을 정하지 못한 모습입니다."
+    if len(below) == 2:
+        pos = "가격이 두 평균선 아래에 있어 반등이 나와도 평균선 근처에서 막힐 수 있습니다."
+    elif len(above) == 2:
+        pos = "가격이 두 평균선 위에 있어 눌려도 평균선 근처에서 받쳐줄 수 있습니다."
+    else:
+        pos = ""
+    lines = [" ".join(x for x in (move, trend, pos) if x)]
+    ta = {"updated": o["at"], "lines": lines, "src": o["src"]}
+    if "현물" in o["src"]:
+        ta["src"] = o["src"].replace(" (선물 아님)", "") + " 기준 · 바이낸스 선물과 수십 달러 차이 날 수 있음"
+    if r:
+        ta["up"] = {"range": K(r[0]["price"]) + (" → " + K(r[1]["price"]) if len(r) > 1 else " 위"),
+                    "t": ("%s 벽을 넘고 지키면 %s 벽까지 열어둘 수 있습니다." % (K(r[0]["price"]), K(r[1]["price"])))
+                    if len(r) > 1 else ("%s 벽을 넘고 지키면 위쪽이 조금 더 열릴 수 있습니다." % K(r[0]["price"]))}
+    if s:
+        ta["down"] = {"range": K(s[0]["price"]) + (" → " + K(s[1]["price"]) if len(s) > 1 else " 아래"),
+                      "t": ("%s 벽이 무너지고 거래량이 붙으면 %s 벽까지 밀릴 수 있습니다." % (K(s[0]["price"]), K(s[1]["price"])))
+                      if len(s) > 1 else ("%s 벽이 무너지면 아래쪽이 조금 더 열릴 수 있습니다." % K(s[0]["price"]))}
+    if r and s:
+        ta["tip"] = "4시간봉: %s 넘으면 롱 우세, %s 깨지면 숏 우세" % (K(r[0]["price"]), K(s[0]["price"]))
+    with open("brief.json", encoding="utf-8") as f:
+        d = json.load(f)
+    d["ta4h"] = ta
+    with open("brief.json", "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    blob = json.dumps(ta, ensure_ascii=False)
+    for w in ("매수", "매도"):
+        assert w not in blob, w
+    return ta
 
 
 def clusters(vals, tol):
@@ -120,6 +186,9 @@ def main():
         "wall_tol_pct": round(tolp, 2),
     }
     print(json.dumps(out, ensure_ascii=False, indent=1))
+    if "--write" in sys.argv:
+        ta = write_brief(out)
+        print(json.dumps(ta, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
