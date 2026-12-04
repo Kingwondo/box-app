@@ -343,6 +343,8 @@ body:not(.unlocked) .wrap{display:none}
 .liqlist .lq .sd2.s{background:var(--cog);color:var(--co)}
 .liqlist .lq .px{font-family:var(--mono);color:var(--tx2)}
 .liqlist .lq .am{font-family:var(--mono);font-weight:700;color:var(--tx1);text-align:right}
+.liqlist .lq.me{background:#101816;box-shadow:inset 2px 0 0 var(--mt)}
+.liqlist .lq.me .px{color:var(--tx1);font-weight:700}
 .liqlist .lqe{padding:13px 16px;margin:0;color:var(--tx3);font-size:12.5px}
 .mknote{padding:10px 16px;border-top:1px solid var(--line2);background:#0B1211;
   color:var(--tx3);font-size:11.5px;line-height:1.6}
@@ -387,7 +389,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 23:45</span>
+      <span class="ver">v12.05 00:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -481,11 +483,11 @@ body:not(.unlocked) .wrap{display:none}
   </div>
   <div class="setups">
     <div class="su l" id="su-l">
-      <div class="suh"><strong id="l-ttl">롱 오픈</strong><em id="l-sub">매수 진입 · 박스 하단</em></div>
+      <div class="suh"><strong id="l-ttl">롱 오픈</strong><em id="l-sub">박스 하단에서 진입</em></div>
       <div class="nb" id="l-nb"><b>—</b></div>
       <div class="chk" id="l-chk" hidden></div>
-      <div class="r"><dt><b>진입</b> 1차 — 여기서 롱 오픈 (시장가 매수)</dt><dd class="mt" id="l-e1">—</dd></div>
-      <div class="r"><dt><b>진입</b> 2차 — 여기서 롱 추가 (시장가 매수)</dt><dd class="mt" id="l-e2">—</dd></div>
+      <div class="r"><dt><b>진입</b> 1차 — 여기서 롱 오픈</dt><dd class="mt" id="l-e1">—</dd></div>
+      <div class="r"><dt><b>진입</b> 2차 — 여기서 롱 추가</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
       <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
       <div class="liq" id="l-liq" hidden></div>
@@ -505,11 +507,11 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>시드 3%만 잃으려면</dt><dd class="mono" id="l-rec">—</dd></div>
     </div>
     <div class="su s" id="su-s">
-      <div class="suh"><strong id="s-ttl">숏 오픈</strong><em id="s-sub">매도 진입 · 박스 상단</em></div>
+      <div class="suh"><strong id="s-ttl">숏 오픈</strong><em id="s-sub">박스 상단에서 진입</em></div>
       <div class="nb" id="s-nb"><b>—</b></div>
       <div class="chk" id="s-chk" hidden></div>
-      <div class="r"><dt><b>진입</b> 1차 — 여기서 숏 오픈 (시장가 매도)</dt><dd class="sd" id="s-e1">—</dd></div>
-      <div class="r"><dt><b>진입</b> 2차 — 여기서 숏 추가 (시장가 매도)</dt><dd class="sd" id="s-e2">—</dd></div>
+      <div class="r"><dt><b>진입</b> 1차 — 여기서 숏 오픈</dt><dd class="sd" id="s-e1">—</dd></div>
+      <div class="r"><dt><b>진입</b> 2차 — 여기서 숏 추가</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
       <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
       <div class="liq" id="s-liq" hidden></div>
@@ -533,10 +535,10 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt>펀딩비 <b id="mk-fh"></b></dt><dd id="mk-fund">—</dd></div>
       <div class="r"><dt>미결제약정 24시간</dt><dd id="mk-oi">—</dd></div>
       <div class="r"><dt>롱 / 숏 계좌 비율</dt><dd id="mk-ls">—</dd></div>
-      <div class="sec">방금 터진 강제청산</div>
+      <div class="sec">방금 터진 강제청산 · 시장 전체</div>
       <div class="liq" id="mk-warn" hidden></div>
       <div class="liqlist" id="mk-liq"><p class="lqe">연결하는 중입니다…</p></div>
-      <div class="mknote">가격은 바이낸스 선물 기준입니다. 청산은 바이낸스가 1초에 한 건씩만 공개해서, 실제보다 적게 잡힙니다. 흐름을 보는 용도로만 쓰세요.</div>
+      <div class="mknote">바이낸스 선물 전 종목의 강제청산입니다. <b>초록 테두리</b>가 지금 보고 계신 종목입니다. 바이낸스가 1초에 한 건씩만 공개해서 실제보다 적게 잡히니, 금액보다 <b>흐름</b>을 보세요.</div>
     </div>
   </div>
 
@@ -582,9 +584,11 @@ body:not(.unlocked) .wrap{display:none}
   <details>
     <summary>진입·손절·목표는 어떻게 나오나요</summary>
     <div class="body">
+      <p><b>거래소에서 어느 버튼을 누르나요</b> — 롱은 <b>매수(Buy/Long)</b>, 숏은 <b>매도(Sell/Short)</b> 버튼으로 엽니다. 숏을 연다는 건 실제로 파는 주문이라 그렇습니다. 익절과 손절은 방향과 상관없이 <b>청산(Close)</b>입니다. 화면에는 헷갈리지 않도록 <b>진입 / 익절 / 손절</b> 로만 적어뒀습니다.</p>
       <p>전부 <b>실제 데이터로 재서</b> 정한 값입니다. 2026년 12월 4일, 바이낸스 BTCUSDT 무기한 <b>4,500봉</b>을 봉 종류마다 받아서, 매 시점 박스를 다시 그리고 실제 주문처럼 굴려봤습니다. 왕복 수수료 0.08%를 뺀 <b>1회당 평균 수익률</b>이 가장 높은 조합을 골랐습니다.</p>
       <p><b>역추세</b> — 진입은 박스 끝에서 안쪽으로 7%·18% 두 군데, <b>1차 목표는 박스의 40% 지점</b>, 2차는 65%. 손절은 1시간봉이 박스 끝 바깥 10%, 4시간봉이 30%입니다.</p>
-      <p><b>추세</b> — 깬 자리에서 안쪽으로 되돌아올 때 진입, 1차 목표는 깬 자리에서 박스 폭의 65%, 2차는 100%. 손절은 15분봉이 30%, 4시간봉이 40%입니다.</p>
+      <p><b>추세</b> — 깬 자리 바로 옆에서 진입합니다. 되돌림은 가격의 0.8%까지만, 추격은 0.4%까지만 인정하고 그 밖이면 "너무 멀리 갔습니다"로 막습니다. 1차 목표는 깬 자리에서 박스 폭의 65%, 2차는 100%.</p>
+      <p>이 숫자들은 <b>매주 일요일 새벽에 자동으로 다시 잽니다.</b> 최근 시세로 다시 계산해서 더 나은 조합이 나오면 그걸로 바뀝니다. 화면의 측정 문구에 마지막으로 갱신한 날짜가 적혀 있습니다.</p>
       <ul>
         <li><b>5분봉</b> — 역추세·추세 둘 다 마이너스였습니다. 막아뒀습니다</li>
         <li><b>15분봉</b> — 추세만 가능 (거래량 1.5배 이상일 때)</li>
@@ -978,8 +982,8 @@ function render(){
   var brkMode=(MODE==='break');
   $('l-ttl').textContent=brkMode?'롱 돌파':'롱 오픈';
   $('s-ttl').textContent=brkMode?'숏 돌파':'숏 오픈';
-  $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'매수 진입 · 박스 하단';
-  $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'매도 진입 · 박스 상단';
+  $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'박스 하단에서 진입';
+  $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'박스 상단에서 진입';
   ACT=activeSide(lo,hi,now);
   var boxOk=(wpct>=1.5), sizeOk=(mar>0&&mar<=maxMar);
   var ok=boxOk&&sizeOk;
@@ -1587,20 +1591,22 @@ function mkRest(){
     }).catch(function(){ $('mk-ls').textContent='못 불러왔습니다'; });
 }
 function mkRow(o){
-  var d=document.createElement('div'); d.className='lq';
+  var d=document.createElement('div'); d.className='lq'+(o.me?' me':'');
   var isLongLiq=(o.S==='SELL');   // 강제 매도 = 롱이 청산된 것
   var b=document.createElement('span'); b.className='sd2 '+(isLongLiq?'l':'s');
-  b.textContent=isLongLiq?'롱 청산':'숏 청산'; d.appendChild(b);
+  b.textContent=isLongLiq?'롱':'숏'; d.appendChild(b);
   var p=document.createElement('span'); p.className='px';
-  p.textContent='$'+Math.round(+o.p).toLocaleString('en-US'); d.appendChild(p);
+  p.textContent=(o.sym||'')+'  $'+(+o.p).toLocaleString('en-US',{maximumFractionDigits:(+o.p<10?4:0)});
+  d.appendChild(p);
   var usd=(+o.p)*(+o.q);
   var a=document.createElement('span'); a.className='am';
-  a.textContent = usd>=1e6 ? ('$'+(usd/1e6).toFixed(2)+'M') : ('$'+Math.round(usd/1000)+'K');
+  a.textContent = usd>=1e6 ? ('$'+(usd/1e6).toFixed(2)+'M')
+                : usd>=1000 ? ('$'+Math.round(usd/1000)+'K') : ('$'+Math.round(usd));
   d.appendChild(a);
   return d;
 }
 function mkWarn(){
-  var now=Date.now(), rec=MKQ.filter(function(x){return now-x.T<120000;});
+  var now=Date.now(), rec=MKQ.filter(function(x){return now-x.T<120000 && x.me;});
   var lo=0, sh=0;
   rec.forEach(function(x){ if(x.S==='SELL') lo+=x.p*x.q; else sh+=x.p*x.q; });
   var w=$('mk-warn');
@@ -1610,25 +1616,40 @@ function mkWarn(){
   w.textContent='최근 2분 동안 '+side+' 청산이 $'+(big/1e6).toFixed(2)+'M 터졌습니다. '
     +'연쇄 청산이 도는 중일 수 있으니, '+side+' 쪽 신규 진입은 잠깐 쉬어가시는 편을 권합니다.';
 }
+function mkNote(t){
+  var list=$('mk-liq');
+  if(list.querySelector('.lq')) { var old=list.querySelector('.lqe'); if(old) old.remove(); return; }
+  var e=list.querySelector('.lqe');
+  if(!e){ e=document.createElement('p'); e.className='lqe'; list.appendChild(e); }
+  e.textContent=t;
+}
 function mkConnect(){
   try{ if(MKWS){ MKWS.onclose=null; MKWS.close(); } }catch(e){}
   var list=$('mk-liq');
+  mkNote('연결하는 중입니다…');
   try{
-    MKWS=new WebSocket('wss://fstream.binance.com/ws/'+fsym().toLowerCase()+'@forceOrder');
-  }catch(e){ list.textContent=''; var p0=document.createElement('p'); p0.className='lqe';
-    p0.textContent='청산 정보에 연결하지 못했습니다.'; list.appendChild(p0); return; }
+    // 종목 하나만 보면 몇 분씩 아무것도 안 옵니다. 시장 전체를 받아서 우리 종목만 굵게 봅니다.
+    MKWS=new WebSocket('wss://fstream.binance.com/ws/!forceOrder@arr');
+  }catch(e){ mkNote('청산 정보에 연결하지 못했습니다.'); return; }
+  MKWS.onopen=function(){ mkNote('연결됐습니다 — 청산이 터지면 바로 올라옵니다.'); };
   MKWS.onmessage=function(ev){
     var d; try{ d=JSON.parse(ev.data); }catch(e){ return; }
-    var o=d&&d.o; if(!o) return;
-    var it={S:o.S,p:+o.ap||+o.p,q:+o.q,T:+o.T||Date.now()};
-    if(!(it.p>0&&it.q>0)) return;
-    MKQ.unshift(it); if(MKQ.length>60) MKQ.pop();
-    var e0=list.querySelector('.lqe'); if(e0) e0.remove();
-    list.insertBefore(mkRow(it),list.firstChild);
-    while(list.children.length>25) list.removeChild(list.lastChild);
+    var arr = (d && d.length) ? d : [d];
+    var mine=fsym();
+    arr.forEach(function(m){
+      var o=m&&m.o; if(!o) return;
+      var sym=(o.s||'').replace(/USDT$/,'');
+      var it={S:o.S,p:+(o.ap||o.p),q:+o.q,T:+o.T||Date.now(),sym:sym,me:(o.s===mine)};
+      if(!(it.p>0&&it.q>0)) return;
+      if(it.p*it.q<2000 && !it.me) return;        // 아주 작은 건 빼서 화면이 안 묻히게
+      MKQ.unshift(it); if(MKQ.length>200) MKQ.pop();
+      var e0=list.querySelector('.lqe'); if(e0) e0.remove();
+      list.insertBefore(mkRow(it),list.firstChild);
+      while(list.children.length>30) list.removeChild(list.lastChild);
+    });
     mkWarn();
   };
-  MKWS.onclose=function(){ setTimeout(mkConnect,5000); };
+  MKWS.onclose=function(){ mkNote('다시 연결하는 중입니다…'); setTimeout(mkConnect,5000); };
   MKWS.onerror=function(){ try{MKWS.close();}catch(e){} };
 }
 function mkStart(){
