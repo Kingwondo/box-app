@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+KING'S BOX 전략 수치 자동 재측정.
+
+봉별로 과거 캔들을 받아 박스를 찾고, 역추세·추세·단타를 그대로 굴려본 뒤
+가장 좋은 조합을 골라 calib.json 으로 저장한다. 앱은 그 파일을 읽어
+화면의 손절폭·거래량 조건·승률·기대값을 덮어쓴다. 파일이 없거나 깨졌으면
+앱에 박혀 있는 기본값을 그대로 쓴다.
+
+사용법:  python3 tools/calib.py            (저장소 루트에서)
+         python3 tools/calib.py --out calib.json
+"""
+
+import json, sys, time, argparse, urllib.request, urllib.error
+
+UA = {"User-Agent": "kings-box-calib/1.0"}
+TFS = [("1m", "1분"), ("3m", "3분"), ("5m", "5분"), ("15m", "15분"),
+       ("1h", "1시간"), ("4h", "4시간"), ("1d", "1일")]
+
+WIN, AHEAD = 120, 60          # 박스를 잡는 창, 결과를 기다리는 봉 수
+FEE, LEV = 0.08, 50.0         # 왕복 수수료 %, 배율
+ENTRY = 0.125                 # 1차·2차 진입의 평균 지점 (박스폭 기준)
+T1 = 0.40                     # 역추세 1차 목표 (박스폭 기준)
+BT1 = 0.65                    # 추세 1차 목표
+SCALP = 0.0032                # 단타 ±0.32% (50배로 +12% / -20%)
+RSTOPS = [0.05, 0.10, 0.20, 0.30]
+BSTOPS = [0.10, 0.20, 0.30, 0.40]
+VOLS = [0.0, 1.5, 2.0, 3.0]
+MINN = 30                     # 이 건수 미만이면 채택하지 않는다
+
+# ───────────────────────────── 데이터 받기
+
+def _get(url, tries=3):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode())
+        except Exception as e:                      # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (i + 1))
+    raise RuntimeError("%s -> %s" % (url, last))
+
+
+def binance(tf, want=4500):
+    out, end = [], None
+    while len(out) < want:
+        u = ("https://fapi.binance.com/fapi/v1/klines"
+             "?symbol=BTCUSDT&interval=%s&limit=1500" % tf)
+        if end:
+            u += "&endTime=%d" % end
+        rows = _get(u)
+        if not rows:
+            break
+        cs = [{"t": int(r[0]), "o": float(r[1]), "h": float(r[2]),
+               "l": float(r[3]), "c": float(r[4]), "v": float(r[5])} for r in rows]
+        out = cs + out
+        end = cs[0]["t"] - 1
+        if len(rows) < 1500:
+            break
+        time.sleep(0.25)
+    return out
+
+
+def bybit(tf, want=4500):
+    m = {"1m": "1", "3m": "3", "5m": "5", "15m": "15", "1h": "60", "4h": "240", "1d": "D"}
+    out, end = [], None
+    while len(out) < want:
+        u = ("https://api.bybit.com/v5/market/kline?category=linear"
+             "&symbol=BTCUSDT&interval=%s&limit=1000" % m[tf])
+        if end:
+            u += "&end=%d" % end
+        j = _get(u)
+        rows = (j.get("result") or {}).get("list") or []
+        if not rows:
+            break
+        rows = list(reversed(rows))
+        cs = [{"t": int(r[0]), "o": float(r[1]), "h": float(r[2]),
+               "l": float(r[3]), "c": float(r[4]), "v": float(r[5])} for r in rows]
+        out = cs + out
+        end = cs[0]["t"] - 1
+        if len(rows) < 1000:
+            break
+        time.sleep(0.25)
+    return out
+
+
+def fetch(tf):
+    for name, fn in (("binance", binance), ("bybit", bybit)):
+        try:
+            cs = fn(tf)
+            if len(cs) >= 400:
+                return cs, name
+        except Exception as e:                      # noqa: BLE001
+            print("  %s 실패: %s" % (name, e), file=sys.stderr)
+    return [], None
+
+# ───────────────────────────── 박스 찾기 (앱의 detect 와 같은 규칙)
+
+def median(a):
+    b = sorted(a)
+    n = len(b)
+    if not n:
+        return 0.0
+    return b[n // 2] if n % 2 else (b[n // 2 - 1] + b[n // 2]) / 2.0
+
+
+class Series(object):
+    """피벗과 봉 범위를 한 번만 구해두고, 창을 옮겨가며 박스만 다시 잡는다."""
+
+    def __init__(self, cs, k=2):
+        self.cs = cs
+        n = len(cs)
+        self.rng = [(c["h"] - c["l"]) / c["c"] * 100 for c in cs]
+        self.his = []          # (index, high) 피벗
+        self.los = []
+        self.hidx = []
+        self.lidx = []
+        for i in range(k, n - k):
+            hi, lo = cs[i]["h"], cs[i]["l"]
+            isH = isL = True
+            for j in range(i - k, i + k + 1):
+                if j == i:
+                    continue
+                if cs[j]["h"] >= hi:
+                    isH = False
+                    if not isL:
+                        break
+                if cs[j]["l"] <= lo:
+                    isL = False
+                    if not isH:
+                        break
+            if isH:
+                self.hidx.append(i)
+                self.his.append(hi)
+            if isL:
+                self.lidx.append(i)
+                self.los.append(lo)
+
+    @staticmethod
+    def _span(idx, a, b):
+        import bisect
+        return bisect.bisect_left(idx, a), bisect.bisect_left(idx, b)
+
+    def box(self, i, win=WIN):
+        """cs[i-win:i] 구간의 박스. 앱의 detect 와 같은 규칙."""
+        a, b = i - win, i
+        cs = self.cs
+        if a < 0 or b - a < 20:
+            return None
+        ref = cs[b - 1]["c"]
+        med = median(self.rng[a:b])
+        tol = max(0.35, min(1.5, med * 2.5)) / 100 * ref
+        wlo = min(c["l"] for c in cs[a:b])
+        whi = max(c["h"] for c in cs[a:b])
+        rg = whi - wlo
+        if rg <= 0:
+            return None
+        # 창 가장자리 2봉은 이웃이 창 밖이라 피벗으로 치지 않는다 (앱의 detect 와 동일)
+        h0, h1 = self._span(self.hidx, a + 2, b - 2)
+        l0, l1 = self._span(self.lidx, a + 2, b - 2)
+
+        def cluster(pts, keep_low, bound):
+            out, cur = [], None
+            for p in sorted(pts):
+                if cur is not None and p - cur[2] <= tol:
+                    cur[0] += p
+                    cur[1] += 1
+                else:
+                    cur = [p, 1, p]
+                    out.append(cur)
+            best = None
+            for s_, n_, _m in out:
+                price = s_ / n_
+                if keep_low:
+                    if price > bound:
+                        continue
+                else:
+                    if price < bound:
+                        continue
+                if best is None or n_ > best[1] or (
+                        n_ == best[1] and ((price < best[0]) if keep_low else (price > best[0]))):
+                    best = (price, n_)
+            return best
+
+        s = cluster(self.los[l0:l1], True, wlo + rg * 0.40)
+        r = cluster(self.his[h0:h1], False, whi - rg * 0.40)
+        return {"lo": s[0] if s else wlo, "hi": r[0] if r else whi}
+
+
+# ───────────────────────────── 사건 뽑기
+
+def range_events(cs, S):
+    ev = []
+    for i in range(WIN, len(cs) - AHEAD):
+        box = S.box(i)
+        if not box:
+            continue
+        W = box["hi"] - box["lo"]
+        if W <= 0 or W / box["lo"] * 100 < 1.0:
+            continue
+        c, p, en = cs[i], cs[i - 1], ENTRY * W
+        if c["l"] <= box["lo"] + en and p["l"] > box["lo"] + en and c["c"] >= box["lo"]:
+            ev.append({"i": i, "W": W, "base": box["lo"], "up": True})
+        if c["h"] >= box["hi"] - en and p["h"] < box["hi"] - en and c["c"] <= box["hi"]:
+            ev.append({"i": i, "W": W, "base": box["hi"], "up": False})
+    return ev
+
+
+def break_events(cs, S):
+    ev = []
+    for i in range(WIN, len(cs) - AHEAD):
+        box = S.box(i)
+        if not box:
+            continue
+        W = box["hi"] - box["lo"]
+        if W <= 0 or W / box["lo"] * 100 < 1.0:
+            continue
+        c, p = cs[i], cs[i - 1]
+        up, dn = c["c"] > box["hi"], c["c"] < box["lo"]
+        if not up and not dn:
+            continue
+        if up and p["c"] > box["hi"]:
+            continue
+        if dn and p["c"] < box["lo"]:
+            continue
+        av = sum(cs[j]["v"] for j in range(i - 20, i)) / 20.0
+        if av <= 0:
+            continue
+        ev.append({"i": i, "W": W, "edge": box["hi"] if up else box["lo"],
+                   "up": up, "vr": c["v"] / av})
+    return ev
+
+# ───────────────────────────── 굴려보기
+
+def pullback(edge, W):
+    return min(0.25 * W, edge * 0.008)
+
+
+def rsim(cs, e, sx, tp):
+    g = 1 if e["up"] else -1
+    base, W = e["base"], e["W"]
+    entry = base + g * ENTRY * W
+    sl = base - g * sx * W
+    t = base + g * tp * W
+    win = abs(t - entry) / entry * 100 - FEE
+    lose = -(abs(entry - sl) / entry * 100 + FEE)
+    for j in range(e["i"], min(e["i"] + AHEAD + 1, len(cs))):
+        q = cs[j]
+        if e["up"]:
+            if q["l"] <= sl:
+                return "stop", lose
+            if q["h"] >= t:
+                return "win", win
+        else:
+            if q["h"] >= sl:
+                return "stop", lose
+            if q["l"] <= t:
+                return "win", win
+    return "open", 0.0
+
+
+def bsim(cs, e, sx):
+    g = 1 if e["up"] else -1
+    W, edge = e["W"], e["edge"]
+    entry = edge - g * pullback(edge, W) / 4.0
+    sl = edge - g * sx * W
+    tp = edge + g * BT1 * W
+    win = abs(tp - entry) / entry * 100 - FEE
+    lose = -(abs(entry - sl) / entry * 100 + FEE)
+    filled = False
+    for j in range(e["i"] + 1, min(e["i"] + AHEAD + 1, len(cs))):
+        q = cs[j]
+        if not filled:
+            if (q["l"] <= entry) if e["up"] else (q["h"] >= entry):
+                filled = True
+            else:
+                continue
+        if e["up"]:
+            if q["l"] <= sl:
+                return "stop", lose
+            if q["h"] >= tp:
+                return "win", win
+        else:
+            if q["h"] >= sl:
+                return "stop", lose
+            if q["l"] <= tp:
+                return "win", win
+    return ("open" if filled else "nofill"), 0.0
+
+
+def scalp(cs, i, entry, up):
+    tp = entry * (1 + (SCALP if up else -SCALP))
+    sl = entry * (1 - (SCALP if up else -SCALP))
+    filled = False
+    for j in range(i, min(i + AHEAD + 1, len(cs))):
+        q = cs[j]
+        if not filled:
+            if (q["l"] <= entry) if up else (q["h"] >= entry):
+                filled = True
+            else:
+                continue
+        if up:
+            if q["l"] <= sl:
+                return -1
+            if q["h"] >= tp:
+                return 1
+        else:
+            if q["h"] >= sl:
+                return -1
+            if q["l"] <= tp:
+                return 1
+    return 0 if filled else 2
+
+# ───────────────────────────── 조합 고르기
+
+def pick_range(cs, ev):
+    best = None
+    for sx in RSTOPS:
+        w = l = 0
+        s = 0.0
+        for e in ev:
+            r, p = rsim(cs, e, sx, T1)
+            if r == "win":
+                w += 1
+                s += p
+            elif r == "stop":
+                l += 1
+                s += p
+        tot = w + l
+        if tot < MINN:
+            continue
+        roi = s / tot * LEV
+        if roi <= 0:
+            continue
+        if best is None or roi > best["roi"]:
+            best = {"sl": sx, "roi": round(roi, 1),
+                    "wr": int(round(w / tot * 100)), "n": tot}
+    return best
+
+
+def pick_break(cs, ev):
+    best = None
+    for sx in BSTOPS:
+        for vmin in VOLS:
+            sel = [e for e in ev if e["vr"] >= vmin]
+            w = l = 0
+            s = 0.0
+            for e in sel:
+                r, p = bsim(cs, e, sx)
+                if r == "win":
+                    w += 1
+                    s += p
+                elif r == "stop":
+                    l += 1
+                    s += p
+            tot = w + l
+            if tot < MINN:
+                continue
+            roi = s / tot * LEV
+            if roi <= 0:
+                continue
+            if best is None or roi > best["roi"]:
+                best = {"sl": sx, "vol": vmin, "roi": round(roi, 1),
+                        "wr": int(round(w / tot * 100)), "n": tot}
+    return best
+
+
+def pick_scalp(cs, entries):
+    w = l = 0
+    for i, entry, up in entries:
+        r = scalp(cs, i, entry, up)
+        if r == 1:
+            w += 1
+        elif r == -1:
+            l += 1
+    tot = w + l
+    if tot < MINN:
+        return None
+    wr = w / tot * 100
+    roi = wr / 100 * 12 + (1 - wr / 100) * (-20)
+    return {"wr": int(round(wr)), "roi": round(roi, 1), "n": tot}
+
+# ───────────────────────────── 본체
+
+def run(out_path):
+    res, report = {}, []
+    for tf, nm in TFS:
+        print("%s봉 받는 중…" % nm, file=sys.stderr)
+        cs, src = fetch(tf)
+        if not cs:
+            report.append("%s봉: 데이터를 못 받아 건너뜀" % nm)
+            continue
+        print("  %s · %d봉 · 계산 중…" % (src, len(cs)), file=sys.stderr)
+        t0 = time.time()
+        S = Series(cs)
+        rev, bev = range_events(cs, S), break_events(cs, S)
+        print("  박스 계산 %.1f초 · 역추세 %d건 · 추세 %d건" % (time.time()-t0, len(rev), len(bev)), file=sys.stderr)
+        rng = pick_range(cs, rev)
+        brk = pick_break(cs, bev)
+        scR = pick_scalp(cs, [(e["i"],
+                               e["base"] + (1 if e["up"] else -1) * ENTRY * e["W"],
+                               e["up"]) for e in rev])
+        scB = pick_scalp(cs, [(e["i"],
+                               e["edge"] - (1 if e["up"] else -1) * pullback(e["edge"], e["W"]) / 4.0,
+                               e["up"]) for e in bev])
+        res[tf] = {"range": rng, "brk": brk, "scR": scR, "scB": scB,
+                   "bars": len(cs), "src": src}
+        report.append("%s봉 (%s %d봉) — 역추세 %s · 추세 %s · 단타(역) %s · 단타(추) %s" % (
+            nm, src, len(cs),
+            ("손절 %d%% → %+.1f%% 승률 %d%% %d건" % (rng["sl"] * 100, rng["roi"], rng["wr"], rng["n"])) if rng else "쓸 조합 없음",
+            ("손절 %d%% 거래량 %s → %+.1f%% 승률 %d%% %d건" % (brk["sl"] * 100, (("%.1f배" % brk["vol"]) if brk["vol"] else "조건없음"), brk["roi"], brk["wr"], brk["n"])) if brk else "쓸 조합 없음",
+            ("%+.1f%% 승률 %d%% %d건" % (scR["roi"], scR["wr"], scR["n"])) if scR else "표본부족",
+            ("%+.1f%% 승률 %d%% %d건" % (scB["roi"], scB["wr"], scB["n"])) if scB else "표본부족"))
+
+    if len(res) < 4:
+        print("측정된 봉이 %d개뿐이라 저장하지 않습니다." % len(res), file=sys.stderr)
+        return 1
+
+    doc = {"updated": time.strftime("%Y-%m-%dT%H:%M:%S+09:00",
+                                    time.localtime(time.time() + 9 * 3600 - time.timezone)),
+           "minN": MINN, "tf": res}
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+    print("\n".join(report))
+    print("\n%s 저장 완료 (%d개 봉)" % (out_path, len(res)))
+    return 0
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="calib.json")
+    sys.exit(run(ap.parse_args().out))

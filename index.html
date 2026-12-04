@@ -387,7 +387,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 23:15</span>
+      <span class="ver">v12.04 23:45</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -801,8 +801,9 @@ function side(isLong,lo,hi,margin,risk,mode){
 function measTxt(){
   var c=cfg(); if(!c) return '';
   if(est()) return '이 봉은 아직 과거 데이터로 재보지 않았습니다. 가까운 봉의 기준을 그대로 적용한 값이니 참고만 하세요.';
-  return '과거 측정: 1회당 평균 '+(c.roi>=0?'+':'')+c.roi+'% (50배·수수료 차감), 승률 '
-    +c.wr+'%, 표본 '+c.n+'건'+(c.n<30?' — 표본이 적어 참고만 하세요':'')
+  return '과거 측정'+(CALIBAT?' ('+CALIBAT+' 갱신)':'')+': 1회당 평균 '+(c.roi>=0?'+':'')+c.roi
+    +'% (50배·수수료 차감), 승률 '+c.wr+'%, 표본 '+c.n+'건'
+    +(c.n<30?' — 표본이 적어 참고만 하세요':'')
     +'. 손절까지 버틸 수 있는 배율이라는 전제입니다.';
 }
 function brk(lo,hi){
@@ -1640,6 +1641,37 @@ function mkReset(){
   l.appendChild(p); $('mk-warn').hidden=true; mkStart();
 }
 mkStart();
+
+// ── calib.json 이 있으면 측정값을 덮어쓴다 (없거나 이상하면 위 기본값 그대로)
+var CALIBAT='';
+function applyCalib(d){
+  if(!d||!d.tf) return false;
+  var hit=0;
+  Object.keys(d.tf).forEach(function(k){
+    if(!CFG[k]) return;
+    var s=d.tf[k];
+    if(!s||!(s.bars>=400)) return;
+    function chk(o,isBrk){
+      if(!o) return null;
+      if(!(o.n>=30)||!(o.roi>0)) return null;
+      if(!(o.sl>0&&o.sl<=0.6)) return null;
+      if(!(o.wr>=0&&o.wr<=100)) return null;
+      if(isBrk&&!(o.vol>=0&&o.vol<=5)) return null;
+      return o;
+    }
+    CFG[k].range=chk(s.range,false);
+    CFG[k].brk  =chk(s.brk,true);
+    if(s.scR&&s.scR.n>=30) CFG[k].scR=s.scR;
+    if(s.scB&&s.scB.n>=30) CFG[k].scB=s.scB;
+    hit++;
+  });
+  return hit>=4;
+}
+fetch('calib.json?t='+Date.now(),{cache:'no-store'})
+  .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  .then(function(d){
+    if(applyCalib(d)){ CALIBAT=(d.updated||'').slice(0,10); render(); }
+  }).catch(function(){});
 
 };
 </script>
