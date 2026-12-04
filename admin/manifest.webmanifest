@@ -1,9 +1,8 @@
 {
-  "id": "/admin/",
   "name": "KING'S BOX 관리자",
   "short_name": "BOX 관리자",
-  "start_url": "/admin/",
-  "scope": "/admin/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0B1211",
   "theme_color": "#1A1408",

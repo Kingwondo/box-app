@@ -2,8 +2,8 @@
   "name": "KING'S BOX — 박스 구간 계산기",
   "short_name": "KING'S BOX",
   "description": "실시간 시세로 박스 구간을 찾고 진입·손절·수량을 계산합니다.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0B1211",
@@ -27,6 +27,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "id": "/"
+  ]
 }
