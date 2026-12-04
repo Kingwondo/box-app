@@ -260,6 +260,7 @@ body:not(.unlocked) .wrap{display:none}
 .zm button{background:#101816;border:0;color:var(--tx2);font-family:var(--mono);font-size:14px;
   font-weight:700;width:30px;height:26px;cursor:pointer;line-height:1}
 .zm button:disabled{opacity:.35;cursor:default}
+.zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}
 </style>
 </head>
 <body>
@@ -334,16 +335,16 @@ body:not(.unlocked) .wrap{display:none}
   </div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="sp"></span><div class="zm"><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="sp"></span><div class="zm" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
         <span><i style="background:#96A6A2"></i>현재가</span>
         <span><i style="background:#F2C879"></i>박스 상단·하단</span>
-        <span><i style="background:#4ADE9E"></i>롱 오픈·클로즈</span>
-        <span><i style="background:#FF9BA3"></i>숏 오픈·클로즈</span>
+        <span><i style="background:#4ADE9E"></i>롱 오픈·수익</span>
+        <span><i style="background:#FF9BA3"></i>숏 오픈·수익</span>
         <span><i style="background:#FF3B4E"></i>손절 (긴 점선)</span>
-        <span style="color:var(--tx3)">%는 50배 기준 수익률</span>
+        <span style="color:var(--tx3)">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
     </div>
   </div>
@@ -526,7 +527,7 @@ body:not(.unlocked) .wrap{display:none}
 window.__startApp=function(){
 var $=function(i){return document.getElementById(i);};
 var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true, MODE='range', SETUP=null, BRK=null;
-var ZOOMS=[50,80,120,180,260], ZI=2;
+var ZOOMS=[50,80,120,180,260], ZI=2, LSET='swing';
 var COINS={
   BTC:{ko:'비트코인', binance:'BTCUSDT', bybit:'BTCUSDT', okx:'BTC-USDT-SWAP'},
   ETH:{ko:'이더리움', binance:'ETHUSDT', bybit:'ETHUSDT', okx:'ETH-USDT-SWAP'}
@@ -865,7 +866,8 @@ function draw(){
   view.forEach(function(c){if(c.l<lo)lo=c.l;if(c.h>hi)hi=c.h;});
   var bl=num('f-lo'), bh=num('f-hi');
   var extra=[last]; if(isFinite(bl)&&isFinite(bh)){var w=bh-bl;extra.push(bl+w*R.sl,bh-w*R.sl);}
-  if(SETUP){[SETUP.L,SETUP.S].forEach(function(o){extra.push(o.avg,o.t1,o.t2,o.sl);});}
+  if(SETUP){[SETUP.L,SETUP.S].forEach(function(o){
+    if(LSET==='swing') extra.push(o.avg,o.t1,o.t2,o.sl); else extra.push(o.avg,o.q12,o.qsl);});}
   extra.forEach(function(v){if(isFinite(v)&&v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});
   var pad=(hi-lo)*0.05||1; lo-=pad; hi+=pad;
   var pw=W-PR-PL, ph=H-PB-PT, Y=function(p){return PT+(hi-p)/(hi-lo)*ph;};
@@ -914,17 +916,25 @@ function draw(){
     x.setLineDash(dash||[2,4]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     x.fillStyle=col;x.font='bold 11.5px ui-monospace,monospace';
-    x.fillText(label,PL+pw*xf,y-4);
+    var lw=x.measureText(label).width;
+    x.fillText(label,Math.max(PL+4,Math.min(PL+pw*xf,PL+pw-lw-4)),y-4);
   }
   if(SETUP){
-    var LC='#4ADE9E', SC='#FF9BA3', XC='#FF3B4E';
+    var LC='#4ADE9E', SC='#FF9BA3', XC='#FF3B4E', sw=(LSET==='swing'), tag=sw?'스윙':'단타';
     function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
     mark(SETUP.L.avg,LC,'롱 오픈',0.26);
-    mark(SETUP.L.t1, LC,'롱 클로즈 '+roi(SETUP.L.roi1),0.26);
     mark(SETUP.S.avg,SC,'숏 오픈',0.60);
-    mark(SETUP.S.t1, SC,'숏 클로즈 '+roi(SETUP.S.roi1),0.60);
-    mark(SETUP.L.sl, XC,'롱 손절 '+roi(SETUP.L.roiSL),0.26,[9,5]);
-    mark(SETUP.S.sl, XC,'숏 손절 '+roi(SETUP.S.roiSL),0.60,[9,5]);
+    if(sw){
+      mark(SETUP.L.t1, LC,'스윙 롱 수익 '+roi(SETUP.L.roi1),0.26);
+      mark(SETUP.S.t1, SC,'스윙 숏 수익 '+roi(SETUP.S.roi1),0.60);
+      mark(SETUP.L.sl, XC,'스윙 롱 손절 '+roi(SETUP.L.roiSL),0.06,[9,5]);
+      mark(SETUP.S.sl, XC,'스윙 숏 손절 '+roi(SETUP.S.roiSL),0.76,[9,5]);
+    } else {
+      mark(SETUP.L.q12,LC,'단타 롱 수익 +12%',0.26);
+      mark(SETUP.S.q12,SC,'단타 숏 수익 +12%',0.60);
+      mark(SETUP.L.qsl,XC,'단타 롱 손절 -20%',0.06,[9,5]);
+      mark(SETUP.S.qsl,XC,'단타 숏 손절 -20%',0.76,[9,5]);
+    }
   }
   line(last,'#96A6A2',[5,4]);
   x.fillStyle='#8DA09B';x.font='11px ui-monospace,monospace';
@@ -979,6 +989,16 @@ function zoom(d){
   $('zin').disabled=(ZI===0); $('zout').disabled=(ZI===ZOOMS.length-1);
   draw(); meta();
 }
+document.querySelectorAll('[data-lset]').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(LSET===b.dataset.lset) return;
+    document.querySelectorAll('[data-lset]').forEach(function(o){o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    LSET=b.dataset.lset;
+    if(LSET==='scalp'&&ZI>1){ZI=1;$('zin').disabled=false;$('zout').disabled=false;}
+    draw(); meta();
+  });
+});
 $('zin').addEventListener('click',function(){zoom(-1);});
 $('zout').addEventListener('click',function(){zoom(1);});
 $('cv').addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY>0?1:-1);},{passive:false});
