@@ -293,7 +293,16 @@ body:not(.unlocked) .wrap{display:none}
 @keyframes ktmq{to{transform:translateX(-100%)}}
 .kt .led.on div{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){.kt .led div{animation:none;padding-left:14px}}
-.kt ul{list-style:none;margin:0;padding:4px 14px 8px;overflow-y:auto;flex:1}
+.kt .sc{flex:1;overflow-y:auto}
+.kt ul{list-style:none;margin:0;padding:4px 14px 8px}
+.kt .ta{padding:11px 14px 10px;border-bottom:1px solid var(--line2)}
+.kt .ta .tah{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.kt .ta .tah b{font-size:13px;color:var(--tx1)} .kt .ta .tah span{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--tx3)}
+.kt .ta p{margin:0 0 8px;font-size:12.8px;line-height:1.65;color:var(--tx2)}
+.kt .ta .sn{margin:0 0 7px;font-size:12.8px;line-height:1.6;color:var(--tx2)}
+.kt .ta .sn b{display:block;font-family:var(--mono);font-size:13px;margin-bottom:1px}
+.kt .ta .sn.u b{color:var(--mt)} .kt .ta .sn.d b{color:var(--co)}
+.kt .ta .src{font-size:10.5px;color:var(--tx3)}
 .kt li{display:flex;gap:9px;font-size:13px;line-height:1.55;color:#D7E2DE;padding:8px 0;border-bottom:1px solid var(--line2)}
 .kt li:last-child{border-bottom:0}
 .kt li em{font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;
@@ -431,7 +440,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 01:50</span>
+      <span class="ver">v12.05 02:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1625,18 +1634,32 @@ function ktFill(el,d){
   var tips=((d&&d.tips)||[]).map(function(x){ return typeof x==='string'?{t:x}:x; })
     .filter(function(x){ return x&&x.t; }).slice(0,6);
   el.textContent='';
-  if(!tips.length){ el.hidden=true; return; }
+  var ta=d&&d.ta4h;
+  if(ta && (!ta.updated || Date.now()-new Date(ta.updated).getTime()>9*3600*1000)) ta=null; // 9시간 넘은 분석은 숨김
+  if(!tips.length && !ta){ el.hidden=true; return; }
   el.hidden=false;
   function E(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;(par||el).appendChild(e);return e;}
   var h=E('div','kh'); E('b',null,'💡 오늘의 꿀팁',h); E('span',null,brTime(d.updated)+' 갱신',h);
   var led=E('div','led'), mq=E('div',null,undefined,led);
-  tips.forEach(function(x,i){ if(i) E('i',null,'◆',mq); mq.appendChild(document.createTextNode(x.t)); });
+  var lt=tips.map(function(x){return x.t;}); if(ta&&ta.tip) lt.unshift(ta.tip);
+  lt.forEach(function(t,i){ if(i) E('i',null,'◆',mq); mq.appendChild(document.createTextNode(t)); });
   mq.style.animationDuration=Math.max(16,Math.round(mq.textContent.length*0.32))+'s';
   // 화면에 보일 때만 흐르게 (휴대폰 배터리·차트 그리기 부담을 줄입니다)
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ es.forEach(function(e){ led.classList.toggle('on',e.isIntersecting); }); }).observe(led);
   } else led.classList.add('on');
-  var ul=E('ul');
+  var sc=E('div','sc');
+  if(ta){
+    var tb=E('div','ta',undefined,sc), th=E('div','tah',undefined,tb);
+    E('b',null,'📊 비트코인 4시간봉',th); E('span',null,brTime(ta.updated),th);
+    (ta.lines||[]).slice(0,2).forEach(function(t){ E('p',null,t,tb); });
+    [['up','u','🟢 '],['down','d','🔴 ']].forEach(function(k){
+      var o=ta[k[0]]; if(!o||!o.range) return;
+      var sn=E('div','sn '+k[1],undefined,tb); E('b',null,k[2]+o.range,sn); if(o.t) E('span',null,o.t,sn);
+    });
+    if(ta.src) E('div','src','시세: '+ta.src,tb);
+  }
+  var ul=E('ul',null,undefined,sc);
   tips.forEach(function(x){
     var li=E('li',null,undefined,ul);
     if(x.when){ E('em',x.when==='실시간'?'rt':null,x.when,li); }
