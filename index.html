@@ -231,6 +231,14 @@ body:not(.unlocked) .wrap{display:none}
   pointer-events:none;background:linear-gradient(180deg,rgba(11,18,17,0),rgba(11,18,17,.95))}
 .side .tvh{font-family:var(--mono);font-size:11px;letter-spacing:.14em;font-weight:700;
   color:var(--mt);text-align:center;margin-bottom:9px}
+.side .tvh{display:flex;align-items:center;justify-content:center;gap:9px;
+  letter-spacing:.1em;pointer-events:auto}
+.mseg{display:inline-flex;gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:6px;overflow:hidden;vertical-align:middle}
+.mseg button{background:#0B1211;border:0;color:var(--tx3);font-family:var(--body);
+  font-size:11px;font-weight:700;padding:4px 7px;cursor:pointer;white-space:nowrap;line-height:1.3}
+.mseg button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}
+#mkt .mtabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .side .tvbox{position:absolute;left:0;right:0;top:28px;bottom:20px;border:1px solid var(--line);
   border-radius:12px;overflow:hidden;background:#0B1211}
 .side .tvcp{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:10px;
@@ -335,7 +343,7 @@ body:not(.unlocked) .wrap{display:none}
 </style>
 </head>
 <body>
-<div class="side l"><div class="pnl"><div class="bh"><b>지금 시장 읽기</b><span id="br-at-s">—</span></div><div class="bb br" id="br-body-s"></div></div><div class="tv"><div class="tvh">NASDAQ 100</div><div class="tvbox" id="tv-nq"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div><div class="side r"><div class="tv"><div class="tvh">WTI 유가</div><div class="tvbox" id="tv-oil"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div>
+<div class="side l"><div class="pnl"><div class="bh"><b>지금 시장 읽기</b><span id="br-at-s">—</span></div><div class="bb br" id="br-body-s"></div></div><div class="tv"><div class="tvh"><span>NASDAQ&nbsp;100</span><span class="mseg" data-for="nq"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-nq"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div><div class="side r"><div class="tv"><div class="tvh"><span>WTI&nbsp;유가</span><span class="mseg" data-for="oil"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-oil"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div>
 <div id="gate">
   <div class="gbox">
     <div class="gbrand">KING'S <b>BOX</b></div>
@@ -362,7 +370,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.04 20:25</span>
+      <span class="ver">v12.04 21:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -505,11 +513,11 @@ body:not(.unlocked) .wrap{display:none}
   </div>
 
   <div class="card" id="mkt">
-    <div class="ch"><b>참고 시장</b><span id="mkttf">같은 분봉</span></div>
+    <div class="ch"><b>참고 시장</b><span id="mkttf">비트코인 분봉과 따로 봅니다</span></div>
     <div class="mtabs"><div class="seg" role="group">
       <button type="button" data-mkt="nq" aria-pressed="true">나스닥 100</button>
       <button type="button" data-mkt="oil" aria-pressed="false">WTI 유가</button>
-    </div></div>
+    </div><span class="mseg" data-for=""><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div>
     <div class="tvbox" id="tv-main"></div>
     <div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">차트 제공 · TradingView</a></div>
   </div>
@@ -1000,6 +1008,33 @@ function draw(){
     var y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));
     x.fillRect(cx-bw2/2,y1,bw2,Math.max(1,y2-y1));
   });
+  var LBL=[];
+  function lab(t,col,y,xf){
+    if(!t||!isFinite(y))return;
+    x.font='bold 11.5px ui-monospace,monospace';
+    var w=x.measureText(t).width;
+    var lx=Math.max(PL+4,Math.min(PL+pw*xf,PL+pw-w-4));
+    LBL.push({t:t,c:col,ly:y,wy:y-5,x:lx,w:w});
+  }
+  function flushLab(){
+    LBL.sort(function(a,b){return a.wy-b.wy;});
+    var put=[];
+    LBL.forEach(function(L){
+      function hit(yy){ return put.some(function(P){
+        return !(L.x+L.w+6<P.x || L.x>P.x+P.w+6) && Math.abs(yy-P.y)<14; }); }
+      var y=L.wy, mv=0;
+      while(hit(y)&&mv<33){ y-=3; mv+=3; }
+      if(hit(y)){ y=L.wy; mv=0; while(hit(y)&&mv<33){ y+=3; mv+=3; } }
+      y=Math.max(PT+11,Math.min(PT+ph-2,y));
+      put.push({x:L.x,w:L.w,y:y});
+      if(Math.abs(y-L.wy)>6){
+        x.save();x.strokeStyle=L.c;x.globalAlpha=.4;x.lineWidth=1;x.setLineDash([]);
+        x.beginPath();x.moveTo(L.x-5,y-4);x.lineTo(L.x-5,L.ly);x.stroke();x.restore();
+      }
+      x.fillStyle=L.c;x.font='bold 11.5px ui-monospace,monospace';x.fillText(L.t,L.x,y);
+    });
+    LBL=[];
+  }
   function line(v,col,dash,tag){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT-1||y>PT+ph+1)return;
     x.save();x.strokeStyle=col;x.lineWidth=1.4;x.setLineDash(dash||[]);
@@ -1007,7 +1042,7 @@ function draw(){
     x.fillStyle=col;x.fillRect(PL+pw+2,y-8,66,16);
     x.fillStyle='#0B1211';x.font='bold 11.5px ui-monospace,monospace';
     x.fillText(Math.round(v).toLocaleString('en-US'),PL+pw+5,y+4);
-    if(tag){x.fillStyle=col;x.font='bold 11.5px ui-monospace,monospace';x.fillText(tag,PL+5,y-5);}
+    lab(tag,col,y,0);
     x.font='11.5px ui-monospace,monospace';
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
@@ -1020,28 +1055,43 @@ function draw(){
     x.save();x.strokeStyle=col;x.globalAlpha=dash?.8:.5;x.lineWidth=dash?1.3:1;
     x.setLineDash(dash||[2,4]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
-    x.fillStyle=col;x.font='bold 11.5px ui-monospace,monospace';
-    var lw=x.measureText(label).width;
-    x.fillText(label,Math.max(PL+4,Math.min(PL+pw*xf,PL+pw-lw-4)),y-4);
+    lab(label,col,y,xf);
+  }
+  function band(a,b,col){
+    if(!isFinite(a)||!isFinite(b))return;
+    var ya=Y(Math.max(a,b)), yb=Y(Math.min(a,b));
+    if(yb<PT||ya>PT+ph)return;
+    ya=Math.max(ya,PT); yb=Math.min(yb,PT+ph);
+    x.save();x.globalAlpha=.14;x.fillStyle=col;
+    x.fillRect(PL,ya,pw,Math.max(2,yb-ya));x.restore();
   }
   if(SETUP){
     var LC='#4ADE9E', SC='#FF9BA3', XC='#FF3B4E', sw=(LSET==='swing'), tag=sw?'스윙':'단타';
     function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
-    mark(SETUP.L.avg,LC,'롱 오픈',0.26);
-    mark(SETUP.S.avg,SC,'숏 오픈',0.60);
     if(sw){
+      mark(SETUP.L.avg,LC,'롱 오픈',0.26);
+      mark(SETUP.S.avg,SC,'숏 오픈',0.60);
       mark(SETUP.L.t1, LC,'스윙 롱 수익 '+roi(SETUP.L.roi1),0.26);
       mark(SETUP.S.t1, SC,'스윙 숏 수익 '+roi(SETUP.S.roi1),0.60);
       mark(SETUP.L.sl, XC,'스윙 롱 손절 '+roi(SETUP.L.roiSL),0.06,[9,5]);
       mark(SETUP.S.sl, XC,'스윙 숏 손절 '+roi(SETUP.S.roiSL),0.76,[9,5]);
     } else {
-      mark(SETUP.L.q12,LC,'단타 롱 수익 +12%',0.26);
-      mark(SETUP.S.q12,SC,'단타 숏 수익 +12%',0.60);
-      mark(SETUP.L.qsl,XC,'단타 롱 손절 -20%',0.06,[9,5]);
-      mark(SETUP.S.qsl,XC,'단타 숏 손절 -20%',0.76,[9,5]);
+      /* 단타는 익절·손절이 평단에서 0.32% 밖에 안 떨어져 있어
+         선을 각각 글씨로 달면 겹친다. 띠로 묶고 한 줄만 붙인다. */
+      band(SETUP.L.q12,SETUP.L.qsl,LC);
+      band(SETUP.S.q12,SETUP.S.qsl,SC);
+      mark(SETUP.L.avg,LC,null,0.26);
+      mark(SETUP.S.avg,SC,null,0.60);
+      mark(SETUP.L.q12,LC,null,0.22);
+      mark(SETUP.S.q12,SC,null,0.56);
+      mark(SETUP.L.qsl,XC,null,0.06,[9,5]);
+      mark(SETUP.S.qsl,XC,null,0.76,[9,5]);
+      lab('단타 롱  익절 +12% · 손절 -20%',LC,Y(SETUP.L.avg),0.22);
+      lab('단타 숏  익절 +12% · 손절 -20%',SC,Y(SETUP.S.avg),0.50);
     }
   }
   line(last,'#96A6A2',[5,4]);
+  flushLab();
   x.fillStyle='#8DA09B';x.font='11px ui-monospace,monospace';
   var step=Math.max(1,Math.floor(n/5));
   for(var k2=0;k2<n;k2+=step){
@@ -1140,8 +1190,7 @@ document.querySelectorAll('[data-coin]').forEach(function(b){
 document.querySelectorAll('[data-tf]').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('[data-tf]').forEach(function(o){o.setAttribute('aria-pressed','false');});
-    b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();
-    tvSoon();});
+    b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
 $('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();});
@@ -1254,7 +1303,7 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
 
 // ── 참고 시장 (나스닥 · 유가) — TradingView 위젯
 var TVSYM={nq:'CAPITALCOM:US100', oil:'TVC:USOIL'};
-var TVIV ={'5m':'5','15m':'15','1h':'60','4h':'240'};
+var MTF={nq:'60', oil:'60'};
 var MKT='nq', tvTimer=null;
 function tvMount(box,sym,iv){
   if(!box) return;
@@ -1281,23 +1330,38 @@ function tvMount(box,sym,iv){
   box.appendChild(wrap);
 }
 function tvRender(){
-  var iv=TVIV[TF]||'60';
   var wide=window.matchMedia('(min-width:1500px)').matches;
   if(wide){
-    tvMount($('tv-nq'),  TVSYM.nq,  iv);
-    tvMount($('tv-oil'), TVSYM.oil, iv);
+    tvMount($('tv-nq'),  TVSYM.nq,  MTF.nq);
+    tvMount($('tv-oil'), TVSYM.oil, MTF.oil);
     var m=$('tv-main'); if(m) m.textContent='';
   } else {
-    tvMount($('tv-main'), TVSYM[MKT], iv);
+    tvMount($('tv-main'), TVSYM[MKT], MTF[MKT]);
     var a=$('tv-nq'), b=$('tv-oil');
     if(a) a.textContent=''; if(b) b.textContent='';
   }
+  syncSeg();
+}
+function segKey(g){ return g.dataset.for || MKT; }
+function syncSeg(){
+  document.querySelectorAll('.mseg').forEach(function(g){
+    var k=segKey(g);
+    g.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.iv===MTF[k] ? 'true':'false');
+    });
+  });
 }
 function tvSoon(){ clearTimeout(tvTimer); tvTimer=setTimeout(tvRender,350); }
 document.querySelectorAll('[data-mkt]').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('[data-mkt]').forEach(function(o){o.setAttribute('aria-pressed','false');});
     b.setAttribute('aria-pressed','true'); MKT=b.dataset.mkt; tvRender();
+  });
+});
+document.querySelectorAll('.mseg').forEach(function(g){
+  g.addEventListener('click',function(ev){
+    var b=ev.target.closest('button'); if(!b) return;
+    MTF[segKey(g)]=b.dataset.iv; tvRender();
   });
 });
 window.addEventListener('resize',tvSoon);
