@@ -1,9 +1,11 @@
 name: 텔레그램 알림
 
 # brief.json · calib.json · schedule.json 이 올라오면 텔레그램으로 한 줄 보고를 보낸다.
+# alert.json(발표 속보)이 올라오면 속보 본문을 보낸다.
 # 토큰은 저장소 금고(Settings → Secrets and variables → Actions)에서 읽는다.
 #   TELEGRAM_TOKEN : BotFather 가 준 토큰
 #   TELEGRAM_CHAT  : 받을 주소(숫자)
+#   TELEGRAM_CHANNEL : 회원 채널 주소 (없어도 됨. 있으면 alert.json 의 to=members 일 때 여기로)
 
 on:
   push:
@@ -12,6 +14,7 @@ on:
       - 'brief.json'
       - 'calib.json'
       - 'schedule.json'
+      - 'alert.json'
   workflow_dispatch:        # 저장소 Actions 탭에서 손으로도 돌릴 수 있게
 
 permissions:
@@ -47,5 +50,6 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          TG_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
           CHANGED: ${{ steps.ch.outputs.files }}
         run: python3 tools/tg.py
