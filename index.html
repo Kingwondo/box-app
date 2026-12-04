@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>박스 구간 계산기</title>
+<title>KING'S BOX · 박스 구간 계산기</title>
 <meta name="theme-color" content="#0B1211">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -185,11 +185,56 @@ body:not(.unlocked) .wrap{display:none}
   border-top:1px solid var(--cod);color:#F0D5D8;font-size:13.5px;line-height:1.6;
   padding:13px 18px calc(13px + env(safe-area-inset-bottom,0px));display:none}
 #lockbar.show{display:block}
+/* ── 브랜드 · 아트 ───────────────────────────── */
+.side{position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;display:none;
+  background-image:url(art.jpg);background-size:cover;background-repeat:no-repeat}
+.side.l{left:0;right:calc(50% + 430px);background-position:28% center}
+.side.r{right:0;left:calc(50% + 430px);background-position:74% center}
+.side::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(11,18,17,.72),rgba(11,18,17,.86))}
+.side.l::after{background:linear-gradient(90deg,rgba(11,18,17,.62) 0%,rgba(11,18,17,.80) 55%,rgba(11,18,17,.97) 100%)}
+.side.r::after{background:linear-gradient(270deg,rgba(11,18,17,.62) 0%,rgba(11,18,17,.80) 55%,rgba(11,18,17,.97) 100%)}
+@media (min-width:1180px){.side{display:block}}
+.wrap{position:relative;z-index:1;background:var(--bg);
+  box-shadow:0 0 60px 30px rgba(11,18,17,.9)}
+
+.brand{position:relative;overflow:hidden;border-radius:0 0 16px 16px;
+  margin:-16px calc(-1 * max(14px,env(safe-area-inset-left,0px))) 16px;padding:24px 18px 20px;
+  padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 18px));
+  background-image:url(art-sm.jpg);background-size:cover;background-position:center 34%}
+@media (min-width:860px){.brand{background-image:url(art.jpg)}}
+.brand::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,18,17,.52) 0%,rgba(11,18,17,.74) 55%,rgba(11,18,17,.93) 100%)}
+.brand > *{position:relative;z-index:1}
+.brand .nm{font-family:var(--mono);font-size:clamp(23px,6.4vw,31px);font-weight:700;
+  letter-spacing:.13em;line-height:1.1;color:#FFF3D6;
+  text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 30px rgba(242,200,121,.28)}
+.brand .nm b{color:var(--sd);font-weight:700}
+.brand .tl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+.brand .ko{font-size:13.5px;color:#D7E2DE;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.brand .by{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;font-weight:700;
+  color:#0B1211;background:var(--sd);padding:3px 9px;border-radius:4px;white-space:nowrap}
+
+#gate{background-image:url(art-sm.jpg);background-size:cover;background-position:center 36%}
+@media (min-width:860px){#gate{background-image:url(art.jpg)}}
+#gate::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(11,18,17,.80),rgba(11,18,17,.93) 60%,rgba(11,18,17,.98))}
+.gbox{position:relative;z-index:1}
+.glogo{color:var(--sd)!important}
+.gbox h1{text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.gbrand{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.13em;
+  color:#FFF3D6;margin-bottom:6px;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.gbrand b{color:var(--sd)}
+.gby{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;font-weight:700;
+  color:var(--tx3);margin-bottom:22px}
 </style>
 </head>
 <body>
+<div class="side l" aria-hidden="true"></div><div class="side r" aria-hidden="true"></div>
 <div id="gate">
   <div class="gbox">
+    <div class="gbrand">KING'S <b>BOX</b></div>
+    <div class="gby">BY MR. WON</div>
     <div class="glogo">MEMBERS ONLY</div>
     <h1>회원 코드를 입력해 주세요</h1>
     <p class="gl">받으신 코드를 넣으시면 계속 열립니다. 매번 입력하실 필요는 없습니다.</p>
@@ -207,6 +252,13 @@ body:not(.unlocked) .wrap{display:none}
 <div id="lockbar"></div>
 <div class="wrap">
 
+  <div class="brand">
+    <div class="nm">KING'S <b>BOX</b></div>
+    <div class="tl">
+      <span class="ko">박스 구간 실시간 계산기</span>
+      <span class="by">BY MR. WON</span>
+    </div>
+  </div>
   <div class="inst" id="inst">
     <span id="insttxt"></span>
     <button type="button" class="go" id="instgo">설치</button>
@@ -286,8 +338,8 @@ body:not(.unlocked) .wrap{display:none}
   <div class="setups">
     <div class="su l" id="su-l">
       <div class="suh"><strong>아래쪽에서 사기</strong><em>박스 하단</em></div>
-      <div class="r"><dt>처음 들어갈 가격</dt><dd class="mt" id="l-e1">—</dd></div>
-      <div class="r"><dt>한 번 더 넣을 가격</dt><dd class="mt" id="l-e2">—</dd></div>
+      <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e1">—</dd></div>
+      <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="l-sl">—</dd></div>
       <div class="r"><dt>1차 목표 — 절반 정리</dt><dd class="mt" id="l-t1">—</dd></div>
@@ -298,8 +350,8 @@ body:not(.unlocked) .wrap{display:none}
     </div>
     <div class="su s" id="su-s">
       <div class="suh"><strong>위쪽에서 팔기</strong><em>박스 상단</em></div>
-      <div class="r"><dt>처음 들어갈 가격</dt><dd class="sd" id="s-e1">—</dd></div>
-      <div class="r"><dt>한 번 더 넣을 가격</dt><dd class="sd" id="s-e2">—</dd></div>
+      <div class="r"><dt>1차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e1">—</dd></div>
+      <div class="r"><dt>2차 — 이 값 오면 시장가</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
       <div class="r"><dt>손절</dt><dd class="co" id="s-sl">—</dd></div>
       <div class="r"><dt>1차 목표 — 절반 정리</dt><dd class="sd" id="s-t1">—</dd></div>
@@ -366,7 +418,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="body">
       <p>구분하는 방법은 하나입니다. <b>"지금 더 넣는 이유가 가격이 미리 정해둔 자리에 왔기 때문인가, 아니면 방금 잃어서인가."</b></p>
       <p>후자면 물타기입니다. 13만원 → 26만원 → 52만원 식으로 두 배씩 늘리면 <b>다섯 번 연속 틀리는 순간 계좌가 비어버립니다.</b> 다섯 번 연속은 생각보다 자주 나옵니다.</p>
-      <p>위 표의 "한 번 더 넣을 가격"은 <b>진입 전에 미리 정해둔 자리</b>입니다. 손절도 전체 포지션 기준으로 하나만 겁니다.</p>
+      <p>진입은 <b>시장가</b>로 합니다. 표의 값은 지정가가 아니라 <b>"여기 오면 누르세요"라는 자리</b>입니다. 몇 달러 차이로 체결돼도 계산에 지장 없습니다. 2차 자리는 <b>진입 전에 미리 정해둔 것</b>이고, 손절은 전체 포지션 기준으로 하나만 겁니다.</p>
     </div>
   </details>
 
@@ -549,11 +601,11 @@ function render(){
   } else if(pos<=20){
     v.className='verdict v-long'; $('su-l').classList.add('on');
     vb.textContent='규칙상 아래쪽 매수 구간입니다';
-    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 왼쪽 표대로 나눠 들어가시고 손절 주문을 먼저 설정하세요. 닿자마자 들어가지 말고 되돌아서는 것까지 확인하세요.';
+    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 왼쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. 닿자마자 누르지 말고 되돌아서는 것까지 확인하세요.';
   } else if(pos>=80){
     v.className='verdict v-short'; $('su-s').classList.add('on');
     vb.textContent='규칙상 위쪽 매도 구간입니다';
-    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 오른쪽 표대로 나눠 들어가시고 손절 주문을 먼저 설정하세요. 닿자마자 들어가지 말고 되돌아서는 것까지 확인하세요.';
+    vd.textContent='박스 안 위치 '+Math.round(pos)+'%. 오른쪽 표의 값에 닿으면 시장가로 들어가시고, 체결되자마자 손절 주문부터 거세요. 닿자마자 누르지 말고 되돌아서는 것까지 확인하세요.';
   } else {
     $('su-l').classList.add('on'); $('su-s').classList.add('on');
     vb.textContent='지금은 기다릴 자리입니다';
