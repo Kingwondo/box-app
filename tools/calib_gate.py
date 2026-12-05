@@ -5,8 +5,9 @@
 
 소유자 규칙 (2026-12-05)
   · 승률 70% 이상 · 1회 평균 플러스 · 표본 30건 이상인 줄만 자동 반영
-  · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스·30건 이상으로 나오면 승률과 상관없이 자동으로 연다
+  · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스·30건 이상·승률 30% 이상으로 나오면 자동으로 연다
     (회원에게 자리를 주는 쪽. 소유자 12/5: 너무 방어적이면 안 된다)
+  · 손절·거래량 조건이 그대로이고 승률·평균이 둘 다 나아진 줄은 70% 미만이어도 자동 반영
   · 지금 화면에 보이는 승률보다 낮아지는 줄, "권하지 않습니다"로 바뀌는 줄은 자동 반영하지 않음
   · 나머지는 보류. calib-pending.json 에 남기고 소유자 텔레그램으로 보고.
     소유자가 "반영"이라고 하면  --apply-pending  으로 넣는다.
@@ -27,6 +28,7 @@ import argparse, json, os, re, sys, time
 TFS = ["1m", "3m", "5m", "15m", "1h", "4h", "1d"]
 KEYS = ["range", "brk", "scR", "scB"]
 MIN_WR, MIN_N = 70, 30
+MIN_OPEN_WR = 30             # 막혀 있던 자리를 자동으로 열 때의 최소 승률
 
 
 def load(p):
@@ -108,9 +110,18 @@ def why_hold(key, cur, new):
             return "표본 %d건 (30건 미만)" % new.get("n", 0)
         return "1회 평균 마이너스 → '권하지 않습니다'로 바뀜"
     if not is_open(key, cur):
-        return None             # 지금 막혀 있던 줄이 플러스로 나오면 승률과 상관없이 연다 (참고용)
+        # 지금 막혀 있던 줄이 플러스로 나오면 연다 (참고용). 다만 10번 중 7번 넘게 지는 줄은
+        # 회원이 보기에 신뢰를 깎으니 소유자 확인을 받는다. 지금 열려 있는 줄 중 가장 낮은 승률이 36%.
+        if new.get("wr", 0) < MIN_OPEN_WR:
+            return "새로 여는 자리인데 승률 %d%% (%d%% 미만)" % (new["wr"], MIN_OPEN_WR)
+        return None
+    if (new.get("wr", 0) >= cur.get("wr", 0) and new.get("roi", 0) >= cur.get("roi", 0)
+            and new.get("sl") == cur.get("sl") and new.get("vol") == cur.get("vol")):
+        return None             # 손절·거래량 조건은 같고 승률·평균이 둘 다 나아진 줄: 회원에게 손해 없음
     if new.get("wr", 0) < MIN_WR:
-        return "승률 %d%% (70%% 미만)" % new["wr"]
+        if new.get("sl") != cur.get("sl") or new.get("vol") != cur.get("vol"):
+            return "승률 %d%% (70%% 미만) · 손절·거래량 조건이 바뀜" % new["wr"]
+        return "승률 %d%% (70%% 미만) · 평균이나 승률이 내려감" % new["wr"]
     if new.get("wr", 0) < cur.get("wr", 0):
         return "승률이 지금(%d%%)보다 낮아짐" % cur["wr"]
     return None
@@ -161,6 +172,14 @@ def gate(new_path):
         for k in KEYS:
             c, n = cur[tf].get(k), m.get(k)
             if same(c, n):
+                continue
+            if not is_open(k, c) and not is_open(k, n):
+                # 지금도 막혀 있고 새로 재도 막힌 줄: 회원이 보는 결론은 같으니 숫자만 조용히 갱신
+                if n is None or (k in ("scR", "scB") and (n.get("n") or 0) < MIN_N):
+                    continue
+                n = dict(n, at=day)
+                applied.append({"tf": tf, "key": k, "cur": c, "new": n, "quiet": True})
+                cur[tf][k] = n
                 continue
             w = why_hold(k, c, n)
             if w is None and not app_ok(k, n):

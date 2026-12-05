@@ -192,16 +192,19 @@ def msg_calib_gate():
           "1h": "1시간", "4h": "4시간", "1d": "1일"}
     KN = {"range": "역추세", "brk": "추세", "scR": "역추세 단타", "scB": "추세 단타"}
     L = ["<b>🏆 킹스박스 · 주간 재측정 결과</b>  <i>%s</i>" % esc(when(d.get("updated")))]
-    ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner"]
+    ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner" and not a.get("quiet")]
+    quiet = [a for a in (d.get("applied") or []) if a.get("quiet")]
     L.append("")
     L.append("<b>✅ 앱에 자동 반영</b>")
-    L.append("<i>승률 %d%% 이상이거나, 막혀 있던 자리가 플러스로 나온 줄</i>" % d.get("minWr", 70))
+    L.append("<i>승률 %d%% 이상 · 같은 조건에서 승률·평균이 둘 다 나아짐 · 막혀 있던 자리가 플러스(승률 30%% 이상)</i>" % d.get("minWr", 70))
     if ap:
         for a in ap:
             L.append("• %s %s\n  %s → <b>%s</b>" % (esc(NM.get(a["tf"], a["tf"])), KN.get(a["key"], a["key"]),
                                                   esc(_row(a["cur"], a["key"])), esc(_row(a["new"], a["key"]))))
     else:
-        L.append("없음 — 앱 숫자는 그대로입니다.")
+        L.append("없음")
+    if quiet:
+        L.append("<i>(이미 '권하지 않습니다'인 %d줄은 숫자만 새로 고침 — 회원이 보는 결론은 같음)</i>" % len(quiet))
     held = d.get("held") or []
     L.append("")
     L.append("<b>⏸ 보류 (앱은 그대로)</b>")

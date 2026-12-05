@@ -3,7 +3,8 @@ name: 전략 수치 주간 재측정
 # 매주 일요일 04:26 (한국시간) 에 tools/calib.py 로 봉별 성적을 다시 재고,
 # tools/calib_gate.py 가 '자동으로 넣어도 되는 줄'만 calib.json 에 넣는다.
 #   · 승률 70% 이상 · 1회 평균 플러스 · 표본 30건 이상 · 지금 승률보다 안 낮아짐 → 자동 반영
-#   · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스 · 30건 이상으로 나오면 → 승률과 상관없이 자동으로 연다
+#   · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스 · 30건 이상 · 승률 30% 이상으로 나오면 → 자동으로 연다
+#   · 손절·거래량 조건이 그대로이고 승률·평균이 둘 다 나아진 줄 → 70% 미만이어도 자동 반영
 #   · 나머지(숫자가 내려가거나 "권하지 않습니다"로 바뀌는 줄)는 보류 → calib-pending.json 에 남기고 소유자 텔레그램으로 보고
 # 소유자가 "반영"이라고 하면: Actions → 이 워크플로 → Run workflow → mode = apply
 #
@@ -13,9 +14,6 @@ name: 전략 수치 주간 재측정
 on:
   schedule:
     - cron: '26 19 * * 6'      # 토 19:26 UTC = 일 04:26 KST
-  push:
-    branches: [claude/project-thread-rkjv1x]   # 시험용. 병합 전에 지운다
-    paths: ['.github/workflows/calib.yml', 'tools/calib.py', 'tools/calib_gate.py']
   workflow_dispatch:
     inputs:
       mode:
