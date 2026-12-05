@@ -172,6 +172,58 @@ def msg_calib():
     return "\n".join(L)
 
 
+def _row(o, key):
+    if o is None:
+        return "권하지 않음"
+    s = "승률 %d%% · %+.1f%%" % (o.get("wr", 0), o.get("roi", 0))
+    if key in ("range", "brk") and o.get("sl"):
+        s += " · 손절 %d%%" % round(o["sl"] * 100)
+    if key == "brk" and o.get("vol"):
+        s += " · 거래량 %g배" % o["vol"]
+    return s + " (%d건)" % o.get("n", 0)
+
+
+def msg_calib_gate():
+    """주간 재측정 뒤 calib_gate.py 가 남긴 결과. 자동 반영한 줄과 보류한 줄을 나눠 보고한다."""
+    d = load("calib-pending.json")
+    if not d:
+        return None
+    NM = {"1m": "1분", "3m": "3분", "5m": "5분", "15m": "15분",
+          "1h": "1시간", "4h": "4시간", "1d": "1일"}
+    KN = {"range": "역추세", "brk": "추세", "scR": "역추세 단타", "scB": "추세 단타"}
+    L = ["<b>🏆 킹스박스 · 주간 재측정 결과</b>  <i>%s</i>" % esc(when(d.get("updated")))]
+    ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner" and not a.get("quiet")]
+    quiet = [a for a in (d.get("applied") or []) if a.get("quiet")]
+    L.append("")
+    L.append("<b>✅ 앱에 자동 반영</b>")
+    L.append("<i>승률 %d%% 이상 · 같은 조건에서 승률·평균이 둘 다 나아짐 · 막혀 있던 자리가 플러스(승률 30%% 이상)</i>" % d.get("minWr", 70))
+    if ap:
+        for a in ap:
+            L.append("• %s %s\n  %s → <b>%s</b>" % (esc(NM.get(a["tf"], a["tf"])), KN.get(a["key"], a["key"]),
+                                                  esc(_row(a["cur"], a["key"])), esc(_row(a["new"], a["key"]))))
+    else:
+        L.append("없음")
+    if quiet:
+        L.append("<i>(이미 '권하지 않습니다'인 %d줄은 숫자만 새로 고침 — 회원이 보는 결론은 같음)</i>" % len(quiet))
+    held = d.get("held") or []
+    L.append("")
+    L.append("<b>⏸ 보류 (앱은 그대로)</b>")
+    if held:
+        for h in held[:14]:
+            L.append("• %s %s\n  %s → %s\n  <i>%s</i>" % (
+                esc(NM.get(h["tf"], h["tf"])), KN.get(h["key"], h["key"]),
+                esc(_row(h["cur"], h["key"])), esc(_row(h["new"], h["key"])), esc(h.get("why", ""))))
+        if len(held) > 14:
+            L.append("… 외 %d줄" % (len(held) - 14))
+        L.append("")
+        L.append("보류분도 넣으시려면 Claude에게 <b>\"반영\"</b>이라고 보내주세요.")
+    else:
+        L.append("없음")
+    L.append("")
+    L.append(SITE)
+    return "\n".join(L)
+
+
 def msg_schedule():
     d = load("schedule.json")
     if not d:
@@ -193,6 +245,7 @@ def msg_schedule():
 
 HANDLERS = [("brief.json", msg_brief),
             ("calib.json", msg_calib),
+            ("calib-pending.json", msg_calib_gate),
             ("schedule.json", msg_schedule)]
 
 

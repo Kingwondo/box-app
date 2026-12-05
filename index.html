@@ -475,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.05 05:00</span>
+      <span class="ver">v12.06 04:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1014,7 +1014,8 @@ function side(isLong,lo,hi,margin,risk,mode){
 function measTxt(){
   var c=cfg(); if(!c) return '';
   if(est()) return '이 봉은 아직 과거 데이터로 재보지 않았습니다. 가까운 봉의 기준을 그대로 적용한 값이니 참고만 하세요.';
-  return '과거 측정'+(CALIBAT?' ('+CALIBAT+' 갱신)':'')+': 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
+  var at=String(c.at||'').slice(0,10);  /* 줄마다 실제로 다시 잰 날만 적는다 (보류된 줄은 날짜 없음) */
+  return '과거 측정'+(at?' ('+at+' 갱신)':'')+': 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
     +'. 손절까지 버틸 수 있는 배율이라는 전제입니다.';
@@ -2060,7 +2061,7 @@ function applyCalib(d){
     if(!s||!(s.bars>=400)) return;
     function chk(o,isBrk){
       if(!o) return null;
-      if(!(o.n>=30)||!(o.roi>0)) return null;
+      if(!(o.n>=30||o.keep)||!(o.roi>0)) return null;  /* keep: 표본이 적어 '참고만'으로 이미 보이던 줄을 그대로 둠 */
       if(!(o.sl>0&&o.sl<=0.6)) return null;
       if(!(o.wr>=0&&o.wr<=100)) return null;
       if(isBrk&&!(o.vol>=0&&o.vol<=5)) return null;
