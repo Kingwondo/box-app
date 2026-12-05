@@ -1,0 +1,86 @@
+name: 전략 수치 주간 재측정
+
+# 매주 일요일 04:26 (한국시간) 에 tools/calib.py 로 봉별 성적을 다시 재고,
+# tools/calib_gate.py 가 '자동으로 넣어도 되는 줄'만 calib.json 에 넣는다.
+#   · 승률 70% 이상 · 1회 평균 플러스 · 표본 30건 이상 · 지금 승률보다 안 낮아짐 → 자동 반영
+#   · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스 · 30건 이상으로 나오면 → 승률과 상관없이 자동으로 연다
+#   · 나머지(숫자가 내려가거나 "권하지 않습니다"로 바뀌는 줄)는 보류 → calib-pending.json 에 남기고 소유자 텔레그램으로 보고
+# 소유자가 "반영"이라고 하면: Actions → 이 워크플로 → Run workflow → mode = apply
+#
+# 예약 작업 서버와 이 서버(미국)에서는 fapi.binance.com 이 막혀서(451)
+# 바이낸스 공식 과거 데이터 보관소(data.binance.vision)에서 같은 BTCUSDT 무기한 캔들을 받는다.
+
+on:
+  schedule:
+    - cron: '26 19 * * 6'      # 토 19:26 UTC = 일 04:26 KST
+  push:
+    branches: [claude/project-thread-rkjv1x]   # 시험용. 병합 전에 지운다
+    paths: ['.github/workflows/calib.yml', 'tools/calib.py', 'tools/calib_gate.py']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'measure = 다시 재기 / apply = 보류분 반영'
+        required: true
+        default: measure
+        type: choice
+        options: [measure, apply]
+      rows:
+        description: 'apply 때 넣을 줄 (all 또는 1h.range,4h.brk 처럼)'
+        required: false
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calib-write
+  cancel-in-progress: false
+
+jobs:
+  calib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: 다시 재기
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'measure'
+        env:
+          CALIB_SRC: vision,binance,bybit
+        run: |
+          python3 tools/calib.py --out /tmp/calib-new.json
+          python3 tools/calib_gate.py --new /tmp/calib-new.json
+
+      - name: 보류분 반영 (소유자 지시)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        run: python3 tools/calib_gate.py --apply-pending "${{ inputs.rows }}"
+
+      - name: 결과 보기
+        run: |
+          python3 -c "import json;d=json.load(open('calib-pending.json'));print(json.dumps({k:d[k] for k in ('applied','held')},ensure_ascii=False,indent=1))"
+          git status --short
+
+      - name: 올리기
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "kingsbox-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add calib-pending.json calib.json 2>/dev/null || git add calib-pending.json
+          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          git commit -m "전략 수치 재측정: $(python3 -c "import json;d=json.load(open('calib-pending.json'));print('자동 반영 %d줄 · 보류 %d줄'%(len(d['applied']),len(d['held'])))")"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main || exit 1
+            sleep $((i*5))
+          done
+          exit 1
+
+      - name: 대표님 텔레그램으로 보고
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          CHANGED: calib-pending.json
+        run: python3 tools/tg.py

@@ -87,8 +87,93 @@ def bybit(tf, want=4500):
     return out
 
 
+VISION = "https://data.binance.vision/data/futures/um"
+VSTART = (2019, 9)            # 바이낸스 BTCUSDT 무기한이 열린 달
+
+
+def _zip_rows(url):
+    """data.binance.vision 의 zip(csv 한 개)을 받아 캔들 목록으로. 없으면 None."""
+    import io, zipfile
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            last = e
+        except Exception as e:                      # noqa: BLE001
+            last = e
+        time.sleep(1.5 * (i + 1))
+    else:
+        raise RuntimeError("%s -> %s" % (url, last))
+    out = []
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        for line in z.read(z.namelist()[0]).decode().splitlines():
+            f = line.split(",")
+            if len(f) < 6 or not f[0].strip().isdigit():
+                continue                            # 머리줄
+            t = int(f[0])
+            if t > 10 ** 14:                        # 마이크로초로 오는 파일 대비
+                t //= 1000
+            out.append({"t": t, "o": float(f[1]), "h": float(f[2]),
+                        "l": float(f[3]), "c": float(f[4]), "v": float(f[5])})
+    return out
+
+
+def vision(tf, want=4500):
+    """바이낸스 공식 과거 데이터 보관소. 미국 서버(깃허브 액션)에서도 열린다.
+    이번 달은 일별 파일, 지난 달부터는 월별 파일을 최근부터 거꾸로 받는다."""
+    import datetime as dt
+    today = dt.datetime.utcnow().date()
+    chunks = []
+    have = 0
+    # 이번 달: 어제부터 1일까지 (일별 파일은 다음 날 올라온다)
+    d = today - dt.timedelta(days=1)
+    while d.month == today.month and d.year == today.year and have < want:
+        rows = _zip_rows("%s/daily/klines/BTCUSDT/%s/BTCUSDT-%s-%s.zip" % (VISION, tf, tf, d.isoformat()))
+        if rows:
+            chunks.append(rows)
+            have += len(rows)
+        d -= dt.timedelta(days=1)
+    # 지난 달부터: 월별 파일. 아직 안 올라온 달은 일별로 받는다
+    y, m = today.year, today.month
+    while have < want:
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+        if (y, m) < VSTART:
+            break
+        rows = _zip_rows("%s/monthly/klines/BTCUSDT/%s/BTCUSDT-%s-%04d-%02d.zip" % (VISION, tf, tf, y, m))
+        if rows is None:
+            rows = []
+            day = dt.date(y, m, 1)
+            while day.month == m:
+                r = _zip_rows("%s/daily/klines/BTCUSDT/%s/BTCUSDT-%s-%s.zip" % (VISION, tf, tf, day.isoformat()))
+                rows += r or []
+                day += dt.timedelta(days=1)
+        if rows:
+            chunks.append(rows)
+            have += len(rows)
+    seen, out = set(), []
+    for rows in chunks:
+        for c in rows:
+            if c["t"] not in seen:
+                seen.add(c["t"])
+                out.append(c)
+    out.sort(key=lambda c: c["t"])
+    return out[-want:]
+
+
+SOURCES = {"binance": binance, "vision": vision, "bybit": bybit}
+
+
 def fetch(tf):
-    for name, fn in (("binance", binance), ("bybit", bybit)):
+    import os
+    order = os.environ.get("CALIB_SRC", "binance,vision,bybit").split(",")
+    for name, fn in ((n, SOURCES[n]) for n in order if n in SOURCES):
         try:
             cs = fn(tf)
             if len(cs) >= 400:
