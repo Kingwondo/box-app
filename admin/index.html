@@ -337,6 +337,18 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       });
       a.appendChild(bReset);
 
+      var bEdit = el('button', null, '이름·메모 수정');
+      bEdit.addEventListener('click', function(){
+        var n = prompt(r.code + ' 이름', r.name || '');
+        if(n === null) return;
+        n = n.trim();
+        if(!n){ showErr('이름은 비워둘 수 없습니다.'); return; }
+        var m = prompt(r.code + ' 메모 (비워도 됩니다)', r.memo || '');
+        if(m === null) return;
+        patch(r.id, { name: n, memo: m.trim() });
+      });
+      a.appendChild(bEdit);
+
       var bMax = el('button', null, '기기 한도');
       bMax.addEventListener('click', function(){
         if(!NEWCOLS){ showErr(NEEDSQL); return; }
