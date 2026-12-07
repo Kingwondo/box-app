@@ -9,25 +9,45 @@ KING'S BOX 회원앱·관리자앱 자동 점검.
 
 필요한 것:  pip install playwright && playwright install chromium
 사용법:     python3 tools/qa.py        (저장소 루트에서)
+            QA_FAST=1 python3 tools/qa.py   (PC 폭 하나·배율 둘만, 빠른 확인)
+            QA_CHROME=/경로/chromium        (playwright 기본 브라우저가 없을 때)
 
 라벨 겹침은 index.html 의 flushLab() 이 window.__LBL 에 남기는 좌표로 센다.
 그 변수를 지우면 이 점검도 같이 못 쓰게 된다.
+
+일치 점검: 조합마다 index.html 의 window.__CONS() 를 불러, 킹의 추천 배너·판정 상자·롱/숏 카드·
+차트 라벨·단타 상자·거래량 급등 칸이 같은 방향·같은 진입 여부·같은 측정 수치·같은 손절가를
+말하는지 센다. 레버리지 20/50/100 x 교차/격리, 박스 자동/직접 입력도 돈다.
+하나라도 엇갈리면 끝에 "일치 점검 실패"를 찍고 종료 코드 1로 끝난다.
 """
 
-import asyncio, json, random, time, http.server, socketserver, threading, functools, urllib.request
+import os, asyncio, json, random, time, http.server, socketserver, threading, functools, urllib.request
 from playwright.async_api import async_playwright
 PORT=8791  # 쓰는 포트가 겹치면 바꾸세요
 h=functools.partial(http.server.SimpleHTTPRequestHandler, directory='.')
 class Q(socketserver.TCPServer): allow_reuse_address=True
 srv=Q(("127.0.0.1",PORT),h); threading.Thread(target=srv.serve_forever,daemon=True).start()
-BOXES=[(50368.0,52748.0,50700.0),(51302.0,57610.0,50560.0),(60100.0,60900.0,60500.0)]
-def klines(LO,HI,PX,seed):
+# (하단, 상단, 현재가, 마지막 마감봉 종가 강제, 그 봉 거래량 배수) — 진입 자리·돌파·약한 돌파·박스 밖이 다 나오게
+BOXES=[(50368.0,52748.0,50700.0,None,None),(51302.0,57610.0,50560.0,None,None),(60100.0,60900.0,60500.0,None,None),
+       (50000.0,52000.0,50150.0,None,None),                 # 역추세 롱 1차 도달
+       (50000.0,52000.0,51850.0,None,None),                 # 역추세 숏 1차 도달
+       (50000.0,52000.0,52050.0,52100.0,4.0),               # 상단 돌파 + 거래량 강함 + 되돌림 구간
+       (50000.0,52000.0,49960.0,49900.0,0.6),               # 하단 돌파 + 거래량 약함
+       (50000.0,52000.0,49800.0,None,None)]                 # 박스 밖(하단 아래, 손절선 위)
+def klines(LO,HI,PX,seed,FC=None,FV=None):
     out=[];t=int(time.time()*1000)-400*900000;random.seed(seed)
     for i in range(400):
-        c=LO+(HI-LO)*(0.5+0.55*random.uniform(-1,1)); o=c*(1+random.uniform(-.0015,.0015))
+        c=LO+(HI-LO)*(0.5+0.4*random.uniform(-1,1)); o=c*(1+random.uniform(-.0015,.0015))
         out.append([t+i*900000,f"{o:.1f}",f"{max(o,c)*1.0015:.1f}",f"{min(o,c)*0.9985:.1f}",f"{c:.1f}",
-                    f"{random.uniform(50,900):.1f}",0,"0",0,"0","0","0"])
-    out[-1][4]=f"{PX:.1f}"; return out
+                    f"{random.uniform(300,600):.1f}",0,"0",0,"0","0","0"])
+    if seed%2: # 절반은 예전처럼 박스 밖으로도 자주 나가는 봉
+        for r in out[:-2]:
+            c=LO+(HI-LO)*(0.5+0.55*random.uniform(-1,1)); r[4]=f"{c:.1f}"; r[2]=f"{max(float(r[1]),c)*1.0015:.1f}"; r[3]=f"{min(float(r[1]),c)*0.9985:.1f}"
+    if FC is not None:
+        out[-2][4]=f"{FC:.1f}"; out[-2][2]=f"{max(float(out[-2][1]),FC)*1.001:.1f}"; out[-2][3]=f"{min(float(out[-2][1]),FC)*0.999:.1f}"
+        out[-2][5]=f"{450*FV:.1f}"
+    out[-1][4]=f"{PX:.1f}"; out[-1][2]=f"{max(float(out[-1][1]),PX)*1.0005:.1f}"; out[-1][3]=f"{min(float(out[-1][1]),PX)*0.9995:.1f}"
+    return out
 OI=[{"sumOpenInterest":f"{80000+i*90:.2f}"} for i in range(25)]
 LS=[{"longAccount":"0.62","shortAccount":"0.38"}]
 PI={"lastFundingRate":"0.00042","nextFundingTime":int(time.time()*1000)+3*3600*1000}
@@ -36,10 +56,11 @@ for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){var a=L[i],b=L[j];
  if(!(a.x+a.w+1<b.x||b.x+b.w+1<a.x) && Math.abs(a.y-b.y)<13) bad.push([i,j]);}
 return bad.length;})()"""
 async def main():
-    errs=[]; combos=0; overlaps=0; over_w=0; bad404=[]
+    errs=[]; combos=0; overlaps=0; over_w=0; bad404=[]; incons=[]; states={}
     async with async_playwright() as pw:
-        b=await pw.chromium.launch()
-        for vw,vh in ((390,900),(820,1200),(1700,1100)):
+        b=await pw.chromium.launch(**({'executable_path':os.environ['QA_CHROME']} if os.environ.get('QA_CHROME') else {}))
+        VWS=((1700,1100),) if os.environ.get('QA_FAST') else ((390,900),(820,1200),(1700,1100))
+        for vw,vh in VWS:
             ctx=await b.new_context(viewport={'width':vw,'height':vh})
             pg=await ctx.new_page()
             pg.on('pageerror',lambda e:errs.append(f'{vw}px PAGEERROR: {e}'))
@@ -47,12 +68,12 @@ async def main():
                   if r.status>=400 and '127.0.0.1' in r.url else None)
             st={'i':0}
             async def route(rt):
-                u=rt.request.url; LO,HI,PX=BOXES[st['i']]
+                u=rt.request.url; LO,HI,PX,FC,FV=BOXES[st['i']]
                 if 'premiumIndex' in u: body=PI
                 elif 'openInterestHist' in u: body=OI
                 elif 'globalLongShortAccountRatio' in u: body=LS
                 elif 'ticker/price' in u: body={'price':f'{PX:.1f}'}
-                else: body=klines(LO,HI,PX,st['i']+1)
+                else: body=klines(LO,HI,PX,st['i']+1,FC,FV)
                 await rt.fulfill(status=200,content_type='application/json',body=json.dumps(body))
             await pg.route('**binance.com/**',route)
             await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(
@@ -66,12 +87,18 @@ async def main():
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
             assert not await pg.is_visible('#gate'), '코드 넣어도 안 열림'
             await pg.click('#auto'); await pg.wait_for_timeout(200)
-            for ci in range(len(BOXES)):
-                st['i']=ci; LO,HI,PX=BOXES[ci]
+            # 레버리지·마진: 휴대폰 폭은 기본(교차 50배)만, PC 폭은 20/100배·격리까지
+            levs=[(50,'cross')] if vw<1000 else [(50,'cross'),(20,'cross'),(100,'iso'),(50,'iso')]
+            if os.environ.get('QA_FAST'): levs=[(50,'cross'),(100,'iso')]
+            for lev,mm in levs:
+              await pg.click(f'[data-lev="{lev}"]'); await pg.click(f'[data-mm="{mm}"]'); await pg.wait_for_timeout(120)
+              for ci in range(len(BOXES)):
+                st['i']=ci; LO,HI,PX,FC,FV=BOXES[ci]
                 for tf in ('1m','3m','5m','15m','1h','4h','1d'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(380)
                     await pg.fill('#f-hi',str(HI)); await pg.fill('#f-lo',str(LO))
-                    await pg.fill('#f-acc','3000'); await pg.fill('#f-seed','100')
+                    await pg.fill('#f-acc','3000'); await pg.fill('#f-seed','100' if ci%3 else '20')
+                    await pg.wait_for_timeout(3100 if tf=='1m' else 0)  # 현재가(3초마다)가 새 상자 값으로 들어오게
                     for mode in ('range','break'):
                         await pg.click(f'[data-mode="{mode}"]'); await pg.wait_for_timeout(170)
                         for lset in ('swing','scalp'):
@@ -79,6 +106,21 @@ async def main():
                             combos+=1
                             overlaps += await pg.evaluate(OVER)
                             if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                            r=await pg.evaluate('window.__CONS()')
+                            k=r['st']+('·진입' if r['go'] else ''); states[k]=states.get(k,0)+1
+                            for x in r['bad']: incons.append(f'{vw}px {lev}배{mm} 상자{ci} {tf} {mode} {lset}: {x}')
+            await pg.click('[data-lev="50"]'); await pg.click('[data-mm="cross"]')
+            # 박스 자동 찾기로도 한 바퀴 (카드 박스 = 추천 박스인지)
+            await pg.click('#auto'); await pg.wait_for_timeout(200)
+            for tf in ('3m','15m','1h','4h'):
+                await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(450)
+                for mode in ('range','break'):
+                    await pg.click(f'[data-mode="{mode}"]'); await pg.wait_for_timeout(170)
+                    for lset in ('swing','scalp'):
+                        await pg.click(f'[data-lset="{lset}"]'); await pg.wait_for_timeout(140)
+                        combos+=1; r=await pg.evaluate('window.__CONS()')
+                        for x in r['bad']: incons.append(f'{vw}px 자동박스 {tf} {mode} {lset}: {x}')
+            await pg.click('#auto'); await pg.wait_for_timeout(200)
             # 둘 다 보기
             await pg.click('[data-only="0"]'); await pg.wait_for_timeout(400)
             both = (await pg.is_visible('#su-l')) and (await pg.is_visible('#su-s'))
@@ -104,4 +146,9 @@ async def main():
     print(f'\n조합 {combos}가지 · 라벨 겹침 {overlaps}건 · 가로 넘침 {over_w}건')
     print('404/500:', sorted(set(bad404)) or '없음')
     print('오류:', errs if errs else '없음')
+    print('판정 분포:', dict(sorted(states.items())))
+    print(f'일치 점검: 엇갈림 {len(incons)}건')
+    for x in incons[:40]: print('  ', x)
+    if incons or errs or overlaps or over_w:
+        print('일치 점검 실패' if incons else '점검 실패'); raise SystemExit(1)
 asyncio.run(main())

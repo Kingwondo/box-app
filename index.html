@@ -475,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.07 16:40</span>
+      <span class="ver">v12.07 17:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -807,14 +807,19 @@ var CFG={
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
-/* 지금 보고 있는 방식(스윙/단타)의 측정값 — 1회 평균 플러스일 때만. 킹의 추천과 같은 기준(단타는 30건 이상). */
-function acfg(){ if(LSET==='scalp'){ var s=scfg(); return (s&&s.roi>0&&s.n>=30)?s:null; } return cfg(); }
+/* ★ 측정 기준은 여기 한 곳. 1회 평균 플러스 + 표본 30건 이상이면 쓴다.
+   킹의 추천·판정·카드·차트가 전부 이 함수만 본다 (서로 다른 기준을 쓰면 화면끼리 말이 엇갈린다). */
+function okMeas(c){ return !!(c&&c.roi>0&&c.n>=30); }
+function measOf(t,m,ls){ var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
+function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
+function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
+function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세'); }
 var ONLY=true, ACT='L';
 var BB=false; try{BB=localStorage.getItem('bx_bb')==='1';}catch(e){}
 /* 킹의 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
    과거 측정 1회 평균(원금 대비)이 플러스이고 표본 30건 이상인 것 중 지금 자리가 온 것을 고른다.
    여럿이면 1회 평균이 높은 순, 같으면 표본이 큰 순. 손절 한 번에 증거금 이상 잃는 스윙(50배 불가)은 뺀다. */
-var PK={}, PICK=null, TFS=['1m','3m','5m','15m','1h','4h','1d'],
+var PK={}, PICK=null, CTF=null, TFS=['1m','3m','5m','15m','1h','4h','1d'],
     TFN={'1m':'1분','3m':'3분','5m':'5분','15m':'15분','1h':'1시간','4h':'4시간','1d':'1일'};
 function pullPick(){
   var a=API[EX];
@@ -825,40 +830,28 @@ function pullPick(){
 function pickList(now){
   var out=[];
   TFS.forEach(function(t){
-    var cs=PK[t], C=CFG[t]; if(!cs||cs.length<40||!C) return;
-    var bx=detect(cs.slice(-120)); if(!bx) return;
-    var lo=bx.lo, hi=bx.hi, W=hi-lo; if(!(W>0)||W/lo*100<1.5) return;
-    /* 역추세 */
-    (function(){
-      var L=now<(lo+hi)/2, g=L?1:-1, E=L?lo:hi;
-      var e1=E+g*W*R.e1, e2=E+g*W*R.e2, cf=C.range, rsl=cf?cf.sl:0.10, sl=E-g*W*rsl, avg=(e1+e2)/2;
-      var inBox=now>=lo&&now<=hi, reached=L?now<=e1:now>=e1, blown=L?now<sl:now>sl;
-      var go=inBox&&reached&&!blown, dist=Math.abs(e1-now)/now*100;
-      var rk=riskOf(Math.abs(sl-avg)/avg*100,num('f-seed'));
-      if(cf&&cf.roi>0&&cf.n>=30&&!rk.hard) out.push({t:t,m:'range',ls:'swing',L:L,go:go,dist:inBox?dist:NaN,roi:lv(cf.roi),n:cf.n,sl:sl});
-      var sc=C.scR; if(sc&&sc.roi>0&&sc.n>=30) out.push({t:t,m:'range',ls:'scalp',L:L,go:go,dist:inBox?dist:NaN,roi:lv(sc.roi),n:sc.n,sl:now*(1-g*SCP/100)});
-    })();
-    /* 추세 */
-    (function(){
-      var n=cs.length, i=n-2, c=cs[i]; if(i<21) return;
-      var up=c.c>hi, dn=c.c<lo; if(!up&&!dn) return;
-      var L=up, g=L?1:-1, E=L?hi:lo, z=zone(E,W);
-      var zHi=L?(E+z.ch):(E+z.pb), zLo=L?(E-z.pb):(E-z.ch), go=(now<=zHi&&now>=zLo);
-      var cf=C.brk, bsl=(cf?cf.sl:0.40)+0.125, sl=E-g*W*bsl, avg=E-g*z.pb/4;
-      var dist=go?0:Math.min(Math.abs(now-zHi),Math.abs(now-zLo))/now*100;
-      var rk=riskOf(Math.abs(sl-avg)/avg*100,num('f-seed'));
-      if(cf&&cf.roi>0&&cf.n>=30&&!rk.hard) out.push({t:t,m:'break',ls:'swing',L:L,go:go,dist:dist,roi:lv(cf.roi),n:cf.n,sl:sl});
-      var sc=C.scB; if(sc&&sc.roi>0&&sc.n>=30) out.push({t:t,m:'break',ls:'scalp',L:L,go:go,dist:dist,roi:lv(sc.roi),n:sc.n,sl:now*(1-g*SCP/100)});
-    })();
+    /* 보고 있는 봉은 아래 카드와 똑같은 봉·박스로 판정한다 (따로 받으면 몇 초 차이로 말이 엇갈린다) */
+    var cur=(t===TF&&CTF===TF&&candles.length>=40), cs=cur?candles:PK[t];
+    if(!cs||cs.length<40||!CFG[t]) return;
+    var lo,hi;
+    if(cur){ lo=num('f-lo'); hi=num('f-hi'); }
+    else { var bx=detect(cs.slice(-120)); if(!bx) return; lo=bx.lo; hi=bx.hi; }
+    if(!(hi>lo)) return;
+    ['range','break'].forEach(function(m){ ['swing','scalp'].forEach(function(ls){
+      var D=decide(t,cs,lo,hi,now,m,ls);
+      if(!D.ok||/^(narrow|size|nomeas|liq|data)$/.test(D.st)) return;
+      if(m==='break'&&!(D.B&&D.B.dir)) return;
+      out.push({t:t,m:m,ls:ls,L:D.L,go:D.go,dist:D.dist,roi:lv(D.meas.roi),n:D.meas.n,sl:D.sl,st:D.st});
+    }); });
   });
-  /* 거래량 급등 (계좌 대비 +1.43% = 시드 10% 기준 증거금 대비 +14.3%) */
+  /* 거래량 급등 (계좌 대비 +1.43% = 시드 10% 기준 증거금(원금) 대비 +14.3%. 원금 대비는 시드 비율과 상관없이 같다) */
   /* 손절 가격 5%라 격리로는 어느 배율이든 손절 전에 청산 → 교차일 때만 */
   if(VS&&VS.on&&MM==='cross') out.push({t:'1h',m:'vs',ls:'vs',L:VS.g>0,go:true,dist:0,roi:lv(14.3),n:1140,sl:now*(1-VS.g*0.05)});
   return out;
 }
 function pickName(c){
   if(c.m==='vs') return '1시간 거래량 급등';
-  return TFN[c.t]+' '+(c.ls==='swing'?'스윙':'단타')+' '+(c.m==='break'?'추세':'역추세');
+  return lbl(c.t,c.m,c.ls);
 }
 function paintPick(){
   var e=$('hl'), b=$('hl-b'), s=$('hl-s'), now=last;
@@ -870,7 +863,7 @@ function paintPick(){
     var c=go[0], side=c.L?'롱':'숏'; PICK=c;
     e.className='hl go '+(c.L?'L':'S');
     b.textContent='킹의 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
-    s.textContent=(c.m==='vs'?'과거 측정 1회 평균 계좌 대비 +'+lv(1.43)+'% (1,140건)':'과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n+'건)')+(go.length>1?' · 외 '+(go.length-1)+'곳':'')+' · 손절 '+usd(c.sl)+' · '+mmName();
+    s.textContent='과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n.toLocaleString('en-US')+'건)'+(go.length>1?' · 외 '+(go.length-1)+'곳':'')+' · 손절 '+usd(c.sl)+' · '+mmName();
     clickTag(b);
     return;
   }
@@ -989,9 +982,9 @@ function detect(cs){
 var BR={e1:0.00,e2:-0.25,t1:0.65,t2:1.00};
 var PBMAX=0.008, CHMAX=0.004;
 function zone(edge,W){return {pb:Math.min(W*0.25,edge*PBMAX), ch:Math.min(W*0.10,edge*CHMAX)};}
-function side(isLong,lo,hi,margin,risk,mode){
+function side(isLong,lo,hi,margin,risk,mode,cf0){
   var W=hi-lo,e1,e2,sl,t1,t2,E;
-  var cf=cfg(), g=isLong?1:-1;
+  var cf=(cf0!==undefined)?cf0:cfg(), g=isLong?1:-1;
   if(mode==='break'){
     E=isLong?hi:lo;
     var bsl=(cf?cf.sl:0.40)+0.125;
@@ -1015,23 +1008,79 @@ function side(isLong,lo,hi,margin,risk,mode){
           loss:loss,be:be,R1:a/d,rec:rec,q12:q12,qsl:qsl,
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
+/* ★ 진입 판정은 여기 한 곳. 킹의 추천(7개 봉 전부)과 아래 카드·판정·차트(보고 있는 봉)가 같은 함수를 쓴다.
+   st: narrow(박스 좁음) size(시드 큼) nomeas(측정 마이너스·표본 부족) data(대기)
+       역추세 outbox blown liq wait go / 추세 nobreak back weakvol liq far go */
+function brkOf(cs,lo,hi,vmin){
+  var n=cs.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
+  var i=n-2, c=cs[i], s=0, k;
+  for(k=i-20;k<i;k++) s+=(cs[k].v||0);
+  var av=s/20, up=c.c>hi, dn=c.c<lo;
+  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0, vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin};
+}
+function decide(t,cs,lo,hi,now,m,ls,Lf){
+  var C=CFG[t]||CFG['4h'], cf=(m==='break')?C.brk:C.range, meas=measOf(t,m,ls),
+      W=hi-lo, mar=num('f-seed'), acc=num('f-acc');
+  var D={t:t,m:m,ls:ls,meas:meas,ok:okMeas(meas),st:'data',go:false,dist:NaN,B:null};
+  if(!(W>0)||!isFinite(now)||now<=0) return D;
+  var B=(m==='break')?brkOf(cs,lo,hi,cf?cf.vol:1.5):null; D.B=B;
+  var L=(Lf!==undefined)?Lf:(m==='break'
+        ? ((B&&B.dir)?B.dir==='up':Math.abs(now-hi)<=Math.abs(now-lo))
+        : now<(lo+hi)/2);
+  var g=L?1:-1, o=side(L,lo,hi,mar,0,m,cf);
+  D.L=L; D.o=o; D.sl=(ls==='scalp')?now*(1-g*SCP/100):o.sl;
+  if(W/lo*100<1.5){ D.st='narrow'; return D; }
+  if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
+  if(!D.ok){ D.st='nomeas'; return D; }
+  if(m==='break'){
+    if(!B){ D.st='data'; return D; }
+    var E=L?hi:lo, z=zone(E,W), zHi=L?(E+z.ch):(E+z.pb), zLo=L?(E-z.pb):(E-z.ch), inZ=(now<=zHi&&now>=zLo);
+    D.edge=E; D.zHi=zHi; D.zLo=zLo;
+    if(B.dir!==(L?'up':'dn')){ D.st='nobreak'; return D; }
+    if(L?(now<zLo):(now>zHi)){ D.st='back'; return D; }
+    /* 추세 스윙은 거래량 조건을 붙여서 잰 값이다 → 조건이 안 되면 측정 밖이라 진입 자리로 치지 않는다 (단타는 거래량 조건 없이 잼) */
+    if(ls==='swing'&&cf&&cf.vol>0&&!B.volOk){ D.st='weakvol'; return D; }
+    if(ls==='swing'&&o.hard){ D.st='liq'; return D; }
+    D.dist=inZ?0:Math.min(Math.abs(now-zHi),Math.abs(now-zLo))/now*100;
+    D.st=inZ?'go':'far';
+  } else {
+    var inBox=(now>=lo&&now<=hi), blown=L?(now<o.sl):(now>o.sl), reached=L?(now<=o.e1):(now>=o.e1);
+    if(!inBox){ D.st=blown?'blown':'outbox'; return D; }
+    if(ls==='swing'&&o.hard){ D.st='liq'; return D; }
+    D.dist=Math.abs(o.e1-now)/now*100;
+    D.st=reached?'go':'wait';
+  }
+  D.go=(D.st==='go');
+  return D;
+}
+/* 카드가 '지금 시장가로 오픈'이면 실제 체결은 현재가 → 진입·%를 현재가 기준으로. 카드 표와 차트가 같이 쓴다 */
+function atEntry(o,g){
+  var ep=(o.goNow&&isFinite(last)&&last>0)?last:o.avg;
+  var r=function(p){return (g*(p-ep)/ep*100-FEE)*LEV;};
+  var dd=Math.abs(o.sl-ep)/ep*100, sl=-(dd+FEE)*LEV, rk=riskOf(dd,o.notional/LEV);
+  function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
+  return {ep:ep, now:ep!==o.avg, t1:roi(r(o.t1)), t2:roi(r(o.t2)), hard:rk.hard,
+    sl:(rk.hard?mmName()+' 불가(청산)':roi(sl)),
+    q12:ep*(1+g*SCP/100), qsl:ep*(1-g*SCP/100)};
+}
+function noMeasTxt(){
+  var mm=measOf(TF,MODE,LSET), few=mm&&mm.roi>0&&mm.n<30, alt=okTfs(MODE,LSET), sc=(LSET==='scalp');
+  return (few?'과거 측정 표본이 '+mm.n+'건뿐이라(30건 미만) 아직 권하지 않습니다. '
+             :(sc?'과거 측정에서 '+lbl(TF,MODE,LSET)+'는 수수료까지 넣으면 1회당 평균이 마이너스였습니다. '
+                 :'과거 측정에서 '+lbl(TF,MODE,LSET)+'는 손절·목표·거래량을 어떻게 바꿔도 수수료까지 넣은 1회당 평균이 마이너스였습니다. '))
+    +(alt.length?'같은 '+(sc?'단타 ':'스윙 ')+(MODE==='break'?'추세':'역추세')+'는 '+alt.join('·')+'봉이 측정상 플러스입니다.'
+                :(sc?'스윙을 보세요.':(MODE==='break'?'역추세 탭을 보세요.':'추세 탭을 보세요.')));
+}
 function measTxt(){
   var c=acfg(); if(!c) return '';
   if(est()) return '이 봉은 아직 과거 데이터로 재보지 않았습니다. 가까운 봉의 기준을 그대로 적용한 값이니 참고만 하세요.';
   var at=String(c.at||'').slice(0,10);  /* 줄마다 실제로 다시 잰 날만 적는다 (보류된 줄은 날짜 없음) */
-  return '과거 측정'+(at?' ('+at+' 갱신)':'')+': 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
+  return '과거 측정 ('+lbl(TF,MODE,LSET)+(at?', '+at+' 갱신':'')+'): 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
     +(LSET==='scalp'?'. 단타(평단 ±'+SCP+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
 }
-function brk(lo,hi){
-  var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
-  var i=n-2, c=candles[i], s=0, k;
-  for(k=i-20;k<i;k++) s+=(candles[k].v||0);
-  var cf=(CFG[TF]||{}).brk, av=s/20, up=c.c>hi, dn=c.c<lo, vmin=cf?cf.vol:1.5;
-  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0,
-          vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin};
-}
+function brk(lo,hi){ var cf=(CFG[TF]||{}).brk; return brkOf(candles,lo,hi,cf?cf.vol:1.5); }
 function setv(id,price,now,extra){
   var e=$(id); e.textContent='';
   e.appendChild(document.createTextNode(usd(price)+(extra?' · '+extra:'')));
@@ -1042,76 +1091,88 @@ function setv(id,price,now,extra){
     e.appendChild(i);
   }
 }
-function nowbar(p,o,now,isLong,ok,W,lo,hi){
-  var e=$(p+'-nb'), ck=$(p+'-chk');
+function nowbar(p,o,now,isLong){
+  var D=o.D, e=$(p+'-nb'), ck=$(p+'-chk'), sc=(LSET==='scalp'), side=isLong?'롱':'숏';
   e.textContent=''; e.className='nb'; ck.hidden=true; ck.textContent=''; o.goNow=false;
   function put(t,cls){var s=document.createElement(cls==='b'?'b':'span');s.textContent=t;e.appendChild(s);}
   function mark(t,st){var s=document.createElement('span');s.className=st;s.textContent=t;ck.appendChild(s);}
-  if(!ok){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no';
+  var st=D.st, B=D.B;
+  if(st==='narrow'||st==='size'){ put('이 설정으로는 진입하지 마세요','b'); e.className='nb no';
     if(isFinite(now)&&now>0) put('현재가 '+usd(now)); return; }
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
-
+  if(st==='nomeas'){
+    e.className='nb no';
+    put(TFN[TF]+'봉에서는 '+(MODE==='break'?'추세':'역추세')+(sc?' 단타':'')+' 매매를 권하지 않습니다','b');
+    put('현재가 '+usd(now)+' · '+noMeasTxt());
+    return;
+  }
   if(MODE==='break'){
-    if(!acfg()){
-      e.className='nb no';
-      put('이 봉에서는 추세'+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다','b');
-      put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. '+(LSET==='scalp'?'다른 봉이나 스윙을 보세요.':'15분봉이나 4시간봉으로 바꾸세요.'));
-      return;
-    }
     ck.hidden=false;
-    var want=isLong?'up':'dn', edge=isLong?hi:lo;
-    if(!BRK){ put('봉 데이터를 기다리는 중입니다','b'); mark('봉 마감 확인 대기',''); return; }
-    var hit=(BRK.dir===want);
+    var edge;
+    if(st==='data'||!B){ put('봉 데이터를 기다리는 중입니다','b'); mark('봉 마감 확인 대기',''); return; }
+    var hit=(st!=='nobreak');
     mark(hit?'봉 마감 돌파 ✓':'봉 마감 돌파 ✗', hit?'y':'n');
-    if(hit) mark('거래량 '+BRK.vr.toFixed(1)+'배 '+(BRK.volOk?'✓':'('+BRK.vmin+'배 미만)'), BRK.volOk?'y':'n');
+    if(hit&&!sc) mark('거래량 '+B.vr.toFixed(1)+'배 '+(B.volOk?'✓':'('+B.vmin+'배 미만)'), B.volOk?'y':'n');
     if(!hit){
+      edge=isLong?o.bh:o.bl;
       put('현재가 '+usd(now)+' — '+(isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
       var gap=Math.abs(now-edge), gp=gap/now*100;
       put((isLong?'상단 ':'하단 ')+usd(edge)+'까지 '+usd(gap).replace('$','')+'달러('+gp.toFixed(2)+'%) 남았습니다. '
         +'거기서 봉이 '+(isLong?'위로':'아래로')+' 마감돼야 이 자리가 살아납니다');
       return;
     }
-    var edge0=isLong?hi:lo, zz=zone(edge0,W);
-    var zHi=isLong?(edge0+zz.ch):(edge0+zz.pb), zLo=isLong?(edge0-zz.pb):(edge0-zz.ch);
-    var inZone=(now<=zHi&&now>=zLo);
-    var back = isLong ? (now<zLo) : (now>zHi);
-    if(back){
+    if(st==='back'){
       e.className='nb no'; mark('박스 안으로 되돌아옴','n');
       put('박스 안으로 되돌아왔습니다 — 속임수 돌파일 수 있습니다','b');
       put('현재가 '+usd(now)+' · 다시 나갈 때까지 기다리세요');
       return;
     }
-    if(inZone){
+    if(st==='weakvol'){
+      e.className='nb no';
+      put('거래량이 약한 돌파입니다 — 이 돌파로는 진입하지 마세요','b');
+      put('현재가 '+usd(now)+' · 과거 측정은 거래량이 평소의 '+B.vmin+'배 이상인 돌파만 잰 값입니다');
+      return;
+    }
+    if(st==='liq'){
+      e.className='nb no';
+      put('이 시드로는 '+mmName()+' 스윙이 손절 전에 청산될 수 있습니다 — 진입하지 마세요','b');
+      put('현재가 '+usd(now)+' · 아래 안내대로 진입 시드를 줄이거나 단타를 보세요');
+      return;
+    }
+    if(st==='go'){
       e.className='nb go'; o.goNow=true; mark('되돌림 구간 ✓','y');
-      put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
-      put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(LSET==='scalp'?now*(1-(isLong?1:-1)*SCP/100):o.sl)+' 먼저 거세요');
+      put('지금 시장가로 '+side+' 오픈','b');
+      put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(D.sl)+' 먼저 거세요');
     } else {
       mark('되돌림 대기','');
-      var dd=Math.abs(now-(isLong?zHi:zLo));
+      var dd=Math.abs(now-(isLong?D.zHi:D.zLo));
       put('현재가 '+usd(now),'b');
-      put('너무 멀리 갔습니다 — '+usd(isLong?zHi:zLo)+'까지 되돌아오면 들어가세요 ('+usd(dd).replace('$','')+'달러)');
+      put('너무 멀리 갔습니다 — '+usd(isLong?D.zHi:D.zLo)+'까지 되돌아오면 들어가세요 ('+usd(dd).replace('$','')+'달러)');
     }
     return;
   }
-
-  if(!acfg()){
-    e.className='nb no';
-    put('이 봉에서는 역추세'+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다','b');
-    put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. '+(LSET==='scalp'?'다른 봉이나 스윙을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.'));
-    return;
-  }
-  var blown = isLong ? (now < o.sl) : (now > o.sl);
-  if(blown){
+  if(st==='blown'){
     e.className='nb no';
     put('손절선 밖입니다 — 진입하지 마세요','b');
     put('현재가 '+usd(now));
     return;
   }
-  var reached = isLong ? (now <= o.e1) : (now >= o.e1);
-  if(reached){
+  if(st==='outbox'){
+    e.className='nb no';
+    put('박스 밖입니다 — 역추세로는 진입하지 마세요','b');
+    put('현재가 '+usd(now)+' · 깨진 직후 반대로 들어가는 자리는 측정에 넣지 않았습니다');
+    return;
+  }
+  if(st==='liq'){
+    e.className='nb no';
+    put('이 시드로는 '+mmName()+' 스윙이 손절 전에 청산될 수 있습니다 — 진입하지 마세요','b');
+    put('현재가 '+usd(now)+' · 아래 안내대로 진입 시드를 줄이거나 단타를 보세요');
+    return;
+  }
+  if(st==='go'){
     e.className='nb go'; o.goNow=true;
-    put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
-    put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(LSET==='scalp'?now*(1-(isLong?1:-1)*SCP/100):o.sl)+' 먼저 거세요');
+    put('지금 시장가로 '+side+' 오픈','b');
+    put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(D.sl)+' 먼저 거세요');
   } else {
     var d2=Math.abs(o.e1-now), g=d2/now*100;
     put('현재가 '+usd(now),'b');
@@ -1119,9 +1180,11 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   }
 }
 function fill(p,o,ok,now,isLong){
+  nowbar(p,o,now,isLong);
+  var V=atEntry(o,isLong?1:-1); o.V=V;
   setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
   $(p+'-avg').textContent=usd(o.avg);
-  setv(p+'-sl',o.sl,now,Math.round(o.roiSL)+'%'+(o.hard?' · 청산':(o.liq?' · 청산 위험':'')));
+  setv(p+'-sl',o.sl,now,V.sl+(V.hard?'':(o.liq?' · 청산 위험':'')));
   var lq=$(p+'-liq');
   if(o.liq){ lq.hidden=false;
     if(MM==='iso'){
@@ -1136,8 +1199,8 @@ function fill(p,o,ok,now,isLong){
         +(isFinite(o.maxSeed)?'진입 시드를 '+usdt(o.maxSeed)+' 이하로 줄이세요.':'진입 시드를 줄이세요.');
     } }
   else { lq.hidden=true; lq.textContent=''; }
-  setv(p+'-t1',o.t1,now,'+'+Math.round(o.roi1)+'%');
-  setv(p+'-t2',o.t2,now,'+'+Math.round(o.roi2)+'%');
+  setv(p+'-t1',o.t1,now,V.t1);
+  setv(p+'-t2',o.t2,now,V.t2);
   $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
   $(p+'-not').textContent=ok?usdt(o.notional):'—';
   var e=$(p+'-loss'); e.textContent='';
@@ -1149,20 +1212,20 @@ function fill(p,o,ok,now,isLong){
     e.appendChild(i);
   }
   $(p+'-rec').textContent=ok?('진입 시드 '+usdt(o.rec).replace(' USDT','')):'—';
-  setv(p+'-q12',o.q12,now);
-  setv(p+'-qsl',o.qsl,now);
+  setv(p+'-q12',V.q12,now);
+  setv(p+'-qsl',V.qsl,now);
   $(p+'-qbe').textContent='6.3번';
   (function(){
     var sc=scfg(), e2=$(p+'-sc');
     if(!sc){ e2.hidden=true; return; }
-    var good=sc.roi>0;
+    var good=okMeas(sc), alt=okTfs(MODE,'scalp');
     e2.hidden=false; e2.className='liq'+(good?' ok':'');
-    e2.textContent='과거 측정: 승률 '+sc.wr+'%, 1회당 평균 '+(good?'+':'')+lv(sc.roi)+'% ('+sc.n+'건'+(LEV!==50?', 50배 측정을 '+LEV+'배로 환산':'')+'). '
+    e2.textContent='과거 측정('+lbl(TF,MODE,'scalp')+'): 승률 '+sc.wr+'%, 1회당 평균 '+(sc.roi>0?'+':'')+lv(sc.roi)+'% ('+sc.n+'건'+(LEV!==50?', 50배 측정을 '+LEV+'배로 환산':'')+'). '
       +(good ? '본전 승률 6.3번을 넘겼습니다.'
-             : '이 봉에서는 단타도 1회당 평균이 마이너스였습니다. 다른 봉을 보시는 편이 낫습니다.');
+             : (sc.roi>0 ? '표본이 30건 미만이라 아직 권하지 않습니다.'
+                         : '이 봉에서는 단타도 1회당 평균이 마이너스였습니다.'+(alt.length?' 단타는 '+alt.join('·')+'봉이 측정상 플러스입니다.':'')));
   })();
   $(p+'-be').textContent=ok?(o.be/10).toFixed(1)+'번':'—';
-  nowbar(p,o,now,isLong,ok,o.W,o.bl,o.bh);
 }
 function touchLabel(id,n){
   var e=$(id);
@@ -1203,13 +1266,14 @@ function render(){
     if(MM==='iso'&&o.hard) o.loss=Math.min(o.loss,o.notional/LEV);
     if(MM==='cross') o.loss=Math.min(o.loss,acc);
     o.lossPct=o.loss/acc*100;o.riskPct=rp*100;o.W=W;o.bl=lo;o.bh=hi;});
+  L.D=decide(TF,candles,lo,hi,now,MODE,LSET,true); S.D=decide(TF,candles,lo,hi,now,MODE,LSET,false);
   SETUP={L:L,S:S};
   var brkMode=(MODE==='break');
   $('l-ttl').textContent=brkMode?'롱 돌파':'롱 오픈';
   $('s-ttl').textContent=brkMode?'숏 돌파':'숏 오픈';
   $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'박스 하단에서 진입';
   $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'박스 상단에서 진입';
-  ACT=activeSide(lo,hi,now);
+  ACT=activeSide(lo,hi,now); var DA=(ACT==='L'?L:S).D;
   var boxOk=(wpct>=1.5), sizeOk=(mar>0&&mar<=maxMar);
   var ok=boxOk&&sizeOk;
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
@@ -1239,11 +1303,16 @@ function render(){
   paintPick(); paintV();
   if(ok&&!acfg()){
     v.className='verdict v-out';
-    vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다';
-    vd.textContent=(LSET==='scalp'
-      ? '과거 측정에서 이 봉의 '+(brkMode?'추세':'역추세')+' 단타는 수수료까지 넣으면 1회당 평균이 마이너스였습니다(또는 표본 30건 미만). 다른 봉이나 스윙을 보세요.'
-      : '과거 4,500봉을 수수료까지 넣어 돌려봤을 때, 이 조합은 손절·목표·거래량을 어떻게 바꿔도 1회당 평균이 마이너스였습니다. '
-      +(brkMode?'역추세 탭으로 바꾸시거나 15분·4시간봉을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.'));
+    vb.textContent=TFN[TF]+'봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+' 매매를 권하지 않습니다';
+    vd.textContent=noMeasTxt();
+  } else if(ok&&DA.st==='liq'){
+    v.className='verdict v-out';
+    vb.textContent='이 진입 시드로는 '+mmName()+' 스윙이 손절 전에 청산될 수 있습니다';
+    vd.textContent='아래 '+(ACT==='L'?'롱':'숏')+' 카드의 안내대로 진입 시드를 줄이거나, 위에서 단타로 바꿔 보세요. '+measTxt();
+  } else if(brkMode&&ok&&DA.st==='weakvol'){
+    v.className='verdict v-out';
+    vb.textContent=(BRK.dir==='up'?'상단을 깼지만':'하단을 깼지만')+' 거래량이 약합니다 — 이 돌파로는 진입하지 마세요';
+    vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배. '+lbl(TF,MODE,LSET)+' 과거 측정은 거래량이 '+BRK.vmin+'배 이상인 돌파만 잰 값이라 이번 돌파는 측정 밖입니다. 다음 돌파를 기다리세요.';
   } else if(brkMode&&ok){
     if(!BRK||!BRK.dir){
       vb.textContent='아직 박스를 깨지 않았습니다';
@@ -1252,11 +1321,11 @@ function render(){
     } else if(BRK.dir==='up'){
       v.className='verdict v-long'; $('su-l').classList.add('on');
       vb.textContent='상단을 깨고 올라갔습니다 — 롱 돌파 자리';
-      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' ('+BRK.vmin+'배 미만이라 약합니다)')+'. 바로 들어가지 말고 상단 '+usd(hi)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배. 바로 들어가지 말고 상단 '+usd(hi)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     } else {
       v.className='verdict v-short'; $('su-s').classList.add('on');
       vb.textContent='하단을 깨고 내려갔습니다 — 숏 돌파 자리';
-      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배'+(BRK.volOk?'':' ('+BRK.vmin+'배 미만이라 약합니다)')+'. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
+      vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     }
   } else if(!brkMode&&(now<lo||now>hi)){
     v.className='verdict v-out';
@@ -1389,6 +1458,7 @@ function draw(){
       if(L.s){ x.fillStyle=L.s; x.fillRect(L.x,y-8.5,8,8); tx=L.x+13; }
       x.fillStyle=L.c;x.font='bold 11.5px ui-monospace,monospace';x.fillText(L.t,tx,y);
     });
+    window.__LBLT=LBL.map(function(L){return L.t;});
     LBL=[];
     window.__LBL=put;
   }
@@ -1426,17 +1496,8 @@ function draw(){
     /* 색은 "무슨 선인지", 네모 표시는 "롱이냐 숏이냐" */
     var EN='#FFE600', TP='#00E57A', SL='#FF2D45',
         LS='#4ADE9E', SS='#FF7A85', sw=(LSET==='swing');
-    function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
-    /* 카드가 '지금 시장가로 오픈'이면 실제 체결은 현재가 근처 → 진입선과 %를 현재가 기준으로 */
-    function live(o,g){
-      var ep=(o.goNow&&isFinite(last)&&last>0)?last:o.avg;
-      var r=function(p){return (g*(p-ep)/ep*100-FEE)*LEV;};
-      var dd=Math.abs(o.sl-ep)/ep*100, sl=-(dd+FEE)*LEV, rk=riskOf(dd,o.notional/LEV);
-      return {ep:ep, now:ep!==o.avg, t1:r(o.t1),
-        sl:(rk.hard?mmName()+' 불가(청산)':roi(sl)),
-        q12:ep*(1+g*SCP/100), qsl:ep*(1-g*SCP/100)};
-    }
-    var VL=live(SETUP.L,1), VS=live(SETUP.S,-1);
+    /* 카드 표와 같은 값(atEntry)을 그대로 그린다 */
+    var VL=atEntry(SETUP.L,1), VS=atEntry(SETUP.S,-1);
     var showL=(!ONLY||ACT==='L'), showS=(!ONLY||ACT==='S');
     if(!sw){
       if(showL) band(VL.q12,VL.qsl,LS);
@@ -1445,7 +1506,7 @@ function draw(){
     if(showL){
       mark(VL.ep,EN,'롱 진입 '+usdn(VL.ep)+(VL.now?' (지금 시장가)':''),0.24,[],LS,2.4);
       if(sw){
-        mark(SETUP.L.t1,TP,'롱 익절 '+roi(VL.t1),0.24,[3,4],LS,1.8);
+        mark(SETUP.L.t1,TP,'롱 익절 '+VL.t1,0.24,[3,4],LS,1.8);
         mark(SETUP.L.sl,SL,'롱 손절 '+VL.sl,0.04,[11,6],LS,2);
       } else {
         mark(VL.q12,TP,'롱 익절 +'+Math.round(scW())+'%',0.24,[3,4],LS,1.8);
@@ -1455,7 +1516,7 @@ function draw(){
     if(showS){
       mark(VS.ep,EN,'숏 진입 '+usdn(VS.ep)+(VS.now?' (지금 시장가)':''),0.56,[],SS,2.4);
       if(sw){
-        mark(SETUP.S.t1,TP,'숏 익절 '+roi(VS.t1),0.56,[3,4],SS,1.8);
+        mark(SETUP.S.t1,TP,'숏 익절 '+VS.t1,0.56,[3,4],SS,1.8);
         mark(SETUP.S.sl,SL,'숏 손절 '+VS.sl,0.72,[11,6],SS,2);
       } else {
         mark(VS.q12,TP,'숏 익절 +'+Math.round(scW())+'%',0.56,[3,4],SS,1.8);
@@ -1513,6 +1574,12 @@ function paintV(){
   var w=$('vs'), b=$('vs-btn'), sub=$('vs-sub'), p=$('vs-p');
   if(!w) return;
   var now=last;
+  if(VS&&VS.on&&MM==='iso'){
+    /* 킹의 추천과 같은 기준: 손절 5%라 격리는 어느 배율이든 손절 전 청산 → 격리에선 켜지 않는다 */
+    w.className='vs'; b.disabled=true; p.hidden=true; b.setAttribute('aria-expanded','false');
+    sub.textContent='1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배지만 격리에서는 쓰지 않습니다 (손절 전에 청산). 교차를 고르면 켜집니다';
+    return;
+  }
   if(!VS||!VS.on||!isFinite(now)||now<=0){
     w.className='vs'; b.disabled=true; p.hidden=true; b.setAttribute('aria-expanded','false');
     sub.textContent=VS?('지금 1시간봉 거래량은 평소의 '+VS.vr.toFixed(1)+'배입니다. '+VSMIN+'배를 넘으면 불이 켜집니다'):'1시간봉 거래량을 확인하는 중…';
@@ -1534,12 +1601,13 @@ function paintV(){
   else $('vs-w').textContent='교차 '+LEV+'배 기준입니다. 격리로는 손절 전에 강제청산됩니다. '
     +(isFinite(lose)?'권장 시드로 들어가면 손절 한 번에 약 '+usdt(lose)+'(총 시드의 '+(lose/acc*100).toFixed(1)+'%), 익절 한 번에 약 '+usdt(win)+'입니다. ':'')
     +'손절이 이어지면 계좌가 크게 줄 수 있어 시드를 키우지 마세요.';
-  $('vs-n').textContent='과거 측정(바이낸스 1시간봉 2020~2026, 1,140건): 승률 77%. 여러 조건 중 고른 기준이라 앞으로는 이보다 낮을 수 있습니다.';
+  $('vs-n').textContent='과거 측정(바이낸스 1시간봉 2020~2026, 1,140건): 승률 77%, 1회 평균 원금 대비 +'+lv(14.3)+'%. 여러 조건 중 고른 기준이라 앞으로는 이보다 낮을 수 있습니다.';
 }
 function pullK(){
-  var a=API[EX];
-  get(a.k(TF)).then(function(j){
-    candles=a.pk(j);
+  var a=API[EX], t=TF;
+  get(a.k(t)).then(function(j){
+    if(t!==TF) return;
+    candles=a.pk(j); CTF=t; PK[t]=candles;
     box=detect(candles.slice(-120));
     meta();
     render();
@@ -1607,9 +1675,9 @@ document.querySelectorAll('[data-coin]').forEach(function(b){
     COIN=b.dataset.coin;
     $('chtitle').textContent=COINS[COIN].ko+' 무기한';
     mkReset();
-    last=null; prev=null; candles=[]; box=null;
+    last=null; prev=null; candles=[]; box=null; CTF=null; PK={}; PICK=null;
     $('lp').textContent='—'; $('cmeta').textContent='차트 불러오는 중…';
-    pullP(); pullK(); pullV();});
+    pullP(); pullK(); pullV(); pullPick();});
 });
 document.querySelectorAll('[data-tf]').forEach(function(b){
   b.addEventListener('click',function(){
@@ -1617,7 +1685,7 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
-$('ex').addEventListener('change',function(){EX=$('ex').value;pullP();pullK();pullV();pullPick();});
+$('ex').addEventListener('change',function(){EX=$('ex').value;PK={};pullP();pullK();pullV();pullPick();});
 $('live').addEventListener('click',function(){
   LIVE=!LIVE;var b=$('live');b.textContent=LIVE?'LIVE ON':'LIVE OFF';
   b.className='btn '+(LIVE?'on':'off');$('dot').className='dot'+(LIVE?'':' off');
@@ -1958,9 +2026,9 @@ function cpLoad(){
       '\n지금 같이 움직이는지 보여주는 참고 표시입니다. 다음 방향을 알려주지는 않습니다.'+
       '\n(지난 2년 1시간봉: 신호가 났을 때 같은 시간 동행 약 75%, 다음 1시간 48%)';
     var sig = (nq>=CP_NQ && oil<=-CP_OIL) ? 'L' : ((nq<=-CP_NQ && oil>=CP_OIL) ? 'S' : '');
-    if(sig==='L') bt>0 ? cpSet('l','▲ 롱 커플링 적중',tip) : cpSet('d','◆ 디커플링',tip+'\n나스닥↑·유가↓인데 '+nm+'은 내려가는 중');
-    else if(sig==='S') bt<0 ? cpSet('s','▼ 숏 커플링 적중',tip) : cpSet('d','◆ 디커플링',tip+'\n나스닥↓·유가↑인데 '+nm+'은 올라가는 중');
-    else cpSet('n','커플링 신호 없음',tip+'\n지금은 나스닥·유가가 신호를 낼 만큼 갈리지 않았습니다.');
+    if(sig==='L') bt>0 ? cpSet('l','1시간 ▲ 롱 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↑·유가↓인데 '+nm+'은 내려가는 중');
+    else if(sig==='S') bt<0 ? cpSet('s','1시간 ▼ 숏 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↓·유가↑인데 '+nm+'은 올라가는 중');
+    else cpSet('n','1시간 커플링 신호 없음',tip+'\n지금은 나스닥·유가가 신호를 낼 만큼 갈리지 않았습니다.');
   }).catch(function(){ cpSet(null); });
 }
 cpLoad();
@@ -2108,6 +2176,63 @@ fetch('calib.json?t='+Date.now(),{cache:'no-store'})
   .then(function(d){
     if(applyCalib(d)){ CALIBAT=(d.updated||'').slice(0,10); render(); }
   }).catch(function(){});
+
+/* 자동 점검(tools/qa.py)용: 화면에 보이는 판정·숫자가 서로 엇갈리는지 센다. 회원 화면에는 아무것도 안 바꾼다. */
+window.__CONS=function(){
+  var bad=[], now=last;
+  if(!SETUP||!isFinite(now)||!SETUP.L.D) return {bad:[],st:'none',go:false};
+  var list=pickList(now), cur=list.filter(function(c){return c.t===TF&&c.m===MODE&&c.ls===LSET;})[0];
+  var A=SETUP[ACT], O=SETUP[ACT==='L'?'S':'L'], D=A.D, mz=acfg(), side=ACT==='L'?'롱':'숏', g=ACT==='L'?1:-1;
+  var cardGo=!!A.goNow, pickGo=!!(cur&&cur.go&&cur.L===(ACT==='L'));
+  if(cardGo!==pickGo) bad.push('추천목록↔카드 진입여부 '+cardGo+'/'+pickGo+' ('+D.st+')');
+  if(O.goNow&&!(cur&&cur.go&&cur.L!==(ACT==='L'))) bad.push('반대쪽 카드가 진입이라고 함');
+  if(cur&&cur.L!==(ACT==='L')&&cur.go) bad.push('추천 방향≠카드 방향');
+  if(cur){
+    if(!mz) bad.push('추천엔 있는데 카드는 측정 없음');
+    else if(cur.roi!==lv(mz.roi)||cur.n!==mz.n) bad.push('추천 수치≠카드 수치');
+    if(cardGo&&Math.abs(cur.sl-D.sl)>0.5) bad.push('손절가 추천≠카드');
+  } else if(mz&&/^(go|wait|far)$/.test(D.st)) bad.push('카드엔 자리 있는데 추천 목록에 없음 ('+D.st+')');
+  /* 배너 글자 */
+  var hb=$('hl-b').textContent, hs=$('hl-s').textContent;
+  var best=list.filter(function(c){return c.go;}).sort(function(x,y){return (y.roi-x.roi)||(y.n-x.n);})[0];
+  if(best&&hb.indexOf(pickName(best))<0) bad.push('배너가 최상위 자리를 안 보여줌');
+  if(!best&&/진입!/.test(hb)) bad.push('자리 없는데 배너가 진입');
+  if(best&&best.t===TF&&best.m===MODE&&best.ls===LSET){
+    if(hb.indexOf('지금 '+side+' 진입')<0) bad.push('배너 방향≠카드 방향');
+    if(hs.indexOf('+'+lv(mz.roi)+'% ('+mz.n.toLocaleString('en-US')+'건)')<0) bad.push('배너 숫자≠측정');
+    if(hs.indexOf('손절 '+usd(D.sl))<0) bad.push('배너 손절≠카드 손절');
+  }
+  /* 판정 상자 */
+  var vc=$('verdict').className, vbt=$('vb').textContent, vt=$('vd').textContent;
+  if(cardGo&&/v-out/.test(vc)) bad.push('판정은 막는데 카드는 진입');
+  if(cardGo&&((ACT==='L'&&/v-short/.test(vc))||(ACT==='S'&&/v-long/.test(vc)))) bad.push('판정 방향≠카드');
+  if(D.st==='nomeas'&&vbt.indexOf('권하지 않습니다')<0) bad.push('측정 없음인데 판정이 안 막음');
+  if(mz&&/권하지 않습니다/.test(vbt)) bad.push('측정 있는데 판정이 권하지 않음');
+  var m=vt.match(/과거 측정 \((.+?)[,)].*?1회당 평균 ([+−-]?[\d.]+)%.*?승률 (\d+)%, 표본 (\d+)건/);
+  if(m){ if(!mz) bad.push('측정 없음인데 판정에 측정 수치');
+    else if(m[1]!==lbl(TF,MODE,LSET)||+m[2]!==lv(mz.roi)||+m[3]!==mz.wr||+m[4]!==mz.n) bad.push('판정 문구 수치≠측정'); }
+  var al=(vt+' '+$((ACT==='L'?'l':'s')+'-nb').textContent).match(/는 ([^ ]+)봉이 측정상 플러스/);
+  if(al) al[1].split('·').forEach(function(nm){ var t=TFS.filter(function(k){return TFN[k]===nm;})[0];
+    if(!t||!okMeas(measOf(t,MODE,LSET))) bad.push('권한 봉('+nm+')이 실제로는 측정 마이너스'); });
+  /* 카드 한 줄 */
+  ['L','S'].forEach(function(k){ var o=SETUP[k], nb=$((k==='L'?'l':'s')+'-nb').textContent;
+    if(!!o.goNow!==/지금 시장가로/.test(nb)) bad.push('카드 문구≠카드 판정('+k+')'); });
+  /* 단타 상자 */
+  var scb=$((ACT==='L'?'l':'s')+'-sc');
+  if(!scb.hidden&&(/ ok/.test(scb.className)!==okMeas(scfg()))) bad.push('단타 상자 색≠단타 판정');
+  /* 차트 라벨 = 카드 숫자 */
+  var T=(window.__LBLT||[]), V=A.V||atEntry(A,g);
+  T.forEach(function(t){
+    if(t.indexOf(side+' 진입')===0&&(t.indexOf('(지금 시장가)')>=0)!==cardGo) bad.push('차트 진입선≠카드 판정');
+    if(LSET==='swing'&&t.indexOf(side+' 손절 ')===0&&t!==side+' 손절 '+V.sl) bad.push('차트 손절 %≠카드');
+    if(LSET==='swing'&&t.indexOf(side+' 익절 ')===0&&t!==side+' 익절 '+V.t1) bad.push('차트 익절 %≠카드');
+  });
+  if(LSET==='swing'&&$((ACT==='L'?'l':'s')+'-sl').textContent.indexOf(V.sl)<0) bad.push('카드 손절 칸≠차트');
+  /* 거래량 급등: 칸 불 = 추천 목록 */
+  var vsOn=/vs (L|S)/.test($('vs').className), inPick=list.some(function(c){return c.m==='vs';});
+  if(vsOn!==inPick) bad.push('거래량 급등 칸≠킹의 추천');
+  return {bad:bad, st:D.st, go:cardGo};
+};
 
 };
 </script>
