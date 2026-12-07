@@ -94,6 +94,12 @@ h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
 .bar .n{color:var(--tx2);font-size:13.5px}
 .bar .sp{flex:1}
+.srch{flex:1 1 220px;min-width:0;background:#101816;border:1px solid var(--line);border-radius:8px;
+  color:var(--tx1);font-family:var(--body);font-size:14px;padding:8px 12px}
+.srch:focus{outline:2px solid var(--mt);outline-offset:1px}
+.m.pin{border-color:var(--mtd)}
+.mh .pinb{font-size:11px;font-weight:700;color:var(--mt);border:1px solid var(--mtd);background:var(--mtg);
+  padding:2px 7px;border-radius:4px}
 .gbtn{background:#101816;border:1px solid var(--line);color:var(--tx1);font-family:var(--body);
   font-size:13px;font-weight:700;padding:8px 13px;border-radius:8px;cursor:pointer}
 .m{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 17px;
@@ -158,14 +164,14 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
     </div>
     <div class="issued" id="issued">
       <div class="c" id="icode">—</div>
-      <div class="h">이 코드를 회원에게 전달하세요. 기기 2대까지 사용할 수 있습니다.</div>
+      <div class="h">이 코드를 회원에게 전달하세요. 기기 2대까지 사용할 수 있습니다 (목록에서 기기 한도로 바꿀 수 있습니다).</div>
       <button type="button" id="icopy">코드 복사</button>
     </div>
   </div>
 
   <div class="bar">
+    <input type="search" class="srch" id="q" placeholder="검색 — 코드·이름·메모" autocomplete="off">
     <span class="n" id="count">—</span>
-    <span class="sp"></span>
     <button type="button" class="gbtn" id="refresh">새로고침</button>
     <button type="button" class="gbtn" id="logout">로그아웃</button>
   </div>
@@ -175,6 +181,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   <footer>
     노란색으로 표시된 회원은 <b>오늘 기기 전환이 3회 이상</b>인 경우입니다. 코드를 여러 사람이 나눠 쓰고 있을 가능성이 있습니다.<br>
     기기를 바꾸셨거나 폰을 새로 사신 회원은 <b>기기 초기화</b>를 눌러 주시면 다음 접속부터 다시 등록됩니다.<br>
+    <b>상단 고정</b>한 코드는 회원이 늘어나도 맨 위에 있습니다. <b>기기 한도</b>는 코드마다 1~20대로 바꿀 수 있습니다 (새 코드는 2대).<br>
     <b>사용 중지</b>는 되돌릴 수 있고, <b>삭제</b>는 되돌릴 수 없습니다.
   </footer>
 </div>
@@ -186,6 +193,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; /* I, O, 0, 1 제외 */
   var $ = function(i){ return document.getElementById(i); };
   var token = null, rows = [];
+  var NEWCOLS = false;
+  var NEEDSQL = '기기 한도·상단 고정을 쓰려면 Supabase에서 _devices.sql 을 한 번 실행해 주세요.';
 
   function ss(k,v){ try{ if(v===undefined) return localStorage.getItem(k);
                         if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);
@@ -276,12 +285,27 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       return;
     }
 
-    rows.forEach(function(r){
+    var q = ($('q').value || '').trim().toLowerCase();
+    var qc = q.replace(/[^a-z0-9]/g,'');
+    var shown = rows.filter(function(r){
+      if(!q) return true;
+      if(qc && (r.code || '').toLowerCase().indexOf(qc) >= 0) return true;
+      return ((r.name || '') + ' ' + (r.memo || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    shown.sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+    if(q) $('count').textContent += ' · 검색 ' + shown.length + '건';
+    if(!shown.length){
+      list.appendChild(el('div','empty','"' + $('q').value.trim() + '" 에 맞는 회원이 없습니다.'));
+      return;
+    }
+
+    shown.forEach(function(r){
       var sw = (r.switch_day === todayStr()) ? (r.switch_count || 0) : 0;
       var hot = sw >= 3;
-      var box = el('div', 'm' + (r.active ? '' : ' off') + (hot && r.active ? ' warn' : ''));
+      var box = el('div', 'm' + (r.active ? '' : ' off') + (hot && r.active ? ' warn' : '') + (r.pinned ? ' pin' : ''));
 
       var h = el('div','mh');
+      if(r.pinned) h.appendChild(el('span','pinb','📌 고정'));
       h.appendChild(el('span','code', r.code));
       if(r.name) h.appendChild(el('span','nm', r.name));
       if(!r.active) h.appendChild(el('span','tag','중지됨'));
@@ -290,7 +314,9 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
       var g = el('div','mg');
       g.appendChild(cell('마지막 접속', fmt(r.last_seen)));
-      g.appendChild(cell('등록된 기기', (r.device_a ? 1 : 0) + (r.device_b ? 1 : 0) + ' / 2'));
+      var nDev = NEWCOLS ? Math.min((r.devices || []).length, r.max_devices || 2)
+                         : (r.device_a ? 1 : 0) + (r.device_b ? 1 : 0);
+      g.appendChild(cell('등록된 기기', nDev + ' / ' + (NEWCOLS ? (r.max_devices || 2) : 2)));
       g.appendChild(cell('오늘 기기 전환', sw + '회', hot));
       box.appendChild(g);
 
@@ -305,9 +331,29 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       var bReset = el('button', null, '기기 초기화');
       bReset.addEventListener('click', function(){
         if(!confirm(r.code + ' 의 등록된 기기를 지웁니다. 회원은 다음 접속 때 코드를 다시 넣으면 됩니다.')) return;
-        patch(r.id, { device_a: null, device_b: null, switch_count: 0, switch_day: null });
+        var body = { device_a: null, device_b: null, switch_count: 0, switch_day: null };
+        if(NEWCOLS) body.devices = [];
+        patch(r.id, body);
       });
       a.appendChild(bReset);
+
+      var bMax = el('button', null, '기기 한도');
+      bMax.addEventListener('click', function(){
+        if(!NEWCOLS){ showErr(NEEDSQL); return; }
+        var v = prompt(r.code + ' 를 기기 몇 대까지 쓰게 할까요? (1~20)', String(r.max_devices || 2));
+        if(v === null) return;
+        var n = parseInt(v, 10);
+        if(!(n >= 1 && n <= 20)){ showErr('1에서 20 사이 숫자를 넣어 주세요.'); return; }
+        patch(r.id, { max_devices: n });
+      });
+      a.appendChild(bMax);
+
+      var bPin = el('button', r.pinned ? 'go' : null, r.pinned ? '고정 해제' : '상단 고정');
+      bPin.addEventListener('click', function(){
+        if(!NEWCOLS){ showErr(NEEDSQL); return; }
+        patch(r.id, { pinned: !r.pinned });
+      });
+      a.appendChild(bPin);
 
       var bTog = el('button', r.active ? 'danger' : 'go', r.active ? '사용 중지' : '사용 재개');
       bTog.addEventListener('click', function(){
@@ -346,7 +392,10 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   function load(){
     showErr('');
     return api('members?select=*&order=created_at.desc').then(function(d){
-      rows = d || []; render();
+      rows = d || [];
+      NEWCOLS = !!(rows[0] && ('max_devices' in rows[0]) && ('pinned' in rows[0]) && ('devices' in rows[0]));
+      render();
+      if(rows.length && !NEWCOLS) showErr(NEEDSQL);
     }).catch(function(e){
       if(e.message !== 'auth') showErr('목록을 불러오지 못했습니다: ' + e.message);
     });
@@ -421,6 +470,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   });
 
   $('refresh').addEventListener('click', load);
+  $('q').addEventListener('input', render);
   $('logout').addEventListener('click', function(){ signOut(''); });
 
   var saved = ss('bx_tok');
