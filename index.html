@@ -475,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.07 17:30</span>
+      <span class="ver">v12.08 01:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -850,7 +850,7 @@ function pickList(now){
   return out;
 }
 function pickName(c){
-  if(c.m==='vs') return '1시간 거래량 급등';
+  if(c.m==='vs') return lbl('1h','break','swing')+' · 거래량 급등';
   return lbl(c.t,c.m,c.ls);
 }
 function paintPick(){
@@ -877,7 +877,11 @@ function paintPick(){
 function clickTag(b){ var t=document.createElement('em'); t.className='ctag'; t.textContent='[클릭 시 이동]'; b.appendChild(t); }
 function goPick(){
   var c=PICK; if(!c) return;
-  if(c.m==='vs'){ VSOPEN=true; paintV(); $('vs').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(c.m==='vs'){ /* 거래량 급등은 1시간봉·흐름 방향(추세)·목표 2%/손절 5%(스윙) 규칙 */
+    var hb=document.querySelector('[data-tf="1h"]'); if(hb&&TF!=='1h') hb.click();
+    var vm=document.querySelector('[data-mode="break"]'); if(vm&&MODE!=='break') vm.click();
+    var vl=document.querySelector('[data-lset="swing"]'); if(vl&&LSET!=='swing') vl.click();
+    VSFOCUS=true; VSOPEN=true; render(); paintV(); setTimeout(function(){ $('vs').scrollIntoView({behavior:'smooth',block:'center'}); },400); return; }
   var tb=document.querySelector('[data-tf="'+c.t+'"]'); if(tb&&TF!==c.t) tb.click();
   var mb=document.querySelector('[data-mode="'+c.m+'"]'); if(mb&&MODE!==c.m) mb.click();
   var lb=document.querySelector('[data-lset="'+c.ls+'"]'); if(lb&&LSET!==c.ls) lb.click();
@@ -1301,7 +1305,12 @@ function render(){
   })();
 
   paintPick(); paintV();
-  if(ok&&!acfg()){
+  if(VSFOCUS&&VS&&VS.on&&MM==='cross'){
+    /* 킹의 추천(거래량 급등)을 눌러 들어온 경우: 박스 판정 대신 추천 기준을 먼저 보여준다 */
+    v.className='verdict '+(VS.g>0?'v-long':'v-short');
+    vb.textContent='킹의 추천 · '+lbl('1h','break','swing')+' · 거래량 급등 → 지금 시장가 '+(VS.g>0?'롱':'숏')+' 진입';
+    vd.textContent='이 자리는 박스 규칙이 아니라 거래량 급등 규칙입니다. 아래 \u2018거래량 급등 · 지금 진입\u2019 칸의 익절·손절·권장 시드대로 보세요. 박스 카드의 판정은 참고만 하세요.';
+  } else if(ok&&!acfg()){
     v.className='verdict v-out';
     vb.textContent=TFN[TF]+'봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+' 매매를 권하지 않습니다';
     vd.textContent=noMeasTxt();
@@ -1559,7 +1568,7 @@ function pullP(){
 }
 /* 거래량 급등 · 지금 진입: 1시간봉 직전 마감봉 거래량이 앞 20봉 평균의 3배 이상일 때만 켠다.
    측정(2020-01~2026-11, 교차·시드10%·50배): 20봉 흐름 방향, 손절 가격 5%, 목표 2% → 1,140건, 승률 77%, 계좌 대비 1회 +1.43% */
-var VS=null, VSOPEN=false, VSMIN=3;
+var VSFOCUS=false, VS=null, VSOPEN=false, VSMIN=3;
 function pullV(){
   var a=API[EX];
   get(a.k('1h')).then(function(j){
@@ -1704,6 +1713,8 @@ window.addEventListener('resize',draw);
 pullP(); pullK(); pullV(); pullPick();
 setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000); setInterval(pullPick,60000);
 $('hl').addEventListener('click',goPick);
+/* 사람이 직접 봉·탭·코인을 바꾸면 추천 모드에서 빠진다 (goPick 의 자동 클릭은 isTrusted=false) */
+document.addEventListener('click',function(e){ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-tf],[data-mode],[data-lset],[data-coin],[data-lev],[data-mm]')) VSFOCUS=false; },true);
 document.querySelectorAll('[data-lev]').forEach(function(b){ b.addEventListener('click',function(){
   LEV=+b.dataset.lev; try{localStorage.setItem('bx_lev',String(LEV));}catch(e){} render(); paintV(); }); });
 document.querySelectorAll('[data-mm]').forEach(function(b){ b.addEventListener('click',function(){
