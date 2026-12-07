@@ -1,0 +1,28 @@
+name: 하이퍼리퀴드 1회 측정 (작업 브랜치 전용)
+
+# 앱과 무관. 이 브랜치에 push 할 때만 돌고, 결과는 results/hl/ 에 같은 브랜치로 올린다.
+on:
+  push:
+    branches: [claude/project-thread-570m1k]
+    paths: [tools/hl_measure.py, .github/workflows/hl-measure.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  hl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: 재기
+        run: python3 tools/hl_measure.py results/hl
+      - name: 올리기
+        if: always()
+        run: |
+          git config user.name "kingsbox-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f results/hl || true
+          git diff --cached --quiet && exit 0
+          git commit -m "하이퍼리퀴드 측정 결과"
+          git push origin HEAD:${GITHUB_REF_NAME}
