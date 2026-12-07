@@ -475,7 +475,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.07 16:10</span>
+      <span class="ver">v12.07 16:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -807,6 +807,8 @@ var CFG={
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
+/* 지금 보고 있는 방식(스윙/단타)의 측정값 — 1회 평균 플러스일 때만. 킹의 추천과 같은 기준(단타는 30건 이상). */
+function acfg(){ if(LSET==='scalp'){ var s=scfg(); return (s&&s.roi>0&&s.n>=30)?s:null; } return cfg(); }
 var ONLY=true, ACT='L';
 var BB=false; try{BB=localStorage.getItem('bx_bb')==='1';}catch(e){}
 /* 킹의 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
@@ -1014,13 +1016,13 @@ function side(isLong,lo,hi,margin,risk,mode){
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
 function measTxt(){
-  var c=cfg(); if(!c) return '';
+  var c=acfg(); if(!c) return '';
   if(est()) return '이 봉은 아직 과거 데이터로 재보지 않았습니다. 가까운 봉의 기준을 그대로 적용한 값이니 참고만 하세요.';
   var at=String(c.at||'').slice(0,10);  /* 줄마다 실제로 다시 잰 날만 적는다 (보류된 줄은 날짜 없음) */
   return '과거 측정'+(at?' ('+at+' 갱신)':'')+': 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
-    +'. 손절까지 버틸 수 있는 배율이라는 전제입니다.';
+    +(LSET==='scalp'?'. 단타(평단 ±'+SCP+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
 }
 function brk(lo,hi){
   var n=candles.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
@@ -1050,10 +1052,10 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   if(!isFinite(now)||now<=0){ put('현재가를 불러오는 중입니다','b'); return; }
 
   if(MODE==='break'){
-    if(!cfg()){
+    if(!acfg()){
       e.className='nb no';
-      put('이 봉에서는 추세매매를 권하지 않습니다','b');
-      put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. 15분봉이나 4시간봉으로 바꾸세요.');
+      put('이 봉에서는 추세'+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다','b');
+      put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. '+(LSET==='scalp'?'다른 봉이나 스윙을 보세요.':'15분봉이나 4시간봉으로 바꾸세요.'));
       return;
     }
     ck.hidden=false;
@@ -1082,7 +1084,7 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
     if(inZone){
       e.className='nb go'; o.goNow=true; mark('되돌림 구간 ✓','y');
       put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
-      put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
+      put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(LSET==='scalp'?now*(1-(isLong?1:-1)*SCP/100):o.sl)+' 먼저 거세요');
     } else {
       mark('되돌림 대기','');
       var dd=Math.abs(now-(isLong?zHi:zLo));
@@ -1092,10 +1094,10 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
     return;
   }
 
-  if(!cfg()){
+  if(!acfg()){
     e.className='nb no';
-    put('이 봉에서는 역추세매매를 권하지 않습니다','b');
-    put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. 1시간봉이나 4시간봉으로 바꾸세요.');
+    put('이 봉에서는 역추세'+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다','b');
+    put('현재가 '+usd(now)+' · 측정 결과 1회당 평균이 마이너스였습니다. '+(LSET==='scalp'?'다른 봉이나 스윙을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.'));
     return;
   }
   var blown = isLong ? (now < o.sl) : (now > o.sl);
@@ -1109,7 +1111,7 @@ function nowbar(p,o,now,isLong,ok,W,lo,hi){
   if(reached){
     e.className='nb go'; o.goNow=true;
     put('지금 시장가로 '+(isLong?'롱':'숏')+' 오픈','b');
-    put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(o.sl)+' 먼저 거세요');
+    put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(LSET==='scalp'?now*(1-(isLong?1:-1)*SCP/100):o.sl)+' 먼저 거세요');
   } else {
     var d2=Math.abs(o.e1-now), g=d2/now*100;
     put('현재가 '+usd(now),'b');
@@ -1235,11 +1237,13 @@ function render(){
   })();
 
   paintPick(); paintV();
-  if(ok&&!cfg()){
+  if(ok&&!acfg()){
     v.className='verdict v-out';
-    vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+'매매를 권하지 않습니다';
-    vd.textContent='과거 4,500봉을 수수료까지 넣어 돌려봤을 때, 이 조합은 손절·목표·거래량을 어떻게 바꿔도 1회당 평균이 마이너스였습니다. '
-      +(brkMode?'역추세 탭으로 바꾸시거나 15분·4시간봉을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.');
+    vb.textContent='이 봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+'매매를 권하지 않습니다';
+    vd.textContent=(LSET==='scalp'
+      ? '과거 측정에서 이 봉의 '+(brkMode?'추세':'역추세')+' 단타는 수수료까지 넣으면 1회당 평균이 마이너스였습니다(또는 표본 30건 미만). 다른 봉이나 스윙을 보세요.'
+      : '과거 4,500봉을 수수료까지 넣어 돌려봤을 때, 이 조합은 손절·목표·거래량을 어떻게 바꿔도 1회당 평균이 마이너스였습니다. '
+      +(brkMode?'역추세 탭으로 바꾸시거나 15분·4시간봉을 보세요.':'1시간봉이나 4시간봉으로 바꾸세요.'));
   } else if(brkMode&&ok){
     if(!BRK||!BRK.dir){
       vb.textContent='아직 박스를 깨지 않았습니다';
