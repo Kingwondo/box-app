@@ -1,0 +1,17 @@
+name: 스윙 목표 상한 측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['.github/workflows/capmeasure.yml', 'tools/capmeasure.py']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: 측정
+        env:
+          CALIB_SRC: vision,bybit
+        run: python3 tools/capmeasure.py
