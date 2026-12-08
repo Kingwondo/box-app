@@ -73,7 +73,9 @@ def app_ok(key, o):
 
 
 def same(a, b):
-    strip = lambda o: None if o is None else {k: v for k, v in o.items() if k != "at"}
+    # at(잰 날)·op(미결 비율)는 앱이 안 쓰는 값이라 비교에서 뺀다. 안 빼면 숫자가 그대로인 줄도
+    # '자동 반영'으로 보고된다 (12/9 03:00 보고에서 4시간·1일 줄이 그렇게 잘못 보였음).
+    strip = lambda o: None if o is None else {k: v for k, v in o.items() if k not in ("at", "op")}
     return json.dumps(strip(a), sort_keys=True) == json.dumps(strip(b), sort_keys=True)
 
 

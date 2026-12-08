@@ -43,9 +43,18 @@ jobs:
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "바뀐 파일: $files"
 
+      - name: 전략 수치 보고 그림 만들기
+        if: contains(steps.ch.outputs.files, 'calib.json')
+        continue-on-error: true          # 그림이 안 되면 예전처럼 글로만 보고
+        run: |
+          sudo apt-get install -y -q fonts-nanum >/dev/null
+          pip install -q matplotlib
+          python3 tools/calib_chart.py --vs-prev --out /tmp/calib-chart.png
+
       - name: 텔레그램으로 보내기
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
           CHANGED: ${{ steps.ch.outputs.files }}
+          CHART: /tmp/calib-chart.png
         run: python3 tools/tg.py
