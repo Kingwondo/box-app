@@ -339,17 +339,21 @@ def rsim(cs, e, sx, tp, scap=None):
     t = entry + g * min(abs(base + g * tp * W - entry), TCAP * entry)
     win = abs(t - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
+    # 12/8 바로잡음: 진입한 그 봉의 고가·저가는 진입 '전'에 찍혔을 수 있다.
+    # 예전엔 그 봉에서 목표에 닿으면 익절로 셌다(4시간·1일봉에서 익절이 0시간에 몰림 = 앞을 미리 본 계산).
+    # 이제 진입 봉에서는 손절만 보고, 익절은 다음 봉부터 센다.
     for j in range(e["i"], min(e["i"] + AHEAD + 1, len(cs))):
         q = cs[j]
+        first = (j == e["i"])
         if e["up"]:
             if q["l"] <= sl:
                 return "stop", lose
-            if q["h"] >= t:
+            if not first and q["h"] >= t:
                 return "win", win
         else:
             if q["h"] >= sl:
                 return "stop", lose
-            if q["l"] <= t:
+            if not first and q["l"] <= t:
                 return "win", win
     return "open", 0.0
 
@@ -367,20 +371,21 @@ def bsim(cs, e, sx, scap=None):
     filled = False
     for j in range(e["i"] + 1, min(e["i"] + AHEAD + 1, len(cs))):
         q = cs[j]
+        first = False
         if not filled:
             if (q["l"] <= entry) if e["up"] else (q["h"] >= entry):
-                filled = True
+                filled = first = True   # 체결된 봉에서는 손절만 본다 (익절은 다음 봉부터)
             else:
                 continue
         if e["up"]:
             if q["l"] <= sl:
                 return "stop", lose
-            if q["h"] >= tp:
+            if not first and q["h"] >= tp:
                 return "win", win
         else:
             if q["h"] >= sl:
                 return "stop", lose
-            if q["l"] <= tp:
+            if not first and q["l"] <= tp:
                 return "win", win
     return ("open" if filled else "nofill"), 0.0
 
@@ -391,20 +396,21 @@ def scalp(cs, i, entry, up):
     filled = False
     for j in range(i, min(i + AHEAD + 1, len(cs))):
         q = cs[j]
+        first = False
         if not filled:
             if (q["l"] <= entry) if up else (q["h"] >= entry):
-                filled = True
+                filled = first = True   # 체결 봉에서는 손절만 본다
             else:
                 continue
         if up:
             if q["l"] <= sl:
                 return -1
-            if q["h"] >= tp:
+            if not first and q["h"] >= tp:
                 return 1
         else:
             if q["h"] >= sl:
                 return -1
-            if q["l"] <= tp:
+            if not first and q["l"] <= tp:
                 return 1
     return 0 if filled else 2
 

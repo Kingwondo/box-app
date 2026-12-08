@@ -1,0 +1,20 @@
+name: 측정 바로잡기 비교 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['.github/workflows/fixcmp.yml', 'tools/fixcmp.py']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 측정
+        env:
+          CALIB_SRC: vision,bybit
+        run: |
+          python3 tools/calib.py --out /tmp/new.json
+          python3 tools/fixcmp.py /tmp/new.json
+          echo ===JSON; cat /tmp/new.json
