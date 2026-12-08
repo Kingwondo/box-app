@@ -132,7 +132,7 @@ def main():
                         r = tf_walk(cs, i0, up, entry, sl, tp, nf, md); out[md].append((r, pv(r)))
                     if i0 >= len(cs):
                         continue
-                    r = walk(M, cs[i0]['t'], cs[min(i0 + C.AHEAD, len(cs) - 1)]['t'] + step, up, entry, sl, tp, nf)
+                    r = walk(M, cs[i0]['t'], cs[min(i0 + C.AHEAD, len(cs) - 1)]['t'] + step, up, entry, sl, tp, True)  # 1분봉: 진입가에 실제로 닿은 분부터
                     out['1m'].append((r, pv(r)))
                     # 골든/데드: 진입 직전 봉 EMA50 vs EMA200
                     j = e['i'] - 1 if kind == 'r' else e['i']
