@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 18:00</span>
+      <span class="ver">v12.08 22:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -943,9 +943,12 @@ function pullPick(){
     get(a.k(t)).then(function(j){ PK[t]=a.pk(j); paintPick(); }).catch(function(){});
   });
 }
+/* 소유자 12/8: 킹의 추천에서 4시간봉은 뺀다 (보유가 길어 현물처럼 되고 손실이 크며 회전이 안 됨). 4시간 탭 자체는 그대로 */
+var PICKX={'4h':1};
 function pickList(now){
   var out=[];
   TFS.forEach(function(t){
+    if(PICKX[t]) return;
     /* 보고 있는 봉은 아래 카드와 똑같은 봉·박스로 판정한다 (따로 받으면 몇 초 차이로 말이 엇갈린다) */
     var cur=(t===TF&&CTF===TF&&candles.length>=40), cs=cur?candles:PK[t];
     if(!cs||cs.length<40||!CFG[t]) return;
