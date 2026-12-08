@@ -1,0 +1,14 @@
+name: 횡보 단타 측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['tools/scalp2.py']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/scalp2.py
