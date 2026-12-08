@@ -102,6 +102,11 @@ canvas{display:block;width:100%;height:380px;border-radius:8px}
 .boxgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1px;background:var(--line)}
 .bf{background:#101816;padding:12px 15px;min-width:0}
 .bf label{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:6px}
+.sdm{display:flex;margin-top:6px;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.sdm button{font:600 10.5px/1 inherit;font-family:inherit;padding:4px 7px;background:#0B1211;color:var(--tx3);border:0;cursor:pointer}
+.sdm button+button{border-left:1px solid var(--line)}
+.sdm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}
+#f-seed.rec{color:var(--mt)}
 .bf .touch{display:block;font-size:11.5px;color:var(--mt);margin-top:5px;font-family:var(--mono)}
 .bf .touch.weak{color:var(--sd)} .bf .touch.none{color:var(--tx3)}
 
@@ -475,7 +480,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 01:10</span>
+      <span class="ver">v12.08 03:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -565,6 +570,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
         <span class="touch none" id="t-acc">—</span></div>
       <div class="bf"><label for="f-seed">진입 시드 (USDT)</label><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
+        <span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="true">권장 10%</button><button type="button" data-sm="free" aria-pressed="false">Free</button></span>
         <span class="touch none" id="t-seed">—</span></div>
     </div>
     <div class="verdict v-wait" id="verdict">
@@ -596,7 +602,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt><b>진입</b> 1차 — 여기서 롱 오픈</dt><dd class="mt" id="l-e1">—</dd></div>
       <div class="r"><dt><b>진입</b> 2차 — 여기서 롱 추가</dt><dd class="mt" id="l-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="l-avg">—</dd></div>
-      <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
+      <div class="sec">스윙 — 1차 최대 가격 1% · 2차 최대 2%</div>
       <div class="liq" id="l-liq" hidden></div>
       <div class="r"><dt><b>익절</b> 1차 — 절반 청산</dt><dd class="mt" id="l-t1">—</dd></div>
       <div class="r"><dt><b>익절</b> 2차 — 나머지 청산</dt><dd class="mt" id="l-t2">—</dd></div>
@@ -620,7 +626,7 @@ body:not(.unlocked) .wrap{display:none}
       <div class="r"><dt><b>진입</b> 1차 — 여기서 숏 오픈</dt><dd class="sd" id="s-e1">—</dd></div>
       <div class="r"><dt><b>진입</b> 2차 — 여기서 숏 추가</dt><dd class="sd" id="s-e2">—</dd></div>
       <div class="r"><dt>평균 단가</dt><dd id="s-avg">—</dd></div>
-      <div class="sec">스윙 — 박스 끝까지 끌고 갈 때</div>
+      <div class="sec">스윙 — 1차 최대 가격 1% · 2차 최대 2%</div>
       <div class="liq" id="s-liq" hidden></div>
       <div class="r"><dt><b>익절</b> 1차 — 절반 청산</dt><dd class="sd" id="s-t1">—</dd></div>
       <div class="r"><dt><b>익절</b> 2차 — 나머지 청산</dt><dd class="sd" id="s-t2">—</dd></div>
@@ -697,6 +703,7 @@ body:not(.unlocked) .wrap{display:none}
       <p>전부 <b>실제 데이터로 재서</b> 정한 값입니다. 2026년 12월 4일, 바이낸스 BTCUSDT 무기한 <b>4,500봉</b>을 봉 종류마다 받아서, 매 시점 박스를 다시 그리고 실제 주문처럼 굴려봤습니다. 왕복 수수료 0.08%를 뺀 <b>1회당 평균 수익률</b>이 가장 높은 조합을 골랐습니다.</p>
       <p><b>역추세</b> — 진입은 박스 끝에서 안쪽으로 7%·18% 두 군데, <b>1차 목표는 박스의 40% 지점</b>, 2차는 65%. 손절은 1시간봉이 박스 끝 바깥 10%, 4시간봉이 30%입니다.</p>
       <p><b>추세</b> — 깬 자리 바로 옆에서 진입합니다. 되돌림은 가격의 0.8%까지만, 추격은 0.4%까지만 인정하고 그 밖이면 "너무 멀리 갔습니다"로 막습니다. 1차 목표는 깬 자리에서 박스 폭의 65%, 2차는 100%.</p>
+      <p><b>스윙 목표 상한</b> — 박스가 넓어도 1차 목표는 평단에서 가격 1%, 2차는 2%를 넘지 않게 자릅니다 (50배 기준 약 +46% / +96%). 과거 측정도 이 상한으로 잰 값입니다.</p>
       <p>이 숫자들은 <b>매주 일요일 새벽에 자동으로 다시 잽니다.</b> 최근 시세로 다시 계산해서 더 나은 조합이 나오면 그걸로 바뀝니다. 화면의 측정 문구에 마지막으로 갱신한 날짜가 적혀 있습니다.</p>
       <ul>
         <li><b>5분봉</b> — 역추세·추세 둘 다 마이너스였습니다. 막아뒀습니다</li>
@@ -783,25 +790,29 @@ function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 // 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
-// 2026-12-04 재측정 (바이낸스 BTCUSDT 무기한, 봉당 4,500개 · 1일봉은 2,645개)
+// 2026-12-08 재측정 (바이낸스 BTCUSDT 무기한, 봉당 4,500개 · 1일봉 2,533개). 스윙 1차 목표는 가격 1% 상한(소유자 12/8)
 // scR/scB = 단타(평단 ±0.32%)를 역추세/추세 각각에서 재본 결과
 var CFG={
-  '1m' :{range:null,
-         brk:{sl:0.40, vol:1.5, roi:6.4,  wr:36, n:22},
+  '1m' :{range:{sl:0.05, roi:0.4, wr:44, n:158},
+         brk:{sl:0.40, vol:1.5, roi:5.7, wr:51, n:55},
          scR:{wr:49, roi:-4.4,  n:80},  scB:{wr:72, roi:3.1,   n:79}},
-  '3m' :{range:{sl:0.30, roi:4.7,  wr:66, n:67}, brk:null,
+  '3m' :{range:{sl:0.30, roi:8.3, wr:75, n:101},
+         brk:null,
          scR:{wr:51, roi:-3.6,  n:86},  scB:{wr:69, roi:2.1,   n:123}},
-  '5m' :{range:null, brk:null,
+  '5m' :{range:null,
+         brk:null,
          scR:{wr:49, roi:-4.2,  n:130}, scB:{wr:60, roi:-0.9,  n:156}},
   '15m':{range:null,
-         brk:{sl:0.40, vol:1.5, roi:5.1,  wr:38, n:34},
+         brk:{sl:0.40, vol:1.5, roi:6.3, wr:58, n:50},
          scR:{wr:61, roi:-0.6,  n:160}, scB:{wr:69, roi:2.2,   n:190}},
-  '1h' :{range:{sl:0.10, roi:4.3,  wr:57, n:182}, brk:null,
+  '1h' :{range:{sl:0.10, roi:9.0, wr:65, n:190},
+         brk:{sl:0.40, vol:3.0, roi:16.4, wr:67, n:36},
          scR:{wr:66, roi:1.1,   n:188}, scB:{wr:60, roi:-0.8,  n:170}},
-  '4h' :{range:{sl:0.30, roi:26.5, wr:73, n:164},
-         brk:{sl:0.30, vol:2.0, roi:17.1, wr:36, n:55},
+  '4h' :{range:{sl:0.30, roi:22.7, wr:88, n:181},
+         brk:{sl:0.30, vol:3.0, roi:20.3, wr:77, n:30},
          scR:{wr:49, roi:-4.3,  n:183}, scB:{wr:25, roi:-11.9, n:213}},
-  '1d' :{range:{sl:0.10, roi:115.7, wr:52, n:75}, brk:null,
+  '1d' :{range:{sl:0.30, roi:42.5, wr:99, n:82},
+         brk:{sl:0.40, vol:0.0, roi:22.7, wr:96, n:67},
          scR:{wr:21, roi:-13.2, n:85}, scB:{wr:6,  roi:-18.1,  n:83}}
 };
 function est(){ return false; }
@@ -984,6 +995,7 @@ function detect(cs){
 }
 
 var BR={e1:0.00,e2:-0.25,t1:0.65,t2:1.00};
+var TCAP1=0.01, TCAP2=0.02;
 var PBMAX=0.008, CHMAX=0.004;
 function zone(edge,W){return {pb:Math.min(W*0.25,edge*PBMAX), ch:Math.min(W*0.10,edge*CHMAX)};}
 function side(isLong,lo,hi,margin,risk,mode,cf0){
@@ -999,6 +1011,9 @@ function side(isLong,lo,hi,margin,risk,mode,cf0){
     var rsl=(cf?cf.sl:0.10);
     e1=E+g*W*R.e1; e2=E+g*W*R.e2; sl=E-g*W*rsl; t1=E+g*W*R.t1; t2=E+g*W*R.t2;
   }
+  /* 스윙 목표 상한 (소유자 12/8): 평단에서 1차 최대 가격 1%, 2차 최대 2%. 측정(calib)도 1차 1% 상한으로 잰 값 */
+  var am=(e1+e2)/2;
+  t1=am+g*Math.min(Math.abs(t1-am),TCAP1*am); t2=am+g*Math.min(Math.abs(t2-am),TCAP2*am);
   var g2=isLong?1:-1;
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
       a=Math.abs(t1-avg)/avg*100,b=Math.abs(t2-avg)/avg*100,
@@ -1060,6 +1075,8 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
 /* 카드가 '지금 시장가로 오픈'이면 실제 체결은 현재가 → 진입·%를 현재가 기준으로. 카드 표와 차트가 같이 쓴다 */
 function atEntry(o,g){
   var ep=(o.goNow&&isFinite(last)&&last>0)?last:o.avg;
+  /* 현재가로 체결되면 목표 상한(1%·2%)도 현재가에서 잰다. 카드·차트가 같은 o 를 쓰므로 여기서 같이 자른다 */
+  if(ep!==o.avg){ o.t1=ep+g*Math.min(Math.abs(o.t1-ep),TCAP1*ep); o.t2=ep+g*Math.min(Math.abs(o.t2-ep),TCAP2*ep); }
   var r=function(p){return (g*(p-ep)/ep*100-FEE)*LEV;};
   var dd=Math.abs(o.sl-ep)/ep*100, sl=-(dd+FEE)*LEV, rk=riskOf(dd,o.notional/LEV);
   function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
@@ -1239,7 +1256,16 @@ function touchLabel(id,n){
   if(n<3) e.textContent='터치 '+n+'회 — 3회 미만, 믿지 마세요';
 }
 
+/* 진입 시드: 권장(총 시드의 10%, 회원 운용 방식) / Free(직접 입력) */
+var SEEDM='rec'; try{ if(localStorage.getItem('bx_sm')==='free') SEEDM='free'; }catch(e){}
+function syncSeed(){
+  var f=$('f-seed'); if(!f) return;
+  f.classList.toggle('rec',SEEDM==='rec');
+  document.querySelectorAll('[data-sm]').forEach(function(o){o.setAttribute('aria-pressed',o.dataset.sm===SEEDM?'true':'false');});
+  if(SEEDM==='rec'){ var a=num('f-acc'); if(isFinite(a)&&a>0) f.value=Math.round(a*0.1*100)/100; }
+}
 function render(){
+  syncSeed();
   var lv=$('lp');
   var dp=(COIN==='ETH')?2:1;
   lv.textContent=last===null?'—':last.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -1693,6 +1719,8 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
     document.querySelectorAll('[data-tf]').forEach(function(o){o.setAttribute('aria-pressed','false');});
     b.setAttribute('aria-pressed','true'); TF=b.dataset.tf; pullK();});
 });
+/* 권장 상태에서 진입 시드를 직접 고치면 Free 로 바뀐다 (render 보다 먼저 등록) */
+$('f-seed').addEventListener('input',function(){ if(SEEDM==='rec'){ SEEDM='free'; try{localStorage.setItem('bx_sm','free');}catch(e){} } });
 ['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
 $('ex').addEventListener('change',function(){EX=$('ex').value;PK={};pullP();pullK();pullV();pullPick();});
 $('live').addEventListener('click',function(){
@@ -1713,6 +1741,10 @@ window.addEventListener('resize',draw);
 pullP(); pullK(); pullV(); pullPick();
 setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000); setInterval(pullPick,60000);
 $('hl').addEventListener('click',goPick);
+document.querySelectorAll('[data-sm]').forEach(function(b){ b.addEventListener('click',function(){
+  SEEDM=b.dataset.sm; try{localStorage.setItem('bx_sm',SEEDM);}catch(e){}
+  render(); paintV(); if(SEEDM==='free'){ var f=$('f-seed'); f.focus(); f.select(); } }); });
+syncSeed();
 /* 사람이 직접 봉·탭·코인을 바꾸면 추천 모드에서 빠진다 (goPick 의 자동 클릭은 isTrusted=false) */
 document.addEventListener('click',function(e){ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-tf],[data-mode],[data-lset],[data-coin],[data-lev],[data-mm]')) VSFOCUS=false; },true);
 document.querySelectorAll('[data-lev]').forEach(function(b){ b.addEventListener('click',function(){

@@ -23,6 +23,7 @@ FEE, LEV = 0.08, 50.0         # 왕복 수수료 %, 배율
 ENTRY = 0.125                 # 1차·2차 진입의 평균 지점 (박스폭 기준)
 T1 = 0.40                     # 역추세 1차 목표 (박스폭 기준)
 BT1 = 0.65                    # 추세 1차 목표
+TCAP = 0.01                   # 1차 목표 상한: 진입가에서 가격 1% (소유자 12/8, 50배 약 +46%)
 SCALP = 0.0032                # 단타 ±0.32% (50배로 +12% / -20%)
 RSTOPS = [0.05, 0.10, 0.20, 0.30]
 BSTOPS = [0.10, 0.20, 0.30, 0.40]
@@ -329,7 +330,7 @@ def rsim(cs, e, sx, tp):
     base, W = e["base"], e["W"]
     entry = base + g * ENTRY * W
     sl = base - g * sx * W
-    t = base + g * tp * W
+    t = entry + g * min(abs(base + g * tp * W - entry), TCAP * entry)
     win = abs(t - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
     for j in range(e["i"], min(e["i"] + AHEAD + 1, len(cs))):
@@ -352,7 +353,7 @@ def bsim(cs, e, sx):
     W, edge = e["W"], e["edge"]
     entry = edge - g * pullback(edge, W) / 4.0
     sl = edge - g * sx * W
-    tp = edge + g * BT1 * W
+    tp = entry + g * min(abs(edge + g * BT1 * W - entry), TCAP * entry)
     win = abs(tp - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
     filled = False
