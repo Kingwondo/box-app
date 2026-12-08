@@ -1,0 +1,24 @@
+name: 30분봉 측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['.github/workflows/m30.yml']
+permissions:
+  contents: read
+jobs:
+  calib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          CALIB_SRC: vision,bybit
+        run: |
+          python3 -u tools/calib.py --out /tmp/new.json
+          echo ===JSON; cat /tmp/new.json
+  scalp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u tools/scalp2.py

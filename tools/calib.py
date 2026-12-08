@@ -15,8 +15,8 @@ KING'S BOX 전략 수치 자동 재측정.
 import json, sys, time, argparse, urllib.request, urllib.error
 
 UA = {"User-Agent": "kings-box-calib/1.0"}
-TFMS = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "1h": 60, "4h": 240, "1d": 1440}
-TFS = [("1m", "1분"), ("3m", "3분"), ("5m", "5분"), ("15m", "15분"),
+TFMS = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}
+TFS = [("1m", "1분"), ("3m", "3분"), ("5m", "5분"), ("15m", "15분"), ("30m", "30분"),
        ("1h", "1시간"), ("4h", "4시간"), ("1d", "1일")]
 
 WIN, AHEAD = 120, 60          # 박스를 잡는 창, 결과를 기다리는 봉 수
@@ -71,7 +71,7 @@ def binance(tf, want=4500):
 
 
 def bybit(tf, want=4500):
-    m = {"1m": "1", "3m": "3", "5m": "5", "15m": "15", "1h": "60", "4h": "240", "1d": "D"}
+    m = {"1m": "1", "3m": "3", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "4h": "240", "1d": "D"}
     out, end = [], None
     while len(out) < want:
         u = ("https://api.bybit.com/v5/market/kline?category=linear"

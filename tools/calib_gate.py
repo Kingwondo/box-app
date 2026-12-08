@@ -26,7 +26,7 @@ calib.json 이 아직 없으면 index.html 의 CFG(12/4 측정값)를 현재값�
 
 import argparse, json, os, re, sys, time
 
-TFS = ["1m", "3m", "5m", "15m", "1h", "4h", "1d"]
+TFS = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"]
 KEYS = ["range", "brk", "scR", "scB"]
 MIN_WR, MIN_N = 70, 30
 MIN_OPEN_WR = 30             # 막혀 있던 자리를 자동으로 열 때의 최소 승률
