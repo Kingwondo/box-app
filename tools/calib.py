@@ -15,6 +15,7 @@ KING'S BOX 전략 수치 자동 재측정.
 import json, sys, time, argparse, urllib.request, urllib.error
 
 UA = {"User-Agent": "kings-box-calib/1.0"}
+TFMS = {"1m": 1, "3m": 3, "5m": 5, "15m": 15, "1h": 60, "4h": 240, "1d": 1440}
 TFS = [("1m", "1분"), ("3m", "3분"), ("5m", "5분"), ("15m", "15분"),
        ("1h", "1시간"), ("4h", "4시간"), ("1d", "1일")]
 
@@ -187,6 +188,89 @@ def fetch(tf):
             print("  %s 실패: %s" % (name, e), file=sys.stderr)
     return [], None
 
+# ───────────────────────────── 1분봉 (진입한 봉 안의 순서를 실제로 본다)
+# 12/8 소유자 "독립 재검증": 진입 봉 고가·저가로 익절을 세면 부풀고(예전), 진입 봉 익절을 아예 빼면 너무 깎인다.
+# 그래서 진입(체결)한 봉 안은 1분봉으로 실제 순서를 보고, 그 다음 봉부터는 봉 단위(손절 먼저)로 본다.
+MIN1 = None                   # (시각[], 고가[], 저가[])  — 1분봉 자신은 더 잘게 못 보니 쓰지 않는다
+
+
+def load_1m(since_ms):
+    import datetime as dt, array
+    T, H, L = array.array("q"), array.array("d"), array.array("d")
+    d0 = dt.datetime.utcfromtimestamp(since_ms / 1000).date()
+    today = dt.datetime.utcnow().date()
+    y, m = d0.year, d0.month
+    while (y, m) <= (today.year, today.month):
+        rows = None
+        if (y, m) != (today.year, today.month):
+            rows = _zip_rows("%s/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-%04d-%02d.zip" % (VISION, y, m))
+        if rows is None:
+            rows, day = [], dt.date(y, m, 1)
+            while day.month == m and day < today:
+                rows += _zip_rows("%s/daily/klines/BTCUSDT/1m/BTCUSDT-1m-%s.zip" % (VISION, day.isoformat())) or []
+                day += dt.timedelta(days=1)
+        rows.sort(key=lambda c: c["t"])
+        for c in rows:
+            if T and c["t"] <= T[-1]:
+                continue
+            T.append(c["t"]); H.append(c["h"]); L.append(c["l"])
+        m += 1
+        if m == 13:
+            y, m = y + 1, 1
+    return T, H, L
+
+
+def in_bar(cs, j, up, entry, sl, tp, step):
+    """cs[j] 봉 안을 1분봉으로: 진입가에 닿은 분부터, 그 분엔 손절만, 다음 분부터 손절 먼저·익절.
+    돌려줌: 'stop' / 'win' / 'open'(봉 안에서 결판 안 남) / None(1분봉 없음 → 봉 단위로 보수적으로)"""
+    if MIN1 is None or not step:
+        return None
+    import bisect
+    T, H, L = MIN1
+    t0 = cs[j]["t"]; k = bisect.bisect_left(T, t0)
+    if k >= len(T) or T[k] >= t0 + step:
+        return None
+    filled = False
+    while k < len(T) and T[k] < t0 + step:
+        h, l = H[k], L[k]; first = False
+        if not filled:
+            if (l <= entry) if up else (h >= entry):
+                filled = first = True
+            else:
+                k += 1; continue
+        if (l <= sl) if up else (h >= sl):
+            return "stop"
+        if not first and ((h >= tp) if up else (l <= tp)):
+            return "win"
+        k += 1
+    return "open"
+
+
+STEP = 0                      # 지금 재는 봉 길이(ms). run() 이 봉마다 정한다
+
+
+def walk(cs, i0, up, entry, sl, tp, need_fill):
+    """i0 봉부터. 체결된 봉은 1분봉으로 보고(없으면 손절만), 그 다음 봉부터 봉 단위로 손절 먼저."""
+    filled = not need_fill
+    for j in range(i0, min(i0 + AHEAD + 1, len(cs))):
+        q = cs[j]
+        if not filled:
+            if not ((q["l"] <= entry) if up else (q["h"] >= entry)):
+                continue
+            filled = True
+            r = in_bar(cs, j, up, entry, sl, tp, STEP)
+            if r in ("stop", "win"):
+                return r
+            if r is None and ((q["l"] <= sl) if up else (q["h"] >= sl)):
+                return "stop"
+            continue
+        if (q["l"] <= sl) if up else (q["h"] >= sl):
+            return "stop"
+        if (q["h"] >= tp) if up else (q["l"] <= tp):
+            return "win"
+    return "open" if filled else "nofill"
+
+
 # ───────────────────────────── 박스 찾기 (앱의 detect 와 같은 규칙)
 
 def median(a):
@@ -204,6 +288,9 @@ class Series(object):
         self.cs = cs
         n = len(cs)
         self.rng = [(c["h"] - c["l"]) / c["c"] * 100 for c in cs]
+        self.csum = [0.0]
+        for c in cs:
+            self.csum.append(self.csum[-1] + c["c"])
         self.his = []          # (index, high) 피벗
         self.los = []
         self.hidx = []
@@ -233,6 +320,14 @@ class Series(object):
     def _span(idx, a, b):
         import bisect
         return bisect.bisect_left(idx, a), bisect.bisect_left(idx, b)
+
+    def trend(self, i):
+        """i 봉 마감 기준 단순이평 50 > 200 이면 True(골든), 아니면 False(데드). 앱 trendOf 와 같은 규칙."""
+        if i < 199:
+            return None
+        s50 = (self.csum[i + 1] - self.csum[i - 49]) / 50.0
+        s200 = (self.csum[i + 1] - self.csum[i - 199]) / 200.0
+        return s50 > s200
 
     def box(self, i, win=WIN):
         """cs[i-win:i] 구간의 박스. 앱의 detect 와 같은 규칙."""
@@ -320,7 +415,7 @@ def break_events(cs, S):
         if av <= 0:
             continue
         ev.append({"i": i, "W": W, "edge": box["hi"] if up else box["lo"],
-                   "up": up, "vr": c["v"] / av})
+                   "up": up, "vr": c["v"] / av, "with": S.trend(i) == up})
     return ev
 
 # ───────────────────────────── 굴려보기
@@ -339,23 +434,8 @@ def rsim(cs, e, sx, tp, scap=None):
     t = entry + g * min(abs(base + g * tp * W - entry), TCAP * entry)
     win = abs(t - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
-    # 12/8 바로잡음: 진입한 그 봉의 고가·저가는 진입 '전'에 찍혔을 수 있다.
-    # 예전엔 그 봉에서 목표에 닿으면 익절로 셌다(4시간·1일봉에서 익절이 0시간에 몰림 = 앞을 미리 본 계산).
-    # 이제 진입 봉에서는 손절만 보고, 익절은 다음 봉부터 센다.
-    for j in range(e["i"], min(e["i"] + AHEAD + 1, len(cs))):
-        q = cs[j]
-        first = (j == e["i"])
-        if e["up"]:
-            if q["l"] <= sl:
-                return "stop", lose
-            if not first and q["h"] >= t:
-                return "win", win
-        else:
-            if q["h"] >= sl:
-                return "stop", lose
-            if not first and q["l"] <= t:
-                return "win", win
-    return "open", 0.0
+    r = walk(cs, e["i"], e["up"], entry, sl, t, True)
+    return (r, win if r == "win" else (lose if r == "stop" else 0.0))
 
 
 def bsim(cs, e, sx, scap=None):
@@ -368,51 +448,15 @@ def bsim(cs, e, sx, scap=None):
     tp = entry + g * min(abs(edge + g * BT1 * W - entry), TCAP * entry)
     win = abs(tp - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
-    filled = False
-    for j in range(e["i"] + 1, min(e["i"] + AHEAD + 1, len(cs))):
-        q = cs[j]
-        first = False
-        if not filled:
-            if (q["l"] <= entry) if e["up"] else (q["h"] >= entry):
-                filled = first = True   # 체결된 봉에서는 손절만 본다 (익절은 다음 봉부터)
-            else:
-                continue
-        if e["up"]:
-            if q["l"] <= sl:
-                return "stop", lose
-            if not first and q["h"] >= tp:
-                return "win", win
-        else:
-            if q["h"] >= sl:
-                return "stop", lose
-            if not first and q["l"] <= tp:
-                return "win", win
-    return ("open" if filled else "nofill"), 0.0
+    r = walk(cs, e["i"] + 1, e["up"], entry, sl, tp, True)   # 돌파 봉이 마감된 뒤부터
+    return (r, win if r == "win" else (lose if r == "stop" else 0.0))
 
 
 def scalp(cs, i, entry, up):
     tp = entry * (1 + (SCALP if up else -SCALP))
     sl = entry * (1 - (SCALP if up else -SCALP))
-    filled = False
-    for j in range(i, min(i + AHEAD + 1, len(cs))):
-        q = cs[j]
-        first = False
-        if not filled:
-            if (q["l"] <= entry) if up else (q["h"] >= entry):
-                filled = first = True   # 체결 봉에서는 손절만 본다
-            else:
-                continue
-        if up:
-            if q["l"] <= sl:
-                return -1
-            if not first and q["h"] >= tp:
-                return 1
-        else:
-            if q["h"] >= sl:
-                return -1
-            if not first and q["l"] <= tp:
-                return 1
-    return 0 if filled else 2
+    r = walk(cs, i, up, entry, sl, tp, True)
+    return {"win": 1, "stop": -1, "open": 0}.get(r, 2)
 
 # ───────────────────────────── 조합 고르기
 
@@ -454,7 +498,7 @@ def pick_break(cs, ev):
     best = None
     for sx in BSTOPS:
         for vmin in VOLS:
-            sel = [e for e in ev if e["vr"] >= vmin]
+            sel = [e for e in ev if e["vr"] >= vmin and e.get("with")]
             for sc in SCAPS:
                 j = judge([bsim(cs, e, sx, sc) for e in sel])
                 if j and better(j, best):
@@ -480,15 +524,29 @@ def pick_scalp(cs, entries):
 # ───────────────────────────── 본체
 
 def run(out_path):
+    global MIN1
     res, report = {}, []
+    got = {}
     for tf, nm in TFS:
         print("%s봉 받는 중…" % nm, file=sys.stderr)
-        cs, src = fetch(tf)
+        got[tf] = fetch(tf)
+    try:
+        since = min(c[0][0]["t"] for t, c in got.items() if c[0] and t != "1m")
+        print("1분봉 받는 중 (진입 봉 안 순서 확인용)…", file=sys.stderr)
+        MIN1 = load_1m(since)
+        print("  1분봉 %d개" % len(MIN1[0]), file=sys.stderr)
+    except Exception as e:                          # noqa: BLE001
+        MIN1 = None
+        print("  1분봉 실패 → 진입 봉은 손절만 보는 보수 계산: %s" % e, file=sys.stderr)
+    for tf, nm in TFS:
+        cs, src = got[tf]
         if not cs:
             report.append("%s봉: 데이터를 못 받아 건너뜀" % nm)
             continue
         print("  %s · %d봉 · 계산 중…" % (src, len(cs)), file=sys.stderr)
         t0 = time.time()
+        global STEP
+        STEP = TFMS.get(tf, 0) * 60000 if (MIN1 is not None and tf != "1m") else 0
         S = Series(cs)
         rev, bev = range_events(cs, S), break_events(cs, S)
         print("  박스 계산 %.1f초 · 역추세 %d건 · 추세 %d건" % (time.time()-t0, len(rev), len(bev)), file=sys.stderr)
@@ -497,9 +555,9 @@ def run(out_path):
         scR = pick_scalp(cs, [(e["i"],
                                e["base"] + (1 if e["up"] else -1) * ENTRY * e["W"],
                                e["up"]) for e in rev])
-        scB = pick_scalp(cs, [(e["i"],
+        scB = pick_scalp(cs, [(e["i"] + 1,
                                e["edge"] - (1 if e["up"] else -1) * pullback(e["edge"], e["W"]) / 4.0,
-                               e["up"]) for e in bev])
+                               e["up"]) for e in bev if e.get("with")])
         res[tf] = {"range": rng, "brk": brk, "scR": scR, "scB": scB,
                    "bars": len(cs), "src": src}
         report.append("%s봉 (%s %d봉) — 역추세 %s · 추세 %s · 단타(역) %s · 단타(추) %s" % (

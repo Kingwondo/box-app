@@ -1,15 +1,19 @@
-name: 독립 재검증 (임시)
+name: 1분봉 실측 재측정 (임시)
 on:
   push:
     branches: [claude/project-thread-9f8gsz]
-    paths: ['tools/verify.py']
+    paths: ['tools/calib.py']
 permissions:
   contents: read
 jobs:
-  verify:
+  m:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: git fetch -q origin main && git show FETCH_HEAD:calib.json > /tmp/calib-old.json
-      - run: python3 -u tools/verify.py
+      - name: 측정
+        env:
+          CALIB_SRC: vision,bybit
+        run: |
+          python3 -u tools/calib.py --out /tmp/new.json
+          echo ===JSON; cat /tmp/new.json
