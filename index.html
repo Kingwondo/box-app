@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 02:30</span>
+      <span class="ver">v12.09 03:20</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -606,6 +606,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <button type="button" data-tf="3m">3분</button>
       <button type="button" data-tf="5m" aria-pressed="true">5분</button>
       <button type="button" data-tf="15m">15분</button>
+      <button type="button" data-tf="30m">30분</button>
       <button type="button" data-tf="1h">1시간</button>
       <button type="button" data-tf="4h">4시간</button>
       <button type="button" data-tf="1d">1일</button>
@@ -910,6 +911,9 @@ var CFG={
   '15m':{range:null,
          brk:{sl:0.40, vol:1.5, scap:0.015, roi:16.0, wr:71, n:38},
          scR:{wr:53, roi:-2.9, n:167}, scB:{wr:51, roi:-3.6, n:125}},
+  '30m':{range:{sl:0.30, scap:0.015, roi:4.7, wr:71, n:174},
+         brk:{sl:0.40, vol:1.5, roi:7.7, wr:56, n:52},
+         scR:{wr:60, roi:-0.7, n:181}, scB:{wr:50, roi:-3.9, n:119}},
   '1h' :{range:{sl:0.10, roi:3.1, wr:56, n:188},
          brk:{sl:0.30, vol:0.0, roi:8.8, wr:58, n:107},
          scR:{wr:55, roi:-2.5, n:188}, scB:{wr:46, roi:-5.3, n:107}},
@@ -929,13 +933,20 @@ function okMeas(c){ return !!(c&&c.roi>0&&c.n>=30); }
 /* 3분 횡보 단타 (소유자 12/9 선택): 3분봉 ADX(14) 20 미만 + 직전 봉 거래량이 앞 20봉 평균의 1.2배 이상일 때만,
    박스 하단 롱·상단 숏, 익절·손절 가격 ±0.5%. 1분봉 실측: 2025-06~2026-08 +1.0%(125건, 승률 60%), 2026-09~12 +1.6%(36건, 승률 61%).
    이익 폭이 작아 '참고'로만. 주간 재측정(calib.json)과 따로 고정된 값이다 */
-var RS3={roi:1.6, wr:61, n:36, at:'2026-12-09', rs:1}, RSADX=20, RSVOL=1.2;
-function isRS(t,m,ls){ return t==='3m'&&m==='range'&&ls==='scalp'; }
-function measOf(t,m,ls){ if(isRS(t,m,ls)) return RS3; var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
+/* 30분 거래량 단타 (소유자 12/9 "30분봉도"): 30분봉 직전 봉 거래량 1.2배 이상일 때만(ADX 조건 없음), 박스 하단 롱·상단 숏, ±0.5%.
+   1분봉 실측: 2025-06~2026-08 +1.6%(193건), 2026-09~12 +1.7%(44건, 승률 61%), 최근 30일 +1.8%(13건) */
+var RSR={'3m':{adx:20, vol:1.2, tag:'횡보', meas:{roi:1.6, wr:61, n:36, at:'2026-12-09', rs:1},
+               old:'2025-06~2026-08에는 +1.0%(125건)'},
+         '30m':{adx:null, vol:1.2, tag:'거래량', meas:{roi:1.7, wr:61, n:44, at:'2026-12-09', rs:1},
+               old:'2025-06~2026-08에는 +1.6%(193건)'}};
+var RS3=RSR['3m'].meas, RSADX=20, RSVOL=1.2;
+function isRS(t,m,ls){ return !!RSR[t]&&m==='range'&&ls==='scalp'; }
+function measOf(t,m,ls){ if(isRS(t,m,ls)) return RSR[t].meas; var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
 /* 단타 익절·손절 가격 폭(%): 3분 횡보 단타만 0.5%, 나머지 0.32% */
-function scpOf(t,m){ return (t==='3m'&&m==='range')?0.5:0.32; }
+function scpOf(t,m){ return (RSR[t]&&m==='range')?0.5:0.32; }
 /* 3분 횡보 판별: 마지막으로 마감된 봉(i=n-2) 기준 ADX(14)와 거래량 배수 */
-function regimeOf(cs){
+function regimeOf(cs,t){
+  var R=RSR[t]||RSR['3m'];
   var n=cs.length, i=n-2; if(n<60) return null;
   var tr=0,pd=0,nd=0,a=null,k,N=14;
   for(k=1;k<=i;k++){
@@ -948,18 +959,18 @@ function regimeOf(cs){
   }
   var s=0; for(k=i-20;k<i;k++) s+=(cs[k].v||0);
   var vr=s>0?(cs[i].v||0)/(s/20):0;
-  return {adx:a, vr:vr, on:a!==null&&a<RSADX&&vr>=RSVOL};
+  return {adx:a, vr:vr, need:R.adx, vmin:R.vol, on:(R.adx===null||(a!==null&&a<R.adx))&&vr>=R.vol};
 }
 function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
 function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
-function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · 횡보':''); }
+function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · '+RSR[t].tag:''); }
 var ONLY=true, ACT='L';
 var BB=false; try{BB=localStorage.getItem('bx_bb')==='1';}catch(e){}
 /* 킹의 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
    과거 측정 1회 평균(원금 대비)이 플러스이고 표본 30건 이상인 것 중 지금 자리가 온 것을 고른다.
    여럿이면 1회 평균이 높은 순, 같으면 표본이 큰 순. 손절 한 번에 증거금 이상 잃는 스윙(50배 불가)은 뺀다. */
-var PK={}, PICK=null, CTF=null, TFS=['1m','3m','5m','15m','1h','4h','1d'],
-    TFN={'1m':'1분','3m':'3분','5m':'5분','15m':'15분','1h':'1시간','4h':'4시간','1d':'1일'};
+var PK={}, PICK=null, CTF=null, TFS=['1m','3m','5m','15m','30m','1h','4h','1d'],
+    TFN={'1m':'1분','3m':'3분','5m':'5분','15m':'15분','30m':'30분','1h':'1시간','4h':'4시간','1d':'1일'};
 function pullPick(){
   var a=API[EX];
   TFS.forEach(function(t){
@@ -1070,13 +1081,13 @@ var API={
     L:function(){return 'Binance 선물 '+sym('binance');}},
   bybit:{p:function(){return 'https://api.bybit.com/v5/market/tickers?category=linear&symbol='+sym('bybit');},
     pp:function(j){return parseFloat(j.result.list[0].lastPrice);},
-    k:function(t){var m={'1m':'1','3m':'3','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'};
+    k:function(t){var m={'1m':'1','3m':'3','5m':'5','15m':'15','30m':'30','1h':'60','4h':'240','1d':'D'};
       return 'https://api.bybit.com/v5/market/kline?category=linear&symbol='+sym('bybit')+'&interval='+m[t]+'&limit=300';},
     pk:function(j){return j.result.list.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]};}).reverse();},
     L:function(){return 'Bybit 선물 '+sym('bybit');}},
   okx:{p:function(){return 'https://www.okx.com/api/v5/market/ticker?instId='+sym('okx');},
     pp:function(j){return parseFloat(j.data[0].last);},
-    k:function(t){var m={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','1h':'1H','4h':'4H','1d':'1D'};
+    k:function(t){var m={'1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1h':'1H','4h':'4H','1d':'1D'};
       return 'https://www.okx.com/api/v5/market/candles?instId='+sym('okx')+'&bar='+m[t]+'&limit=300';},
     pk:function(j){return j.data.map(function(r){return{t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5]};}).reverse();},
     L:function(){return 'OKX 선물 '+sym('okx');}}
@@ -1191,7 +1202,7 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
   if(W/lo*100<1.5){ D.st='narrow'; return D; }
   if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
   if(!D.ok){ D.st='nomeas'; return D; }
-  if(isRS(t,m,ls)){ var RG=regimeOf(cs); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
+  if(isRS(t,m,ls)){ var RG=regimeOf(cs,t); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
   if(m==='break'){
     if(!B){ D.st='data'; return D; }
     var E=L?hi:lo, z=zone(E,W), zHi=L?(E+z.ch):(E+z.pb), zLo=L?(E-z.pb):(E-z.ch), inZ=(now<=zHi&&now>=zLo);
@@ -1242,12 +1253,14 @@ function measTxt(){
   return '과거 측정 ('+lbl(TF,MODE,LSET)+(at?', '+at+' 갱신':'')+'): 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
-    +(isRS(TF,MODE,LSET)?'. 3분봉 ADX 20 미만·거래량 1.2배 이상일 때만, 익절·손절 가격 ±0.5% 기준입니다. 2025-06~2026-08에는 +'+lv(1.0)+'%(125건)였고, 이익 폭이 작아 참고만 하세요.'
+    +(isRS(TF,MODE,LSET)?'. '+TFN[TF]+'봉 '+(RSR[TF].adx?'ADX '+RSR[TF].adx+' 미만·':'')+'거래량 '+RSR[TF].vol+'배 이상일 때만, 익절·손절 가격 ±0.5% 기준입니다(최근 3달). '+RSR[TF].old+'였고, 이익 폭이 작아 참고만 하세요.'
       :LSET==='scalp'?'. 단타(평단 ±'+scpOf(TF,MODE)+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
 }
 function rgTxt(RG){
-  return RG?('3분봉 ADX '+(RG.adx===null?'—':RG.adx.toFixed(0))+(RG.adx!==null&&RG.adx<RSADX?' ✓':' (20 미만이어야 횡보)')
-    +' · 직전 봉 거래량 평소의 '+RG.vr.toFixed(1)+'배'+(RG.vr>=RSVOL?' ✓':' (1.2배 이상이어야 함)')+'. 두 조건이 다 맞을 때만 박스 하단 롱·상단 숏 단타를 냅니다.'):'';
+  if(!RG) return '';
+  var a=RG.need?(TFN[TF]+'봉 ADX '+(RG.adx===null?'—':RG.adx.toFixed(0))+(RG.adx!==null&&RG.adx<RG.need?' ✓':' ('+RG.need+' 미만이어야 횡보)')+' · '):(TFN[TF]+'봉 ');
+  return a+'직전 봉 거래량 평소의 '+RG.vr.toFixed(1)+'배'+(RG.vr>=RG.vmin?' ✓':' ('+RG.vmin+'배 이상이어야 함)')
+    +'. '+(RG.need?'두 조건이 다 맞을':'거래량 조건이 맞을')+' 때만 박스 하단 롱·상단 숏 단타를 냅니다.';
 }
 function brk(lo,hi){ var cf=(CFG[TF]||{}).brk; return brkOf(candles,lo,hi,cf?cf.vol:1.5); }
 function setv(id,price,now,extra){
@@ -1277,7 +1290,7 @@ function nowbar(p,o,now,isLong){
   }
   if(st==='regime'){
     e.className='nb no';
-    put('지금은 횡보 조건이 아닙니다 — 3분 횡보 단타 자리가 아닙니다','b');
+    put((RSR[TF].adx?'지금은 횡보 조건이 아닙니다':'지금은 거래량 조건이 아닙니다')+' — '+lbl(TF,MODE,LSET)+' 자리가 아닙니다','b');
     put('현재가 '+usd(now)+' · '+rgTxt(D.RG));
     return;
   }
@@ -1511,7 +1524,7 @@ function render(){
     vd.textContent=noMeasTxt();
   } else if(ok&&DA.st==='regime'){
     v.className='verdict v-out';
-    vb.textContent='지금은 횡보 조건이 아닙니다 — 3분 횡보 단타 자리가 아닙니다';
+    vb.textContent=(RSR[TF].adx?'지금은 횡보 조건이 아닙니다':'지금은 거래량 조건이 아닙니다')+' — '+lbl(TF,MODE,LSET)+' 자리가 아닙니다';
     vd.textContent=rgTxt(DA.RG)+' '+measTxt();
   } else if(ok&&DA.st==='liq'){
     v.className='verdict v-out';
@@ -1827,7 +1840,7 @@ function pullK(){
 }
 
 function meta(){
-  var nm={'1m':'1분','3m':'3분','5m':'5분','15m':'15분','1h':'1시간','4h':'4시간','1d':'1일'}[TF];
+  var nm=TFN[TF];
   $('cmeta').textContent='최근 '+Math.min(ZOOMS[ZI],candles.length)+'봉 보는 중 · '+nm+
     (box?' · 박스는 120봉 기준':'');
 }

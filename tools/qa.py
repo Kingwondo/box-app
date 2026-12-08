@@ -94,7 +94,7 @@ async def main():
               await pg.click(f'[data-lev="{lev}"]'); await pg.click(f'[data-mm="{mm}"]'); await pg.wait_for_timeout(120)
               for ci in range(len(BOXES)):
                 st['i']=ci; LO,HI,PX,FC,FV=BOXES[ci]
-                for tf in ('1m','3m','5m','15m','1h','4h','1d'):
+                for tf in ('1m','3m','5m','15m','30m','1h','4h','1d'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(380)
                     await pg.fill('#f-hi',str(HI)); await pg.fill('#f-lo',str(LO))
                     await pg.fill('#f-acc','3000'); await pg.fill('#f-seed','100' if ci%3 else '20')
