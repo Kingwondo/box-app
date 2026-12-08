@@ -450,9 +450,96 @@ body:not(.unlocked) .wrap{display:none}
 .zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}.brand .ver{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#C8D4D0;
   background:rgba(11,18,17,.55);border:1px solid rgba(234,240,238,.18);padding:2px 7px;border-radius:4px}
 .side.r .tv{left:12px;right:10px}
+/* 정리감 시안: 색·이름·문구·기능은 그대로, 여백·정렬·간격·글자 위계만 */
+/* 1. 세로 간격 14px로 통일, 안쪽 좌우 여백 16px로 통일 */
+.card,.price,.setups,.warn,.bo,.intro,.onlynote,.modes{margin-bottom:14px}
+.setups{gap:14px}
+.price{padding:16px}
+.verdict{padding:14px 16px}
+.bf{padding:14px 16px}
+.bf label{font-size:12px;color:var(--tx2);margin-bottom:7px}
+/* 2. 카드 제목 위계: 제목 15px, 보조 설명은 한 단계 흐리게 */
+.ch{padding:12px 16px;row-gap:8px;align-items:center}
+.ch b{font-size:15px}
+.ch span{font-size:12px}
+/* 3. 차트 머리: 1줄 = 제목 + 버튼(오른쪽 끝 정렬), 2줄 = 설명 */
+.ch:has(.zm) .zm{margin-left:0}
+.ch:has(.zm){column-gap:6px}
+.ch:has(.zm)::after{content:"";order:4;flex-basis:100%;height:0}
+.ch:has(.zm) #cmeta,.ch:has(.zm) #cpc{order:5}
+.ch:has(.zm) .zm button{height:28px}
+/* 4. 범례: 간격 고르게 */
+.leg{gap:6px 14px;margin-top:10px}
+/* 5. 롱·숏 카드: 구간 머리(스윙·단타·수량)를 숫자 줄과 확실히 구분 */
+.su .r{padding:10px 16px}
+.su .sec{padding:12px 16px 7px;background:#0E1614;border-top:1px solid var(--line);font-size:11.5px;color:var(--tx2)}
+.su .nb{padding:12px 16px}
+/* 6. 버튼 높이 통일 */
+.bar{gap:8px;margin-bottom:14px}
+.seg button,.btn,select{height:38px;padding-top:0;padding-bottom:0}
+@media (max-width:560px){
+  /* 휴대폰: 버튼 줄을 화면 폭에 맞춰 칸 나눔 (1일이 잘리지 않게) */
+  .bar .seg[aria-label="종목"],.bar .seg[aria-label="봉 주기"]{flex:1 1 100%}
+  .bar .seg[aria-label="레버리지"]{flex:1 1 200px}
+  .bar .seg[aria-label="마진 방식"]{flex:1 1 150px}
+  .bar .seg button{flex:1;padding-left:0;padding-right:0;font-size:13px}
+  .bar .sp{display:none}
+  /* 현재가 줄: 가격 왼쪽·출처 오른쪽 한 줄, 킹의 추천은 아래 전체 폭 */
+  .price{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+  .price .hl{grid-column:1/3;order:3}
+  .price .meta{font-size:11px}
+  .price .v{font-size:30px}
+  .intro{font-size:13.5px;padding:12px 14px}
+  .leg{font-size:11px;gap:5px 11px}
+  .su .r{font-size:13.5px}
+  /* 차트 머리: 1줄 제목, 2줄 버튼 세 묶음 한 줄, 3줄 설명 */
+  .ch:has(.zm) > b{flex:1 1 100%}
+  .ch:has(.zm) .sp{display:none}
+  .ch:has(.zm) .zm button{padding:0 10px!important}
+}
 </style>
 </head>
 <body>
+<!-- 시작 애니메이션 (B안 왕관 로고, 소유자 12/8 선택). 처음 1.5초, 두 번째부터 0.4초. 터치를 막지 않고 데이터 로딩과 별개 -->
+<div id="ks" aria-hidden="true">
+<style>
+#ks{position:fixed;inset:0;z-index:2000;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,#162420 0%,#0B1211 62%);animation:ksOut .42s cubic-bezier(.6,0,.2,1) var(--ke,1.35s) forwards}
+#ks .lg{position:relative;width:120px;height:120px;opacity:0;transform:scale(.55);animation:ksPop .55s cubic-bezier(.2,1.5,.4,1) .05s forwards}
+#ks .lg img{position:absolute;inset:10px;width:100px;height:100px;border-radius:24px;box-shadow:0 0 0 1px rgba(242,200,121,.5),0 10px 40px rgba(0,0,0,.6)}
+#ks .lg svg{position:absolute;inset:0;width:120px;height:120px;overflow:visible}
+#ks .lg rect{fill:none;stroke:#F2C879;stroke-width:2.5;stroke-dasharray:440;stroke-dashoffset:440;filter:drop-shadow(0 0 6px rgba(242,200,121,.8));
+  animation:ksDraw .6s ease-out .25s forwards}
+#ks .gl{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(242,200,121,.35),transparent 65%);opacity:0;animation:ksGlow 1s ease .45s forwards}
+#ks .cd{display:flex;align-items:flex-end;gap:7px;height:46px;margin-top:22px;padding:0 10px;position:relative}
+#ks .cd::before,#ks .cd::after{content:"";position:absolute;left:0;right:0;height:2px;background:#33E1FF;box-shadow:0 0 10px #33E1FF;transform:scaleX(0);animation:ksLn .4s ease .75s forwards}
+#ks .cd::before{top:-6px} #ks .cd::after{bottom:-6px}
+#ks .cd i{display:block;width:7px;border-radius:2px;transform:scaleY(0);transform-origin:bottom;animation:ksGrow .32s cubic-bezier(.2,1.4,.4,1) forwards}
+#ks .tt{margin-top:22px;font:700 clamp(24px,7vw,34px)/1 "JetBrains Mono",monospace;letter-spacing:.16em;
+  background:linear-gradient(100deg,#FFF3D6 0%,#FFF3D6 40%,#FFFFFF 50%,#F2C879 60%,#F2C879 100%);background-size:250% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:ksIn .35s ease .55s forwards,ksShine .8s ease .8s forwards}
+#ks .by{margin-top:10px;font:700 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.2em;color:#0B1211;background:#F2C879;padding:4px 9px;border-radius:4px;opacity:0;animation:ksIn .3s ease .9s forwards}
+@keyframes ksPop{to{opacity:1;transform:scale(1)}}
+@keyframes ksDraw{to{stroke-dashoffset:0}}
+@keyframes ksGlow{0%{opacity:0;transform:scale(.6)}50%{opacity:1}100%{opacity:.25;transform:scale(1.1)}}
+@keyframes ksLn{to{transform:scaleX(1)}}
+@keyframes ksGrow{to{transform:scaleY(1)}}
+@keyframes ksIn{to{opacity:1}}
+@keyframes ksShine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes ksOut{to{opacity:0;transform:scale(1.12);visibility:hidden}}
+#ks.q *{animation-duration:.2s!important;animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){#ks{animation:ksOut .2s linear .3s forwards}#ks *{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}}
+</style>
+<div class="lg"><div class="gl"></div><img src="icon-192.png" alt=""><svg viewBox="0 0 120 120"><rect x="4" y="4" width="112" height="112" rx="30"/></svg></div>
+<div class="cd"></div><div class="tt">KING'S BOX</div><div class="by">BY MR. WON</div>
+<script>(function(){var k=document.getElementById('ks'),c=k.querySelector('.cd'),q=false,h='',H=[18,26,22,34,28,40,30,44,36],U=[1,1,0,1,0,1,1,0,1];
+try{q=!!localStorage.getItem('bx_sp');localStorage.setItem('bx_sp','1');}catch(e){}
+for(var i=0;i<H.length;i++)h+='<i style="height:'+H[i]+'px;background:'+(U[i]?'#19E88C':'#FF4457')+';animation-delay:'+(0.4+i*0.05).toFixed(2)+'s"></i>';
+c.innerHTML=h;if(q){k.classList.add('q');k.style.setProperty('--ke','.4s');}
+k.addEventListener('animationend',function(e){if(e.target===k)k.remove();});
+setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
+</div>
+
 <div class="side l"><div class="pnl"><div class="bh"><b>지금 시장 읽기</b><span id="br-at-s">—</span></div><div class="bb br" id="br-body-s"></div></div><div class="tv"><div class="tvh"><span>NASDAQ&nbsp;100</span><span class="mseg" data-for="nq"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span><span class="cp" data-cp hidden></span></div><div class="tvbox" id="tv-nq"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div><div class="side r"><div class="kt" id="kt-s" hidden></div><div class="tv"><div class="tvh"><span class="cp" data-cp hidden></span><span>WTI&nbsp;유가</span><span class="mseg" data-for="oil"><button type="button" data-iv="5">5분</button><button type="button" data-iv="15">15분</button><button type="button" data-iv="60" aria-pressed="true">1시간</button><button type="button" data-iv="240">4시간</button></span></div><div class="tvbox" id="tv-oil"></div><div class="tvcp"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView 제공</a></div></div></div>
 <div id="gate">
   <div class="gbox">
@@ -480,7 +567,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 10:40</span>
+      <span class="ver">v12.08 16:50</span>
     </div>
   </div>
   <div class="inst" id="inst">
