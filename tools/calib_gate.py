@@ -9,6 +9,7 @@
     (회원에게 자리를 주는 쪽. 소유자 12/5: 너무 방어적이면 안 된다)
   · 손절·거래량 조건이 그대로이고 승률·평균이 둘 다 나아진 줄은 70% 미만이어도 자동 반영
   · 지금 화면에 보이는 승률보다 낮아지는 줄, "권하지 않습니다"로 바뀌는 줄은 자동 반영하지 않음
+  · (12/8) 계좌 낙폭 대비 누적 수익(score)이 지금보다 나아진 줄은 손절 조건이 바뀌어도 자동 반영
   · 나머지는 보류. calib-pending.json 에 남기고 소유자 텔레그램으로 보고.
     소유자가 "반영"이라고 하면  --apply-pending  으로 넣는다.
 
@@ -115,8 +116,14 @@ def why_hold(key, cur, new):
         if new.get("wr", 0) < MIN_OPEN_WR:
             return "새로 여는 자리인데 승률 %d%% (%d%% 미만)" % (new["wr"], MIN_OPEN_WR)
         return None
+    # 소유자 12/8 "자동으로 체크하고 더 나은 쪽으로": 계좌 낙폭 대비 누적 수익(score, 교차·시드 10%)이
+    # 지금 줄보다 나아지면 손절 조건이 바뀌어도 자동 반영 (플러스·30건·승률 30% 이상일 때만)
+    ns, cs_ = new.get("score"), cur.get("score")
+    if ns is not None and new.get("wr", 0) >= MIN_OPEN_WR and (cs_ is None or ns > cs_):
+        return None
     if (new.get("wr", 0) >= cur.get("wr", 0) and new.get("roi", 0) >= cur.get("roi", 0)
-            and new.get("sl") == cur.get("sl") and new.get("vol") == cur.get("vol")):
+            and new.get("sl") == cur.get("sl") and new.get("vol") == cur.get("vol")
+            and new.get("scap") == cur.get("scap")):
         return None             # 손절·거래량 조건은 같고 승률·평균이 둘 다 나아진 줄: 회원에게 손해 없음
     if new.get("wr", 0) < MIN_WR:
         if new.get("sl") != cur.get("sl") or new.get("vol") != cur.get("vol"):

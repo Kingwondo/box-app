@@ -26,6 +26,10 @@ BT1 = 0.65                    # 추세 1차 목표
 TCAP = 0.01                   # 1차 목표 상한: 진입가에서 가격 1% (소유자 12/8, 50배 약 +46%)
 SCALP = 0.0032                # 단타 ±0.32% (50배로 +12% / -20%)
 RSTOPS = [0.05, 0.10, 0.20, 0.30]
+# 손절 상한 후보 (소유자 12/8 "자동으로 체크하고 더 나은 쪽으로"): 박스폭 기준 손절 거리를 가격 %로 자른다.
+# None = 자르지 않음. 고를 때는 1회 평균이 아니라 '계좌 누적 수익 ÷ 계좌 최대 낙폭'(SCORE)으로 고른다.
+SCAPS = [None, 0.05, 0.03, 0.02, 0.015]
+SEED = 0.10                   # 회원 운용: 교차 · 진입 시드 = 총 시드의 10%
 BSTOPS = [0.10, 0.20, 0.30, 0.40]
 VOLS = [0.0, 1.5, 2.0, 3.0]
 MINN = 30                     # 이 건수 미만이면 채택하지 않는다
@@ -325,11 +329,13 @@ def pullback(edge, W):
     return min(0.25 * W, edge * 0.008)
 
 
-def rsim(cs, e, sx, tp):
+def rsim(cs, e, sx, tp, scap=None):
     g = 1 if e["up"] else -1
     base, W = e["base"], e["W"]
     entry = base + g * ENTRY * W
     sl = base - g * sx * W
+    if scap is not None:
+        sl = entry - g * min(abs(entry - sl), scap * entry)
     t = entry + g * min(abs(base + g * tp * W - entry), TCAP * entry)
     win = abs(t - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
@@ -348,11 +354,13 @@ def rsim(cs, e, sx, tp):
     return "open", 0.0
 
 
-def bsim(cs, e, sx):
+def bsim(cs, e, sx, scap=None):
     g = 1 if e["up"] else -1
     W, edge = e["W"], e["edge"]
     entry = edge - g * pullback(edge, W) / 4.0
     sl = edge - g * sx * W
+    if scap is not None:
+        sl = entry - g * min(abs(entry - sl), scap * entry)
     tp = entry + g * min(abs(edge + g * BT1 * W - entry), TCAP * entry)
     win = abs(tp - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
@@ -402,28 +410,37 @@ def scalp(cs, i, entry, up):
 
 # ───────────────────────────── 조합 고르기
 
+def judge(res):
+    """res = [(결과, 가격%)...] (봉 순서). 결과 None 이면 표본 부족·마이너스."""
+    rs = [p for r, p in res if r in ("win", "stop")]
+    tot = len(rs)
+    if tot < MINN:
+        return None
+    w = sum(1 for r, p in res if r == "win")
+    roi = sum(rs) / tot * LEV
+    if roi <= 0:
+        return None
+    eq = pk = dd = 0.0
+    for p in rs:                                   # 계좌 기준 (교차 · 시드 10%)
+        eq += p * LEV * SEED; pk = max(pk, eq); dd = min(dd, eq - pk)
+    return {"roi": round(roi, 1), "wr": int(round(w / tot * 100)), "n": tot,
+            "mdd": round(dd, 1), "score": round(eq / max(-dd, 5.0), 2)}
+
+
+def better(a, b):
+    """a 가 b 보다 나은가: 계좌 낙폭 대비 누적 수익(score) → 같으면 1회 평균."""
+    if b is None:
+        return True
+    return (a["score"], a["roi"]) > (b["score"], b["roi"])
+
+
 def pick_range(cs, ev):
     best = None
     for sx in RSTOPS:
-        w = l = 0
-        s = 0.0
-        for e in ev:
-            r, p = rsim(cs, e, sx, T1)
-            if r == "win":
-                w += 1
-                s += p
-            elif r == "stop":
-                l += 1
-                s += p
-        tot = w + l
-        if tot < MINN:
-            continue
-        roi = s / tot * LEV
-        if roi <= 0:
-            continue
-        if best is None or roi > best["roi"]:
-            best = {"sl": sx, "roi": round(roi, 1),
-                    "wr": int(round(w / tot * 100)), "n": tot}
+        for sc in SCAPS:
+            j = judge([rsim(cs, e, sx, T1, sc) for e in ev])
+            if j and better(j, best):
+                best = dict({"sl": sx, "scap": sc}, **j)
     return best
 
 
@@ -432,25 +449,10 @@ def pick_break(cs, ev):
     for sx in BSTOPS:
         for vmin in VOLS:
             sel = [e for e in ev if e["vr"] >= vmin]
-            w = l = 0
-            s = 0.0
-            for e in sel:
-                r, p = bsim(cs, e, sx)
-                if r == "win":
-                    w += 1
-                    s += p
-                elif r == "stop":
-                    l += 1
-                    s += p
-            tot = w + l
-            if tot < MINN:
-                continue
-            roi = s / tot * LEV
-            if roi <= 0:
-                continue
-            if best is None or roi > best["roi"]:
-                best = {"sl": sx, "vol": vmin, "roi": round(roi, 1),
-                        "wr": int(round(w / tot * 100)), "n": tot}
+            for sc in SCAPS:
+                j = judge([bsim(cs, e, sx, sc) for e in sel])
+                if j and better(j, best):
+                    best = dict({"sl": sx, "vol": vmin, "scap": sc}, **j)
     return best
 
 
@@ -496,8 +498,8 @@ def run(out_path):
                    "bars": len(cs), "src": src}
         report.append("%s봉 (%s %d봉) — 역추세 %s · 추세 %s · 단타(역) %s · 단타(추) %s" % (
             nm, src, len(cs),
-            ("손절 %d%% → %+.1f%% 승률 %d%% %d건" % (rng["sl"] * 100, rng["roi"], rng["wr"], rng["n"])) if rng else "쓸 조합 없음",
-            ("손절 %d%% 거래량 %s → %+.1f%% 승률 %d%% %d건" % (brk["sl"] * 100, (("%.1f배" % brk["vol"]) if brk["vol"] else "조건없음"), brk["roi"], brk["wr"], brk["n"])) if brk else "쓸 조합 없음",
+            ("손절 %d%%%s → %+.1f%% 승률 %d%% %d건 낙폭 %.0f%%" % (rng["sl"] * 100, ("(가격 %.1f%% 상한)" % (rng["scap"] * 100)) if rng.get("scap") else "", rng["roi"], rng["wr"], rng["n"], rng["mdd"])) if rng else "쓸 조합 없음",
+            ("손절 %d%%%s 거래량 %s → %+.1f%% 승률 %d%% %d건 낙폭 %.0f%%" % (brk["sl"] * 100, ("(가격 %.1f%% 상한)" % (brk["scap"] * 100)) if brk.get("scap") else "", (("%.1f배" % brk["vol"]) if brk["vol"] else "조건없음"), brk["roi"], brk["wr"], brk["n"], brk["mdd"])) if brk else "쓸 조합 없음",
             ("%+.1f%% 승률 %d%% %d건" % (scR["roi"], scR["wr"], scR["n"])) if scR else "표본부족",
             ("%+.1f%% 승률 %d%% %d건" % (scB["roi"], scB["wr"], scB["n"])) if scB else "표본부족"))
 
