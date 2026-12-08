@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 03:40</span>
+      <span class="ver">v12.09 04:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -896,23 +896,23 @@ function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 // 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
-// 2026-12-09 1분봉 실측 재측정: 진입(체결)한 봉 안은 1분봉으로 실제 순서를 보고, 추세(돌파)는 SMA50/200 방향과 같은 쪽만 잰 값
+// 2026-12-09 1분봉 실측 재측정: 진입 봉 안은 1분봉, 추세(돌파)는 SMA50/200 같은 방향만, 결판 안 난 거래도 기간 끝 가격으로 정리해 포함
 // scR/scB = 단타(평단 ±0.32%)를 역추세/추세 각각에서 재본 결과
 var CFG={
   '1m' :{range:{sl:0.05, roi:1.9, wr:48, n:122},
          brk:null,
          scR:{wr:50, roi:-4.0, n:122}, scB:{wr:42, roi:-6.5, n:76}},
-  '3m' :{range:{sl:0.30, scap:0.015, roi:5.9, wr:72, n:115},
+  '3m' :{range:{sl:0.30, scap:0.02, roi:5.0, wr:67, n:126},
          brk:null,
          scR:{wr:50, roi:-4.0, n:126}, scB:{wr:49, roi:-4.3, n:116}},
   '5m' :{range:null,
-         brk:null,
+         brk:{sl:0.20, vol:0.0, roi:0.2, wr:34, n:110},
          scR:{wr:49, roi:-4.4, n:137}, scB:{wr:45, roi:-5.7, n:110}},
   '15m':{range:null,
          brk:{sl:0.40, vol:1.5, scap:0.015, roi:16.0, wr:71, n:38},
          scR:{wr:53, roi:-2.9, n:167}, scB:{wr:51, roi:-3.6, n:125}},
-  '30m':{range:{sl:0.30, scap:0.015, roi:4.7, wr:71, n:174},
-         brk:{sl:0.40, vol:1.5, roi:7.7, wr:56, n:52},
+  '30m':{range:{sl:0.10, roi:4.3, wr:60, n:181},
+         brk:{sl:0.20, vol:1.5, scap:0.015, roi:4.4, wr:42, n:57},
          scR:{wr:60, roi:-0.7, n:181}, scB:{wr:50, roi:-3.9, n:119}},
   '1h' :{range:{sl:0.10, roi:3.1, wr:56, n:188},
          brk:{sl:0.30, vol:0.0, roi:8.8, wr:58, n:107},
@@ -1006,17 +1006,29 @@ function pickName(c){
   if(c.m==='vs') return lbl('1h','break','swing')+' · 거래량 급등';
   return lbl(c.t,c.m,c.ls);
 }
+/* 소유자 12/9: 스윙은 1회 %가 커서 늘 1위가 되고 단타는 묻혔다.
+   스윙과 단타는 보유 시간이 달라 1회 %로 줄 세우면 안 된다 → 스윙 1위·단타 1위를 따로 고르고,
+   1시간봉이 횡보(ADX 20 미만)면 단타를 위(큰 줄)에, 아니면 스윙을 위에 둔다. 아래 줄에 나머지 하나를 같이 보여준다 */
+function h1Side(){ var R=PK['1h']?regimeOf(PK['1h'],'3m'):null; return R&&R.adx!==null?R.adx:NaN; }
+function pickTop(go){
+  var by=function(x,y){return (y.roi-x.roi)||(y.n-x.n);};
+  var sw=go.filter(function(c){return c.ls!=='scalp';}).sort(by)[0], sc=go.filter(function(c){return c.ls==='scalp';}).sort(by)[0];
+  var ax=h1Side(), side=isFinite(ax)&&ax<20;
+  var first=side?(sc||sw):(sw||sc), second=(first===sw)?sc:sw;
+  return {first:first, second:second||null, flat:side, adx:ax};
+}
 function paintPick(){
   var e=$('hl'), b=$('hl-b'), s=$('hl-s'), now=last;
   if(!e||!isFinite(now)||now<=0) return;
   var list=pickList(now), go=list.filter(function(c){return c.go;});
-  go.sort(function(x,y){return (y.roi-x.roi)||(y.n-x.n);});
   e.hidden=false;
   if(go.length){
-    var c=go[0], side=c.L?'롱':'숏'; PICK=c;
+    var P=pickTop(go), c=P.first, side=c.L?'롱':'숏', o=P.second; PICK=c;
     e.className='hl go '+(c.L?'L':'S');
     b.textContent='킹의 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
-    s.textContent='과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n.toLocaleString('en-US')+'건)'+(go.length>1?' · 외 '+(go.length-1)+'곳':'')+' · 손절 '+usd(c.sl)+' · '+mmName();
+    s.textContent='과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n.toLocaleString('en-US')+'건) · 손절 '+usd(c.sl)+' · '+mmName()
+      +(o?' · '+(o.ls==='scalp'?'단타':'스윙')+'도 있음: '+pickName(o)+' '+(o.L?'롱':'숏')+' +'+o.roi+'%':'')
+      +(isFinite(P.adx)?' · 1시간 '+(P.flat?'횡보':'추세')+'(ADX '+P.adx.toFixed(0)+')':'');
     clickTag(b);
     return;
   }
@@ -1785,13 +1797,16 @@ function pullP(){
 /* 거래량 급등 · 지금 진입: 1시간봉 직전 마감봉 거래량이 앞 20봉 평균의 3배 이상일 때만 켠다.
    측정(2020-01~2026-11, 교차·시드10%·50배): 20봉 흐름 방향, 손절 가격 5%, 목표 2% → 1,140건, 승률 77%, 계좌 대비 1회 +1.43% */
 var VSFOCUS=false, VS=null, VSOPEN=false, VSMIN=3;
+/* 12/9 재측정(1분봉, 결판 안 난 거래도 기간 끝 가격으로 정리): 2024-01~2026-08 +6.1%(1,243건)이었지만
+   2026-09~12 −21.2%(128건). 최근 장에서 마이너스라 켜지 않고 쉰다(칸에 이유 표시) */
+var VSOFF=true;
 function pullV(){
   var a=API[EX];
   get(a.k('1h')).then(function(j){
     var c=a.pk(j), n=c.length, i=n-2; if(n<25){VS=null;paintV();return;}
     var s=0,k; for(k=i-20;k<i;k++) s+=(c[k].v||0);
     var av=s/20, vr=av>0?(c[i].v||0)/av:0;
-    VS={vr:vr, on:vr>=VSMIN, g:(c[i].c>=c[i-20].c)?1:-1, t:c[n-1].t};
+    VS={vr:vr, on:!VSOFF&&vr>=VSMIN, off:VSOFF, g:(c[i].c>=c[i-20].c)?1:-1, t:c[n-1].t};
     paintV();
   }).catch(function(){});
 }
@@ -1807,7 +1822,8 @@ function paintV(){
   }
   if(!VS||!VS.on||!isFinite(now)||now<=0){
     w.className='vs'; b.disabled=true; p.hidden=true; b.setAttribute('aria-expanded','false');
-    sub.textContent=VS?('지금 1시간봉 거래량은 평소의 '+VS.vr.toFixed(1)+'배입니다. '+VSMIN+'배를 넘으면 불이 켜집니다'):'1시간봉 거래량을 확인하는 중…';
+    sub.textContent=VS?(VS.off?'쉬는 중: 최근 3달(9~12월) 다시 재보니 1회 평균 원금 대비 −21%(128건)였습니다 · 지금 1시간봉 거래량 평소의 '+VS.vr.toFixed(1)+'배'
+      :'지금 1시간봉 거래량은 평소의 '+VS.vr.toFixed(1)+'배입니다. '+VSMIN+'배를 넘으면 불이 켜집니다'):'1시간봉 거래량을 확인하는 중…';
     return;
   }
   var L=(VS.g>0), side=L?'롱':'숏', g=VS.g;
@@ -2453,7 +2469,7 @@ window.__CONS=function(){
   } else if(!px&&mz&&/^(go|wait|far)$/.test(D.st)) bad.push('카드엔 자리 있는데 추천 목록에 없음 ('+D.st+')');
   /* 배너 글자 */
   var hb=$('hl-b').textContent, hs=$('hl-s').textContent;
-  var best=list.filter(function(c){return c.go;}).sort(function(x,y){return (y.roi-x.roi)||(y.n-x.n);})[0];
+  var gl=list.filter(function(c){return c.go;}), best=gl.length?pickTop(gl).first:null;
   if(best&&hb.indexOf(pickName(best))<0) bad.push('배너가 최상위 자리를 안 보여줌');
   if(!best&&/진입!/.test(hb)) bad.push('자리 없는데 배너가 진입');
   if(best&&best.t===TF&&best.m===MODE&&best.ls===LSET){
