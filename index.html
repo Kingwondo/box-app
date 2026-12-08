@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 22:40</span>
+      <span class="ver">v12.09 01:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -895,30 +895,30 @@ function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 // 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
-// 2026-12-08 재측정 (바이낸스 BTCUSDT 무기한, 봉당 4,500개 · 1일봉 2,533개). 스윙 1차 목표는 가격 1% 상한(소유자 12/8)
+// 2026-12-08 바로잡은 재측정: 진입한 봉에서는 손절만 보고 익절은 다음 봉부터 셈 (예전 값은 진입 봉 고가·저가를 써서 부풀었음)
 // scR/scB = 단타(평단 ±0.32%)를 역추세/추세 각각에서 재본 결과
 var CFG={
-  '1m' :{range:{sl:0.05, roi:0.4, wr:44, n:158},
-         brk:{sl:0.40, vol:1.5, roi:5.7, wr:51, n:55},
-         scR:{wr:49, roi:-4.4,  n:80},  scB:{wr:72, roi:3.1,   n:79}},
-  '3m' :{range:{sl:0.30, roi:8.3, wr:75, n:101},
+  '1m' :{range:{sl:0.05, roi:1.9, wr:48, n:122},
+         brk:{sl:0.40, vol:1.5, scap:0.015, roi:2.5, wr:50, n:42},
+         scR:{wr:50, roi:-4.0, n:122}, scB:{wr:59, roi:-1.0, n:123}},
+  '3m' :{range:{sl:0.30, scap:0.015, roi:5.9, wr:72, n:115},
          brk:null,
-         scR:{wr:51, roi:-3.6,  n:86},  scB:{wr:69, roi:2.1,   n:123}},
+         scR:{wr:50, roi:-4.0, n:126}, scB:{wr:62, roi:-0.1, n:166}},
   '5m' :{range:null,
          brk:null,
-         scR:{wr:49, roi:-4.2,  n:130}, scB:{wr:60, roi:-0.9,  n:156}},
+         scR:{wr:48, roi:-4.6, n:137}, scB:{wr:51, roi:-3.8, n:154}},
   '15m':{range:null,
-         brk:{sl:0.40, vol:1.5, roi:6.3, wr:58, n:50},
-         scR:{wr:61, roi:-0.6,  n:160}, scB:{wr:69, roi:2.2,   n:190}},
-  '1h' :{range:{sl:0.10, roi:9.0, wr:65, n:190},
-         brk:{sl:0.40, vol:3.0, roi:16.4, wr:67, n:36},
-         scR:{wr:66, roi:1.1,   n:188}, scB:{wr:60, roi:-0.8,  n:170}},
-  '4h' :{range:{sl:0.30, roi:22.7, wr:88, n:181},
-         brk:{sl:0.30, vol:3.0, roi:20.3, wr:77, n:30},
-         scR:{wr:49, roi:-4.3,  n:183}, scB:{wr:25, roi:-11.9, n:213}},
-  '1d' :{range:{sl:0.30, roi:42.5, wr:99, n:82},
-         brk:{sl:0.40, vol:0.0, roi:22.7, wr:96, n:67},
-         scR:{wr:21, roi:-13.2, n:85}, scB:{wr:6,  roi:-18.1,  n:83}}
+         brk:{sl:0.20, vol:2.0, roi:5.5, wr:44, n:41},
+         scR:{wr:50, roi:-4.1, n:167}, scB:{wr:61, roi:-0.5, n:195}},
+  '1h' :{range:{sl:0.20, scap:0.02, roi:2.1, wr:61, n:188},
+         brk:{sl:0.40, vol:0.0, roi:3.9, wr:58, n:154},
+         scR:{wr:43, roi:-6.2, n:188}, scB:{wr:50, roi:-4.0, n:174}},
+  '4h' :{range:{sl:0.30, roi:6.6, wr:81, n:181},
+         brk:{sl:0.30, vol:3.0, roi:7.1, wr:67, n:30},
+         scR:{wr:34, roi:-9.2, n:181}, scB:{wr:20, roi:-13.7, n:212}},
+  '1d' :{range:null,
+         brk:null,
+         scR:{wr:6, roi:-18.0, n:82}, scB:{wr:5, roi:-18.4, n:81}}
 };
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
