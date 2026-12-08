@@ -450,6 +450,53 @@ body:not(.unlocked) .wrap{display:none}
 .zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}.brand .ver{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#C8D4D0;
   background:rgba(11,18,17,.55);border:1px solid rgba(234,240,238,.18);padding:2px 7px;border-radius:4px}
 .side.r .tv{left:12px;right:10px}
+/* 정리감 시안: 색·이름·문구·기능은 그대로, 여백·정렬·간격·글자 위계만 */
+/* 1. 세로 간격 14px로 통일, 안쪽 좌우 여백 16px로 통일 */
+.card,.price,.setups,.warn,.bo,.intro,.onlynote,.modes{margin-bottom:14px}
+.setups{gap:14px}
+.price{padding:16px}
+.verdict{padding:14px 16px}
+.bf{padding:14px 16px}
+.bf label{font-size:12px;color:var(--tx2);margin-bottom:7px}
+/* 2. 카드 제목 위계: 제목 15px, 보조 설명은 한 단계 흐리게 */
+.ch{padding:12px 16px;row-gap:8px;align-items:center}
+.ch b{font-size:15px}
+.ch span{font-size:12px}
+/* 3. 차트 머리: 1줄 = 제목 + 버튼(오른쪽 끝 정렬), 2줄 = 설명 */
+.ch:has(.zm) .zm{margin-left:0}
+.ch:has(.zm){column-gap:6px}
+.ch:has(.zm)::after{content:"";order:4;flex-basis:100%;height:0}
+.ch:has(.zm) #cmeta,.ch:has(.zm) #cpc{order:5}
+.ch:has(.zm) .zm button{height:28px}
+/* 4. 범례: 간격 고르게 */
+.leg{gap:6px 14px;margin-top:10px}
+/* 5. 롱·숏 카드: 구간 머리(스윙·단타·수량)를 숫자 줄과 확실히 구분 */
+.su .r{padding:10px 16px}
+.su .sec{padding:12px 16px 7px;background:#0E1614;border-top:1px solid var(--line);font-size:11.5px;color:var(--tx2)}
+.su .nb{padding:12px 16px}
+/* 6. 버튼 높이 통일 */
+.bar{gap:8px;margin-bottom:14px}
+.seg button,.btn,select{height:38px;padding-top:0;padding-bottom:0}
+@media (max-width:560px){
+  /* 휴대폰: 버튼 줄을 화면 폭에 맞춰 칸 나눔 (1일이 잘리지 않게) */
+  .bar .seg[aria-label="종목"],.bar .seg[aria-label="봉 주기"]{flex:1 1 100%}
+  .bar .seg[aria-label="레버리지"]{flex:1 1 200px}
+  .bar .seg[aria-label="마진 방식"]{flex:1 1 150px}
+  .bar .seg button{flex:1;padding-left:0;padding-right:0;font-size:13px}
+  .bar .sp{display:none}
+  /* 현재가 줄: 가격 왼쪽·출처 오른쪽 한 줄, 킹의 추천은 아래 전체 폭 */
+  .price{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+  .price .hl{grid-column:1/3;order:3}
+  .price .meta{font-size:11px}
+  .price .v{font-size:30px}
+  .intro{font-size:13.5px;padding:12px 14px}
+  .leg{font-size:11px;gap:5px 11px}
+  .su .r{font-size:13.5px}
+  /* 차트 머리: 1줄 제목, 2줄 버튼 세 묶음 한 줄, 3줄 설명 */
+  .ch:has(.zm) > b{flex:1 1 100%}
+  .ch:has(.zm) .sp{display:none}
+  .ch:has(.zm) .zm button{padding:0 10px!important}
+}
 </style>
 </head>
 <body>
@@ -480,7 +527,7 @@ body:not(.unlocked) .wrap{display:none}
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 10:40</span>
+      <span class="ver">v12.08 16:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
