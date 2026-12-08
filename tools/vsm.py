@@ -5,7 +5,7 @@ import calib as C
 START = calendar.timegm((2024, 1, 1, 0, 0, 0)) * 1000
 SPLIT = calendar.timegm((2026, 9, 1, 0, 0, 0)) * 1000
 TFM = {'15m': 15, '30m': 30, '1h': 60}
-EXITS = [(2.0, 5.0), (1.0, 1.0), (0.5, 0.5), (1.0, 2.0)]
+EXITS = [(2.0, 5.0), (1.0, 2.0), (0.5, 0.5)]
 FEE, LEV = 0.08, 50
 
 def walk(M, t0, t_end, up, e, tp, sl):
@@ -14,7 +14,8 @@ def walk(M, t0, t_end, up, e, tp, sl):
         if (L[k] <= sl) if up else (H[k] >= sl): return -1
         if (H[k] >= tp) if up else (L[k] <= tp): return 1
         k += 1
-    return 0
+    k = min(k, len(T)) - 1
+    return (H[k] + L[k]) / 2.0   # 결판 안 나면 기간 끝 가격으로 정리 (빼지 않음)
 
 def main():
     data = {tf: C.vision(tf, int((calendar.timegm((2026, 12, 9, 0, 0, 0)) * 1000 - START) / (m * 60000)) + 100) for tf, m in TFM.items()}
@@ -36,15 +37,17 @@ def main():
                         up = g > 0
                         r = walk(M, t0, t0 + step * 60, up, e, e * (1 + g * tp / 100), e * (1 - g * sl / 100))
                         k = (dn, x, 'new' if cs[i]['t'] >= SPLIT else 'old')
-                        res.setdefault(k, []).append(r)
+                        if r in (1, -1): pnl = (tp - FEE) if r == 1 else -(sl + FEE)
+                        else: pnl = g * (r - e) / e * 100 - FEE
+                        res.setdefault(k, []).append((r if r in (1, -1) else 0, pnl))
             print('\n=== %s 거래량 %.0f배 이상' % (tf, vmin))
             for dn in ('흐름(추세)', '흐름 반대(역추세)', '봉 방향', '봉 반대'):
                 for x, (tp, sl) in enumerate(EXITS):
                     out = []
                     for per in ('old', 'new'):
                         rs = res.get((dn, x, per), [])
-                        w = rs.count(1); s = rs.count(-1); n = w + s
-                        out.append('—' if not n else '%+.1f%% 승률%.0f%% %d건' % ((w * (tp - FEE) - s * (sl + FEE)) / n * LEV, w / n * 100, n))
+                        n = len(rs); w = sum(1 for a, b in rs if a == 1); op = sum(1 for a, b in rs if a == 0)
+                        out.append('—' if not n else '%+.1f%% 익절%.0f%% 미결%.0f%% %d건' % (sum(b for a, b in rs) / n * LEV, w / n * 100, op / n * 100, n))
                     print('  %s 익절%.1f/손절%.1f: 2024-01~2026-08 %s | 2026-09~ %s' % (dn, tp, sl, out[0], out[1]))
             sys.stdout.flush()
 
