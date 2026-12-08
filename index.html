@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 01:00</span>
+      <span class="ver">v12.09 01:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -895,30 +895,30 @@ function sym(ex){return COINS[COIN][ex];}
 var last=null, prev=null, candles=[], box=null;
 // 2026-12-04 바이낸스 BTCUSDT 무기한 4,500봉 측정 (왕복 수수료 0.08% 차감, 50배 기준)
 var R={e2:0.07,e1:0.18,sl:-0.10,t1:0.40,t2:0.65};
-// 2026-12-08 바로잡은 재측정: 진입한 봉에서는 손절만 보고 익절은 다음 봉부터 셈 (예전 값은 진입 봉 고가·저가를 써서 부풀었음)
+// 2026-12-09 1분봉 실측 재측정: 진입(체결)한 봉 안은 1분봉으로 실제 순서를 보고, 추세(돌파)는 SMA50/200 방향과 같은 쪽만 잰 값
 // scR/scB = 단타(평단 ±0.32%)를 역추세/추세 각각에서 재본 결과
 var CFG={
   '1m' :{range:{sl:0.05, roi:1.9, wr:48, n:122},
-         brk:{sl:0.40, vol:1.5, scap:0.015, roi:2.5, wr:50, n:42},
-         scR:{wr:50, roi:-4.0, n:122}, scB:{wr:59, roi:-1.0, n:123}},
+         brk:null,
+         scR:{wr:50, roi:-4.0, n:122}, scB:{wr:42, roi:-6.5, n:76}},
   '3m' :{range:{sl:0.30, scap:0.015, roi:5.9, wr:72, n:115},
          brk:null,
-         scR:{wr:50, roi:-4.0, n:126}, scB:{wr:62, roi:-0.1, n:166}},
+         scR:{wr:50, roi:-4.0, n:126}, scB:{wr:49, roi:-4.3, n:116}},
   '5m' :{range:null,
          brk:null,
-         scR:{wr:48, roi:-4.6, n:137}, scB:{wr:51, roi:-3.8, n:154}},
+         scR:{wr:49, roi:-4.4, n:137}, scB:{wr:45, roi:-5.7, n:110}},
   '15m':{range:null,
-         brk:{sl:0.20, vol:2.0, roi:5.5, wr:44, n:41},
-         scR:{wr:50, roi:-4.1, n:167}, scB:{wr:61, roi:-0.5, n:195}},
-  '1h' :{range:{sl:0.20, scap:0.02, roi:2.1, wr:61, n:188},
-         brk:{sl:0.40, vol:0.0, roi:3.9, wr:58, n:154},
-         scR:{wr:43, roi:-6.2, n:188}, scB:{wr:50, roi:-4.0, n:174}},
-  '4h' :{range:{sl:0.30, roi:6.6, wr:81, n:181},
-         brk:{sl:0.30, vol:3.0, roi:7.1, wr:67, n:30},
-         scR:{wr:34, roi:-9.2, n:181}, scB:{wr:20, roi:-13.7, n:212}},
-  '1d' :{range:null,
+         brk:{sl:0.40, vol:1.5, scap:0.015, roi:16.0, wr:71, n:38},
+         scR:{wr:53, roi:-2.9, n:167}, scB:{wr:51, roi:-3.6, n:125}},
+  '1h' :{range:{sl:0.10, roi:3.1, wr:56, n:188},
+         brk:{sl:0.30, vol:0.0, roi:8.8, wr:58, n:107},
+         scR:{wr:55, roi:-2.5, n:188}, scB:{wr:46, roi:-5.3, n:107}},
+  '4h' :{range:{sl:0.30, roi:11.3, wr:83, n:181},
+         brk:{sl:0.30, vol:1.5, roi:9.1, wr:76, n:68},
+         scR:{wr:52, roi:-3.4, n:181}, scB:{wr:46, roi:-5.2, n:128}},
+  '1d' :{range:{sl:0.05, scap:0.015, roi:4.8, wr:67, n:82},
          brk:null,
-         scR:{wr:6, roi:-18.0, n:82}, scB:{wr:5, roi:-18.4, n:81}}
+         scR:{wr:40, roi:-7.1, n:82}, scB:{wr:47, roi:-4.9, n:51}}
 };
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
@@ -1139,13 +1139,19 @@ function side(isLong,lo,hi,margin,risk,mode,cf0){
 }
 /* ★ 진입 판정은 여기 한 곳. 킹의 추천(7개 봉 전부)과 아래 카드·판정·차트(보고 있는 봉)가 같은 함수를 쓴다.
    st: narrow(박스 좁음) size(시드 큼) nomeas(측정 마이너스·표본 부족) data(대기)
-       역추세 outbox blown liq wait go / 추세 nobreak back weakvol liq far go */
+       역추세 outbox blown liq wait go / 추세 nobreak back against weakvol liq far go */
 function brkOf(cs,lo,hi,vmin){
   var n=cs.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
   var i=n-2, c=cs[i], s=0, k;
   for(k=i-20;k<i;k++) s+=(cs[k].v||0);
   var av=s/20, up=c.c>hi, dn=c.c<lo;
-  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0, vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin};
+  return {dir:up?'up':(dn?'dn':null), px:c.c, vr:av>0?(c.v||0)/av:0, vmin:vmin, volOk:av>0&&(c.v||0)>=av*vmin, tr:trendOf(cs,i)};
+}
+/* 골든/데드 (단순이평 50·200, i 봉 마감 기준). calib.py Series.trend 와 같은 규칙. 봉이 모자라면 null */
+function trendOf(cs,i){
+  if(i<199) return null;
+  var a=0,b=0,k; for(k=i-199;k<=i;k++){ b+=cs[k].c; if(k>i-50) a+=cs[k].c; }
+  return a/50>b/200;
 }
 function decide(t,cs,lo,hi,now,m,ls,Lf){
   var C=CFG[t]||CFG['4h'], cf=(m==='break')?C.brk:C.range, meas=measOf(t,m,ls),
@@ -1167,6 +1173,8 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
     D.edge=E; D.zHi=zHi; D.zLo=zLo;
     if(B.dir!==(L?'up':'dn')){ D.st='nobreak'; return D; }
     if(L?(now<zLo):(now>zHi)){ D.st='back'; return D; }
+    /* 소유자 12/8: 추세(돌파) 자리는 골든/데드 방향과 같을 때만 잰 값이다 (반대 방향 돌파는 1분봉 실측 마이너스) */
+    if(B.tr!==null&&B.tr!==L){ D.st='against'; return D; }
     /* 추세 스윙은 거래량 조건을 붙여서 잰 값이다 → 조건이 안 되면 측정 밖이라 진입 자리로 치지 않는다 (단타는 거래량 조건 없이 잼) */
     if(ls==='swing'&&cf&&cf.vol>0&&!B.volOk){ D.st='weakvol'; return D; }
     if(ls==='swing'&&o.hard){ D.st='liq'; return D; }
@@ -1256,6 +1264,12 @@ function nowbar(p,o,now,isLong){
       e.className='nb no'; mark('박스 안으로 되돌아옴','n');
       put('박스 안으로 되돌아왔습니다 — 속임수 돌파일 수 있습니다','b');
       put('현재가 '+usd(now)+' · 다시 나갈 때까지 기다리세요');
+      return;
+    }
+    if(st==='against'){
+      e.className='nb no'; mark(isLong?'데드크로스 중 (50·200 이평)':'골든크로스 중 (50·200 이평)','n');
+      put((isLong?'데드크로스 중 위쪽 돌파':'골든크로스 중 아래쪽 돌파')+'입니다 — 이 돌파로는 진입하지 마세요','b');
+      put('현재가 '+usd(now)+' · 과거 측정은 이평 방향과 같은 쪽 돌파만 잰 값입니다');
       return;
     }
     if(st==='weakvol'){
@@ -1463,6 +1477,10 @@ function render(){
     v.className='verdict v-out';
     vb.textContent='이 진입 시드로는 '+mmName()+' 스윙이 손절 전에 청산될 수 있습니다';
     vd.textContent='아래 '+(ACT==='L'?'롱':'숏')+' 카드의 안내대로 진입 시드를 줄이거나, 위에서 단타로 바꿔 보세요. '+measTxt();
+  } else if(brkMode&&ok&&DA.st==='against'){
+    v.className='verdict v-out';
+    vb.textContent=(BRK.dir==='up'?'데드크로스 중 상단 돌파입니다':'골든크로스 중 하단 돌파입니다')+' — 이 돌파로는 진입하지 마세요';
+    vd.textContent='마감가 '+usd(BRK.px)+' · 50·200 이평이 '+(BRK.dir==='up'?'아래(데드)':'위(골든)')+'를 가리킵니다. '+lbl(TF,MODE,LSET)+' 과거 측정은 이평 방향과 같은 쪽 돌파만 잰 값이라 이번 돌파는 측정 밖입니다.';
   } else if(brkMode&&ok&&DA.st==='weakvol'){
     v.className='verdict v-out';
     vb.textContent=(BRK.dir==='up'?'상단을 깼지만':'하단을 깼지만')+' 거래량이 약합니다 — 이 돌파로는 진입하지 마세요';
