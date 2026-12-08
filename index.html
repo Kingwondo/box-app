@@ -447,7 +447,7 @@ body:not(.unlocked) .wrap{display:none}
 .zm button{background:#101816;border:0;color:var(--tx2);font-family:var(--mono);font-size:14px;
   font-weight:700;width:30px;height:26px;cursor:pointer;line-height:1}
 .zm button:disabled{opacity:.35;cursor:default}
-.zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}.brand .ver{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#C8D4D0;
+.zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}.zm a#lqmap{display:flex;height:26px;align-items:center;background:#101816;color:var(--tx2);font-size:12px;padding:0 11px;text-decoration:none;white-space:nowrap}.zm a#lqmap:hover{color:var(--mt)}.brand .ver{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#C8D4D0;
   background:rgba(11,18,17,.55);border:1px solid rgba(234,240,238,.18);padding:2px 7px;border-radius:4px}
 .side.r .tv{left:12px;right:10px}
 /* 정리감 시안: 색·이름·문구·기능은 그대로, 여백·정렬·간격·글자 위계만 */
@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 03:20</span>
+      <span class="ver">v12.09 03:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -645,7 +645,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
