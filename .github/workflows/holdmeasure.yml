@@ -1,0 +1,17 @@
+name: 보유 시간 측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['.github/workflows/holdmeasure.yml', 'tools/holdmeasure.py']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 측정
+        env:
+          CALIB_SRC: vision,bybit
+        run: python3 tools/holdmeasure.py
