@@ -1,4 +1,4 @@
-var CACHE='kings-box-1796754000';
+var CACHE='kings-box-1796755200';
 var SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./art.jpg','./art-sm.jpg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
