@@ -435,7 +435,7 @@ def rsim(cs, e, sx, tp, scap=None):
     win = abs(t - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
     r = walk(cs, e["i"], e["up"], entry, sl, t, True)
-    return (r, win if r == "win" else (lose if r == "stop" else 0.0))
+    return (r, win if r == "win" else (lose if r == "stop" else mtm(cs, e["i"], entry, g)))
 
 
 def bsim(cs, e, sx, scap=None):
@@ -449,7 +449,14 @@ def bsim(cs, e, sx, scap=None):
     win = abs(tp - entry) / entry * 100 - FEE
     lose = -(abs(entry - sl) / entry * 100 + FEE)
     r = walk(cs, e["i"] + 1, e["up"], entry, sl, tp, True)   # 돌파 봉이 마감된 뒤부터
-    return (r, win if r == "win" else (lose if r == "stop" else 0.0))
+    return (r, win if r == "win" else (lose if r == "stop" else (mtm(cs, e["i"] + 1, entry, g) if r == "open" else 0.0)))
+
+
+def mtm(cs, i0, entry, g):
+    """기다리는 봉(AHEAD) 안에 익절도 손절도 안 나면: 그 끝 봉 종가로 정리한 손익(수수료 포함).
+    12/9: 예전엔 이런 거래를 통계에서 뺐다 → 오래 물린 자리가 빠져 성적이 좋게 보였다."""
+    j = min(i0 + AHEAD, len(cs) - 1)
+    return g * (cs[j]["c"] - entry) / entry * 100 - FEE
 
 
 def scalp(cs, i, entry, up):
@@ -462,7 +469,7 @@ def scalp(cs, i, entry, up):
 
 def judge(res):
     """res = [(결과, 가격%)...] (봉 순서). 결과 None 이면 표본 부족·마이너스."""
-    rs = [p for r, p in res if r in ("win", "stop")]
+    rs = [p for r, p in res if r in ("win", "stop", "open")]
     tot = len(rs)
     if tot < MINN:
         return None
@@ -473,7 +480,8 @@ def judge(res):
     eq = pk = dd = 0.0
     for p in rs:                                   # 계좌 기준 (교차 · 시드 10%)
         eq += p * LEV * SEED; pk = max(pk, eq); dd = min(dd, eq - pk)
-    return {"roi": round(roi, 1), "wr": int(round(w / tot * 100)), "n": tot,
+    op = sum(1 for r, p in res if r == "open")
+    return {"roi": round(roi, 1), "wr": int(round(w / tot * 100)), "n": tot, "op": int(round(op / tot * 100)),
             "mdd": round(dd, 1), "score": round(eq / max(-dd, 5.0), 2)}
 
 

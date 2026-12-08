@@ -1,0 +1,18 @@
+name: 미결 포함 재측정 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['tools/calib.py']
+permissions:
+  contents: read
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          CALIB_SRC: vision,bybit
+        run: |
+          python3 -u tools/calib.py --out /tmp/new.json
+          echo ===JSON; cat /tmp/new.json
