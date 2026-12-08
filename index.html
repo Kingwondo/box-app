@@ -497,6 +497,24 @@ body:not(.unlocked) .wrap{display:none}
   .ch:has(.zm) .sp{display:none}
   .ch:has(.zm) .zm button{padding:0 10px!important}
 }
+/* 새 버전 안내 */
+#upd[hidden]{display:none!important}
+#upd{position:fixed;z-index:1500;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;
+  background:linear-gradient(100deg,#0F3326,#101816 75%);border:1px solid var(--mt);
+  box-shadow:0 10px 34px rgba(0,0,0,.6),0 0 0 4px rgba(74,222,158,.08);animation:updIn .45s cubic-bezier(.2,1.3,.4,1)}
+#upd .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--mtg);border:1px solid var(--mtd);display:flex;align-items:center;justify-content:center}
+#upd .ic i{width:9px;height:9px;border-radius:50%;background:var(--mt);box-shadow:0 0 10px var(--mt);animation:updP 1.4s ease-in-out infinite}
+#upd .tx{flex:1;min-width:0;line-height:1.35}
+#upd .tx b{display:block;font-size:14.5px;color:var(--tx1)}
+#upd .tx span{display:block;font-size:12px;color:var(--tx2);margin-top:2px}
+#upd .tx em{font-style:normal;font-family:var(--mono);color:var(--mt)}
+#upd .go{flex:none;height:38px;padding:0 15px;border:0;border-radius:9px;background:var(--mt);color:#07231A;font:700 14px var(--body);cursor:pointer}
+#upd .x{flex:none;background:none;border:0;color:var(--tx3);font-size:20px;line-height:1;padding:4px;cursor:pointer}
+@media (min-width:700px){#upd{left:50%;right:auto;width:540px;transform:translateX(-50%);bottom:24px;animation-name:updInPC}}
+@keyframes updIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes updInPC{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes updP{50%{opacity:.35}}
 </style>
 </head>
 <body>
@@ -567,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 16:50</span>
+      <span class="ver">v12.08 18:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1919,6 +1937,31 @@ function paintSch(){
 }
 loadSch(); setInterval(paintSch,30000); setInterval(loadSch,900000);
 
+// 새 버전 안내: 다시 열 때·10분마다 서버의 화면 버전(.ver)과 비교해, 다르면 아래에 새로고침 안내를 띄운다
+(function(){
+  var ve=document.querySelector('.brand .ver'); if(!ve||location.protocol==='file:') return;
+  var CUR=ve.textContent.trim(), box=null, last=0;
+  function show(nv){
+    if(!box){ box=document.createElement('div'); box.id='upd'; box.setAttribute('role','status');
+      box.innerHTML='<div class="ic"><i></i></div><div class="tx"><b>새 버전이 올라왔습니다</b><span>새로고침하면 바로 바뀝니다 · <em></em></span></div>'
+        +'<button type="button" class="go">새로고침</button><button type="button" class="x" aria-label="닫기">&times;</button>';
+      document.body.appendChild(box);
+      box.querySelector('.go').onclick=function(){ location.reload(); };
+      box.querySelector('.x').onclick=function(){ box.hidden=true; try{localStorage.setItem('bx_updx',box.dataset.v);}catch(e){} };
+    }
+    box.dataset.v=nv; box.querySelector('em').textContent=nv; box.hidden=false;
+  }
+  function chk(){
+    if(document.hidden||Date.now()-last<60000) return; last=Date.now();
+    fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+      var m=t.match(/<span class="ver">([^<]+)<\/span>/); if(!m) return; var nv=m[1].trim();
+      var x=''; try{x=localStorage.getItem('bx_updx')||'';}catch(e){}
+      if(nv!==CUR&&nv!==x) show(nv);
+    }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) chk(); });
+  setInterval(chk,600000); setTimeout(chk,8000);
+})();
 // 앱 설치
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
