@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 01:40</span>
+      <span class="ver">v12.09 02:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -926,10 +926,33 @@ function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range;
 /* ★ 측정 기준은 여기 한 곳. 1회 평균 플러스 + 표본 30건 이상이면 쓴다.
    킹의 추천·판정·카드·차트가 전부 이 함수만 본다 (서로 다른 기준을 쓰면 화면끼리 말이 엇갈린다). */
 function okMeas(c){ return !!(c&&c.roi>0&&c.n>=30); }
-function measOf(t,m,ls){ var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
+/* 3분 횡보 단타 (소유자 12/9 선택): 3분봉 ADX(14) 20 미만 + 직전 봉 거래량이 앞 20봉 평균의 1.2배 이상일 때만,
+   박스 하단 롱·상단 숏, 익절·손절 가격 ±0.5%. 1분봉 실측: 2025-06~2026-08 +1.0%(125건, 승률 60%), 2026-09~12 +1.6%(36건, 승률 61%).
+   이익 폭이 작아 '참고'로만. 주간 재측정(calib.json)과 따로 고정된 값이다 */
+var RS3={roi:1.6, wr:61, n:36, at:'2026-12-09', rs:1}, RSADX=20, RSVOL=1.2;
+function isRS(t,m,ls){ return t==='3m'&&m==='range'&&ls==='scalp'; }
+function measOf(t,m,ls){ if(isRS(t,m,ls)) return RS3; var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
+/* 단타 익절·손절 가격 폭(%): 3분 횡보 단타만 0.5%, 나머지 0.32% */
+function scpOf(t,m){ return (t==='3m'&&m==='range')?0.5:0.32; }
+/* 3분 횡보 판별: 마지막으로 마감된 봉(i=n-2) 기준 ADX(14)와 거래량 배수 */
+function regimeOf(cs){
+  var n=cs.length, i=n-2; if(n<60) return null;
+  var tr=0,pd=0,nd=0,a=null,k,N=14;
+  for(k=1;k<=i;k++){
+    var h=cs[k].h,l=cs[k].l,pc=cs[k-1].c, t=Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)),
+        u=h-cs[k-1].h, d=cs[k-1].l-l, p=(u>d&&u>0)?u:0, m=(d>u&&d>0)?d:0;
+    if(k<=N){ tr+=t; pd+=p; nd+=m; continue; }
+    tr=tr-tr/N+t; pd=pd-pd/N+p; nd=nd-nd/N+m;
+    var pdi=tr?100*pd/tr:0, ndi=tr?100*nd/tr:0, dx=(pdi+ndi)?100*Math.abs(pdi-ndi)/(pdi+ndi):0;
+    a=(a===null)?dx:(a*(N-1)+dx)/N;
+  }
+  var s=0; for(k=i-20;k<i;k++) s+=(cs[k].v||0);
+  var vr=s>0?(cs[i].v||0)/(s/20):0;
+  return {adx:a, vr:vr, on:a!==null&&a<RSADX&&vr>=RSVOL};
+}
 function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
 function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
-function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세'); }
+function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · 횡보':''); }
 var ONLY=true, ACT='L';
 var BB=false; try{BB=localStorage.getItem('bx_bb')==='1';}catch(e){}
 /* 킹의 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
@@ -958,7 +981,7 @@ function pickList(now){
     if(!(hi>lo)) return;
     ['range','break'].forEach(function(m){ ['swing','scalp'].forEach(function(ls){
       var D=decide(t,cs,lo,hi,now,m,ls);
-      if(!D.ok||/^(narrow|size|nomeas|liq|data)$/.test(D.st)) return;
+      if(!D.ok||/^(narrow|size|nomeas|liq|data|regime)$/.test(D.st)) return;
       if(m==='break'&&!(D.B&&D.B.dir)) return;
       out.push({t:t,m:m,ls:ls,L:D.L,go:D.go,dist:D.dist,roi:lv(D.meas.roi),n:D.meas.n,sl:D.sl,st:D.st});
     }); });
@@ -1020,7 +1043,7 @@ var FEE=0.08, LEV=50, ACCMULT=5, MM='cross', ACCNOW=NaN, SCP=0.32;
 try{ var _l=+localStorage.getItem('bx_lev'); if([20,30,50,100].indexOf(_l)>=0) LEV=_l;
      var _m=localStorage.getItem('bx_mm'); if(_m==='iso'||_m==='cross') MM=_m; }catch(e){}
 /* 단타 익절·손절은 가격 ±0.32%로 고정(측정값). 배율이 바뀌면 원금 대비 %만 바뀐다 */
-function scW(){return SCP*LEV-FEE*LEV;} function scL(){return SCP*LEV+FEE*LEV;}
+function scW(){return scpOf(TF,MODE)*LEV-FEE*LEV;} function scL(){return scpOf(TF,MODE)*LEV+FEE*LEV;}
 /* 과거 측정은 50배 기준. 다른 배율은 승률 그대로, 원금 대비 %만 비례 환산 */
 function lv(r){return Math.round(r*LEV/50*10)/10;}
 function mmName(){return (MM==='iso'?'격리':'교차')+' '+LEV+'배';}
@@ -1130,7 +1153,7 @@ function side(isLong,lo,hi,margin,risk,mode,cf0){
       notional=margin*LEV,qty=notional/avg,
       loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100,
       rec=risk/((d+FEE)/100)/LEV,
-      q12=avg*(1+g2*SCP/100), qsl=avg*(1-g2*SCP/100);
+      q12=avg*(1+g2*scpOf(TF,MODE)/100), qsl=avg*(1-g2*scpOf(TF,MODE)/100);
   var rk=riskOf(d,margin), liq=rk.warn;
   return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,a:a,b:b,qty:qty,notional:notional,
           liq:liq,hard:rk.hard,pa:rk.pa,maxLev:Math.max(1,Math.floor(80/(d+FEE))),maxSeed:isFinite(ACCNOW)?0.8*ACCNOW/(LEV*(d+FEE)/100):NaN,
@@ -1139,7 +1162,8 @@ function side(isLong,lo,hi,margin,risk,mode,cf0){
 }
 /* ★ 진입 판정은 여기 한 곳. 킹의 추천(7개 봉 전부)과 아래 카드·판정·차트(보고 있는 봉)가 같은 함수를 쓴다.
    st: narrow(박스 좁음) size(시드 큼) nomeas(측정 마이너스·표본 부족) data(대기)
-       역추세 outbox blown liq wait go / 추세 nobreak back against weakvol liq far go */
+       역추세 outbox blown liq wait go / 추세 nobreak back against weakvol liq far go
+       3분 횡보 단타는 그 앞에 regime(횡보 조건 아님) */
 function brkOf(cs,lo,hi,vmin){
   var n=cs.length; if(n<25||!isFinite(lo)||!isFinite(hi)) return null;
   var i=n-2, c=cs[i], s=0, k;
@@ -1163,10 +1187,11 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
         ? ((B&&B.dir)?B.dir==='up':Math.abs(now-hi)<=Math.abs(now-lo))
         : now<(lo+hi)/2);
   var g=L?1:-1, o=side(L,lo,hi,mar,0,m,cf);
-  D.L=L; D.o=o; D.sl=(ls==='scalp')?now*(1-g*SCP/100):o.sl;
+  D.L=L; D.o=o; D.sl=(ls==='scalp')?now*(1-g*scpOf(t,m)/100):o.sl;
   if(W/lo*100<1.5){ D.st='narrow'; return D; }
   if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
   if(!D.ok){ D.st='nomeas'; return D; }
+  if(isRS(t,m,ls)){ var RG=regimeOf(cs); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
   if(m==='break'){
     if(!B){ D.st='data'; return D; }
     var E=L?hi:lo, z=zone(E,W), zHi=L?(E+z.ch):(E+z.pb), zLo=L?(E-z.pb):(E-z.ch), inZ=(now<=zHi&&now>=zLo);
@@ -1200,7 +1225,7 @@ function atEntry(o,g){
   function roi(n){return (n>=0?'+':'')+Math.round(n)+'%';}
   return {ep:ep, now:ep!==o.avg, t1:roi(r(o.t1)), t2:roi(r(o.t2)), hard:rk.hard,
     sl:(rk.hard?mmName()+' 불가(청산)':roi(sl)),
-    q12:ep*(1+g*SCP/100), qsl:ep*(1-g*SCP/100)};
+    q12:ep*(1+g*scpOf(TF,MODE)/100), qsl:ep*(1-g*scpOf(TF,MODE)/100)};
 }
 function noMeasTxt(){
   var mm=measOf(TF,MODE,LSET), few=mm&&mm.roi>0&&mm.n<30, alt=okTfs(MODE,LSET), sc=(LSET==='scalp');
@@ -1217,7 +1242,12 @@ function measTxt(){
   return '과거 측정 ('+lbl(TF,MODE,LSET)+(at?', '+at+' 갱신':'')+'): 1회당 평균 '+(c.roi>=0?'+':'')+lv(c.roi)
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
-    +(LSET==='scalp'?'. 단타(평단 ±'+SCP+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
+    +(isRS(TF,MODE,LSET)?'. 3분봉 ADX 20 미만·거래량 1.2배 이상일 때만, 익절·손절 가격 ±0.5% 기준입니다. 2025-06~2026-08에는 +'+lv(1.0)+'%(125건)였고, 이익 폭이 작아 참고만 하세요.'
+      :LSET==='scalp'?'. 단타(평단 ±'+scpOf(TF,MODE)+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
+}
+function rgTxt(RG){
+  return RG?('3분봉 ADX '+(RG.adx===null?'—':RG.adx.toFixed(0))+(RG.adx!==null&&RG.adx<RSADX?' ✓':' (20 미만이어야 횡보)')
+    +' · 직전 봉 거래량 평소의 '+RG.vr.toFixed(1)+'배'+(RG.vr>=RSVOL?' ✓':' (1.2배 이상이어야 함)')+'. 두 조건이 다 맞을 때만 박스 하단 롱·상단 숏 단타를 냅니다.'):'';
 }
 function brk(lo,hi){ var cf=(CFG[TF]||{}).brk; return brkOf(candles,lo,hi,cf?cf.vol:1.5); }
 function setv(id,price,now,extra){
@@ -1243,6 +1273,12 @@ function nowbar(p,o,now,isLong){
     e.className='nb no';
     put(TFN[TF]+'봉에서는 '+(MODE==='break'?'추세':'역추세')+(sc?' 단타':'')+' 매매를 권하지 않습니다','b');
     put('현재가 '+usd(now)+' · '+noMeasTxt());
+    return;
+  }
+  if(st==='regime'){
+    e.className='nb no';
+    put('지금은 횡보 조건이 아닙니다 — 3분 횡보 단타 자리가 아닙니다','b');
+    put('현재가 '+usd(now)+' · '+rgTxt(D.RG));
     return;
   }
   if(MODE==='break'){
@@ -1473,6 +1509,10 @@ function render(){
     v.className='verdict v-out';
     vb.textContent=TFN[TF]+'봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+' 매매를 권하지 않습니다';
     vd.textContent=noMeasTxt();
+  } else if(ok&&DA.st==='regime'){
+    v.className='verdict v-out';
+    vb.textContent='지금은 횡보 조건이 아닙니다 — 3분 횡보 단타 자리가 아닙니다';
+    vd.textContent=rgTxt(DA.RG)+' '+measTxt();
   } else if(ok&&DA.st==='liq'){
     v.className='verdict v-out';
     vb.textContent='이 진입 시드로는 '+mmName()+' 스윙이 손절 전에 청산될 수 있습니다';
