@@ -124,6 +124,25 @@ def chunks(text, limit=3900):
     return out
 
 
+_SHOW = ("sl", "vol", "scap", "roi", "wr", "n")
+
+
+def _vsame(a, b):
+    """회원이 보는 숫자가 같으면 True (잰 날짜·미결 비율만 다른 줄은 '반영'으로 보고하지 않는다)."""
+    if a is None or b is None:
+        return a is b
+    return all(a.get(k) == b.get(k) for k in _SHOW)
+
+
+NM_ALL = {"1m": "1분", "3m": "3분", "5m": "5분", "15m": "15분", "30m": "30분",
+          "1h": "1시간", "4h": "4시간", "1d": "1일"}
+KN_ALL = {"range": "역추세", "brk": "추세", "scR": "역추세 단타", "scB": "추세 단타"}
+
+
+def _roi(o):
+    return "권하지 않음" if o is None else "%+.1f%%" % o.get("roi", 0)
+
+
 def _one(o):
     if not o:
         return "없음"
@@ -140,23 +159,20 @@ def msg_calib():
         return None
     p = prev("calib.json") or {}
     pt = p.get("tf") or {}
-    NM = {"1m": "1분", "3m": "3분", "5m": "5분", "15m": "15분",
-          "1h": "1시간", "4h": "4시간", "1d": "1일"}
+    NM = NM_ALL
     L = ["<b>🏆 킹스박스 · 전략 수치 재측정</b>  <i>%s</i>" % esc(when(d.get("updated")))]
     rows = []
     for k, v in (d.get("tf") or {}).items():
         o = pt.get(k) or {}
         for key, label in (("range", "역추세"), ("brk", "추세")):
             a, b = v.get(key), o.get(key)
-            if json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True):
+            if k not in pt or _vsame(a, b):            # 날짜·미결 비율만 다른 줄은 안 바뀐 것
                 continue
             rows.append("• <b>%s %s</b>\n  %s → %s" % (
                 esc(NM.get(k, k)), label, esc(_one(b)), esc(_one(a))))
     L.append("")
     if rows:
-        L += rows[:8]
-        if len(rows) > 8:
-            L.append("… 외 %d건" % (len(rows) - 8))
+        L += rows
     else:
         L.append("지난번과 같습니다.")
     good = [(v["scB"]["roi"], NM.get(k, k) + " 추세 단타") for k, v in (d.get("tf") or {}).items()
@@ -183,6 +199,47 @@ def _row(o, key):
     return s + " (%d건)" % o.get("n", 0)
 
 
+def cap_calib():
+    """calib.json 이 올라왔을 때 그림과 함께 보낼 짧은 설명."""
+    d = load("calib.json")
+    if not d:
+        return None
+    pt = (prev("calib.json") or {}).get("tf") or {}
+    ch = []
+    for k, v in (d.get("tf") or {}).items():
+        if k not in pt:
+            continue
+        for key in ("range", "brk"):
+            a, b = v.get(key), (pt.get(k) or {}).get(key)
+            if not _vsame(a, b):
+                ch.append("%s %s %s→%s" % (NM_ALL.get(k, k), KN_ALL[key], _roi(b), _roi(a)))
+    L = ["<b>🏆 전략 수치 재측정</b>  <i>%s</i>" % esc(when(d.get("updated")))]
+    L.append("✅ 바뀜 %d줄" % len(ch) + (": " + esc(", ".join(ch)) if ch else " (지난번과 같음)"))
+    L.append(SITE)
+    t = "\n".join(L)
+    return t if len(t) <= 1000 else t[:990] + "…"
+
+
+def cap_calib_gate():
+    """그림과 함께 보낼 짧은 설명 (텔레그램 사진 설명 한도 1024자)."""
+    d = load("calib-pending.json")
+    if not d:
+        return None
+    ap = [a for a in (d.get("applied") or []) if not a.get("quiet") and not _vsame(a.get("cur"), a.get("new"))]
+    held = d.get("held") or []
+    nm = lambda a: "%s %s" % (NM_ALL.get(a["tf"], a["tf"]), KN_ALL.get(a["key"], a["key"]))
+    L = ["<b>🏆 주간 재측정</b>  <i>%s</i>" % esc(when(d.get("updated")))]
+    L.append("✅ 바뀜 %d줄" % len(ap) + (": " + esc(", ".join("%s %s→%s" % (nm(a), _roi(a.get("cur")), _roi(a.get("new")))
+                                                            for a in ap[:6])) if ap else ""))
+    L.append("⏸ 보류 %d줄" % len(held) + (": " + esc(", ".join("%s(%s)" % (nm(h), h.get("why", "")) for h in held[:5]))
+                                         if held else ""))
+    if held:
+        L.append("넣으시려면 Claude에게 <b>\"반영\"</b>")
+    L.append(SITE)
+    t = "\n".join(L)
+    return t if len(t) <= 1000 else t[:990] + "…"
+
+
 def msg_calib_gate():
     """주간 재측정 뒤 calib_gate.py 가 남긴 결과. 자동 반영한 줄과 보류한 줄을 나눠 보고한다."""
     d = load("calib-pending.json")
@@ -192,7 +249,8 @@ def msg_calib_gate():
           "1h": "1시간", "4h": "4시간", "1d": "1일"}
     KN = {"range": "역추세", "brk": "추세", "scR": "역추세 단타", "scB": "추세 단타"}
     L = ["<b>🏆 킹스박스 · 주간 재측정 결과</b>  <i>%s</i>" % esc(when(d.get("updated")))]
-    ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner" and not a.get("quiet")]
+    ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner" and not a.get("quiet")
+          and not _vsame(a.get("cur"), a.get("new"))]
     quiet = [a for a in (d.get("applied") or []) if a.get("quiet")]
     L.append("")
     L.append("<b>✅ 앱에 자동 반영</b>")
@@ -262,6 +320,28 @@ def send(text):
     return j
 
 
+def send_photo(path, caption):
+    """multipart 로 사진 한 장 + 설명 보내기 (표준 라이브러리만)."""
+    import uuid
+    url = "https://api.telegram.org/bot%s/sendPhoto" % TOKEN
+    b = uuid.uuid4().hex
+    parts = []
+    for k, v in (("chat_id", CHAT), ("parse_mode", "HTML"), ("caption", caption)):
+        parts.append(("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (b, k, v)).encode())
+    with open(path, "rb") as f:
+        img = f.read()
+    parts.append(("--%s\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"calib.png\"\r\n"
+                  "Content-Type: image/png\r\n\r\n" % b).encode() + img + b"\r\n")
+    parts.append(("--%s--\r\n" % b).encode())
+    req = urllib.request.Request(url, data=b"".join(parts),
+                                 headers={"Content-Type": "multipart/form-data; boundary=%s" % b})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        j = json.loads(r.read().decode())
+    if not j.get("ok"):
+        raise RuntimeError(j)
+    return j
+
+
 def main():
     if not TOKEN or not CHAT:
         print("TG_TOKEN 또는 TG_CHAT 이 비어 있습니다. 저장소 금고를 확인하세요.", file=sys.stderr)
@@ -270,6 +350,16 @@ def main():
     for name, fn in HANDLERS:
         if name not in CHANGED:
             continue
+        chart = os.environ.get("CHART", "")
+        caps = {"calib-pending.json": cap_calib_gate, "calib.json": cap_calib}
+        if name in caps and chart and os.path.exists(chart):
+            try:                                        # 그림 + 짧은 설명. 실패하면 아래 글 보고로.
+                send_photo(chart, caps[name]())
+                sent += 1
+                print("보냈습니다(그림):", name)
+                continue
+            except Exception as e:                      # noqa: BLE001
+                print("그림 보내기 실패, 글로 보냅니다:", e, file=sys.stderr)
         try:
             t = fn()
         except Exception as e:                          # noqa: BLE001
