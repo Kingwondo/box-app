@@ -1,0 +1,22 @@
+name: 독립 재검증 (임시)
+on:
+  push:
+    branches: [claude/project-thread-9f8gsz]
+    paths: ['.github/workflows/verify.yml', 'tools/verify.py', 'tools/today.py']
+permissions:
+  contents: read
+jobs:
+  today:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch -q origin main && git show FETCH_HEAD:calib.json > /tmp/calib-old.json
+      - run: python3 tools/today.py
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch -q origin main && git show FETCH_HEAD:calib.json > /tmp/calib-old.json
+      - run: python3 -u tools/verify.py
