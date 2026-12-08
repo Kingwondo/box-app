@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.08 18:00</span>
+      <span class="ver">v12.08 22:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -943,9 +943,12 @@ function pullPick(){
     get(a.k(t)).then(function(j){ PK[t]=a.pk(j); paintPick(); }).catch(function(){});
   });
 }
+/* 소유자 12/8: 킹의 추천에서 4시간봉은 뺀다 (보유가 길어 현물처럼 되고 손실이 크며 회전이 안 됨). 4시간 탭 자체는 그대로 */
+var PICKX={'4h':1};
 function pickList(now){
   var out=[];
   TFS.forEach(function(t){
+    if(PICKX[t]) return;
     /* 보고 있는 봉은 아래 카드와 똑같은 봉·박스로 판정한다 (따로 받으면 몇 초 차이로 말이 엇갈린다) */
     var cur=(t===TF&&CTF===TF&&candles.length>=40), cs=cur?candles:PK[t];
     if(!cs||cs.length<40||!CFG[t]) return;
@@ -2368,14 +2371,15 @@ window.__CONS=function(){
   var list=pickList(now), cur=list.filter(function(c){return c.t===TF&&c.m===MODE&&c.ls===LSET;})[0];
   var A=SETUP[ACT], O=SETUP[ACT==='L'?'S':'L'], D=A.D, mz=acfg(), side=ACT==='L'?'롱':'숏', g=ACT==='L'?1:-1;
   var cardGo=!!A.goNow, pickGo=!!(cur&&cur.go&&cur.L===(ACT==='L'));
-  if(cardGo!==pickGo) bad.push('추천목록↔카드 진입여부 '+cardGo+'/'+pickGo+' ('+D.st+')');
-  if(O.goNow&&!(cur&&cur.go&&cur.L!==(ACT==='L'))) bad.push('반대쪽 카드가 진입이라고 함');
+  var px=!!PICKX[TF]; /* 킹의 추천에서 뺀 봉(4시간)은 추천 목록과 맞춰 볼 대상이 아니다 */
+  if(!px&&cardGo!==pickGo) bad.push('추천목록↔카드 진입여부 '+cardGo+'/'+pickGo+' ('+D.st+')');
+  if(!px&&O.goNow&&!(cur&&cur.go&&cur.L!==(ACT==='L'))) bad.push('반대쪽 카드가 진입이라고 함');
   if(cur&&cur.L!==(ACT==='L')&&cur.go) bad.push('추천 방향≠카드 방향');
   if(cur){
     if(!mz) bad.push('추천엔 있는데 카드는 측정 없음');
     else if(cur.roi!==lv(mz.roi)||cur.n!==mz.n) bad.push('추천 수치≠카드 수치');
     if(cardGo&&Math.abs(cur.sl-D.sl)>0.5) bad.push('손절가 추천≠카드');
-  } else if(mz&&/^(go|wait|far)$/.test(D.st)) bad.push('카드엔 자리 있는데 추천 목록에 없음 ('+D.st+')');
+  } else if(!px&&mz&&/^(go|wait|far)$/.test(D.st)) bad.push('카드엔 자리 있는데 추천 목록에 없음 ('+D.st+')');
   /* 배너 글자 */
   var hb=$('hl-b').textContent, hs=$('hl-s').textContent;
   var best=list.filter(function(c){return c.go;}).sort(function(x,y){return (y.roi-x.roi)||(y.n-x.n);})[0];
