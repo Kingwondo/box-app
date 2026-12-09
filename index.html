@@ -585,7 +585,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 04:10</span>
+      <span class="ver">v12.09 10:50</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2284,10 +2284,12 @@ function cpChg(symbol){
       return (b/a-1)*100;
     });
 }
-function cpSet(cls,txt,tip){
+// 나스닥·유가 칸: 신호 자체만 (롱/숏 커플링). 코인 차트 위(#cpc): 코인이 신호대로 가면 커플링, 반대면 디커플링.
+function cpSet(cls,txt,tip,ccls,ctxt,ctip){
   document.querySelectorAll('[data-cp]').forEach(function(el){
     if(!cls){ el.hidden=true; return; }
-    el.hidden=false; el.className='cp '+cls; el.textContent=txt; el.title=tip;
+    var c=el.id==='cpc' && ccls;
+    el.hidden=false; el.className='cp '+(c?ccls:cls); el.textContent=c?ctxt:txt; el.title=c?ctip:tip;
   });
 }
 function cpLoad(){
@@ -2300,8 +2302,16 @@ function cpLoad(){
       '\n지금 같이 움직이는지 보여주는 참고 표시입니다. 다음 방향을 알려주지는 않습니다.'+
       '\n(지난 2년 1시간봉: 신호가 났을 때 같은 시간 동행 약 75%, 다음 1시간 48%)';
     var sig = (nq>=CP_NQ && oil<=-CP_OIL) ? 'L' : ((nq<=-CP_NQ && oil>=CP_OIL) ? 'S' : '');
-    if(sig==='L') bt>0 ? cpSet('l','1시간 ▲ 롱 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↑·유가↓인데 '+nm+'은 내려가는 중');
-    else if(sig==='S') bt<0 ? cpSet('s','1시간 ▼ 숏 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↓·유가↑인데 '+nm+'은 올라가는 중');
+    // 유가는 거꾸로 읽음: 나스닥↑·유가↓ = 롱 커플링, 나스닥↓·유가↑ = 숏 커플링
+    if(sig==='L'){
+      var tl=tip+'\n나스닥↑·유가↓ = 롱 쪽 커플링';
+      bt>0 ? cpSet('l','1시간 ▲ 롱 커플링',tl,'l','1시간 ▲ 롱 커플링',tl+', '+nm+'도 올라가는 중')
+           : cpSet('l','1시간 ▲ 롱 커플링',tl,'d','1시간 ◆ 디커플링',tl+'인데 '+nm+'은 내려가는 중');
+    } else if(sig==='S'){
+      var ts=tip+'\n나스닥↓·유가↑ = 숏 쪽 커플링';
+      bt<0 ? cpSet('s','1시간 ▼ 숏 커플링',ts,'s','1시간 ▼ 숏 커플링',ts+', '+nm+'도 내려가는 중')
+           : cpSet('s','1시간 ▼ 숏 커플링',ts,'d','1시간 ◆ 디커플링',ts+'인데 '+nm+'은 올라가는 중');
+    }
     else cpSet('n','1시간 커플링 신호 없음',tip+'\n지금은 나스닥·유가가 신호를 낼 만큼 갈리지 않았습니다.');
   }).catch(function(){ cpSet(null); });
 }
