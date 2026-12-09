@@ -1,0 +1,55 @@
+// 추천 알림 서버(supabase/functions/push-tick)와 앱 화면의 킹의 추천이 같은 말을 하는지 점검.
+// 같은 가짜 시세를 앱(Playwright)과 서버 판정 코드에 똑같이 넣고, 배너 문구와 알림 제목을 비교한다.
+// 사용법: (저장소 루트) npx esbuild supabase/functions/push-tick/index.ts --format=esm --outfile=/tmp/pt.mjs && node tools/pushcheck.mjs /tmp/pt.mjs
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const PT = await import(path.resolve(process.argv[2] || '/tmp/pt.mjs'));
+const root = process.cwd();
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/json' }); r.end(d); } }); }).listen(8793);
+const TFMS = { '1m': 6e4, '3m': 18e4, '5m': 3e5, '15m': 9e5, '30m': 18e5, '1h': 36e5, '4h': 144e5, '1d': 864e5 };
+function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+function mk(seed, tf, LO, HI, PX) {
+  const R = rnd(seed * 31 + tf.length * 7 + TFMS[tf] % 97), out = [], t0 = Date.now() - 300 * TFMS[tf];
+  for (let i = 0; i < 300; i++) {
+    const c = LO + (HI - LO) * (0.5 + 0.45 * (R() * 2 - 1)), o = c * (1 + (R() - 0.5) * 0.003);
+    out.push([t0 + i * TFMS[tf], o.toFixed(1), (Math.max(o, c) * 1.0015).toFixed(1), (Math.min(o, c) * 0.9985).toFixed(1), c.toFixed(1), (300 + R() * 300 * (i > 296 ? 3 : 1)).toFixed(1)]);
+  }
+  out[299][4] = PX.toFixed(1); out[299][2] = (Math.max(+out[299][1], PX) * 1.0005).toFixed(1); out[299][3] = (Math.min(+out[299][1], PX) * 0.9995).toFixed(1);
+  return out;
+}
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), src = PT.coreSource(html);
+const calib = JSON.parse(fs.readFileSync(path.join(root, 'calib.json'), 'utf8'));
+const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1500, height: 1000 } });
+let S = { seed: 1, LO: 0, HI: 0, PX: 0 }, errs = [];
+pg.on('pageerror', (e) => errs.push(String(e)));
+await pg.route('**binance.com/**', (rt) => {
+  const u = rt.request().url(); let body;
+  if (u.includes('ticker/price')) body = { price: S.PX.toFixed(1) };
+  else if (u.includes('klines')) { const tf = u.match(/interval=(\w+)/)[1]; body = mk(S.seed, tf, S.LO, S.HI, S.PX); }
+  else if (u.includes('premiumIndex')) body = { lastFundingRate: '0.0001', nextFundingTime: Date.now() + 3600e3 };
+  else body = [];
+  rt.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+});
+await pg.route('**supabase.co/**', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
+await pg.route('**tradingview.com/**', (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+await pg.addInitScript('window.WebSocket=function(){};window.WebSocket.prototype.close=function(){};');
+let same = 0, diff = [], goN = 0;
+const N = +(process.env.N || 40);
+for (let i = 0; i < N; i++) {
+  const LO = 46000 + (i % 5) * 300, HI = LO * (1.02 + (i % 4) * 0.01), pos = [0.01, 0.06, 0.94, 0.99, 0.5, 1.01, -0.01][i % 7];
+  S = { seed: i + 1, LO, HI, PX: LO + (HI - LO) * pos };
+  await pg.goto('http://127.0.0.1:8793/index.html');
+  await pg.evaluate(() => localStorage.setItem('bx_code', 'TESTTEST'));
+  await pg.goto('http://127.0.0.1:8793/index.html'); await pg.waitForTimeout(2500);
+  const banner = (await pg.textContent('#hl-b') || '').replace('[클릭 시 이동]', '').trim();
+  const K = {}; for (const t of ['1m', '3m', '5m', '15m', '30m', '1h', '1d']) K[t] = mk(S.seed, t, LO, HI, S.PX).map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
+  const J = PT.judge(src, calib, K, S.PX);
+  const srvTxt = J.first ? '킹의 추천 · ' + J.name(J.first) + ' · 지금 ' + (J.first.L ? '롱' : '숏') + ' 진입!' : '킹의 추천 · 지금은 진입 자리 없음 · 대기';
+  if (J.first) goN++;
+  if (srvTxt === banner) same++; else diff.push(`#${i} 앱: ${banner} | 서버: ${srvTxt}`);
+}
+console.log(`일치 ${same}/${N} (서버가 자리 있다고 본 경우 ${goN})`); diff.forEach((d) => console.log('  엇갈림', d));
+if (errs.length) console.log('페이지 오류', errs.slice(0, 5));
+await b.close(); srv.close();
+process.exit(diff.length || errs.length ? 1 : 0);
