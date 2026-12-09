@@ -1,4 +1,4 @@
-var CACHE='kings-box-1796793000';
+var CACHE='kings-box-1796800000';
 var SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./art.jpg','./art-sm.jpg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
@@ -13,3 +13,21 @@ self.addEventListener('fetch',function(e){
   e.respondWith(fetch(e.request).then(function(r){
     var c2=r.clone(); caches.open(CACHE).then(function(c){c.put(e.request,c2);}); return r;
   }).catch(function(){return caches.match(e.request).then(function(m){return m||caches.match('./index.html');});}));});
+// ── 킹의 추천 폰 알림 (보내는 쪽: supabase/functions/push-tick). 소리·진동은 폰 설정(벨/진동/무음)을 따른다
+self.addEventListener('push',function(e){
+  var d={}; try{ d=e.data?e.data.json():{}; }catch(x){ d={title:'킹스박스',body:e.data?e.data.text():''}; }
+  e.waitUntil(self.registration.showNotification(d.title||'킹의 추천',{
+    body:d.body||'', tag:d.tag||'kb', renotify:true, icon:'./icon-192.png', badge:'./icon-192.png',
+    vibrate:[250,120,250], requireInteraction:false, data:{url:d.url||'./'}
+  }));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  var url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
+  var pick=new URL(url).searchParams.get('pick');
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(ws){
+    for(var i=0;i<ws.length;i++){ var w=ws[i]; if(w.url.indexOf(self.registration.scope)===0&&w.url.indexOf('/admin')<0&&'focus' in w){
+      if(pick) w.postMessage({pick:pick}); return w.focus(); } }
+    return clients.openWindow(url);
+  }));
+});
