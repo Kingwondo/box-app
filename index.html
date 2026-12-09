@@ -206,7 +206,7 @@ body:not(.unlocked) .wrap{display:none}
 .ps-o input{width:20px;height:20px;accent-color:#3DDC97}
 .ps-msg{font-size:12.5px;color:var(--mt);min-height:1em;margin:8px 0 0;line-height:1.5}.ps-msg.err{color:#FF8A8A}
 .ps-ok{width:100%;margin-top:10px;background:#3DDC97;color:#0B1211;border:0;border-radius:9px;padding:11px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
-.ps-ok:disabled{opacity:.6}.ps-row{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.ps-ok:disabled{opacity:.6}.ps-chrome{display:block;text-align:center;text-decoration:none;background:#FFE600;box-sizing:border-box}.ps-chrome[hidden]{display:none}.ps-row{display:flex;justify-content:center;gap:18px;margin-top:8px}
 .ps-ln{background:none;border:0;color:var(--tx2);font-size:13px;text-decoration:underline;cursor:pointer;font-family:inherit}
 .ps-note{font-size:11.5px;color:var(--tx3);margin:10px 0 0;line-height:1.5}
 .gbox{width:100%;max-width:380px;text-align:center}
@@ -601,7 +601,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 12:00</span>
+      <span class="ver">v12.09 14:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2603,6 +2603,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     <label class="ps-o">단타 자리<input type="checkbox" id="ps-sc" checked></label>
     <label class="ps-o">밤 12시~아침 8시 끄기<input type="checkbox" id="ps-q"></label>
     <p class="ps-msg" id="ps-msg"></p>
+    <a class="ps-ok ps-chrome" id="ps-chrome" hidden href="intent://dykingsbox.com/?push=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fdykingsbox.com%2F%3Fpush%3D1;end">크롬에서 열어 허용하기</a>
     <button type="button" class="ps-ok" id="ps-on">알림 켜기</button>
     <div class="ps-row"><button type="button" class="ps-ln" id="ps-off" hidden>알림 끄기</button><button type="button" class="ps-ln" id="ps-x">닫기</button></div>
     <p class="ps-note">같은 자리는 한 번만 알립니다. 서버 기준은 교차 50배이고, 1~2분 늦을 수 있어 알림에 기준 시각을 적습니다. 참고용 정보이며 진입 여부는 직접 판단하세요.</p>
@@ -2759,6 +2760,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
   function key(b64){ var s=b64.replace(/-/g,'+').replace(/_/g,'/'); s+='==='.slice((s.length+3)%4);
     var r=atob(s), u=new Uint8Array(r.length); for(var i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
   cur().then(function(s){ paint(!!s&&!!localStorage.getItem('bx_push')); });
+  try{ if(/[?&]push=1/.test(location.search)){ history.replaceState(null,'',location.pathname); setTimeout(function(){ btn.click(); say('"알림 켜기"를 누른 뒤 허용해 주세요. 창이 안 뜨면 주소창의 종 아이콘을 누르세요.'); },1500); } }catch(e){}
   btn.addEventListener('click',function(){ load(); say(''); sh.hidden=false;
     if(ios&&!standalone) say('아이폰은 Safari에서 공유 → "홈 화면에 추가"로 설치한 킹스박스 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).',true);
     else if(inapp) say('카카오톡 등 앱 안에서 열린 화면이라 알림을 켤 수 없습니다. 오른쪽 위·아래 ⋮ 메뉴 → "다른 브라우저로 열기"(크롬)로 연 뒤 켜 주세요.',true);
@@ -2773,7 +2775,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     var code=A()&&A().code(); if(!code){ say('회원 코드로 들어온 뒤 켤 수 있습니다.',true); return; }
     $('ps-on').disabled=true; say('켜는 중…');
     say('켜는 중… (1/4 알림 허용)');
-    lim(perm(),60000,'t_perm').then(function(pm){
+    $('ps-chrome').hidden=true;
+    lim(perm(),standalone?10000:60000,'t_perm').then(function(pm){
       if(pm!=='granted') throw new Error('perm');
       say('켜는 중… (2/4 준비)');
       return Promise.all([lim(swReg(),15000,'t_sw'), lim(rpc('kb_push_pubkey'),15000,'t_key')]);
@@ -2793,7 +2796,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
       say(m==='perm'?'알림 허용을 눌러야 켜집니다. 막혔다면 폰 설정 → 알림에서 킹스박스를 허용해 주세요.'
          :m==='nokey'?'알림 서버 준비 중입니다. 잠시 뒤 다시 눌러 주세요.'
          :m==='other_device'?'이 기기가 코드에 등록돼 있지 않습니다. 코드를 다시 입력해 주세요.'
-         :m==='t_perm'?'알림 허용 창이 뜨지 않았습니다. 폰 설정 → 애플리케이션 → Chrome(또는 킹스박스) → 알림을 켠 뒤 다시 눌러 주세요.'
+         :m==='t_perm'?(standalone&&/Android/.test(navigator.userAgent)
+             ?(($('ps-chrome').hidden=false),'허용 창이 이 폰에서는 앱 안에 안 뜹니다. 아래 노란 버튼으로 크롬에서 열고 "알림 켜기"를 누른 뒤, 주소창의 종 아이콘을 눌러 허용해 주세요. 한 번만 하면 앱에서도 알림이 옵니다.')
+             :'허용 창이 뜨지 않았습니다. 주소창 오른쪽의 종 아이콘을 눌러 허용해 주세요. 안 보이면 크롬 ⋮ → 설정 → 사이트 설정 → 알림 → "조용한 메시지 사용"을 끄고 다시 눌러 주세요.')
          :m==='t_sw'?'앱 준비가 덜 됐습니다. 앱을 완전히 닫았다가 다시 열고 눌러 주세요. (2단계 멈춤)'
          :m==='t_key'||m==='t_save'?'서버 연결이 늦습니다. 인터넷 상태를 확인하고 다시 눌러 주세요.'
          :m==='t_sub'?'폰 등록이 멈췄습니다. 크롬에서 dykingsbox.com을 열어 다시 눌러 주세요. (3단계 멈춤)'
