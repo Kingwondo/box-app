@@ -133,6 +133,7 @@ canvas{display:block;width:100%;height:380px;border-radius:8px}
   border-bottom:1px solid var(--line2);font-size:14px;align-items:baseline}
 .su .r:last-child{border-bottom:none}
 .su .r dt{color:var(--tx2);margin:0}
+.su .r dt small{display:block;font-size:11px;color:var(--tx3);font-weight:400}
 .su .r dd{margin:0;font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;
   white-space:nowrap;font-size:13.5px}
 .mt{color:var(--mt)} .co{color:var(--co)} .sd{color:var(--sd)}
@@ -588,7 +589,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.09 11:00</span>
+      <span class="ver">v12.09 11:20</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -723,8 +724,10 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>단타 롱 손절 <b class="scl">−20%</b></dt><dd class="co" id="l-qsl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 익절해야 본전</dt><dd class="sd" id="l-qbe">—</dd></div>
       <div class="sec">수량과 금액</div>
-      <div class="r"><dt>수량</dt><dd id="l-qty">—</dd></div>
-      <div class="r"><dt>명목 금액 (<span class="levx">50배</span>)</dt><dd class="mono" id="l-not">—</dd></div>
+      <div class="r"><dt>1차 증거금</dt><dd class="mono" id="l-m1">—</dd></div>
+      <div class="r"><dt>2차 증거금 <small id="l-m2t"></small></dt><dd class="mono" id="l-m2">—</dd></div>
+      <div class="r"><dt>수량 (1차+2차)</dt><dd id="l-qty">—</dd></div>
+      <div class="r"><dt>명목 금액 (<span class="levx">50배</span>, 1차+2차)</dt><dd class="mono" id="l-not">—</dd></div>
       <div class="r"><dt>스윙 손절 시 손실</dt><dd class="co" id="l-loss">—</dd></div>
       <div class="r"><dt>시드 3%만 잃으려면</dt><dd class="mono" id="l-rec">—</dd></div>
     </div>
@@ -747,8 +750,10 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>단타 숏 손절 <b class="scl">−20%</b></dt><dd class="co" id="s-qsl">—</dd></div>
       <div class="r"><dt>10번 중 몇 번 익절해야 본전</dt><dd class="sd" id="s-qbe">—</dd></div>
       <div class="sec">수량과 금액</div>
-      <div class="r"><dt>수량</dt><dd id="s-qty">—</dd></div>
-      <div class="r"><dt>명목 금액 (<span class="levx">50배</span>)</dt><dd class="mono" id="s-not">—</dd></div>
+      <div class="r"><dt>1차 증거금</dt><dd class="mono" id="s-m1">—</dd></div>
+      <div class="r"><dt>2차 증거금 <small id="s-m2t"></small></dt><dd class="mono" id="s-m2">—</dd></div>
+      <div class="r"><dt>수량 (1차+2차)</dt><dd id="s-qty">—</dd></div>
+      <div class="r"><dt>명목 금액 (<span class="levx">50배</span>, 1차+2차)</dt><dd class="mono" id="s-not">—</dd></div>
       <div class="r"><dt>스윙 손절 시 손실</dt><dd class="co" id="s-loss">—</dd></div>
       <div class="r"><dt>시드 3%만 잃으려면</dt><dd class="mono" id="s-rec">—</dd></div>
     </div>
@@ -828,17 +833,18 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <p>계좌에 <b>$3,000</b>이 있고 50배로 맞춘 뒤 <b>$100</b>만 증거금으로 넣으면, 실제로 움직이는 금액은 <b>$5,000어치</b>입니다. 내 돈 $3,000 대비 <b>1.7배</b>지 50배가 아닙니다. 이 경우 60% 가까이 빠져야 강제 청산됩니다.</p>
       <ul>
         <li>총 시드의 3% ($100) → 계좌 기준 <b>1.7배</b> · 60% 가까이 빠져야 청산</li>
-        <li>총 시드의 <b>10% ($300, 권장)</b> → 계좌 기준 <b>5배</b> · 20% 빠지면 청산</li>
+        <li>총 시드의 <b>10% ($300, 권장 1차)</b> → 계좌 기준 <b>5배</b> · 20% 빠지면 청산. 2차까지 같은 금액이면 20% → <b>10배</b></li>
         <li>총 시드의 20% ($600) → 계좌 기준 <b>10배</b> · 10% 빠지면 청산</li>
       </ul>
-      <p>그래서 세어야 할 건 배율이 아니라 <b>총 시드의 몇 %를 넣었느냐</b>입니다. 권장은 <b>한 번에 10%</b>이고, 진입 시드 칸의 '권장 10%'가 이 값입니다.</p>
+      <p>그래서 세어야 할 건 배율이 아니라 <b>총 시드의 몇 %를 넣었느냐</b>입니다. 권장은 <b>1차 10%, 2차도 같은 금액</b>이고, 진입 시드 칸의 '권장 10%'가 1차 금액입니다.</p>
     </div>
   </details>
 
   <details>
     <summary>1차·2차 진입(물타기)은 이렇게 합니다</summary>
     <div class="body">
-      <p><b>진입 시드 10%를 1차·2차에 절반씩</b> 넣습니다. 카드의 수량과 평균 단가는 이렇게 나눠 넣었을 때 기준입니다. 2차 자리까지 안 오면 1차 절반만 들고 가는 것이고, 오면 나머지 절반을 넣어 평균 단가를 낮춥니다.</p>
+      <p><b>1차에 총 시드의 10%</b>(진입 시드)를 넣고, 가격이 2차 자리에 오면 <b>2차도 같은 금액</b>을 넣어 평균 단가를 낮춥니다. 카드의 수량·명목·손절 시 손실은 2차까지 들어간 기준입니다.</p>
+      <p><b>거래소에서 %로 넣을 때는 2차 %가 더 큽니다.</b> 교차는 1차의 평가손실만큼 가용 잔고가 줄어 있고, 격리는 1차 증거금이 묶여 있어서, 같은 금액을 넣으려면 2차는 10%보다 높게 잡아야 합니다. 카드의 '2차 증거금' 줄에 교차·격리별로 몇 %인지 계산해 뒀습니다.</p>
       <p>2차는 <b>진입 전에 카드에 미리 정해진 자리</b>에서만 넣습니다. 잃어서 금액을 키우는 건 다릅니다. $100 → $200 → $400 식으로 두 배씩 늘리면 <b>다섯 번 연속 틀리는 순간 계좌가 비어버립니다.</b> 다섯 번 연속은 생각보다 자주 나옵니다.</p>
       <p>2차까지 들어가도 <b>손절은 카드의 손절가 하나</b>입니다. 교차(크로스) 마진은 계좌 전체가 담보라 손절을 안 지키면 손실이 진입 시드에서 멈추지 않습니다. 진입은 <b>시장가</b>로 합니다. 몇 달러 차이로 체결돼도 계산에 지장 없습니다.</p>
     </div>
@@ -1170,13 +1176,14 @@ function side(isLong,lo,hi,margin,risk,mode,cf0){
   var g2=isLong?1:-1;
   var avg=(e1+e2)/2,d=Math.abs(sl-avg)/avg*100,
       a=Math.abs(t1-avg)/avg*100,b=Math.abs(t2-avg)/avg*100,
-      notional=margin*LEV,qty=notional/avg,
+      /* 소유자 12/9: 진입 시드 = 1차 증거금, 2차도 같은 금액(동일 비중). 수량·명목·손실은 2차까지 들어간 기준 */
+      notional=2*margin*LEV,qty=notional/avg,
       loss=notional*(d+FEE)/100,be=(d+FEE)/(a+d)*100,
-      rec=risk/((d+FEE)/100)/LEV,
+      rec=risk/((d+FEE)/100)/LEV/2,
       q12=avg*(1+g2*scpOf(TF,MODE)/100), qsl=avg*(1-g2*scpOf(TF,MODE)/100);
-  var rk=riskOf(d,margin), liq=rk.warn;
+  var rk=riskOf(d,2*margin), liq=rk.warn;
   return {e1:e1,e2:e2,avg:avg,sl:sl,t1:t1,t2:t2,d:d,a:a,b:b,qty:qty,notional:notional,
-          liq:liq,hard:rk.hard,pa:rk.pa,maxLev:Math.max(1,Math.floor(80/(d+FEE))),maxSeed:isFinite(ACCNOW)?0.8*ACCNOW/(LEV*(d+FEE)/100):NaN,
+          liq:liq,hard:rk.hard,pa:rk.pa,maxLev:Math.max(1,Math.floor(80/(d+FEE))),maxSeed:isFinite(ACCNOW)?0.8*ACCNOW/(LEV*(d+FEE)/100)/2:NaN,
           loss:loss,be:be,R1:a/d,rec:rec,q12:q12,qsl:qsl,
           roi1:a*LEV-FEE*LEV, roi2:b*LEV-FEE*LEV, roiSL:-(d*LEV+FEE*LEV)};
 }
@@ -1405,7 +1412,7 @@ function fill(p,o,ok,now,isLong){
           (o.paE=o.notional*(Math.abs(o.sl-V.ep)/V.ep*100+FEE)/100/ACCNOW*100)>10){
     /* 소유자 12/8: 손절이 큰 봉(1일봉 등)은 시드를 줄이라고 알린다. 실제 체결가(시장가면 현재가) 기준,
        손절 한 번에 총 시드 5% 안쪽이 되는 진입 시드를 계산해 보여줌 */
-    var dE=Math.abs(o.sl-V.ep)/V.ep*100, s5=0.05*ACCNOW/(LEV*(dE+FEE)/100);
+    var dE=Math.abs(o.sl-V.ep)/V.ep*100, s5=0.05*ACCNOW/(LEV*(dE+FEE)/100)/2;
     lq.hidden=false;
     lq.textContent='손절 한 번에 총 시드의 '+Math.round(o.paE)+'%가 나갑니다. '
       +(isFinite(s5)?'진입 시드를 '+usdt(s5)+'(총 시드의 '+(s5/ACCNOW*100).toFixed(1)+'%) 이하로 줄이면 손절 한 번에 총 시드의 5% 안쪽입니다.':'진입 시드를 줄이세요.');
@@ -1415,6 +1422,15 @@ function fill(p,o,ok,now,isLong){
   setv(p+'-t2',o.t2,now,V.t2);
   $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
   $(p+'-not').textContent=ok?usdt(o.notional):'—';
+  /* 1차·2차 같은 증거금을 거래소 '가용 잔고의 몇 %'로: 교차는 1차 평가손실이 가용 잔고를 깎아서 2차 %가 더 커진다 */
+  (function(){
+    var M=num('f-seed'), A=ACCNOW, m1=$(p+'-m1'), m2=$(p+'-m2');
+    if(!(M>0&&A>0)){ m1.textContent='—'; m2.textContent='—'; return; }
+    var fee1=M*LEV*FEE/2/100, ul=(MM==='cross')?M*LEV*Math.abs(o.e2-o.e1)/o.e1:0, av2=A-M-fee1-ul;
+    m1.textContent=usdt(M).replace(' USDT','')+' · 가용 잔고의 '+(M/A*100).toFixed(1)+'%';
+    m2.textContent=av2>M?usdt(M).replace(' USDT','')+' · 그때 가용 잔고의 '+(M/av2*100).toFixed(1)+'%':'잔고 부족';
+    $(p+'-m2t').textContent=MM==='cross'?'교차 · 1차 평가손실 반영':'격리 · 1차 증거금 묶임';
+  })();
   var e=$(p+'-loss'); e.textContent='';
   if(!ok){ e.textContent='사용 불가'; }
   else{
@@ -1490,7 +1506,7 @@ function render(){
   ACCNOW=acc; levLabels();
   var risk=acc*rp, maxN=acc*ACCMULT, maxMar=maxN/LEV;
   $('t-acc').textContent='거래소에 들어 있는 전체 금액';
-  $('t-seed').textContent='이번에 넣을 증거금 · 명목 '+usdt(mar*LEV).replace(' USDT','')+'어치';
+  $('t-seed').textContent='1차 증거금 · 2차도 같은 금액 · 둘 다 들어가면 명목 '+usdt(2*mar*LEV).replace(' USDT','')+'어치';
   var W=hi-lo, wpct=W/lo*100;
   BRK=brk(lo,hi);
   var L=side(true,lo,hi,mar,risk,MODE), S=side(false,lo,hi,mar,risk,MODE);
