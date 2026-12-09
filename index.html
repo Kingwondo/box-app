@@ -725,7 +725,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>10번 중 몇 번 익절해야 본전</dt><dd class="sd" id="l-qbe">—</dd></div>
       <div class="sec">수량과 금액</div>
       <div class="r"><dt>1차 증거금</dt><dd class="mono" id="l-m1">—</dd></div>
-      <div class="r"><dt>2차 증거금 <small id="l-m2t"></small></dt><dd class="mono" id="l-m2">—</dd></div>
+      <div class="r"><dt>2차(물타기) 증거금 <small id="l-m2t"></small></dt><dd class="mono" id="l-m2">—</dd></div>
       <div class="r"><dt>수량 (1차+2차)</dt><dd id="l-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (<span class="levx">50배</span>, 1차+2차)</dt><dd class="mono" id="l-not">—</dd></div>
       <div class="r"><dt>스윙 손절 시 손실</dt><dd class="co" id="l-loss">—</dd></div>
@@ -751,7 +751,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>10번 중 몇 번 익절해야 본전</dt><dd class="sd" id="s-qbe">—</dd></div>
       <div class="sec">수량과 금액</div>
       <div class="r"><dt>1차 증거금</dt><dd class="mono" id="s-m1">—</dd></div>
-      <div class="r"><dt>2차 증거금 <small id="s-m2t"></small></dt><dd class="mono" id="s-m2">—</dd></div>
+      <div class="r"><dt>2차(물타기) 증거금 <small id="s-m2t"></small></dt><dd class="mono" id="s-m2">—</dd></div>
       <div class="r"><dt>수량 (1차+2차)</dt><dd id="s-qty">—</dd></div>
       <div class="r"><dt>명목 금액 (<span class="levx">50배</span>, 1차+2차)</dt><dd class="mono" id="s-not">—</dd></div>
       <div class="r"><dt>스윙 손절 시 손실</dt><dd class="co" id="s-loss">—</dd></div>
@@ -2310,10 +2310,12 @@ function cpChg(symbol){
       return (b/a-1)*100;
     });
 }
-function cpSet(cls,txt,tip){
+// 나스닥·유가 칸: 신호 자체만 (롱/숏 커플링). 코인 차트 위(#cpc): 코인이 신호대로 가면 커플링, 반대면 디커플링.
+function cpSet(cls,txt,tip,ccls,ctxt,ctip){
   document.querySelectorAll('[data-cp]').forEach(function(el){
     if(!cls){ el.hidden=true; return; }
-    el.hidden=false; el.className='cp '+cls; el.textContent=txt; el.title=tip;
+    var c=el.id==='cpc' && ccls;
+    el.hidden=false; el.className='cp '+(c?ccls:cls); el.textContent=c?ctxt:txt; el.title=c?ctip:tip;
   });
 }
 function cpLoad(){
@@ -2326,8 +2328,16 @@ function cpLoad(){
       '\n지금 같이 움직이는지 보여주는 참고 표시입니다. 다음 방향을 알려주지는 않습니다.'+
       '\n(지난 2년 1시간봉: 신호가 났을 때 같은 시간 동행 약 75%, 다음 1시간 48%)';
     var sig = (nq>=CP_NQ && oil<=-CP_OIL) ? 'L' : ((nq<=-CP_NQ && oil>=CP_OIL) ? 'S' : '');
-    if(sig==='L') bt>0 ? cpSet('l','1시간 ▲ 롱 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↑·유가↓인데 '+nm+'은 내려가는 중');
-    else if(sig==='S') bt<0 ? cpSet('s','1시간 ▼ 숏 커플링 적중',tip) : cpSet('d','1시간 ◆ 디커플링',tip+'\n나스닥↓·유가↑인데 '+nm+'은 올라가는 중');
+    // 유가는 거꾸로 읽음: 나스닥↑·유가↓ = 롱 커플링, 나스닥↓·유가↑ = 숏 커플링
+    if(sig==='L'){
+      var tl=tip+'\n나스닥↑·유가↓ = 롱 쪽 커플링';
+      bt>0 ? cpSet('l','1시간 ▲ 롱 커플링',tl,'l','1시간 ▲ 롱 커플링',tl+', '+nm+'도 올라가는 중')
+           : cpSet('l','1시간 ▲ 롱 커플링',tl,'d','1시간 ◆ 디커플링',tl+'인데 '+nm+'은 내려가는 중');
+    } else if(sig==='S'){
+      var ts=tip+'\n나스닥↓·유가↑ = 숏 쪽 커플링';
+      bt<0 ? cpSet('s','1시간 ▼ 숏 커플링',ts,'s','1시간 ▼ 숏 커플링',ts+', '+nm+'도 내려가는 중')
+           : cpSet('s','1시간 ▼ 숏 커플링',ts,'d','1시간 ◆ 디커플링',ts+'인데 '+nm+'은 올라가는 중');
+    }
     else cpSet('n','1시간 커플링 신호 없음',tip+'\n지금은 나스닥·유가가 신호를 낼 만큼 갈리지 않았습니다.');
   }).catch(function(){ cpSet(null); });
 }
