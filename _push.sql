@@ -82,6 +82,10 @@ grant execute on function public.kb_push_subscribe(text,text,jsonb,jsonb) to ano
 grant execute on function public.kb_push_unsubscribe(text) to anon, authenticated;
 grant execute on function public.kb_push_targets() to service_role;
 
+-- 알림 서버(service_role)가 두 표를 읽고 쓸 수 있게 (회원용 anon 에는 주지 않음)
+grant select, insert, update, delete on public.kb_push_subs, public.kb_push_state to service_role;
+revoke all on public.kb_push_subs, public.kb_push_state from anon, authenticated;
+
 -- 7) 1분마다 알림 서버 부르기 (서울 지역에서 실행 → 바이낸스 시세가 앱과 같음)
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

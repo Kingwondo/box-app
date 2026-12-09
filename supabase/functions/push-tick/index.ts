@@ -114,11 +114,16 @@ async function sendPush(sub: { endpoint: string; p256dh: string; auth: string },
 
 // ── DB (PostgREST, 서비스 키는 Supabase 가 함수에 자동으로 넣어 줌) ─────────
 const SB = (globalThis as any).Deno?.env.get('SUPABASE_URL') || '';
-const SK = (globalThis as any).Deno?.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+// 새 방식 비밀키(sb_secret_…)가 있으면 그것을, 없으면 예전 service_role 키를 씀 (새 프로젝트는 예전 키가 꺼져 있을 수 있음)
+const SK = (() => {
+  const E = (globalThis as any).Deno?.env;
+  try { const j = JSON.parse(E?.get('SUPABASE_SECRET_KEYS') || '{}'); const k = j.default || Object.values(j)[0]; if (k) return String(k); } catch (_) { /* 없으면 아래 */ }
+  return E?.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+})();
 // deno-lint-ignore no-explicit-any
 async function db(path: string, init: RequestInit = {}): Promise<any> {
   const r = await fetch(SB + '/rest/v1/' + path, { ...init, headers: { apikey: SK, Authorization: 'Bearer ' + SK, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(init.headers || {}) } });
-  if (!r.ok) throw new Error('db ' + path + ' ' + r.status + ' ' + (await r.text()));
+  if (!r.ok) throw new Error('db ' + r.status + ' ' + (await r.text()).slice(0, 200) + ' @' + path.split('?')[0]);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
 async function getState(k: string) { const r = await db('kb_push_state?k=eq.' + encodeURIComponent(k) + '&select=v'); return r[0]?.v ?? null; }
