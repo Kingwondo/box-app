@@ -603,7 +603,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.10 22:50</span>
+      <span class="ver">v12.11 01:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2059,7 +2059,7 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
 });
 (function(){var b=$('bbtn'), lg=$('legbb');
   function paint(){b.setAttribute('aria-pressed',BB?'true':'false'); if(lg) lg.hidden=!BB;}
-  paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); render();});
+  paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); render(); tvRender();});
 })();
 $('zin').addEventListener('click',function(){zoom(-1);});
 $('zout').addEventListener('click',function(){zoom(1);});
@@ -2274,7 +2274,15 @@ function tvMount(box,sym,iv){
     backgroundColor:'rgba(11,18,17,1)', gridColor:'rgba(40,55,52,0.35)',
     hide_top_toolbar:true, hide_side_toolbar:true, hide_legend:false,
     allow_symbol_change:false, save_image:false, withdateranges:false,
-    details:false, calendar:false, support_host:'https://www.tradingview.com'
+    details:false, calendar:false, support_host:'https://www.tradingview.com',
+    studies: BB ? ['BB@tv-basicstudies'] : [],
+    studies_overrides: BB ? {
+      'bollinger bands.length':20, 'bollinger bands.mult':2,
+      'bollinger bands.upper.color':'rgba(176,188,185,0.55)', 'bollinger bands.lower.color':'rgba(176,188,185,0.55)',
+      'bollinger bands.median.color':'rgba(176,188,185,0.40)', 'bollinger bands.median.linestyle':2,
+      'bollinger bands.upper.linewidth':1, 'bollinger bands.lower.linewidth':1, 'bollinger bands.median.linewidth':1,
+      'bollinger bands.plots background.transparency':100, 'bollinger bands.plots background.visible':false
+    } : {}
   });
   wrap.appendChild(s);
   box.appendChild(wrap);
