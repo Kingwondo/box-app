@@ -603,7 +603,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.11 01:40</span>
+      <span class="ver">v12.11 03:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2275,14 +2275,7 @@ function tvMount(box,sym,iv){
     hide_top_toolbar:true, hide_side_toolbar:true, hide_legend:false,
     allow_symbol_change:false, save_image:false, withdateranges:false,
     details:false, calendar:false, support_host:'https://www.tradingview.com',
-    studies: BB ? ['BB@tv-basicstudies'] : [],
-    studies_overrides: BB ? {
-      'bollinger bands.length':20, 'bollinger bands.mult':2,
-      'bollinger bands.upper.color':'rgba(176,188,185,0.55)', 'bollinger bands.lower.color':'rgba(176,188,185,0.55)',
-      'bollinger bands.median.color':'rgba(176,188,185,0.40)', 'bollinger bands.median.linestyle':2,
-      'bollinger bands.upper.linewidth':1, 'bollinger bands.lower.linewidth':1, 'bollinger bands.median.linewidth':1,
-      'bollinger bands.plots background.transparency':100, 'bollinger bands.plots background.visible':false
-    } : {}
+    studies: BB ? ['BB@tv-basicstudies'] : [], hide_volume: BB
   });
   wrap.appendChild(s);
   box.appendChild(wrap);
