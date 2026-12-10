@@ -92,3 +92,4 @@ console.log('\n15분·1시간 박스 대비 위치');
 for (const t of ['15m', '30m', '1h']) {
   for (const c of K[t]) { if (c.t < FROM) continue; const i = K[t].indexOf(c); const bx = C.detect(K[t].slice(Math.max(0, i - 120), i)); console.log(`  ${t} ${kst(c.t)} C ${c.c} 박스 ${bx ? bx.lo.toFixed(0) + '-' + bx.hi.toFixed(0) : '-'} 이평 ${C.trendOf(K[t], i)}`); }
 }
+// rerun
