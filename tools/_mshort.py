@@ -76,7 +76,7 @@ def main():
                             for flt in ("with", "all"):
                                 sel = lambda e, vmin=vmin, flt=flt: e["vr"] >= vmin and (flt == "all" or e["with"]) and e["t"] >= SINCE
                                 a = stats(part(ev, res, sel))
-                                if not a or a["n"] < 60: continue
+                                if not a or a["n"] < 60 or a["roi"] <= 0: continue
                                 rc = stats(part(ev, res, lambda e: sel(e) and e["t"] >= RECENT))
                                 score = a["roi"] * a["n"] / max(-a["mdd"], 5)
                                 if rc and rc["roi"] > 0 and (best is None or score > best[0]):
@@ -92,7 +92,7 @@ def main():
                         fmt(stats(part(ev, res, lambda e: sel(e) and f(e))))))
         # 역추세(앱 설정) 롱·숏을 '직전 급변' 여부로 나눠보기
         app = {"3m": (0.30, 0.02), "30m": (0.10, None), "5m": (0.10, None), "15m": (0.10, None)}[tf]
-        rev = [e for e in K.range_events(cs, S) if cs[e["i"]]["t"] >= SINCE]
+        rev = [dict(e, t=cs[e["i"]]["t"]) for e in K.range_events(cs, S) if cs[e["i"]]["t"] >= SINCE]
         rr = [K.rsim(cs, e, app[0], K.T1, app[1]) for e in rev]
         def mv(e, k): j = e["i"] - 1; return (cs[j]["c"] / cs[j - k]["c"] - 1) * 100
         print("  역추세(앱 설정 손절 %d%%) 직전 12봉 움직임으로 나눔:" % (app[0] * 100))
