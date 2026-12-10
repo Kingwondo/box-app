@@ -602,7 +602,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.10 18:00</span>
+      <span class="ver">v12.10 19:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1490,8 +1490,18 @@ function nowbar(p,o,now,isLong){
 function fill(p,o,ok,now,isLong){
   nowbar(p,o,now,isLong);
   var V=atEntry(o,isLong?1:-1); o.V=V;
-  setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
-  $(p+'-avg').textContent=usd(o.avg);
+  /* 소유자 12/10: '지금 시장가로 오픈'인데 1차 칸이 박스 기준 다른 금액이면 말이 엇갈린다.
+     지금 진입이면 1차 = 현재가(실제 체결가, atEntry 의 V.ep 와 같은 값). 2차는 아직 앞에 있으면 그대로, 이미 지났으면 1차만.
+     평균 단가도 실제 1차 기준으로 다시 계산 */
+  if(V.now){
+    var pass2=isLong?(V.ep<=o.e2):(V.ep>=o.e2);
+    setv(p+'-e1',V.ep,now,'지금 시장가');
+    if(pass2){ $(p+'-e2').textContent='이미 지남 — 1차만'; $(p+'-avg').textContent=usd(V.ep)+' (1차만)'; }
+    else { setv(p+'-e2',o.e2,now); $(p+'-avg').textContent=usd((V.ep+o.e2)/2)+' (2차까지 들어가면)'; }
+  } else {
+    setv(p+'-e1',o.e1,now); setv(p+'-e2',o.e2,now);
+    $(p+'-avg').textContent=usd(o.avg);
+  }
   setv(p+'-sl',o.sl,now,V.sl+(V.hard?'':(o.liq?' · 청산 위험':'')));
   var lq=$(p+'-liq');
   if(o.liq){ lq.hidden=false;
@@ -1524,7 +1534,7 @@ function fill(p,o,ok,now,isLong){
   (function(){
     var M=num('f-seed'), A=ACCNOW, m1=$(p+'-m1'), m2=$(p+'-m2');
     if(!(M>0&&A>0)){ m1.textContent='—'; m2.textContent='—'; return; }
-    var fee1=M*LEV*FEE/2/100, ul=(MM==='cross')?M*LEV*Math.abs(o.e2-o.e1)/o.e1:0, av2=A-M-fee1-ul;
+    var fee1=M*LEV*FEE/2/100, ul=(MM==='cross')?M*LEV*Math.abs(o.e2-(V.now?V.ep:o.e1))/(V.now?V.ep:o.e1):0, av2=A-M-fee1-ul;
     m1.textContent=usdt(M).replace(' USDT','')+' · 가용 잔고의 '+(M/A*100).toFixed(1)+'%';
     m2.textContent=av2>M?usdt(M).replace(' USDT','')+' · 그때 가용 잔고의 '+(M/av2*100).toFixed(1)+'%':'잔고 부족';
     $(p+'-m2t').textContent=MM==='cross'?'교차 · 1차 평가손실 반영':'격리 · 1차 증거금 묶임';
@@ -2637,6 +2647,8 @@ window.__CONS=function(){
   var A=SETUP[ACT], O=SETUP[ACT==='L'?'S':'L'], D=A.D, mz=acfg(), side=ACT==='L'?'롱':'숏', g=ACT==='L'?1:-1;
   var cardGo=!!A.goNow, pickGo=!!(cur&&cur.go&&cur.L===(ACT==='L'));
   var px=!!PICKX[TF]; /* 킹의 추천에서 뺀 봉(4시간)은 추천 목록과 맞춰 볼 대상이 아니다 */
+  /* 지금 진입이면 1차 칸 = 현재가(실제 체결가)여야 한다 (소유자 12/10) */
+  if(A.goNow&&A.V&&$(ACT==='L'?'l-e1':'s-e1').textContent.indexOf(usd(A.V.ep))<0) bad.push('지금 진입인데 1차 칸≠현재가');
   if(!px&&cardGo!==pickGo) bad.push('추천목록↔카드 진입여부 '+cardGo+'/'+pickGo+' ('+D.st+')');
   if(!px&&O.goNow&&!(cur&&cur.go&&cur.L!==(ACT==='L'))) bad.push('반대쪽 카드가 진입이라고 함');
   if(cur&&cur.L!==(ACT==='L')&&cur.go) bad.push('추천 방향≠카드 방향');
