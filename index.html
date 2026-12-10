@@ -602,7 +602,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.10 17:40</span>
+      <span class="ver">v12.10 18:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2913,9 +2913,17 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     $('ps-on').disabled=true; say('켜는 중…');
     say('켜는 중… (1/4 알림 허용)');
     $('ps-chrome').hidden=true;
-    lim(perm(),standalone?10000:60000,'t_perm').then(function(pm){
+    lim(perm(),standalone?8000:60000,'t_perm').catch(function(e){ if(String(e&&e.message)==='t_perm') return 'timeout'; throw e; }).then(function(pm){
       diag('허용결과 '+pm);
-      if(pm!=='granted') throw new Error(pm==='denied'?'perm':'perm_quiet');
+      if(pm==='granted') return pm;
+      if(pm==='denied') throw new Error('perm');
+      /* 설치 앱(WebAPK)은 폰이 알림을 허용해 둬도 웹 쪽 값이 'default'로 남고 허용 창이 안 뜨는 경우가 있다 → 푸시 등록을 바로 시도 */
+      say('켜는 중… (1/4 폰 권한 확인)');
+      return lim(swReg(),15000,'t_sw').then(function(reg){
+        var ps=reg.pushManager.permissionState?reg.pushManager.permissionState({userVisibleOnly:true}):Promise.resolve('?');
+        return ps.then(function(st){ diag('허용결과 '+pm+' · 푸시권한 '+st); if(st==='denied') throw new Error('perm'); return 'try'; });
+      });
+    }).then(function(pm){
       say('켜는 중… (2/4 준비)');
       return Promise.all([lim(swReg(),15000,'t_sw'), lim(rpc('kb_push_pubkey'),15000,'t_key')]);
     }).then(function(r){
@@ -2941,7 +2949,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
          :m==='t_sw'?'앱 준비가 덜 됐습니다. 앱을 완전히 닫았다가 다시 열고 눌러 주세요. (2단계 멈춤)'
          :m==='t_key'||m==='t_save'?'서버 연결이 늦습니다. 인터넷 상태를 확인하고 다시 눌러 주세요.'
          :m==='t_sub'?'폰 등록이 멈췄습니다. 크롬에서 dykingsbox.com을 열어 다시 눌러 주세요. (3단계 멈춤)'
-         :(/AbortError|NotAllowed|push service/i.test(m)?'폰 등록이 거절됐습니다('+m.slice(0,60)+'). 크롬에서 열어 다시 눌러 주세요.'
+         :(/AbortError|NotAllowed|permission|push service/i.test(m)?((standalone&&($('ps-chrome').hidden=false)),'폰이 이 앱의 알림 등록을 막았습니다('+m.slice(0,50)+'). 아래 노란 버튼으로 크롬에서 켜 주세요.')
          :'연결에 실패했습니다('+m.slice(0,60)+'). 잠시 뒤 다시 눌러 주세요.'),true);
     }).then(function(){ $('ps-on').disabled=false; });
   }
