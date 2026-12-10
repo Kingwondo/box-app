@@ -602,7 +602,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.10 15:00</span>
+      <span class="ver">v12.10 17:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2881,7 +2881,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
   function diag(step){
     var swc=!('serviceWorker' in navigator)?'없음':(navigator.serviceWorker.controller?'켜짐':'안켜짐');
     var t='진단 '+VER+' · 권한 '+(window.Notification?Notification.permission:'없음')+' · 워커 '+swc+' · '+(standalone?'설치앱':'브라우저')
-      +' · '+(window.isSecureContext?'보안':'비보안')+(inapp?' · 앱내브라우저':'');
+      +' · '+(window.isSecureContext?'보안':'비보안')+(inapp?' · 앱내브라우저':'')
+      +' · '+(/SamsungBrowser/.test(navigator.userAgent)?'삼성인터넷':/Chrome\//.test(navigator.userAgent)?'크롬'+((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||''):'기타');
     if(step){ var d=new Date(); step=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+' '+step;
       try{ localStorage.setItem('bx_pdiag',step); }catch(e){} }
     var last=step; if(!last){ try{ last=localStorage.getItem('bx_pdiag'); }catch(e){} }
@@ -2935,7 +2936,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
          :m==='nokey'?'알림 서버 준비 중입니다. 잠시 뒤 다시 눌러 주세요.'
          :m==='other_device'?'이 기기가 코드에 등록돼 있지 않습니다. 코드를 다시 입력해 주세요.'
          :m==='t_perm'?(standalone&&/Android/.test(navigator.userAgent)
-             ?(($('ps-chrome').hidden=false),'허용 창이 이 폰에서는 앱 안에 안 뜹니다. 아래 노란 버튼으로 크롬에서 열고 "알림 켜기"를 누른 뒤, 주소창의 종 아이콘을 눌러 허용해 주세요. 한 번만 하면 앱에서도 알림이 옵니다.')
+             ?(($('ps-chrome').hidden=false),'설치한 앱은 폰이 알림 허가를 따로 관리합니다. 홈 화면의 킹스박스 아이콘을 길게 눌러 ⓘ(앱 정보) → 알림 → 허용으로 켠 뒤 다시 눌러 주세요.')
              :'허용 창이 뜨지 않았습니다. 주소창 오른쪽의 종 아이콘을 눌러 허용해 주세요. 안 보이면 크롬 ⋮ → 설정 → 사이트 설정 → 알림 → "조용한 메시지 사용"을 끄고 다시 눌러 주세요.')
          :m==='t_sw'?'앱 준비가 덜 됐습니다. 앱을 완전히 닫았다가 다시 열고 눌러 주세요. (2단계 멈춤)'
          :m==='t_key'||m==='t_save'?'서버 연결이 늦습니다. 인터넷 상태를 확인하고 다시 눌러 주세요.'
