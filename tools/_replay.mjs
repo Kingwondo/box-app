@@ -6,7 +6,7 @@ const calib = JSON.parse(fs.readFileSync('calib.json', 'utf8'));
 const PRE = `var TF='__srv',MODE='range',LSET='swing',candles=[],CTF=null,VS=null,last=NaN,COIN='BTC',BRK=null;
 var localStorage=undefined, document={querySelectorAll:function(){return [];}};
 function $(){return null;} function num(id){return id==='f-acc'?3000:(id==='f-seed'?300:NaN);}`;
-const POST = `return {applyCalib,pickList,pickTop,pickName,vsOf,decide,detect,trendOf,EVR,evOne,regimeOf,CFG,setPK:function(t,c){PK[t]=c;},setVS:function(v){VS=v;}};`;
+const POST = `return {side,applyCalib,pickList,pickTop,pickName,vsOf,decide,detect,trendOf,EVR,evOne,regimeOf,CFG,setPK:function(t,c){PK[t]=c;},setVS:function(v){VS=v;}};`;
 const C = new Function(PRE + src + POST)(); C.applyCalib(calib);
 const MAP = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H', '1d': '1Dutc' };
 const PAGES = { '1m': 9, '3m': 4, '5m': 3, '15m': 2, '30m': 2, '1h': 2, '1d': 1 };
@@ -37,7 +37,7 @@ function view(t, T) {
   }
   return a;
 }
-let prevKey = '', prevTop = '';
+let prevKey = '', prevTop = ''; const lastSeen = {}, eps = [];
 const firstGo = {};
 const stCnt = {};
 for (const c1 of m1) {
@@ -47,6 +47,7 @@ for (const c1 of m1) {
   C.setVS(C.vsOf(ks['1h']));
   const list = C.pickList(now), go = list.filter(c => c.go);
   for (const c of list) { const k = `${c.t} ${c.m} ${c.ls} ${c.L ? 'L' : 'S'} ${c.st}`; stCnt[k] = (stCnt[k] || 0) + 1; }
+  for (const c of go) { if (c.m === 'vs') continue; const k = C.pickName(c) + (c.L ? ' 롱' : ' 숏'); if (!(k in lastSeen) || T - lastSeen[k] > 5 * 6e4) eps.push({ k, T, now, c, top: false }); lastSeen[k] = T; }
   const key = go.map(c => C.pickName(c) + (c.L ? ' 롱' : ' 숏')).sort().join(' / ');
   const P = go.length ? C.pickTop(go) : null;
   const top = P ? C.pickName(P.first) + (P.first.L ? ' 롱' : ' 숏') + ' (SL ' + P.first.sl.toFixed(0) + ')' : '대기';
@@ -55,6 +56,21 @@ for (const c1 of m1) {
     prevKey = key; prevTop = top;
   }
 }
+// 각 자리가 새로 뜬 순간 시장가로 들어갔다면: 단타 ±0.32%, 스윙(앱 손절, 익절 1차 목표·1% 상한)
+console.log('\n새로 뜬 자리 결과 (진입 = 뜬 분 종가)');
+const wk = (i0, L, sl, tp) => { for (let j = i0 + 1; j < m1.length; j++) { const q = m1[j]; if (L ? q.l <= sl : q.h >= sl) return ['손절', q.t]; if (L ? q.h >= tp : q.l <= tp) return ['익절', q.t]; } return ['미결 ' + ((L ? 1 : -1) * (m1[m1.length - 1].c - 0) ).toFixed(0), 0]; };
+let tally = {};
+for (const e of eps) {
+  const i0 = m1.findIndex(q => q.t === e.T), L = e.c.L, g = L ? 1 : -1, now = e.now;
+  const sc = wk(i0, L, now * (1 - g * 0.0032), now * (1 + g * 0.0032));
+  let sw = ['-', 0];
+  if (e.c.m !== 'ev' && e.c.m !== 'vs') { const bx = C.detect((e.c.t === '1m' ? m1.filter(q => q.t <= e.T) : view(e.c.t, e.T)).slice(-120)); const D = C.decide(e.c.t, view(e.c.t, e.T), bx.lo, bx.hi, now, e.c.m, e.c.ls); const tp = now + g * Math.min(Math.abs(D.o.t1 - now), 0.01 * now); sw = wk(i0, L, e.c.sl, tp); sw[0] += ` (손절 ${e.c.sl.toFixed(0)} 익절 ${tp.toFixed(0)})`; }
+  else if (e.c.m === 'ev') { sw = wk(i0, L, e.c.ev.sl, e.c.ev.tp); }
+  const fin = m1[m1.length - 1].c, mtm = (g * (fin - now) / now * 100 - 0.08) * 50;
+  console.log(`  ${kst(e.T)} ${e.k} @${now.toFixed(0)} | 단타 ${sc[0]}${sc[1] ? ' ' + kst(sc[1]).slice(6) : ''} | 스윙 ${sw[0]}${sw[1] ? ' ' + kst(sw[1]).slice(6) : ''} | 지금 정리 시 원금 ${mtm.toFixed(0)}%`);
+  const tk = (L ? '롱' : '숏') + ' 단타 ' + sc[0].split(' ')[0]; tally[tk] = (tally[tk] || 0) + 1;
+}
+console.log(' 집계', JSON.stringify(tally));
 console.log('\n상태 집계 (봉 방식 단타/스윙 방향 상태: 분 수)'); Object.entries(stCnt).sort().forEach(([k, v]) => console.log(' ', k, v));
 // 이탈 경보 진단: 각 봉에서 FROM 이후 마감된 봉 중 하단 아래로 마감한 봉과 막힌 이유
 console.log('\n하단 이탈 진단');
