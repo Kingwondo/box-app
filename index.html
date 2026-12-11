@@ -533,9 +533,24 @@ body:not(.unlocked) .wrap{display:none}
 @keyframes updIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 @keyframes updInPC{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes updP{50%{opacity:.35}}
+
+/* 나스닥·유가 급등·급락 경고: 맨 위 큰 배너, 처음 2초 깜빡임 */
+#spk{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:998;width:min(760px,94vw);box-sizing:border-box;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:14px 48px 14px 18px;border-radius:12px;
+  box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;font-family:var(--disp)}
+#spk[hidden]{display:none}
+#spk.dn{background:#D8172F;border:2px solid #FF6B7A}
+#spk.up{background:#0E9F5B;border:2px solid #4ADE9E}
+#spk b{font-size:26px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+#spk span{font-size:13px;line-height:1.45;opacity:.95;flex:1 1 300px}
+#spk button{position:absolute;top:8px;right:10px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}
+#spk.blink{animation:spkb .25s steps(1,end) 8}
+@keyframes spkb{50%{opacity:.15}}
+@media (max-width:600px){#spk{top:6px;padding:12px 42px 12px 14px}#spk b{font-size:21px}#spk span{font-size:12px}}
 </style>
 </head>
 <body>
+<div id="spk" hidden role="alert"><b id="spk-b"></b><span id="spk-s"></span><button type="button" id="spk-x" aria-label="닫기">×</button></div>
 <!-- 시작 애니메이션 (B안 왕관 로고, 소유자 12/8 선택). 처음 1.5초, 두 번째부터 0.4초. 터치를 막지 않고 데이터 로딩과 별개 -->
 <div id="ks" aria-hidden="true">
 <style>
@@ -603,7 +618,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.11 05:00</span>
+      <span class="ver">v12.11 13:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1272,6 +1287,18 @@ var EVR={
   '1h' :{S:{win:30, minw:1.5,vol:1.5,tr:1,sx:0.60,cap:null, meas:{roi:11.3,wr:82,n:132,r3:15.0,n3:31,from:'2025-06'}},
          L:{win:120,minw:1.5,vol:0,  tr:1,sx:0.30,cap:null, meas:{roi:7.4, wr:66,n:175,r3:2.9, n3:17,from:'2025-06'}}}
 };
+/* 소유자 12/11: 나스닥·유가 급등·급락 경고 (화면 배너 + 폰 알림 같은 기준).
+   기준은 바이낸스 QQQUSDT·CLUSDT 1분봉 2026-04~12 분포로 정한 값: 5분 변화가 나스닥 ±0.5%(주 약 4번), 유가 ±1.5%(주 약 2.5번).
+   그 뒤 15분 비트 방향은 같은 쪽 47%·43%(157건·89건) → 방향 신호가 아니라 '큰 움직임이 났다'는 경고로만 쓴다 */
+var SPK={QQQUSDT:{ko:'나스닥',src:'QQQ 선물',th:0.5,hit:47,n:157}, CLUSDT:{ko:'유가',src:'WTI 선물',th:1.5,hit:43,n:89}}, SPKW=5;
+function spkOf(sym,k){
+  var R=SPK[sym]; if(!R||!k||k.length<SPKW+1) return null;
+  var a=k[k.length-1-SPKW], b=k[k.length-1], ch=(b.c/a.c-1)*100;
+  if(!(isFinite(ch))||Math.abs(ch)<R.th) return null;
+  return {sym:sym, ko:R.ko, up:ch>0, ch:ch, t:b.t, px:b.c};
+}
+function spkTitle(x){ return '⚠ '+x.ko+' '+(x.up?'급등':'급락')+'!'; }
+function spkBody(x){ var R=SPK[x.sym]; return R.src+' 최근 '+SPKW+'분 '+(x.ch>0?'+':'')+x.ch.toFixed(2)+'%. 이런 급변 뒤 15분 동안 비트가 같은 쪽으로 간 건 '+R.hit+'%('+R.n+'건)라 방향 신호는 아닙니다. 변동이 커질 수 있으니 손절가를 확인하세요.'; }
 var EVSLIP=0.002, EVMIN={'1m':1,'3m':3,'5m':5,'15m':15,'30m':30,'1h':60};
 /* 살아 있는 경보를 찾는 범위(봉): 약 1시간, 최소 2봉 */
 function evHold(t){ return Math.max(2,Math.round(60/EVMIN[t])); }
@@ -2503,6 +2530,33 @@ function cpLoad(){
 }
 cpLoad();
 setInterval(cpLoad, 60*1000);
+
+// ── 나스닥·유가 급등·급락 경고 배너 (기준은 core 의 SPK·spkOf, 폰 알림 서버도 같은 기준)
+var SPKSEEN={}, spkTimer=null;
+function spkShow(x){
+  var e=$('spk'); if(!e) return;
+  $('spk-b').textContent=spkTitle(x);
+  $('spk-s').textContent=spkBody(x)+' ('+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 기준)';
+  e.className=x.up?'up':'dn'; e.hidden=false;
+  void e.offsetWidth; e.classList.add('blink');
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(_){}
+  clearTimeout(spkTimer); spkTimer=setTimeout(function(){ e.hidden=true; }, 3*60*1000);
+}
+function spkLoad(){
+  Object.keys(SPK).forEach(function(sym){
+    fetch('https://fapi.binance.com/fapi/v1/klines?symbol='+sym+'&interval=1m&limit='+(SPKW+1),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){
+        var x=spkOf(sym,j.map(function(r){return {t:+r[0],c:+r[4]};})); if(!x) return;
+        var k=sym+(x.up?'u':'d'), nowMs=Date.now();
+        if(SPKSEEN[k]&&nowMs-SPKSEEN[k]<30*60*1000) return;
+        SPKSEEN[k]=nowMs; spkShow(x);
+      }).catch(function(){});
+  });
+}
+(function(){ var b=$('spk-x'); if(b) b.onclick=function(){ $('spk').hidden=true; }; })();
+spkLoad();
+setInterval(spkLoad, 20*1000);
 
 // ── 시장 상태: 펀딩비 · 미결제약정 · 롱숏비율 · 실시간 강제청산 (바이낸스 공개 데이터)
 var MKWS=null, MKQ=[], mkTimer=null;

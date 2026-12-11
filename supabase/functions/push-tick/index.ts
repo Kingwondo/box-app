@@ -30,7 +30,9 @@ function num(id){return id==='f-acc'?3000:(id==='f-seed'?300:NaN);}
 `;
 const POST = `
 return {applyCalib:applyCalib,pickList:pickList,pickTop:pickTop,pickName:pickName,vsOf:vsOf,
-  setPK:function(t,c){PK[t]=c;}, setVS:function(v){VS=v;}, TFS:TFS, PICKX:PICKX, CFG:CFG};`;
+  setPK:function(t,c){PK[t]=c;}, setVS:function(v){VS=v;}, TFS:TFS, PICKX:PICKX, CFG:CFG,
+  SPK:(typeof SPK!=='undefined'?SPK:{}), SPKW:(typeof SPKW!=='undefined'?SPKW:5),
+  spkOf:(typeof spkOf!=='undefined'?spkOf:null), spkTitle:(typeof spkTitle!=='undefined'?spkTitle:null), spkBody:(typeof spkBody!=='undefined'?spkBody:null)};`;
 // deno-lint-ignore no-explicit-any
 export function makeCore(src: string): any { return new Function(PRE + src + POST)(); }
 
@@ -175,15 +177,39 @@ export async function tick() {
       out[coin] = J.first ? keyOf(coin, J.first) : '대기';
     } catch (e) { out[coin] = '오류: ' + (e as Error).message; }
   }
+  // 나스닥·유가 급등·급락 (소유자 12/11): 기준은 앱 core 의 SPK·spkOf 그대로. 같은 종목·방향은 30분 안에 다시 안 보냄. 코인 선택과 상관없이 모두에게
+  const spk: any[] = [];
+  try {
+    const C = makeCore(src);
+    if (C.spkOf) for (const sym of Object.keys(C.SPK)) {
+      const j = await getJ(FAPI + 'klines?symbol=' + sym + '&interval=1m&limit=' + (C.SPKW + 1));
+      const x = C.spkOf(sym, j.map((r: any) => ({ t: +r[0], c: +r[4] })));
+      if (!x) continue;
+      const k = 'spk|' + sym + '|' + (x.up ? 'u' : 'd');
+      if (seen[k] && nowMs - seen[k] < 30 * 60 * 1000) continue;
+      seen[k] = nowMs;
+      const hm = new Date(nowMs + 9 * 3600e3).toISOString().slice(11, 16);
+      spk.push({ title: C.spkTitle(x), body: C.spkBody(x) + '\n' + hm + ' 기준 · 참고용', tag: k, url: './' });
+    }
+  } catch (e) { out.spk = '오류: ' + (e as Error).message; }
   for (const k of Object.keys(seen)) if (nowMs - seen[k] > 6 * 3600e3) delete seen[k];
   await setState('seen', seen);
   let sent = 0, gone = 0;
-  if (fresh.length) {
+  if (fresh.length || spk.length) {
     const subs = await db('rpc/kb_push_targets', { method: 'POST', body: '{}' });
     const h = new Date(nowMs + 9 * 3600e3).getUTCHours();
     for (const s of subs) {
       const p = s.prefs || {}, coins: string[] = p.coins || ['BTC'];
       if (p.quiet && h < 8) continue;
+      let dead = false;
+      for (const m of spk) {
+        try {
+          const st = await sendPush(s, m, V);
+          if (st === 404 || st === 410) { await db('kb_push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); gone++; dead = true; break; }
+          else if (st < 300) sent++;
+        } catch (_) { /* 한 명 실패해도 나머지는 보냄 */ }
+      }
+      if (dead) continue;
       for (const coin of coins) {   // 코인마다 최대 1건 (배너 윗줄 우선)
         const f = fresh.find((x) => x.coin === coin && (x.c.ls === 'scalp' ? p.sc !== false : p.sw !== false));
         if (!f) continue;
@@ -195,7 +221,7 @@ export async function tick() {
       }
     }
   }
-  return { region: (globalThis as any).Deno?.env.get('SB_REGION') || '', out, fresh: fresh.map((f) => f.msg.tag), sent, gone };
+  return { region: (globalThis as any).Deno?.env.get('SB_REGION') || '', out, fresh: fresh.map((f) => f.msg.tag), spk: spk.map((m) => m.tag), sent, gone };
 }
 
 if ((globalThis as any).Deno?.serve) {
