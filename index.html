@@ -603,7 +603,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.11 03:10</span>
+      <span class="ver">v12.11 05:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -952,6 +952,12 @@ var CFG={
          brk:null,
          scR:{wr:40, roi:-7.1, n:82}, scB:{wr:47, roi:-4.9, n:51}}
 };
+/* 소유자 12/11 (12/10 밤 CPI 뒤 하락 중 1분·3분 역추세 롱 손절): 주간 재측정은 봉 4,500개(1분 약 3일·3분 약 9일)만 재서 플러스로 나오지만,
+   길게 재면 마이너스다 → 1분·3분 역추세 스윙은 끈다 (킹의 추천·판정·카드·알림 전부 같은 CFG를 본다).
+   1분봉 실측, calib 손절값 그대로, 수수료 왕복 0.08%: 1분 2026-06~ 롱 −4.9% 621건·숏 −3.2% 581건, 3분 2025-06~ 롱 −3.8% 1,712건·숏 −4.2% 1,614건 */
+var LONGNEG={'1m':{roi:-4.1, n:1202, from:'2026년 6월'}, '3m':{roi:-4.0, n:3326, from:'2025년 6월'}};
+function longNeg(){ Object.keys(LONGNEG).forEach(function(t){ if(CFG[t]) CFG[t].range=null; }); }
+longNeg();
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
@@ -1355,7 +1361,9 @@ function atEntry(o,g){
 }
 function noMeasTxt(){
   var mm=measOf(TF,MODE,LSET), few=mm&&mm.roi>0&&mm.n<30, alt=okTfs(MODE,LSET), sc=(LSET==='scalp');
+  var lg=(!sc&&MODE==='range'&&LONGNEG[TF])?LONGNEG[TF]:null;
   return (few?'과거 측정 표본이 '+mm.n+'건뿐이라(30건 미만) 아직 권하지 않습니다. '
+             :lg?'최근 며칠만 재면 '+lbl(TF,MODE,LSET)+'가 플러스로 나왔지만, '+lg.from+'부터 길게 재면 수수료까지 넣은 1회 평균이 원금 대비 '+lv(lg.roi)+'%('+lg.n.toLocaleString('en-US')+'건)라 권하지 않습니다. '
              :(sc?'과거 측정에서 '+lbl(TF,MODE,LSET)+'는 수수료까지 넣으면 1회당 평균이 마이너스였습니다. '
                  :'과거 측정에서 '+lbl(TF,MODE,LSET)+'는 손절·목표·거래량을 어떻게 바꿔도 수수료까지 넣은 1회당 평균이 마이너스였습니다. '))
     +(alt.length?'같은 '+(sc?'단타 ':'스윙 ')+(MODE==='break'?'추세':'역추세')+'는 '+alt.join('·')+'봉이 측정상 플러스입니다.'
@@ -2632,6 +2640,7 @@ function applyCalib(d){
     if(s.scB&&s.scB.n>=30) CFG[k].scB=s.scB;
     hit++;
   });
+  longNeg();
   return hit>=4;
 }
 /*@/core*/
