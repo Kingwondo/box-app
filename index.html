@@ -534,27 +534,47 @@ body:not(.unlocked) .wrap{display:none}
 @keyframes updInPC{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes updP{50%{opacity:.35}}
 
-/* 나스닥·유가 급등·급락 경고: 맨 위 큰 배너, 처음 2초 깜빡임 */
-#spk{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:998;width:min(620px,92vw);box-sizing:border-box;
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 44px 20px;border-radius:16px;
-  background:#FFE600;color:#111;border:6px solid #111;box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 14px 50px rgba(0,0,0,.7);font-family:var(--disp)}
+/* 나스닥·유가 급등·급락 경고 (디자인 규칙: 카드 톤·Sora 제목·JetBrains 숫자, 급락=코랄 급등=민트). 화면 가운데 고정, 처음 2초 번쩍임 */
+#spk{--c:#FF7A85;--cg:rgba(255,122,133,.55);position:fixed;top:50%;left:50%;z-index:998;width:min(560px,92vw);
+  transform:translate(-50%,-50%);border-radius:18px;padding:2px;overflow:hidden;
+  box-shadow:0 0 0 100vmax rgba(5,9,8,.55),0 24px 70px rgba(0,0,0,.6),0 0 40px var(--cg);animation:skIn .45s cubic-bezier(.2,1.3,.4,1) both}
+#spk.up{--c:#4ADE9E;--cg:rgba(74,222,158,.5)}
 #spk[hidden]{display:none}
-#spk.dn{border-color:#E0001B}
-#spk.up{border-color:#00A651}
-#spk b{font-size:34px;font-weight:900;letter-spacing:.02em;line-height:1.15}
-#spk.dn b{color:#C40018}
-#spk.up b{color:#00813F}
-#spk span{font-size:15px;line-height:1.5;font-weight:600;color:#222}
-#spk button{position:absolute;top:6px;right:10px;background:none;border:0;color:#111;font-size:30px;line-height:1;cursor:pointer;padding:4px 8px}
-#spk.blink.dn{animation:spkd .25s steps(1,end) 8}
-#spk.blink.up{animation:spku .25s steps(1,end) 8}
-@keyframes spkd{50%{background:#E0001B}}
-@keyframes spku{50%{background:#00A651}}
-@media (max-width:600px){#spk{padding:18px 36px 16px}#spk b{font-size:28px}#spk span{font-size:14px}}
+#spk .sk-glow{position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 62%,var(--c) 80%,#fff 84%,transparent 92%);animation:skSpin 2.6s linear infinite}
+#spk .sk-in{position:relative;border-radius:16px;background:linear-gradient(160deg,#18231F 0%,#0E1614 70%);padding:20px 22px 16px;color:var(--tx1)}
+#spk .sk-in::after{content:"";position:absolute;inset:0;border-radius:16px;background:var(--c);opacity:0;pointer-events:none}
+#spk.flash .sk-in::after{animation:skFlash .5s ease-out 4}
+#spk .sk-top{display:flex;align-items:center;gap:14px;padding-right:34px}
+#spk .sk-ic{position:relative;flex:0 0 52px;height:52px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+#spk .sk-ic i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);animation:skRing 1.6s ease-out infinite}
+#spk .sk-ic i+i{animation-delay:.8s}
+#spk .sk-ic svg{width:28px;height:28px;fill:none;stroke:#0B1211;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:skBob 1s ease-in-out infinite}
+#spk.up .sk-ic svg{transform:rotate(180deg);animation-name:skBobU}
+#spk .sk-h{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#spk .sk-h small{font:600 11px/1.2 "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--tx2);text-transform:uppercase}
+#spk .sk-h b{font:800 27px/1.15 var(--disp),"Noto Sans KR",sans-serif;color:var(--c);letter-spacing:-.01em}
+#spk .sk-top em{font:700 30px/1 "JetBrains Mono",monospace;font-style:normal;font-variant-numeric:tabular-nums;color:var(--c);text-shadow:0 0 18px var(--cg)}
+#spk p{margin:14px 0 12px;font-size:13.5px;line-height:1.6;color:var(--tx2)}
+#spk p b{color:var(--tx1);font-weight:700}
+#spk .sk-ft{display:flex;align-items:center;gap:12px;font:500 11px/1 "JetBrains Mono",monospace;color:var(--tx3)}
+#spk .sk-bar{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+#spk .sk-bar i{display:block;height:100%;background:var(--c);transform-origin:left;animation:skBar 180s linear both}
+#spk button{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#101816;color:var(--tx2);font-size:18px;line-height:1;cursor:pointer}
+#spk button:hover{color:var(--tx1);border-color:var(--c)}
+@keyframes skIn{from{opacity:0;transform:translate(-50%,-44%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes skSpin{to{transform:rotate(360deg)}}
+@keyframes skFlash{0%{opacity:.38}100%{opacity:0}}
+@keyframes skRing{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes skBob{50%{transform:translateY(3px)}}
+@keyframes skBobU{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(3px)}}
+@keyframes skBar{to{transform:scaleX(0)}}
+@media (max-width:600px){#spk .sk-in{padding:18px 16px 14px}#spk .sk-top{gap:12px}#spk .sk-ic{flex-basis:44px;height:44px}#spk .sk-ic svg{width:24px;height:24px}
+  #spk .sk-h b{font-size:22px}#spk .sk-top em{font-size:21px}#spk .sk-h small{font-size:10px;letter-spacing:.08em}#spk p{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#spk,#spk *{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="spk" hidden role="alert"><b id="spk-b"></b><span id="spk-s"></span><button type="button" id="spk-x" aria-label="닫기">×</button></div>
+<div id="spk" hidden role="alert"><div class="sk-glow"></div><div class="sk-in"><div class="sk-top"><div class="sk-ic"><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path id="spk-arw" d="M12 5v14M5 12l7 7 7-7"/></svg></div><div class="sk-h"><small id="spk-e"></small><b id="spk-b"></b></div><em id="spk-n"></em></div><p id="spk-s"></p><div class="sk-ft"><span id="spk-t"></span><span class="sk-bar"><i id="spk-p"></i></span></div><button type="button" id="spk-x" aria-label="닫기">×</button></div></div>
 <!-- 시작 애니메이션 (B안 왕관 로고, 소유자 12/8 선택). 처음 1.5초, 두 번째부터 0.4초. 터치를 막지 않고 데이터 로딩과 별개 -->
 <div id="ks" aria-hidden="true">
 <style>
@@ -622,7 +642,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.11 18:10</span>
+      <span class="ver">v12.11 19:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2539,10 +2559,16 @@ setInterval(cpLoad, 60*1000);
 var SPKSEEN={}, spkTimer=null;
 function spkShow(x){
   var e=$('spk'); if(!e) return;
-  $('spk-b').textContent=spkTitle(x);
-  $('spk-s').textContent=spkBody(x)+' ('+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 기준)';
-  e.className=x.up?'up':'dn'; e.hidden=false;
-  void e.offsetWidth; e.classList.add('blink');
+  var R=SPK[x.sym];
+  $('spk-e').textContent=(x.sym==='QQQUSDT'?'NASDAQ 100':'WTI OIL')+' · '+SPKW+'분';
+  $('spk-b').textContent=x.ko+' '+(x.up?'급등':'급락');
+  $('spk-n').textContent=(x.ch>0?'+':'−')+Math.abs(x.ch).toFixed(2)+'%';
+  var p=$('spk-s'); p.textContent='';
+  var bb=document.createElement('b'); bb.textContent='변동이 커질 수 있으니 손절가를 먼저 확인하세요. ';
+  p.appendChild(bb); p.appendChild(document.createTextNode('이런 급변 뒤 15분 동안 비트가 같은 쪽으로 간 건 '+R.hit+'%('+R.n+'건)라 방향 신호는 아닙니다.'));
+  $('spk-t').textContent=R.src+' · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false})+' 기준';
+  e.className=x.up?'up':'dn'; e.hidden=true; void e.offsetWidth; e.hidden=false;
+  void e.offsetWidth; e.classList.add('flash');
   try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(_){}
   clearTimeout(spkTimer); spkTimer=setTimeout(function(){ e.hidden=true; }, 3*60*1000);
 }
