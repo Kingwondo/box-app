@@ -14,6 +14,9 @@ name: 전략 수치 주간 재측정
 on:
   schedule:
     - cron: '26 19 * * 6'      # 토 19:26 UTC = 일 04:26 KST
+    # 예비: GitHub가 예약을 가끔 건너뜀(12/7분 실행 안 됨). 그 주에 이미 쟀으면 아래 '건너뛸지 확인'에서 멈춤
+    - cron: '26 1 * * 0'       # 일 01:26 UTC = 일 10:26 KST
+    - cron: '26 7 * * 0'       # 일 07:26 UTC = 일 16:26 KST
   workflow_dispatch:
     inputs:
       mode:
@@ -43,8 +46,29 @@ jobs:
         with:
           fetch-depth: 2
 
+      - name: 건너뛸지 확인 (예비 시간용)
+        id: skip
+        run: |
+          # 예비 예약일 때만: 최근 3일 안에 이미 쟀으면 다시 재지 않는다
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "26 19 * * 6" ]; then
+            python3 - <<'PY'
+          import json, datetime, os
+          try:
+              u = json.load(open('calib-pending.json')).get('updated', '')
+              t = datetime.datetime.fromisoformat(u)
+              age = datetime.datetime.now(datetime.timezone.utc) - t
+          except Exception as e:
+              print('마지막 측정 시각을 못 읽음 → 잰다', e); age = None
+          skip = age is not None and age < datetime.timedelta(days=3)
+          print('마지막 측정', u, '→', '건너뜀' if skip else '잰다')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('skip=%s\n' % ('true' if skip else 'false'))
+          PY
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 다시 재기
-        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'measure'
+        if: steps.skip.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
         env:
           CALIB_SRC: vision,binance,bybit
         run: |
@@ -56,12 +80,13 @@ jobs:
         run: python3 tools/calib_gate.py --apply-pending "${{ inputs.rows }}"
 
       - name: 결과 보기
+        if: steps.skip.outputs.skip != 'true'
         run: |
           python3 -c "import json;d=json.load(open('calib-pending.json'));print(json.dumps({k:d[k] for k in ('applied','held')},ensure_ascii=False,indent=1))"
           git status --short
 
       - name: 올리기
-        if: github.ref == 'refs/heads/main'
+        if: steps.skip.outputs.skip != 'true' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "kingsbox-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,7 +101,7 @@ jobs:
           exit 1
 
       - name: 보고 그림 만들기
-        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
+        if: steps.skip.outputs.skip != 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
         continue-on-error: true          # 그림이 안 되면 예전처럼 글로만 보고
         run: |
           sudo apt-get install -y -q fonts-nanum >/dev/null
@@ -84,7 +109,7 @@ jobs:
           python3 tools/calib_chart.py --out /tmp/calib-chart.png
 
       - name: 대표님 텔레그램으로 보고
-        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
+        if: steps.skip.outputs.skip != 'true' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'measure')
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
