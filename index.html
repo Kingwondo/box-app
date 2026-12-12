@@ -655,7 +655,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.13 04:30</span>
+      <span class="ver">v12.13 05:50</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1010,6 +1010,11 @@ var CFG={
 var LONGNEG={'1m':{roi:-4.1, n:1202, from:'2026년 6월'}, '3m':{roi:-4.0, n:3326, from:'2025년 6월'}};
 function longNeg(){ Object.keys(LONGNEG).forEach(function(t){ if(CFG[t]) CFG[t].range=null; }); }
 longNeg();
+/* 소유자 12/13: 30분 역추세 숏이 상승 중에 계속 떠서 손실. 주간 재측정(30분봉 4,500개 ≈ 3달)은 +4.3%지만,
+   1분봉 실측 2025-06~ 30분 역추세 숏 −3.1%(승률 47%, 474건, 최근 3달만 +9.8% 68건). 1시간 골든·15분 상단 위·나스닥 상승 때 쉬어도 남는 쪽이 플러스가 안 됨.
+   → 30분 역추세 스윙은 숏 쪽만 끈다(롱은 그대로). 킹의 추천·판정·카드·알림 전부 decide 의 st 'sneg' 로 같이 막힌다 */
+var SHORTNEG={'30m':{roi:-3.1, wr:47, n:474, from:'2025년 6월'}};
+function snegTxt(t){ var x=SHORTNEG[t]; return TFN[t]+' 역추세 숏은 최근 3달만 재면 플러스지만, '+x.from+'부터 길게 재면 수수료까지 넣은 1회 평균이 원금 대비 '+lv(x.roi)+'%(승률 '+x.wr+'%, '+x.n.toLocaleString('en-US')+'건)라 권하지 않습니다. 박스 아래쪽 롱은 그대로입니다.'; }
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
@@ -1401,6 +1406,7 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
   } else {
     /* 소유자 12/10: 이탈 경보가 살아 있는 동안 같은 봉의 반대 방향 역추세는 쉰다 (3분: 빠지는 중 롱은 과거 측정이 더 나빴다) */
     if(EVR[t]){ var ev=evOf(cs,t); if(ev&&ev.L!==L&&evLive(ev,now)){ D.EVX=ev; D.st='evblock'; return D; } }
+    if(!L&&ls==='swing'&&SHORTNEG[t]){ D.st='sneg'; return D; }
     var inBox=(now>=lo&&now<=hi), blown=L?(now<o.sl):(now>o.sl), reached=L?(now<=o.e1):(now>=o.e1);
     if(!inBox){ D.st=blown?'blown':'outbox'; return D; }
     if(ls==='swing'&&o.hard){ D.st='liq'; return D; }
@@ -1473,6 +1479,12 @@ function nowbar(p,o,now,isLong){
     e.className='nb no';
     put(TFN[TF]+'봉에서는 '+(MODE==='break'?'추세':'역추세')+(sc?' 단타':'')+' 매매를 권하지 않습니다','b');
     put('현재가 '+usd(now)+' · '+noMeasTxt());
+    return;
+  }
+  if(st==='sneg'){
+    e.className='nb no';
+    put(TFN[TF]+'봉에서는 역추세 숏을 권하지 않습니다','b');
+    put('현재가 '+usd(now)+' · '+snegTxt(TF));
     return;
   }
   if(st==='regime'){
@@ -1722,7 +1734,7 @@ function render(){
     } else {
       why = isL ? '현재가가 박스 아래쪽에 있어서' : '현재가가 박스 위쪽에 있어서';
     }
-    var b=document.createElement('b'); b.textContent=acfg()?'지금은 '+(isL?'롱':'숏')+' 자리입니다. ':'이 봉은 측정상 권하지 않습니다. '; if(!acfg()) b.className='no';
+    var b=document.createElement('b'); var sng=(DA&&DA.st==='sneg'); b.textContent=sng?'이 봉 역추세 숏은 측정상 권하지 않습니다. ':acfg()?'지금은 '+(isL?'롱':'숏')+' 자리입니다. ':'이 봉은 측정상 권하지 않습니다. '; if(!acfg()||sng) b.className='no';
     nl.appendChild(b);
     nl.appendChild(document.createTextNode(
       why+' '+(isL?'롱':'숏')+'만 보여드립니다. 반대쪽 자리는 아직 가격이 오지 않았으니 지금 보실 필요가 없습니다. '
@@ -1746,6 +1758,10 @@ function render(){
     v.className='verdict v-out';
     vb.textContent=TFN[TF]+'봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+' 매매를 권하지 않습니다';
     vd.textContent=noMeasTxt();
+  } else if(ok&&DA.st==='sneg'){
+    v.className='verdict v-out';
+    vb.textContent=TFN[TF]+'봉에서는 역추세 숏을 권하지 않습니다';
+    vd.textContent=snegTxt(TF);
   } else if(ok&&DA.st==='evblock'){
     var X=DA.EVX, xs=X.L?'숏':'롱';
     v.className='verdict v-out';
@@ -2829,7 +2845,7 @@ window.__CONS=function(){
   if(cardGo&&/v-out/.test(vc)) bad.push('판정은 막는데 카드는 진입');
   if(cardGo&&((ACT==='L'&&/v-short/.test(vc))||(ACT==='S'&&/v-long/.test(vc)))) bad.push('판정 방향≠카드');
   if(D.st==='nomeas'&&vbt.indexOf('권하지 않습니다')<0) bad.push('측정 없음인데 판정이 안 막음');
-  if(mz&&/권하지 않습니다/.test(vbt)) bad.push('측정 있는데 판정이 권하지 않음');
+  if(mz&&D.st!=='sneg'&&/권하지 않습니다/.test(vbt)) bad.push('측정 있는데 판정이 권하지 않음');
   var m=vt.match(/과거 측정 \((.+?)[,)].*?1회당 평균 ([+−-]?[\d.]+)%.*?승률 (\d+)%, 표본 (\d+)건/);
   if(m){ if(!mz) bad.push('측정 없음인데 판정에 측정 수치');
     else if(m[1]!==lbl(TF,MODE,LSET)||+m[2]!==lv(mz.roi)||+m[3]!==mz.wr||+m[4]!==mz.n) bad.push('판정 문구 수치≠측정'); }
