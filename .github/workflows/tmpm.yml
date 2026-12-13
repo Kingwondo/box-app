@@ -1,0 +1,21 @@
+name: tmp-measure
+on:
+  push:
+    branches: [claude/project-thread-bkvrb8]
+    paths: ['.github/tmpm/replay.mjs', '.github/workflows/tmpm.yml']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/tmpm/replay.mjs > .github/tmpm/result.txt 2> .github/tmpm/log.txt; tail -5 .github/tmpm/log.txt
+      - run: |
+          git config user.name "kingsbox-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/tmpm/result.txt .github/tmpm/log.txt
+          git commit -m "임시 재현 결과" && git push origin HEAD:claude/project-thread-bkvrb8
