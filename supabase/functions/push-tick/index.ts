@@ -163,7 +163,7 @@ export async function tick() {
   const out: Record<string, string> = {};
   for (const coin of Object.keys(COINS)) {
     try {
-      const sym = COINS[coin].sym, tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '1d'];
+      const sym = COINS[coin].sym, tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d'];
       const [px, ...ks] = await Promise.all([getJ(FAPI + 'ticker/price?symbol=' + sym), ...tfs.map((t) => klines(sym, t))]);
       const now = parseFloat(px.price), K: Record<string, unknown[]> = {};
       tfs.forEach((t, i) => (K[t] = ks[i]));
