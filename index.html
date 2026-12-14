@@ -655,7 +655,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.13 04:30</span>
+      <span class="ver">v12.14 04:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1010,6 +1010,54 @@ var CFG={
 var LONGNEG={'1m':{roi:-4.1, n:1202, from:'2026년 6월'}, '3m':{roi:-4.0, n:3326, from:'2025년 6월'}};
 function longNeg(){ Object.keys(LONGNEG).forEach(function(t){ if(CFG[t]) CFG[t].range=null; }); }
 longNeg();
+/* 소유자 12/13 (30분 역추세 숏이 오르는 중에 계속 떠서 손절 → "확률 높여라, 상승 추세인데 왜 역추세 숏", "아래꼬리 많으면 롱 쪽"):
+   주간 재측정(봉 4,500개 ≈ 최근 3달)만 보면 플러스지만 2025-06부터 1분봉으로 길게 재면 1분~1시간 스윙 대부분이 마이너스였다.
+   소유자 선택 "전부 적용": 1분~1시간 스윙(역추세·추세)은 아래 표의 봉·방향만 켜고, 그것도
+   ① 1시간·4시간 이평(50·200)이 둘 다 진입 방향일 때 ② 5분(최근 12봉 중 4개)·15분(8봉 중 3개)·1시간(6봉 중 2개) 중
+   두 곳 이상에 반대쪽 꼬리가 많지 않을 때만 띄운다. 숫자는 그 규칙을 넣고 2025-06~ 1분봉으로 잰 값(수수료 왕복 0.08% 포함).
+   손절·거래량 조건(TRP)은 잰 값 그대로 고정한다(주간 재측정이 바꿔도 유지). 표에 없는 봉·방향은 규칙을 넣어도 마이너스라 끈다(TRALL은 규칙 없이 잰 값).
+   측정 결과: 프로젝트 파일 추세규칙/측정-꼬리조건-1213.txt */
+var TRM={'1m':1,'3m':1,'5m':1,'15m':1,'30m':1,'1h':1}, TRAT='2026-12-13',
+    TRW={'15m':{brk:{S:{roi:2.9,wr:54,n:100}}},
+         '30m':{range:{L:{roi:2.7,wr:55,n:118},S:{roi:2.0,wr:53,n:147}}, brk:{S:{roi:12.0,wr:56,n:64}}},
+         '1h' :{range:{S:{roi:6.9,wr:58,n:64}}, brk:{S:{roi:3.1,wr:58,n:96}}}},
+    TRALL={'1m':{range:{L:[-4.5,694],S:[-3.2,633]}}, '3m':{range:{L:[-3.9,1758],S:[-3.9,1667]}},
+           '5m':{range:{L:[-5.6,1608],S:[-1.9,1579]}, brk:{L:[-6.0,1284],S:[-2.8,1324]}}, '15m':{brk:{L:[-4.8,237],S:[-1.7,267]}},
+           '30m':{range:{L:[-0.8,573],S:[-2.8,479]}, brk:{L:[-2.5,142],S:[1.4,159]}},
+           '1h':{range:{L:[0.6,328],S:[0.1,243]}, brk:{L:[-1.0,162],S:[-5.2,183]}}},
+    TRP={'15m':{brk:{sl:0.4,vol:1.5,scap:0.015}}, '30m':{range:{sl:0.1,scap:null}, brk:{sl:0.2,vol:1.5,scap:0.015}},
+         '1h':{range:{sl:0.1,scap:null}, brk:{sl:0.3,vol:0,scap:null}}};
+function trM(t,m,ls){ return ls==='swing'&&!!TRM[t]&&(m==='range'||m==='break'); }
+function trRow(t,m,L){ var r=TRW[t]&&TRW[t][m==='break'?'brk':'range']; r=r&&r[L?'L':'S']; return r?{roi:r.roi,wr:r.wr,n:r.n,at:TRAT,tr:1}:null; }
+function trPin(){ Object.keys(TRP).forEach(function(t){ Object.keys(TRP[t]).forEach(function(k){ if(!CFG[t]) return;
+  var o={}, a=CFG[t][k]||{}; Object.keys(a).forEach(function(x){o[x]=a[x];}); Object.keys(TRP[t][k]).forEach(function(x){o[x]=TRP[t][k][x];}); CFG[t][k]=o; }); }); }
+trPin();
+/* 마감된 최근 n봉 중 '반대쪽 꼬리가 큰 봉' 수. 롱이면 윗꼬리, 숏이면 아래꼬리가 몸통 이상이고 다른 꼬리의 2배 이상 */
+function oppWick(cs,n,L){
+  if(!cs||cs.length<n+1) return null;
+  var k, c=0; for(k=cs.length-1-n;k<cs.length-1;k++){ var q=cs[k], body=Math.abs(q.c-q.o), lw=Math.min(q.o,q.c)-q.l, uw=q.h-Math.max(q.o,q.c), w=L?uw:lw, x=L?lw:uw;
+    if(w>=body&&w>=2*x) c++; }
+  return c;
+}
+function trGate(L){
+  var h=PK['1h'], f=PK['4h'], t1=h?trendOf(h,h.length-2):null, t4=f?trendOf(f,f.length-2):null;
+  var a=oppWick(PK['5m'],12,L), b=oppWick(PK['15m'],8,L), c=oppWick(PK['1h'],6,L);
+  if(t1===null||t4===null||a===null||b===null||c===null) return {ok:false,data:true};
+  var opp=(a>=4?1:0)+(b>=3?1:0)+(c>=2?1:0), tr=(t1===L&&t4===L);
+  return {ok:tr&&opp<2, t1:t1, t4:t4, tr:tr, opp:opp, w:[a,b,c]};
+}
+function trNegTxt(t,m,L){
+  var a=TRALL[t]&&TRALL[t][m==='break'?'brk':'range'], x=a&&a[L?'L':'S'], o=trRow(t,m,!L), nm=TFN[t]+' '+(m==='break'?'추세':'역추세')+' '+(L?'롱':'숏');
+  return (x?nm+'은 2025년 6월부터 길게 재면 수수료까지 넣은 1회 평균이 원금 대비 '+(x[0]>=0?'+':'')+lv(x[0])+'%('+x[1].toLocaleString('en-US')+'건)이고, 1시간·4시간 추세 방향만 골라도 플러스가 되지 않아 권하지 않습니다.'
+           :nm+'은 최근 3달 측정만 있고 2025년 6월부터 길게는 아직 재보지 않아 권하지 않습니다.')+(o?' '+(L?'숏':'롱')+' 쪽은 1시간·4시간 추세가 같이 '+(L?'내릴':'오를')+' 때만 띄웁니다.':'');
+}
+function trWaitTxt(G,L){
+  if(!G||G.data) return '1시간·4시간봉을 불러오는 중이라 아직 판단하지 않습니다.';
+  var d=function(v){return v?'오르는 쪽':'내리는 쪽';}, s=[];
+  if(!G.tr) s.push('1시간 이평은 '+d(G.t1)+', 4시간 이평은 '+d(G.t4)+'입니다. 이 자리는 둘 다 '+(L?'오르는':'내리는')+' 쪽일 때만 띄웁니다');
+  if(G.opp>=2) s.push('5분·15분·1시간 중 '+G.opp+'곳에 '+(L?'윗꼬리':'아래꼬리')+'가 많습니다(5분 '+G.w[0]+'/12 · 15분 '+G.w[1]+'/8 · 1시간 '+G.w[2]+'/6). '+(L?'위에서 밀리는':'아래에서 받치는')+' 흐름이라 쉽니다');
+  return s.join('. ')+'. 2025년 6월부터 재보니 이렇게 추세와 반대인 자리는 1회 평균이 마이너스였습니다.';
+}
 function est(){ return false; }
 function scfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.scB:c.scR; }
 function cfg(){ var c=CFG[TF]||CFG['4h']; return (MODE==='break')?c.brk:c.range; }
@@ -1027,7 +1075,9 @@ var RSR={'3m':{adx:20, vol:1.2, tag:'횡보', meas:{roi:1.6, wr:61, n:36, at:'20
                old:'2025-06~2026-08에는 +1.6%(193건)'}};
 var RS3=RSR['3m'].meas, RSADX=20, RSVOL=1.2;
 function isRS(t,m,ls){ return !!RSR[t]&&m==='range'&&ls==='scalp'; }
-function measOf(t,m,ls){ if(isRS(t,m,ls)) return RSR[t].meas; var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
+function measOf(t,m,ls,L){ if(isRS(t,m,ls)) return RSR[t].meas;
+  if(trM(t,m,ls)){ if(L===true||L===false) return trRow(t,m,L); var a=trRow(t,m,true), b=trRow(t,m,false); return (a&&b)?(a.roi>=b.roi?a:b):(a||b); }
+  var c=CFG[t]||CFG['4h']; return ls==='scalp'?(m==='break'?c.scB:c.scR):(m==='break'?c.brk:c.range); }
 /* 단타 익절·손절 가격 폭(%): 3분 횡보 단타만 0.5%, 나머지 0.32% */
 function scpOf(t,m){ return (RSR[t]&&m==='range')?0.5:0.32; }
 /* 3분 횡보 판별: 마지막으로 마감된 봉(i=n-2) 기준 ADX(14)와 거래량 배수 */
@@ -1047,7 +1097,7 @@ function regimeOf(cs,t){
   var vr=s>0?(cs[i].v||0)/(s/20):0;
   return {adx:a, vr:vr, need:R.adx, vmin:R.vol, on:(R.adx===null||(a!==null&&a<R.adx))&&vr>=R.vol};
 }
-function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
+function acfg(){ var c=measOf(TF,MODE,LSET,trM(TF,MODE,LSET)?(ACT==='L'):undefined); return okMeas(c)?c:null; }
 function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
 function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · '+RSR[t].tag:''); }
 var ONLY=true, ACT='L';
@@ -1078,7 +1128,7 @@ function pickList(now){
     if(!(hi>lo)) return;
     ['range','break'].forEach(function(m){ ['swing','scalp'].forEach(function(ls){
       var D=decide(t,cs,lo,hi,now,m,ls);
-      if(!D.ok||/^(narrow|size|nomeas|liq|data|regime)$/.test(D.st)) return;
+      if(!D.ok||/^(narrow|size|nomeas|trneg|liq|data|regime)$/.test(D.st)) return;
       if(m==='break'&&!(D.B&&D.B.dir)) return;
       out.push({t:t,m:m,ls:ls,L:D.L,go:D.go,dist:D.dist,roi:lv(D.meas.roi),n:D.meas.n,sl:D.sl,st:D.st});
     }); });
@@ -1381,9 +1431,11 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
         : now<(lo+hi)/2);
   var g=L?1:-1, o=side(L,lo,hi,mar,0,m,cf);
   D.L=L; D.o=o; D.sl=(ls==='scalp')?now*(1-g*scpOf(t,m)/100):o.sl;
+  var tm=trM(t,m,ls); if(tm){ D.meas=trRow(t,m,L); D.ok=okMeas(D.meas); }
   if(W/lo*100<1.5){ D.st='narrow'; return D; }
   if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
-  if(!D.ok){ D.st='nomeas'; return D; }
+  if(!D.ok){ D.st=tm?'trneg':'nomeas'; return D; }
+  if(tm){ var TG=trGate(L); D.TG=TG; if(!TG.ok){ D.st='trwait'; return D; } }
   if(isRS(t,m,ls)){ var RG=regimeOf(cs,t); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
   if(m==='break'){
     if(!B){ D.st='data'; return D; }
@@ -1441,7 +1493,9 @@ function measTxt(){
     +'% ('+LEV+'배·수수료 차감'+(LEV!==50?', 50배 측정을 환산':'')+'), 승률 '+c.wr+'%, 표본 '+c.n+'건'
     +(c.n<30?' — 표본이 적어 참고만 하세요':'')
     +(isRS(TF,MODE,LSET)?'. '+TFN[TF]+'봉 '+(RSR[TF].adx?'ADX '+RSR[TF].adx+' 미만·':'')+'거래량 '+RSR[TF].vol+'배 이상일 때만, 익절·손절 가격 ±0.5% 기준입니다(최근 3달). '+RSR[TF].old+'였고, 이익 폭이 작아 참고만 하세요.'
-      :LSET==='scalp'?'. 단타(평단 ±'+scpOf(TF,MODE)+'%) 기준입니다.':'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
+      :LSET==='scalp'?'. 단타(평단 ±'+scpOf(TF,MODE)+'%) 기준입니다.'
+      :trM(TF,MODE,LSET)?'. 2025년 6월부터 1분봉으로 잰 값이고, 1시간·4시간 추세가 진입 방향과 같고 반대쪽 꼬리가 많지 않을 때만 띄웁니다. 손절까지 버틸 수 있는 배율이라는 전제입니다.'
+      :'. 손절까지 버틸 수 있는 배율이라는 전제입니다.');
 }
 function rgTxt(RG){
   if(!RG) return '';
@@ -1473,6 +1527,18 @@ function nowbar(p,o,now,isLong){
     e.className='nb no';
     put(TFN[TF]+'봉에서는 '+(MODE==='break'?'추세':'역추세')+(sc?' 단타':'')+' 매매를 권하지 않습니다','b');
     put('현재가 '+usd(now)+' · '+noMeasTxt());
+    return;
+  }
+  if(st==='trneg'){
+    e.className='nb no';
+    put(TFN[TF]+'봉 '+(MODE==='break'?'추세':'역추세')+' '+side+'은 권하지 않습니다','b');
+    put('현재가 '+usd(now)+' · '+trNegTxt(TF,MODE,isLong));
+    return;
+  }
+  if(st==='trwait'){
+    e.className='nb no';
+    put('지금은 쉽니다 — 1시간·4시간 흐름과 반대 자리','b');
+    put('현재가 '+usd(now)+' · '+trWaitTxt(D.TG,isLong));
     return;
   }
   if(st==='regime'){
@@ -1722,7 +1788,7 @@ function render(){
     } else {
       why = isL ? '현재가가 박스 아래쪽에 있어서' : '현재가가 박스 위쪽에 있어서';
     }
-    var b=document.createElement('b'); b.textContent=acfg()?'지금은 '+(isL?'롱':'숏')+' 자리입니다. ':'이 봉은 측정상 권하지 않습니다. '; if(!acfg()) b.className='no';
+    var b=document.createElement('b'); var tw=(DA&&DA.st==='trwait'), tn=(DA&&DA.st==='trneg'); b.textContent=tw?'지금은 1시간·4시간 흐름과 반대라 쉽니다. ':tn?'이 봉 '+(isL?'롱':'숏')+'은 측정상 권하지 않습니다. ':acfg()?'지금은 '+(isL?'롱':'숏')+' 자리입니다. ':'이 봉은 측정상 권하지 않습니다. '; if(!acfg()||tw||tn) b.className='no';
     nl.appendChild(b);
     nl.appendChild(document.createTextNode(
       why+' '+(isL?'롱':'숏')+'만 보여드립니다. 반대쪽 자리는 아직 가격이 오지 않았으니 지금 보실 필요가 없습니다. '
@@ -1742,10 +1808,18 @@ function render(){
     v.className='verdict '+(VS.g>0?'v-long':'v-short');
     vb.textContent='킹의 추천 · '+lbl('1h','break','swing')+' · 거래량 급등 → 지금 시장가 '+(VS.g>0?'롱':'숏')+' 진입';
     vd.textContent='이 자리는 박스 규칙이 아니라 거래량 급등 규칙입니다. 아래 \u2018거래량 급등 · 지금 진입\u2019 칸의 익절·손절·권장 시드대로 보세요. 박스 카드의 판정은 참고만 하세요.';
+  } else if(ok&&DA.st==='trneg'){
+    v.className='verdict v-out';
+    vb.textContent=TFN[TF]+'봉 '+(brkMode?'추세':'역추세')+' '+(ACT==='L'?'롱':'숏')+'은 권하지 않습니다';
+    vd.textContent=trNegTxt(TF,MODE,ACT==='L');
   } else if(ok&&!acfg()){
     v.className='verdict v-out';
     vb.textContent=TFN[TF]+'봉에서는 '+(brkMode?'추세':'역추세')+(LSET==='scalp'?' 단타':'')+' 매매를 권하지 않습니다';
     vd.textContent=noMeasTxt();
+  } else if(ok&&DA.st==='trwait'){
+    v.className='verdict v-out';
+    vb.textContent='지금은 쉽니다 — '+(ACT==='L'?'롱':'숏')+'이 1시간·4시간 흐름과 반대입니다';
+    vd.textContent=trWaitTxt(DA.TG,ACT==='L')+' '+measTxt();
   } else if(ok&&DA.st==='evblock'){
     var X=DA.EVX, xs=X.L?'숏':'롱';
     v.className='verdict v-out';
@@ -2784,7 +2858,7 @@ function applyCalib(d){
     if(s.scB&&s.scB.n>=30) CFG[k].scB=s.scB;
     hit++;
   });
-  longNeg();
+  longNeg(); trPin();
   return hit>=4;
 }
 /*@/core*/

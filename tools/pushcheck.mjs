@@ -43,7 +43,7 @@ for (let i = 0; i < N; i++) {
   await pg.evaluate(() => localStorage.setItem('bx_code', 'TESTTEST'));
   await pg.goto('http://127.0.0.1:8793/index.html'); await pg.waitForTimeout(2500);
   const banner = (await pg.textContent('#hl-b') || '').replace('[클릭 시 이동]', '').trim();
-  const K = {}; for (const t of ['1m', '3m', '5m', '15m', '30m', '1h', '1d']) K[t] = mk(S.seed, t, LO, HI, S.PX).map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
+  const K = {}; for (const t of ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d']) K[t] = mk(S.seed, t, LO, HI, S.PX).map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
   const J = PT.judge(src, calib, K, S.PX);
   const srvTxt = J.first ? '킹의 추천 · ' + J.name(J.first) + ' · 지금 ' + (J.first.L ? '롱' : '숏') + ' 진입!' : '킹의 추천 · 지금은 진입 자리 없음 · 대기';
   if (J.first) goN++;
