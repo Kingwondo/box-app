@@ -75,9 +75,9 @@ def htf_at(H, tsig):
     """신호 시각 tsig 에 이미 마감된 상위봉 인덱스"""
     return np.searchsorted(H["t"] + H["step"], tsig, side="right") - 1
 
-TPS = [0.3, 0.4, 0.5, 0.7, 1.0]
-SLS = [0.3, 0.5, 0.7]
-HOLDS = [3, 6, 12]
+TPS = [0.4, 0.6, 1.0, 1.5]
+SLS = [0.3, 0.5, 0.8]
+HOLDS = [6, 12, 24]
 
 def first_hits(A, e_idx, up, hmax):
     """e_idx 분 시가로 진입. 각 익절·손절 폭이 처음 닿는 분(진입분=0), 없으면 큰 수"""
@@ -117,9 +117,18 @@ def run_tf(A, tfm, H1, H4):
         nl = roll(ldom.astype(float), 6, np.sum); nu = roll(udom.astype(float), 6, np.sum)
         S = {}
         base = ok & (wd >= 0.6) & np.isfinite(pos)
-        S["박스%d 끝 되돌림꼬리" % BN] = (base & (pos <= 0.15) & ldom, base & (pos >= 0.85) & udom)
-        S["박스%d 아래쪽 꼬리반복(6봉중3)" % BN] = (base & (pos <= 0.4) & (nl >= 3), base & (pos >= 0.6) & (nu >= 3))
+        if False: S["박스%d 끝 되돌림꼬리" % BN] = (base & (pos <= 0.15) & ldom, base & (pos >= 0.85) & udom)
+        if False: S["박스%d 아래쪽 꼬리반복(6봉중3)" % BN] = (base & (pos <= 0.4) & (nl >= 3), base & (pos >= 0.6) & (nu >= 3))
         if BN == 36:
+            # 2차: 따라가는 단타 (움직이는 쪽으로)
+            h12 = np.concatenate([[np.nan], roll(h, 12, np.max)[:-1]]); l12 = np.concatenate([[np.nan], roll(l, 12, np.min)[:-1]])
+            S["12봉 고저 돌파+거래량1.5배"] = (ok & (c > h12) & (vr >= 1.5), ok & (c < l12) & (vr >= 1.5))
+            up3 = (c > o) & np.roll(c > o, 1) & np.roll(c > o, 2); dn3 = (c < o) & np.roll(c < o, 1) & np.roll(c < o, 2)
+            S["3봉 연속 같은색"] = (ok & up3, ok & dn3)
+            d = np.diff(c, prepend=c[0]); g = np.where(d > 0, d, 0.0); q = np.where(d < 0, -d, 0.0)
+            ag, aq = ema(g, 27), ema(q, 27); rsi = 100 - 100 / (1 + ag / np.maximum(aq, 1e-12))
+            S["RSI14 30/70 되돌림"] = (ok & (np.roll(rsi, 1) < 30) & (rsi >= 30), ok & (np.roll(rsi, 1) > 70) & (rsi <= 70))
+        if False:
             pb = ok & np.isfinite(e20)
             S["20선 눌림 되돌림"] = (pb & (l <= e20) & (c > e20) & (c > o), pb & (h >= e20) & (c < e20) & (c < o))
             S["거래량1.5배 꼬리"] = (ok & (vr >= 1.5) & ldom, ok & (vr >= 1.5) & udom)
@@ -129,7 +138,7 @@ def run_tf(A, tfm, H1, H4):
                      "1h추세같음": sig & (tr1 == L),
                      "1h·4h둘다같음": sig & (tr1 == L) & (tr4 == L),
                      "1h횡보(ADX<20)": sig & (ax1 < 20)}
-                if name.startswith("20선"):
+                if not name.startswith("박스"):
                     F.pop("1h횡보(ADX<20)")
                 for fn, m in F.items():
                     ii = np.flatnonzero(m & (B["t"] >= START + 30 * 86400000))
@@ -214,7 +223,6 @@ def main():
                 print("    ✓ %-26s %-14s 익%.1f/손%.1f/%2d봉 | 고르기 %s | 확인 %s | 30일 %s | 전체 %s" % (
                     x["name"], x["fn"], x["tp"], x["sl"], x["hb"], fmt(x["A"]), fmt(x["Bq"]), fmt(x["C"]), fmt(x["W"])))
             print()
-    swing_inverse(A, H1, H4, now_ms)
     print("총 %.0f초" % (time.time() - t0), file=sys.stderr)
 
 def swing_inverse(A, H1, H4, now_ms):
