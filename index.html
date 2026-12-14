@@ -655,7 +655,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.14 15:00</span>
+      <span class="ver">v12.14 15:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -775,7 +775,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <button type="button" id="sb-btn" aria-expanded="true"><span class="lamp"></span><b id="sb-b">이탈 경보</b><small id="sb-sub"></small></button>
     <div class="vs-p" id="sb-p">
       <div class="vs-h" id="sb-h"></div>
-      <dl class="vs-r"><dt>진입</dt><dd id="sb-e"></dd><dt>익절</dt><dd id="sb-t"></dd><dt>손절</dt><dd id="sb-s"></dd><dt>깬 박스</dt><dd id="sb-x"></dd></dl>
+      <dl class="vs-r"><dt>진입</dt><dd id="sb-e"></dd><dt>익절</dt><dd id="sb-t"></dd><dt>손절</dt><dd id="sb-s"></dd><dt id="sb-xl">깬 박스</dt><dd id="sb-x"></dd></dl>
       <p class="vs-w" id="sb-w"></p>
       <p class="vs-n" id="sb-n"></p>
     </div>
@@ -1064,7 +1064,7 @@ function pullPick(){
   });
 }
 /* 소유자 12/8: 킹의 추천에서 4시간봉은 뺀다 (보유가 길어 현물처럼 되고 손실이 크며 회전이 안 됨). 4시간 탭 자체는 그대로 */
-var PICKX={'4h':1}, EVNOW={};
+var PICKX={'4h':1}, EVNOW={}, SCNOW={};
 function pickList(now){
   var out=[];
   TFS.forEach(function(t){
@@ -1090,12 +1090,19 @@ function pickList(now){
     var cs=(t===TF&&CTF===TF&&candles.length>=40)?candles:PK[t], ev=cs?evOf(cs,t):null; EVNOW[t]=ev;
     if(evGo(ev,now)&&!evIsoBad(ev)) out.push({t:t,m:'ev',ls:'ev',L:ev.L,go:true,dist:0,roi:lv(ev.R.meas.roi),n:ev.R.meas.n,sl:ev.sl,ev:ev});
   });
+  /* 5분·15분 단타 (소유자 12/14): 신호 봉 다음 봉 안·시가 0.2% 안쪽일 때만 */
+  SCNOW={};
+  Object.keys(SCR).forEach(function(t){
+    var cs=(t===TF&&CTF===TF&&candles.length>=40)?candles:PK[t], x=cs?scOf(cs,t):null; SCNOW[t]=x;
+    if(scGo(x,now)) out.push({t:t,m:'sc',ls:'sc',L:x.L,go:true,dist:0,roi:lv(x.R.meas.roi),n:x.R.meas.n,sl:x.sl,sc:x});
+  });
   if(VS&&VS.on&&MM==='cross') out.push({t:'1h',m:'vs',ls:'vs',L:VS.g>0,go:true,dist:0,roi:lv(14.3),n:1140,sl:now*(1-VS.g*0.05)});
   return out;
 }
 function pickName(c){
   if(c.m==='vs') return lbl('1h','break','swing')+' · 거래량 급등';
   if(c.m==='ev') return evName(c);
+  if(c.m==='sc') return scName(c.sc);
   return lbl(c.t,c.m,c.ls);
 }
 /* 소유자 12/9: 스윙은 1회 %가 커서 늘 1위가 되고 단타는 묻혔다.
@@ -1110,6 +1117,10 @@ function pickTop(go){
   var evs=go.filter(function(c){return c.m==='ev';}).sort(function(x,y){return EVMIN[y.t]-EVMIN[x.t];});
   if(evs.length){ var top=evs[0], rest=go.filter(function(c){return c!==top&&c.L===top.L;}).sort(function(x,y){return (x.m==='ev'?0:1)-(y.m==='ev'?0:1)||by(x,y);})[0];
     return {first:top, second:rest||null, flat:side, adx:ax}; }
+  /* 단타 자리(5·15분)는 한 봉짜리라 스윙보다 위. 아래 줄은 같은 방향만 */
+  var scs=go.filter(function(c){return c.m==='sc';}).sort(by);
+  if(scs.length){ var st=scs[0], sr=go.filter(function(c){return c!==st&&c.L===st.L;}).sort(function(x,y){return (x.m==='sc'?1:0)-(y.m==='sc'?1:0)||by(x,y);})[0];
+    return {first:st, second:sr||null, flat:side, adx:ax}; }
   var first=side?(sc||sw):(sw||sc), second=(first===sw)?sc:sw;
   return {first:first, second:second||null, flat:side, adx:ax};
 }
@@ -1123,8 +1134,8 @@ function paintPick(){
     var P=pickTop(go), c=P.first, side=c.L?'롱':'숏', o=P.second; PICK=c;
     e.className='hl go '+(c.L?'L':'S');
     b.textContent=c.m==='ev'?'⚠ '+pickName(c)+'! · 킹의 추천 · '+side+' 쪽 참고 자리':'킹의 추천 · '+pickName(c)+' · 지금 '+side+' 진입!';
-    s.textContent='과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n.toLocaleString('en-US')+'건) · '+(c.m==='ev'?'익절 '+usd(c.ev.tp)+' · ':'')+'손절 '+usd(c.sl)+' · '+mmName()
-      +(o?' · '+(o.ls==='scalp'?'단타':'스윙')+'도 있음: '+pickName(o)+' '+(o.L?'롱':'숏')+' +'+o.roi+'%':'')
+    s.textContent='과거 측정 1회 평균 원금 대비 +'+c.roi+'% ('+c.n.toLocaleString('en-US')+'건'+(c.m==='sc'?', 수수료 별도':'')+') · '+(c.m==='ev'?'익절 '+usd(c.ev.tp)+' · ':'')+(c.m==='sc'?'익절 '+usd(c.sc.tp)+' · ':'')+'손절 '+usd(c.sl)+(c.m==='sc'?' · '+scHoldTxt(c.sc):'')+' · '+mmName()
+      +(o?' · '+((o.ls==='scalp'||o.m==='sc'||(o.m==='ev'&&EVMIN[o.t]<=15))?'단타':'스윙')+'도 있음: '+pickName(o)+' '+(o.L?'롱':'숏')+' +'+o.roi+'%':'')
       +(isFinite(P.adx)?' · 1시간 '+(P.flat?'횡보':'추세')+'(ADX '+P.adx.toFixed(0)+')':'');
     clickTag(b);
     return;
@@ -1144,6 +1155,11 @@ function goPick(){
     var em=document.querySelector('[data-mode="range"]'); if(em&&MODE!=='range') em.click();
     var el3=document.querySelector('[data-lset="swing"]'); if(el3&&LSET!=='swing') el3.click();
     EVFOCUS=c.t; render(); setTimeout(function(){ var el=$('sb'); if(el&&!el.hidden) el.scrollIntoView({behavior:'smooth',block:'center'}); },400); return; }
+  if(c.m==='sc'){ /* 단타: 그 봉 화면으로 가서 같은 칸(경보 칸)에 익절·손절을 보여준다 */
+    var st2=document.querySelector('[data-tf="'+c.t+'"]'); if(st2&&TF!==c.t) st2.click();
+    var sm=document.querySelector('[data-mode="range"]'); if(sm&&MODE!=='range') sm.click();
+    var sl3=document.querySelector('[data-lset="swing"]'); if(sl3&&LSET!=='swing') sl3.click();
+    SCFOCUS=c.t; render(); setTimeout(function(){ var el=$('sb'); if(el&&!el.hidden) el.scrollIntoView({behavior:'smooth',block:'center'}); },400); return; }
   if(c.m==='vs'){ /* 거래량 급등은 1시간봉·흐름 방향(추세)·목표 2%/손절 5%(스윙) 규칙 */
     var hb=document.querySelector('[data-tf="1h"]'); if(hb&&TF!=='1h') hb.click();
     var vm=document.querySelector('[data-mode="break"]'); if(vm&&MODE!=='break') vm.click();
@@ -1371,6 +1387,62 @@ function evGo(ev,now){ return evLive(ev,now)&&ev.age===0&&Math.abs(now-ev.e)/ev.
 function evIsoBad(ev){ return MM==='iso'&&(Math.abs(ev.sl-ev.e)/ev.e*100+FEE)*LEV>100; }
 /* 소유자 12/14 "단타 좋을 땐 단타": 15분 이하 이탈 경보는 익절 가격 1% 이내·한 봉짜리라 단타로 이름 붙인다 (5·15분 다른 단타는 실측 전부 마이너스) */
 function evName(ev){ return TFN[ev.t]+' '+(EVMIN[ev.t]<=15?'단타 · ':'')+(ev.L?'상단':'하단')+' 이탈 경보'; }
+/* 소유자 12/14 "단타 좋을 땐 단타, 스윙 먹을 자리면 스윙. 수수료 4%는 빼지 말라(회원이 이미 안다)":
+   5분·15분 단타를 1분봉으로 실측(2025-06~2026-12-12, 신호 봉 마감 다음 시가 시장가 진입, 같은 1분에 익절·손절 둘 다면 손절, 보유 한도 넘으면 그 시각 가격으로 정리, 수수료 빼지 않음).
+   고르기(2025-06~2026-08)와 확인(2026-09~12) 두 기간 다 플러스인 것 중 표본 큰 것만. 1시간 횡보면 박스 끝 되돌림, 추세면 추세 쪽으로.
+   ldom/udom = 아래/위 꼬리가 몸통 이상이고 반대 꼬리의 2배 이상인 봉. 주간 재측정과 따로 고정된 값이다 */
+var SCR={
+  '5m':[{L:true, k:'edge', bn:36, rg:'flat', tp:0.3, sl:0.7, hold:6,  nm:'박스 하단 꼬리', meas:{roi:1.3, wr:62, n:411,  r3:2.5, n3:90}},
+        {L:false,k:'edge', bn:36, rg:'flat', tp:0.3, sl:0.5, hold:12, nm:'박스 상단 꼬리', meas:{roi:1.5, wr:60, n:334,  r3:1.8, n3:66}},
+        {L:true, k:'rep',  bn:36, rg:'tr1',  tp:0.5, sl:0.5, hold:6,  nm:'아래꼬리 반복', meas:{roi:1.1, wr:57, n:449,  r3:1.0, n3:56}},
+        {L:false,k:'vol',         rg:'tr14', tp:0.3, sl:0.7, hold:12, nm:'거래량 위꼬리', meas:{roi:1.6, wr:62, n:1165, r3:3.1, n3:315}}],
+  '15m':[{L:true, k:'rep', bn:120,rg:'flat', tp:0.5, sl:0.5, hold:3,  nm:'아래꼬리 반복', meas:{roi:2.3, wr:59, n:176,  r3:2.7, n3:41}},
+        {L:false,k:'run3',        rg:'tr14', tp:0.7, sl:0.7, hold:6,  nm:'음봉 3개 연속', meas:{roi:1.5, wr:51, n:1334, r3:1.7, n3:378}}]
+};
+function scDom(c,L){ var b=Math.abs(c.c-c.o), u=c.h-Math.max(c.o,c.c), w=Math.min(c.o,c.c)-c.l; return L?(w>=b&&w>=2*u&&w>0):(u>=b&&u>=2*w&&u>0); }
+function scHit(cs,i,R){
+  var c=cs[i], L=R.L, k, hi=-Infinity, lo=Infinity;
+  if(R.k==='edge'||R.k==='rep'){
+    if(i<R.bn) return false;
+    for(k=i-R.bn+1;k<=i;k++){ if(cs[k].h>hi) hi=cs[k].h; if(cs[k].l<lo) lo=cs[k].l; }
+    if(!(hi>lo)||(hi-lo)/c.c*100<0.6) return false;
+    var pos=(c.c-lo)/(hi-lo);
+    if(R.k==='edge') return (L?pos<=0.15:pos>=0.85)&&scDom(c,L);
+    var m=0; for(k=i-5;k<=i;k++) if(scDom(cs[k],L)) m++;
+    return (L?pos<=0.4:pos>=0.6)&&m>=3;
+  }
+  if(R.k==='vol'){ if(i<21) return false; var s=0; for(k=i-20;k<i;k++) s+=(cs[k].v||0); return s>0&&(c.v||0)/(s/20)>=1.5&&scDom(c,L); }
+  if(R.k==='run3'){ if(i<2) return false; for(k=i-2;k<=i;k++){ if(L?!(cs[k].c>cs[k].o):!(cs[k].c<cs[k].o)) return false; } return true; }
+  return false;
+}
+/* 상위봉 조건: 지금 마감된 1시간·4시간봉 기준 (진행 중인 봉 말고) */
+function scReg(R){
+  if(R.rg==='flat'){ var ax=h1Side(); return isFinite(ax)&&ax<20; }
+  var a=PK['1h'], b=PK['4h'];
+  if(!a||a.length<202||trendOf(a,a.length-2)!==R.L) return false;
+  if(R.rg==='tr14'&&(!b||b.length<202||trendOf(b,b.length-2)!==R.L)) return false;
+  return true;
+}
+/* 이 봉에서 가장 최근 단타 자리 하나. 진입(신호 다음 봉 시가) 뒤 익절·손절이 났거나 보유 한도가 지나면 done */
+function scOf(cs,t){
+  var RS=SCR[t], n=cs?cs.length:0, best=null; if(!RS||n<130) return null;
+  RS.forEach(function(R){
+    if(!scReg(R)) return;
+    for(var i=n-2;i>=n-1-R.hold&&i>=1;i--){
+      if(!scHit(cs,i,R)) continue;
+      var g=R.L?1:-1, e=cs[i+1].o, tp=e*(1+g*R.tp/100), sl=e*(1-g*R.sl/100), age=n-2-i, done=age>=R.hold;
+      for(var j=i+1;j<n-1&&!done;j++){ if(R.L?(cs[j].l<=sl||cs[j].h>=tp):(cs[j].h>=sl||cs[j].l<=tp)) done=true; }
+      var x={t:t, L:R.L, R:R, i:i, age:age, e:e, tp:tp, sl:sl, done:done};
+      if(!best||x.age<best.age||(x.age===best.age&&R.meas.roi>best.R.meas.roi)) best=x;
+      break;
+    }
+  });
+  return best&&!best.done?best:null;
+}
+function scLive(x,now){ return !!(x&&!x.done&&(x.L?(now>x.sl&&now<x.tp):(now<x.sl&&now>x.tp))); }
+function scGo(x,now){ return scLive(x,now)&&x.age===0&&Math.abs(now-x.e)/x.e<=EVSLIP; }
+function scName(x){ return TFN[x.t]+' 단타 · '+x.R.nm; }
+function scHoldTxt(x){ return '최대 '+(x.R.hold*EVMIN[x.t])+'분'; }
 function decide(t,cs,lo,hi,now,m,ls,Lf){
   var C=CFG[t]||CFG['4h'], cf=(m==='break')?C.brk:C.range, meas=measOf(t,m,ls),
       W=hi-lo, mar=num('f-seed'), acc=num('f-acc');
@@ -1385,6 +1457,8 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
   if(W/lo*100<1.5){ D.st='narrow'; return D; }
   if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
   if(!D.ok){ D.st='nomeas'; return D; }
+  /* 소유자 12/14: 같은 봉에서 단타 자리가 반대 방향으로 살아 있으면 이 자리는 쉰다 (화면끼리 반대 방향이 같이 뜨지 않게) */
+  if(SCR[t]){ var sx=scOf(cs,t); if(sx&&sx.L!==L&&scLive(sx,now)){ D.SCX=sx; D.st='scblock'; return D; } }
   if(isRS(t,m,ls)){ var RG=regimeOf(cs,t); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
   if(m==='break'){
     if(!B){ D.st='data'; return D; }
@@ -1731,8 +1805,14 @@ function render(){
   })();
 
   paintPick(); paintV(); paintSB();
-  var EVA=(EVFOCUS===TF&&EVNOW[TF]&&evLive(EVNOW[TF],now))?EVNOW[TF]:null;
-  if(EVA&&!VSFOCUS){
+  var EVA=(EVFOCUS===TF&&EVNOW[TF]&&evLive(EVNOW[TF],now))?EVNOW[TF]:null,
+      SCA=(SCFOCUS===TF&&SCNOW[TF]&&scLive(SCNOW[TF],now))?SCNOW[TF]:null;
+  if(SCA&&!VSFOCUS&&!EVA){
+    var ss=SCA.L?'롱':'숏';
+    v.className='verdict '+(SCA.L?'v-long':'v-short');
+    vb.textContent=scGo(SCA,now)?scName(SCA)+' — 지금 시장가 '+ss+' 참고 자리':scName(SCA)+' 진행 중 — 새로 들어가지는 마세요';
+    vd.textContent='이 자리는 박스 카드가 아니라 '+TFN[TF]+' 단타 규칙입니다. 아래 \u2018'+scName(SCA)+'\u2019 칸의 익절·손절대로 보세요.';
+  } else if(EVA&&!VSFOCUS){
     /* 킹의 추천(이탈 경보)을 눌러 들어온 경우 */
     var es=EVA.L?'롱':'숏';
     v.className='verdict '+(EVA.L?'v-long':'v-short');
@@ -1753,6 +1833,11 @@ function render(){
     vb.textContent=evName(X)+'가 나온 뒤라 지금은 '+TFN[TF]+' 역추세 '+xs+'을 쉽니다';
     vd.textContent=TFN[TF]+' 박스(최근 '+X.R.win+'봉) '+(X.L?'상단 '+usd(X.hi):'하단 '+usd(X.lo))+'이 거래량 '+X.vr.toFixed(1)+'배로 '+(X.L?'뚫렸':'깨졌')+'습니다. 한쪽으로 밀리는 중에 반대로 들어가는 역추세는 쉽니다'
       +(TF==='3m'&&!X.L?'(3분: 직전 36분 동안 0.5% 넘게 빠진 뒤 롱은 1회 평균 −7.3%, 233건, 2025-06~)':'')+'. 가격이 '+usd(X.sl)+(X.L?' 아래로 내려가거나':' 위로 올라가거나')+' 익절가에 닿으면 다시 계산합니다.';
+  } else if(ok&&DA.st==='scblock'){
+    var Y=DA.SCX;
+    v.className='verdict v-out';
+    vb.textContent=scName(Y)+' '+(Y.L?'롱':'숏')+' 자리가 살아 있어 지금은 '+TFN[TF]+' '+(Y.L?'숏':'롱')+'을 쉽니다';
+    vd.textContent='같은 봉에서 반대 방향을 같이 띄우지 않습니다. 단타가 익절 '+usd(Y.tp)+'·손절 '+usd(Y.sl)+'에 닿거나 '+scHoldTxt(Y)+'이 지나면 다시 계산합니다.';
   } else if(ok&&DA.st==='regime'){
     v.className='verdict v-out';
     vb.textContent=(RSR[TF].adx?'지금은 횡보 조건이 아닙니다':'지금은 거래량 조건이 아닙니다')+' — '+lbl(TF,MODE,LSET)+' 자리가 아닙니다';
@@ -2015,7 +2100,7 @@ function pullP(){
 }
 /* 거래량 급등 · 지금 진입: 1시간봉 직전 마감봉 거래량이 앞 20봉 평균의 3배 이상일 때만 켠다.
    측정(2020-01~2026-11, 교차·시드10%·50배): 20봉 흐름 방향, 손절 가격 5%, 목표 2% → 1,140건, 승률 77%, 계좌 대비 1회 +1.43% */
-var VSFOCUS=false, VS=null, VSOPEN=false, EVFOCUS=null;
+var VSFOCUS=false, VS=null, VSOPEN=false, EVFOCUS=null, SCFOCUS=null;
 /* 12/9 재측정(1분봉, 결판 안 난 거래도 기간 끝 가격으로 정리): 2024-01~2026-08 +6.1%(1,243건)이었지만
    2026-09~12 −21.2%(128건). 최근 장에서 마이너스라 켜지 않고 쉰다(칸에 이유 표시) */
 /*@core*/
@@ -2039,6 +2124,22 @@ function paintSB(){
   var w=$('sb'); if(!w) return;
   var now=last; if(!isFinite(now)){ w.hidden=true; return; }
   /* 보고 있는 봉의 경보 → 없으면 킹의 추천 맨 위 경보 */
+  var sx=(SCFOCUS===TF&&SCNOW[TF]&&scLive(SCNOW[TF],now))?SCNOW[TF]:null;
+  if(sx&&!(EVNOW[TF]&&evLive(EVNOW[TF],now))){
+    var sg=scGo(sx,now), ss=sx.L?'롱':'숏', SM=sx.R.meas;
+    w.hidden=false; w.className='vs '+(sg?(sx.L?'L':'S'):'');
+    $('sb-b').textContent=scName(sx);
+    $('sb-sub').textContent=sg?'지금 이 '+TFN[sx.t]+'봉 안에서만 시장가 '+ss+' · 과거 측정 원금 대비 +'+lv(SM.roi)+'% (수수료 별도)':(sx.age*EVMIN[sx.t])+'분 전에 나온 자리입니다 · 새로 들어가지 마세요 · 이미 들어간 분만 아래 값대로';
+    $('sb-h').textContent=sg?'지금 시장가로 '+ss+' 참고 자리':'진행 중 (새 진입 아님)';
+    $('sb-e').textContent=usd(sg?now:sx.e)+(sg?' (현재가)':' (신호 다음 봉 시가)');
+    $('sb-t').textContent=usd(sx.tp)+' · 가격 '+(sx.L?'+':'−')+sx.R.tp.toFixed(1)+'%';
+    $('sb-s').textContent=usd(sx.sl)+' · 가격 '+(sx.L?'−':'+')+sx.R.sl.toFixed(1)+'%';
+    $('sb-xl').textContent='보유';
+    $('sb-x').textContent=scHoldTxt(sx)+' 들고, 그때까지 익절·손절 안 나면 그 가격에 정리';
+    $('sb-w').textContent='한 봉짜리 단타 자리입니다. 다음 '+TFN[sx.t]+'봉이 시작되면 새로 들어가지 마세요. 체결되자마자 손절 주문부터 거세요.';
+    $('sb-n').textContent='과거 측정(바이낸스 1분봉 실측 2025-06~2026-12, '+SM.n.toLocaleString('en-US')+'건, 수수료 별도): 승률 '+SM.wr+'%, 1회 평균 원금 대비 +'+lv(SM.roi)+'%, 최근 3달 +'+lv(SM.r3)+'%('+SM.n3+'건). 여러 조건 중 고른 값이라 앞으로는 이보다 낮을 수 있습니다.';
+    return;
+  }
   var ev=(EVNOW[TF]&&evLive(EVNOW[TF],now))?EVNOW[TF]:null;
   if(!ev){ var go=Object.keys(EVNOW).map(function(t){return EVNOW[t];}).filter(function(x){return evGo(x,now)&&!evIsoBad(x);}).sort(function(x,y){return EVMIN[y.t]-EVMIN[x.t];}); ev=go[0]||null; }
   if(!ev){ w.hidden=true; return; }
@@ -2052,6 +2153,7 @@ function paintSB(){
   $('sb-e').textContent=usd(g?now:ev.e)+(g?' (현재가)':' (이탈 다음 봉 시가)');
   $('sb-t').textContent=usd(ev.tp)+' · 가격 '+(ev.L?'+':'−')+(Math.abs(ev.tp-ev.e)/ev.e*100).toFixed(2)+'%';
   $('sb-s').textContent=usd(ev.sl)+' · 가격 '+(ev.L?'−':'+')+(Math.abs(ev.sl-ev.e)/ev.e*100).toFixed(2)+'%';
+  $('sb-xl').textContent='깬 박스';
   $('sb-x').textContent=usd(ev.lo)+' ~ '+usd(ev.hi)+' (최근 '+ev.R.win+'봉) · 거래량 '+ev.vr.toFixed(1)+'배';
   var dS=Math.abs(ev.sl-ev.e)/ev.e*100;
   $('sb-w').textContent='한 봉짜리 자리입니다. 다음 '+TFN[ev.t]+'봉이 시작되면 새로 들어가지 마세요. 체결되자마자 손절 주문부터 거세요.'
@@ -2200,7 +2302,7 @@ document.querySelectorAll('[data-sm]').forEach(function(b){ b.addEventListener('
   render(); paintV(); if(SEEDM==='free'){ var f=$('f-seed'); f.focus(); f.select(); } }); });
 syncSeed();
 /* 사람이 직접 봉·탭·코인을 바꾸면 추천 모드에서 빠진다 (goPick 의 자동 클릭은 isTrusted=false) */
-document.addEventListener('click',function(e){ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-tf],[data-mode],[data-lset],[data-coin],[data-lev],[data-mm]')) { VSFOCUS=false; EVFOCUS=null; } },true);
+document.addEventListener('click',function(e){ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-tf],[data-mode],[data-lset],[data-coin],[data-lev],[data-mm]')) { VSFOCUS=false; EVFOCUS=null; SCFOCUS=null; } },true);
 document.querySelectorAll('[data-lev]').forEach(function(b){ b.addEventListener('click',function(){
   LEV=+b.dataset.lev; try{localStorage.setItem('bx_lev',String(LEV));}catch(e){} render(); paintV(); }); });
 document.querySelectorAll('[data-mm]').forEach(function(b){ b.addEventListener('click',function(){
@@ -2855,11 +2957,13 @@ window.__CONS=function(){
   var vsOn=/vs (L|S)/.test($('vs').className), inPick=list.some(function(c){return c.m==='vs';});
   if(vsOn!==inPick) bad.push('거래량 급등 칸≠킹의 추천');
   /* 이탈 경보: 칸 불 = 추천 목록, 살아 있으면 같은 봉 반대 방향 역추세 추천 없음 */
-  var sbOn=!$('sb').hidden&&/vs (L|S)/.test($('sb').className), sbIn=list.some(function(c){return c.m==='ev';});
+  var sbOn=!$('sb').hidden&&/vs (L|S)/.test($('sb').className), sbIn=list.some(function(c){return c.m==='ev'||(c.m==='sc'&&SCFOCUS===c.t&&TF===c.t);});
   if(sbOn!==sbIn) bad.push('이탈 경보 칸≠킹의 추천');
   Object.keys(EVNOW).forEach(function(t){ var x=EVNOW[t];
     if(x&&evLive(x,last)&&list.some(function(c){return c.go&&c.t===t&&c.m==='range'&&c.L!==x.L;})) bad.push(TFN[t]+' 이탈 경보 중 반대 역추세 추천'); });
-  var P2=list.filter(function(c){return c.go;}); if(P2.length&&P2.some(function(c){return c.m==='ev';})){ var T2=pickTop(P2); if(T2.second&&T2.second.L!==T2.first.L) bad.push('경보 아래 줄 방향 엇갈림'); }
+  Object.keys(SCNOW).forEach(function(t){ var x=SCNOW[t];
+    if(x&&scLive(x,last)&&list.some(function(c){return c.go&&c.t===t&&c.m!=='sc'&&c.m!=='ev'&&c.L!==x.L;})) bad.push(TFN[t]+' 단타 중 반대 추천'); });
+  var P2=list.filter(function(c){return c.go;}); if(P2.length&&P2.some(function(c){return c.m==='ev'||c.m==='sc';})){ var T2=pickTop(P2); if(T2.second&&T2.second.L!==T2.first.L) bad.push('경보 아래 줄 방향 엇갈림'); }
   return {bad:bad, st:D.st, go:cardGo};
 };
 
