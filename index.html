@@ -655,7 +655,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.13 04:30</span>
+      <span class="ver">v12.15 16:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1047,6 +1047,8 @@ function regimeOf(cs,t){
   var vr=s>0?(cs[i].v||0)/(s/20):0;
   return {adx:a, vr:vr, need:R.adx, vmin:R.vol, on:(R.adx===null||(a!==null&&a<R.adx))&&vr>=R.vol};
 }
+/* 소유자 12/15: 판정이 '진입 아님'인 상태면 추천 모드 차트에 진입·익절·손절 선을 그리지 않는다 (하락 중 롱 선이 신호처럼 보였음) */
+function noLine(D){ return !D||!/^(go|wait|far|nobreak|back)$/.test(D.st); }
 function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
 function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
 function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · '+RSR[t].tag:''); }
@@ -1722,6 +1724,12 @@ function render(){
     } else {
       why = isL ? '현재가가 박스 아래쪽에 있어서' : '현재가가 박스 위쪽에 있어서';
     }
+    if(acfg()&&noLine(DA)){
+      var b0=document.createElement('b'); b0.className='no'; b0.textContent='지금은 진입 자리가 아닙니다. ';
+      nl.appendChild(b0);
+      nl.appendChild(document.createTextNode('위 판정대로 쉬세요. 그래서 차트에 진입·익절·손절 선을 그리지 않았습니다. 판정이 바뀌면 선이 다시 나옵니다.'));
+      return;
+    }
     var b=document.createElement('b'); b.textContent=acfg()?'지금은 '+(isL?'롱':'숏')+' 자리입니다. ':'이 봉은 측정상 권하지 않습니다. '; if(!acfg()) b.className='no';
     nl.appendChild(b);
     nl.appendChild(document.createTextNode(
@@ -1953,7 +1961,7 @@ function draw(){
         LS='#4ADE9E', SS='#FF7A85', sw=(LSET==='swing');
     /* 카드 표와 같은 값(atEntry)을 그대로 그린다 */
     var VL=atEntry(SETUP.L,1), VS=atEntry(SETUP.S,-1);
-    var showL=(!ONLY||ACT==='L'), showS=(!ONLY||ACT==='S');
+    var showL=(!ONLY||(ACT==='L'&&!noLine(SETUP.L.D))), showS=(!ONLY||(ACT==='S'&&!noLine(SETUP.S.D)));
     if(!sw){
       if(showL) band(VL.q12,VL.qsl,LS);
       if(showS) band(VS.q12,VS.qsl,SS);
@@ -2824,6 +2832,8 @@ window.__CONS=function(){
   }
   /* '지금은 ○ 자리입니다' 안내 줄 */
   if(!mz&&/자리입니다/.test($('onlynote').textContent)) bad.push('판정은 권하지 않는데 안내 줄이 자리라고 함');
+  if(ONLY&&noLine(D)&&/자리입니다/.test($('onlynote').textContent)) bad.push('판정은 진입 아닌데 안내 줄이 자리라고 함 ('+D.st+')');
+  if(ONLY&&noLine(D)&&(window.__LBLT||[]).some(function(t){return /^(롱|숏) (진입|익절|손절)/.test(t);})) bad.push('판정은 진입 아닌데 차트에 진입선 ('+D.st+')');
   /* 판정 상자 */
   var vc=$('verdict').className, vbt=$('vb').textContent, vt=$('vd').textContent;
   if(cardGo&&/v-out/.test(vc)) bad.push('판정은 막는데 카드는 진입');
