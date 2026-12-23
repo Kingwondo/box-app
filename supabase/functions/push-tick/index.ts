@@ -99,13 +99,20 @@ export function mineEvent(C: any, prev: Reco | null, next: Reco, o: { t: number;
   if (a.cur && !b.cur && b.last?.at === a.cur.at) return b.last.r === 'time' ? null : b.last;
   return null;
 }
-const pctOf = (k: Lock, v: number) => { const p = (v - k.e) / k.e * 100 * (k.L ? 1 : -1); return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(2) + '%'; };
+// 결과 알림의 원금 대비 % (교차 50배, 왕복 수수료 0.08%). 앱의 lkRoi·lkEndRoi 와 같은 계산: 2차 자리에 닿은 적이 있을 때만 '2차까지'를 붙인다
+const sg = (p: number) => { const r = Math.abs(p).toFixed(0); return (p >= 0 ? '+' : '−') + r + '%'; };
+const roiOf = (k: Lock, v: number, b: number) => { const p = (v - b) / b * 100 * (k.L ? 1 : -1) * 50; return sg(p) + '(수수료 빼면 ' + sg(p - 0.08 * 50) + ')'; };
+// deno-lint-ignore no-explicit-any
+const endOf = (z: any) => {
+  const hit = !!z.e2 && (!!z.h2 || [z.pw, z.x].some((p) => Number.isFinite(p) && (z.L ? p <= z.e2 : p >= z.e2)));
+  return '50배 원금 대비 ' + (hit ? '1차만 ' + roiOf(z, z.x, z.e) + '\n2차까지 물탔다면 ' + roiOf(z, z.x, (z.e + z.e2) / 2) : roiOf(z, z.x, z.e));
+};
 export function lockMsg(coin: string, k: Lock | Done, at: Date) {
   const hm = new Date(at.getTime() + 9 * 3600e3).toISOString().slice(11, 16), side = k.L ? '롱' : '숏', z = k as Done;
   const base = { tag: 'reco|' + coin, url: './?pick=' + encodeURIComponent([coin, k.t, k.m, k.ls, k.L ? 'L' : 'S'].join('|')) };
   if (z.r) return { ...base, url: './',
     title: '킹의 추천 ' + (({ win: '수익 도달', small: '약익절로 정리', cut: '약손절로 정리' } as Record<string, string>)[z.r] || '손절가 도달') + ' · ' + k.name + ' ' + side,
-    body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + ' (' + pctOf(k, z.x) + ')' + (z.r === 'small' || z.r === 'cut' ? '\n이 추천은 여기서 모두 정리합니다' : '') +
+    body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + '\n' + endOf(z) + (z.r === 'small' || z.r === 'cut' ? '\n이 추천은 여기서 모두 정리합니다' : '') +
       '\n' + hm + ' 기준 · 추천가 기준 결과라 실제 체결과 다를 수 있습니다' };
   return { ...base,
     title: '킹의 추천 · ' + k.name + ' · ' + side + ' 자리',

@@ -188,7 +188,7 @@ async def main():
                 for res in ('win','lose','time','small','cut'):
                     ms=int(time.time()*1000)
                     await reco(None,dict(cur,r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
-                    shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(/small|cut/.test(r.className)&&!/정리했습니다\\. 규칙에/.test(r.querySelector('.rb-y').textContent)?'!설명':'')+(/NaN|undefined/.test(r.textContent)?'!값':'')+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
+                    shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(/small|cut/.test(r.className)&&!/정리했습니다\\. 규칙에/.test(r.querySelector('.rb-y').textContent)?'!설명':'')+(/NaN|undefined/.test(r.textContent)?'!값':'')+(window.__CONS().bad.some(x=>/배너/.test(x))?'!결과%':'')+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
                     if shown!={'time':'','small':'lose even small','cut':'lose cut'}.get(res,res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                     if await pg.is_visible('#k-run') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
