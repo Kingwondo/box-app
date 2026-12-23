@@ -676,6 +676,8 @@ body:not(.unlocked) .wrap{display:none}
 /* 삼각수렴 설명 */
 .trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin[hidden]{display:none}
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
+.trin.no{border-left-color:var(--line)}.trin [hidden]{display:none}.trin #tr-o:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:#FF9F43;margin-left:6px}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -761,7 +763,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 19:00</span>
+      <span class="ver">v12.23 19:15</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -855,7 +857,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span style="color:var(--tx3)" id="legonly"></span>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
-      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><details><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
+      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><div id="tr-o" hidden></div><details id="tr-d"><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
     </div>
     <div class="verdict v-wait" id="verdict">
       <span class="vb" id="vb">계산 중</span>
@@ -2384,8 +2386,25 @@ function triNow(){
   if(TRC.k!==k) TRC={k:k,r:triOf(candles.slice(0,-1))};
   return TRC.r;
 }
+/* 보고 있는 봉에 모양이 없을 때: 없다고 적고, 모양이 있는 다른 봉을 눌러서 갈 수 있게 한다 (소유자 12/23) */
+var TROC={};
+function triAt2(t){
+  var a=PK[t]; if(!a||a.length<42) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|');
+  if(!TROC[t]||TROC[t].k!==k) TROC[t]={k:k,r:triOf(a.slice(0,-1))};
+  return TROC[t].r;
+}
+function paintTriNo(){
+  var L=TFS.filter(function(t){return t!==TF&&triAt2(t);}), o=$('tr-o'), j=L.map(function(t){return t+TROC[t].r.ty;}).join('|'), put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
+  put('tr-b','지금 '+TFN[TF]+'봉에는 수렴 모양이 없습니다');
+  put('tr-s',L.length?'지금 모양이 보이는 봉입니다. 누르면 그 봉으로 바뀝니다.':'다른 봉에도 지금은 없습니다. 캔들이 쌓여 모양이 만들어지면 자동으로 그려집니다.');
+  o.hidden=!L.length; if(o.dataset.j===j) return; o.dataset.j=j; o.textContent='';
+  L.forEach(function(t){ var x=mkEl('button','',TFN[t]); x.type='button'; x.appendChild(mkEl('i','',TRN[TROC[t].r.ty][0]));
+    x.addEventListener('click',function(){ VSFOCUS=false; EVFOCUS=null; document.querySelector('[data-tf="'+t+'"]').click(); }); o.appendChild(x); });
+}
 function paintTri(){
-  var r=triNow(), b=$('trin'); $('legtr').hidden=b.hidden=!r; if(!r) return;
+  var b=$('trin'), r; if(TRON&&candles.length&&CTF!==TF) return; /* 봉을 바꾸는 중이면 새 봉이 올 때까지 그대로 둔다 */
+  r=triNow(); $('legtr').hidden=!r; b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r; $('tr-o').hidden=true; b.classList.toggle('no',!r);
+  if(b.hidden) return; if(!r) return paintTriNo();
   var m=TRN[r.ty], e=candles.length-2, f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', T=TFN[TF]+'봉', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
   put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
   put('tr-s',r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':'봉이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.');
