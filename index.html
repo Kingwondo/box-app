@@ -879,7 +879,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span style="color:var(--tx3)" id="legonly"></span>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
-      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><div id="tr-o" hidden></div><details id="tr-d"><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
+      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><p id="tr-x" hidden></p><div id="tr-o" hidden></div><details id="tr-d"><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
     </div>
     <div class="verdict v-wait" id="verdict">
       <span class="vb" id="vb">계산 중</span>
@@ -2503,6 +2503,28 @@ function triAt2(t){
   if(!TROC[t]||TROC[t].k!==k) TROC[t]={k:k,r:triOf(a.slice(0,-1))};
   return TROC[t].r;
 }
+/* 다른 봉에서 찾은 모양을 지금 봉에도 같은 시간·가격으로 이어 그린다 (소유자 12/23 "모든 분봉에서 볼 수 있게").
+   측정한 봉(15분~4시간)에서 찾은 것만, 한 번에 하나. 지금 봉에서 찾은 것과 같은 모양이거나, 화면에 선이 안 들어오거나, 캔들 6개보다 좁으면 그리지 않는다.
+   고르는 순서: 아직 두 선 안인 것 > 화면에 더 넓게 보이는 것. 확대·축소로 고르는 모양이 바뀌지 않게 늘 최근 120봉으로 견준다 */
+var TRX=['4h','1h','30m','15m'];
+function triX(own){
+  if(!TRON||candles.length<42||CTF!==TF) return null;
+  var N=candles.length, t0=candles[0].t, best=null, A=Math.max(0,N-120), lo=Infinity, hi=-Infinity, i;
+  for(i=A;i<N;i++){ if(candles[i].l<lo) lo=candles[i].l; if(candles[i].h>hi) hi=candles[i].h; }
+  TRX.forEach(function(t){
+    var r=t===TF?null:triAt2(t), a=PK[t]; if(!r) return;
+    var g=CDMS[t]/CDMS[TF], ix=function(k){ return (a[0].t-t0)/(CDMS[TF]*60000)+(k+.5)*g-.5; }, L=function(l){ return {i:ix(l.i),p:l.p,m:l.m/g}; }, at=function(l,k){ return l.p+l.m*(k-l.i); };
+    var u=L(r.u), d=L(r.d), ap=ix(r.ap), s=Math.max(u.i,d.i), e=Math.min(ap,N-1), v=0, k;
+    if(e-Math.min(u.i,d.i)<6||s>=e) return;
+    if(own){ var os=Math.max(own.u.i,own.d.i), w=at(own.u,os)-at(own.d,os), q=[Math.max(os,s),Math.min(own.ap,e)]; /* 지금 봉에서도 찾은 같은 모양 */
+      if(q[0]<q[1]&&q.every(function(k){ return Math.abs(at(own.u,k)-at(u,k))<w*.2&&Math.abs(at(own.d,k)-at(d,k))<w*.2; })) return; }
+    for(k=0;k<60;k++){ i=A+(N-1-A)*k/59; if(i<=e&&((i>=u.i&&at(u,i)>=lo&&at(u,i)<=hi)||(i>=d.i&&at(d,i)>=lo&&at(d,i)<=hi))) v++; }
+    if(v<6) return;
+    v+=r.dir?0:100;
+    if(!best||v>best.v) best={v:v,tf:t,r:r,e:a.length-2,ty:r.ty,dir:r.dir,u:u,d:d,ap:ap,w:e-Math.min(u.i,d.i),z:r.z.map(function(z){ return [ix(z[0]),z[1],z[1]>0?a[z[0]].h:a[z[0]].l]; })};
+  });
+  return best;
+}
 /* 새 모양 알림 (소유자 12/23 "어느 분봉에서는 출현했다 메세지"): 앱을 켠 뒤 없던 모양이 새로 생겼을 때만 한 번. 켰을 때 이미 있던 모양은 알리지 않는다.
    15분 이상 봉만 — 3년 재 보니 15분 1.6번, 30분 0.8번, 1시간 0.4번, 4시간 0.1번으로 하루 3번쯤. 5분은 혼자 하루 5번이라 뺐다 */
 var TRW={'15m':9e5,'30m':18e5,'1h':36e5,'4h':144e5}, TRS={}, trT=0;
@@ -2530,12 +2552,14 @@ function paintTriNo(){
     x.addEventListener('click',function(){ VSFOCUS=false; EVFOCUS=null; document.querySelector('[data-tf="'+t+'"]').click(); }); o.appendChild(x); });
 }
 function paintTri(){
-  var b=$('trin'), r; if(TRON&&candles.length&&CTF!==TF) return; /* 봉을 바꾸는 중이면 새 봉이 올 때까지 그대로 둔다 */
-  r=triNow(); $('legtr').hidden=!r; b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r; $('tr-o').hidden=true; b.classList.toggle('no',!r);
-  if(b.hidden) return; if(!r) return paintTriNo();
-  var m=TRN[r.ty], e=candles.length-2, f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', T=TFN[TF]+'봉', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
+  var b=$('trin'), r, c; if(TRON&&candles.length&&CTF!==TF) return; /* 봉을 바꾸는 중이면 새 봉이 올 때까지 그대로 둔다 */
+  r=triNow(); c=triX(r); $('tr-x').hidden=!(r&&c); $('legtr').hidden=!r&&!c; b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r&&!c; $('tr-o').hidden=true; b.classList.toggle('no',!r&&!c);
+  if(b.hidden) return; if(!r&&!c) return paintTriNo();
+  var X=!r, e=X?c.e:candles.length-2, T=TFN[X?c.tf:TF]+'봉'; if(X) r=c.r;
+  var m=TRN[r.ty], f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
   put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
-  put('tr-s',r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':'봉이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.');
+  put('tr-s',(X?T+'에서 찾은 모양을 '+TFN[TF]+'봉에도 같은 자리에 이어 그렸습니다. ':'')+(r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':(X?T:'봉')+'이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.'));
+  if(!X&&c) put('tr-x','흐린 선은 '+TFN[c.tf]+'봉 '+TRN[c.ty][0]+'입니다'+(c.dir?' ('+(c.dir>0?'위':'아래')+'로 벗어남)':'')+'. 같은 자리에 이어 그렸습니다.');
   put('tr-1',m[1]+'. 차트의 번호는 가격이 위 선과 아래 선에 번갈아 닿은 순서입니다.');
   put('tr-2',(m[2]?'교재에서는 '+(m[2]>0?'위쪽(롱)':'아래쪽(숏)')+'이 우세한 모양으로 설명합니다. ':'교재에서는 앞선 흐름 쪽으로 이어지기 쉬운 모양으로 설명합니다. ')+'비트코인 3년을 재 보니 이 모양 '+m[3].toLocaleString('en-US')+'번 중 위로 벗어난 것이 '+m[4]+'%, 아래로 벗어난 것이 '+(100-m[4])+'%였습니다.');
   put('tr-3','다섯 가지 수렴 모양을 모두 합치면, 벗어난 뒤 그쪽으로 더 간 경우와 되돌아온 경우가 44%씩으로 같았습니다. 그래서 진입 신호가 아니라 차트를 읽는 참고로 보시고, 킹의 추천도 이 모양으로 고르지 않습니다.');
@@ -2599,9 +2623,9 @@ function draw(){
   cv.width=W*dpr; cv.height=H*dpr;
   var x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
   if(!candles.length){x.fillStyle='#64756F';x.font='14px monospace';x.fillText('차트 불러오는 중…',10,22);return;}
-  var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), tf0=TOT-candles.length;
+  var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), TX=triX(TR), tf0=TOT-candles.length;
   /* 오른쪽 빈칸: 삼각수렴이 있으면 두 선이 만나는 꼭짓점까지 보이게 넓힌다 */
-  if(VP===null) VG=Math.round(Math.min(n*0.4,Math.max(n*0.04,TR?TR.ap-candles.length+4:0)));
+  if(VP===null) VG=Math.round(Math.min(n*0.4,Math.max(n*0.04,TR?TR.ap-candles.length+4:TX?Math.min(n*0.15,TX.ap-candles.length+4):0)));
   var end=TOT+VG-(VP||0), st0=end-n-VG, i0=Math.max(0,Math.floor(st0)), i1=Math.min(TOT,Math.ceil(end)), view=CH.slice(i0,i1), live=end>=TOT;
   var mvd=VP!==null||YM!==null, dt=VP!==null||ZN!==null, nb=$('cvnow'), nt=mvd?'지금으로 ▸':'원래 크기로';
   nb.hidden=!mvd&&YZ===1&&ZN===null; if(nb.textContent!==nt) nb.textContent=nt;
@@ -2672,19 +2696,23 @@ function draw(){
     x.restore();
   }
   /* 삼각수렴: 주황 두 선 + 옅은 면. 화면 범위는 넓히지 않는다 */
-  if(TR){
-    var tx0=function(i){return X(tf0+i);}, ty0=function(l,i){return Y(l.p+l.m*(i-l.i));}, te=TR.ap, tn=Math.min(te,candles.length-0.5), ts=Math.max(TR.u.i,TR.d.i);
+  var tx0=function(i){return X(tf0+i);}, ty0=function(l,i){return Y(l.p+l.m*(i-l.i));};
+  /* T: 그릴 모양, zp: 닿은 점의 가격, sub: 지금 봉의 모양 뒤에 흐리게 함께 그리는 다른 봉의 모양 */
+  function triDraw(T,zp,sub){
+    var te=T.ap, tn=Math.min(te,candles.length-0.5), ts=Math.max(T.u.i,T.d.i);
     clip();
-    x.fillStyle='rgba(255,159,67,.07)'; x.beginPath(); x.moveTo(tx0(ts),ty0(TR.u,ts)); x.lineTo(tx0(te),ty0(TR.u,te)); x.lineTo(tx0(te),ty0(TR.d,te)); x.lineTo(tx0(ts),ty0(TR.d,ts)); x.fill();
-    x.strokeStyle='#FF9F43'; x.lineWidth=2; x.setLineDash([]);
-    [TR.u,TR.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(tn),ty0(l,tn)); x.stroke();
-      if(te>tn){ x.save(); x.globalAlpha=.75; x.lineWidth=1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
+    if(!sub){ x.fillStyle='rgba(255,159,67,.07)'; x.beginPath(); x.moveTo(tx0(ts),ty0(T.u,ts)); x.lineTo(tx0(te),ty0(T.u,te)); x.lineTo(tx0(te),ty0(T.d,te)); x.lineTo(tx0(ts),ty0(T.d,ts)); x.fill(); }
+    x.globalAlpha=sub?.5:1; x.strokeStyle='#FF9F43'; x.lineWidth=sub?1.5:2; x.setLineDash([]);
+    [T.u,T.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(tn),ty0(l,tn)); x.stroke();
+      if(te>tn){ x.save(); x.globalAlpha=sub?.4:.75; x.lineWidth=sub?1.3:1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
     /* 위·아래를 번갈아 닿은 순서 번호 */
     var no=0, pg=0; x.font='bold 10px ui-monospace,monospace'; x.textAlign='center';
-    TR.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), c0=candles[z[0]], ny=Math.max(PT+8,Math.min(PT+ph-8,Y(pg>0?c0.h:c0.l)-pg*12));
+    if(!sub&&!(T.w<15)) T.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), ny=Math.max(PT+8,Math.min(PT+ph-8,Y(zp(z))-pg*12));
       if(nx<PL+7) return; x.fillStyle='#0B1211'; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.fillStyle='#FF9F43'; x.fillText(no,nx,ny+3.5); });
     x.restore();
   }
+  if(TX) triDraw(TX,function(z){return z[2];},!!TR);
+  if(TR) triDraw(TR,function(z){return z[1]>0?candles[z[0]].h:candles[z[0]].l;});
   var LBL=[];
   function lab(t,col,y,xf,side){
     if(!t||!isFinite(y))return;
@@ -2826,8 +2854,13 @@ function draw(){
       }
     }
   }
-  var li=TR?Math.max(ts,st0-tf0+1):0, ly=TR?ty0(TR.u,li):0;
-  if(TR&&li<te&&tx0(li)<PL+pw-20&&ly>PT&&ly<PT+ph){ var lx=(tx0(li)+14-PL)/pw; lab(TRN[TR.ty][0]+(TR.dir?(TR.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ly-25,VP===null?Math.min(.6,lx):lx); }
+  /* 이름표: 다른 봉에서 이어 그린 모양은 어느 봉 것인지 앞에 적는다. 위 선이 화면 밖이면 아래 선에, 둘 다 밖이면 먼저 들어오는 자리에 붙인다 */
+  [[TR,''],[TX,TX?TFN[TX.tf]+'봉 ':'']].forEach(function(q){ var T=q[0]; if(!T) return;
+    var li=Math.max(Math.max(T.u.i,T.d.i),st0-tf0+1), on=function(l){var y=ty0(l,li); return y>PT&&y<PT+ph;}, dx=n/60;
+    while(li<T.ap-dx&&!on(T.u)&&!on(T.d)) li+=dx; /* 선이 화면에 들어오는 자리까지 */
+    var ly=on(T.u)?ty0(T.u,li)-25:on(T.d)?ty0(T.d,li)+22:null;
+    if(ly===null||li>=T.ap||tx0(li)>=PL+pw-20) return;
+    var lx=(tx0(li)+14-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ly,VP===null?Math.min(.6,lx):lx); });
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
