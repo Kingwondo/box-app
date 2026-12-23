@@ -862,7 +862,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직입니다"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
       <div class="leg">
         <span><i style="background:#FFFFFF"></i>현재가 (흰 점선) · 아래는 봉 마감까지 남은 시간</span>
-        <span><i style="background:#33E1FF"></i>박스 상단·하단</span>
+        <span><i style="background:#33E1FF"></i>박스 상단·하단 (터치 3회 미만은 흐린 점선)</span>
         <span><i style="background:#FFE600"></i>진입 (굵은 실선)</span>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
         <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
@@ -2687,9 +2687,9 @@ function draw(){
     window.__AX=put; AX=[];
     x.font='11.5px ui-monospace,monospace';
   }
-  function line(v,col,dash,tag,lw,side){
+  function line(v,col,dash,tag,lw,side,al){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT-1||y>PT+ph+1)return;
-    x.save();x.strokeStyle=col;x.lineWidth=lw||1.4;x.setLineDash(dash||[]);
+    x.save();x.strokeStyle=col;x.globalAlpha=al||1;x.lineWidth=lw||1.4;x.setLineDash(dash||[]);
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     AX.push({v:v,y:y,c:col,p:1});
     lab(tag,col,y,0,side);
@@ -2697,8 +2697,10 @@ function draw(){
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w2=bh-bl;
-    line(bl,'#33E1FF',[], box&&AUTO?(box.nlo?'하단 '+box.nlo+'회':'하단(최저가)'):'하단');
-    line(bh,'#33E1FF',[], box&&AUTO?(box.nhi?'상단 '+box.nhi+'회':'상단(최고가)'):'상단');
+    /* 자동 박스에서 터치 3회 미만인 쪽은 흐린 점선(약한 선). 직접 넣은 박스는 언제나 실선 */
+    var bxl=function(v,k,n){ var wk=box&&AUTO&&n<3;
+      line(v,'#33E1FF',wk?[7,7]:[], box&&AUTO?(n?k+' '+n+'회':k+(k==='하단'?'(최저가)':'(최고가)')):k,0,null,wk?.55:1); };
+    bxl(bl,'하단',box?box.nlo:0); bxl(bh,'상단',box?box.nhi:0);
   }
   function mark(v,col,label,xf,dash,side,lw){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT+6||y>PT+ph-2)return;
