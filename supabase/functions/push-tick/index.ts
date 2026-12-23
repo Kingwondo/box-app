@@ -35,6 +35,7 @@ return {applyCalib:applyCalib,pickList:pickList,pickTop:pickTop,pickName:pickNam
   lockPick:(typeof lockPick!=='undefined'?lockPick:null), lockEnd:(typeof lockEnd!=='undefined'?lockEnd:null),
   setPK:function(t,c){PK[t]=c;}, setVS:function(v){VS=v;}, TFS:TFS, PICKX:PICKX, CFG:CFG,
   SPK:(typeof SPK!=='undefined'?SPK:{}), SPKW:(typeof SPKW!=='undefined'?SPKW:5),
+  lockFree:(typeof lockFree!=='undefined'?lockFree:null), lkMine:(typeof lkMine!=='undefined'?lkMine:null),
   spkOf:(typeof spkOf!=='undefined'?spkOf:null), spkTitle:(typeof spkTitle!=='undefined'?spkTitle:null), spkBody:(typeof spkBody!=='undefined'?spkBody:null)};`;
 // deno-lint-ignore no-explicit-any
 export function makeCore(src: string): any { return new Function(PRE + src + POST)(); }
@@ -56,21 +57,47 @@ export function judge(src: string, calib: any, ks: Record<string, any[]>, now: n
 // deno-lint-ignore no-explicit-any
 export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number; xr?: number };
 export type Done = Lock & { r: 'win' | 'lose' | 'small' | 'cut' | 'time'; x: number; end: number };
-export type Reco = { cur: Lock | null; last: Done | null };
+// alts = 진행 중에 따로 나온 다른 자리, done = 최근 12시간 안에 끝난 것. 포지션 종료를 누른 회원만 본다 (소유자 12/23)
+export type Reco = { cur: Lock | null; last: Done | null; alts?: Lock[]; done?: Done[] };
+const KEEP = 12 * 3600e3;
 // deno-lint-ignore no-explicit-any
 export function lockStep(src: string, calib: any, ks: Record<string, any[]>, m1: any[], now: number, ms: number, prev: Reco | null): Reco & { ev: 'start' | 'end' | null } {
   const C = makeCore(src), st: Reco = { cur: prev?.cur || null, last: prev?.last || null };
+  const two = !!C.lockFree, tEnd = m1[m1.length - 1].t;
+  // 사유(y)는 결과 배너에만 쓰므로 10분 뒤에는 떼어 응답을 가볍게 둔다
+  const done: Done[] = (prev?.done || []).filter((z) => ms - z.end < KEEP).map((z) => { if (ms - z.end > 600e3) { const { y: _y, ...r } = z as any; return r; } return z; });
+  const alts: Lock[] = [];
+  for (const k of two ? prev?.alts || [] : []) {
+    const r = C.lockEnd(k, m1, now, ms);
+    if (r) done.push({ ...k, r: r.r, x: r.x, end: ms }); else alts.push({ ...k, chk: tEnd });
+  }
+  const pack = (x: Reco): Reco => two ? { ...x, alts, done } : x;
   if (st.cur) {
     const r = C.lockEnd(st.cur, m1, now, ms);
     // 끝난 그 분에는 새 추천을 시작하지 않는다 (결과가 먼저 보이게)
-    if (r) return { cur: null, last: { ...st.cur, r: r.r, x: r.x, end: ms }, ev: 'end' };
-    return { cur: { ...st.cur, chk: m1[m1.length - 1].t }, last: st.last, ev: null };
+    if (r) { const z: Done = { ...st.cur, r: r.r, x: r.x, end: ms }; if (two) done.push(z); return { ...pack({ cur: null, last: z }), ev: 'end' }; }
+    st.cur = { ...st.cur, chk: tEnd };
+    if (!two) return { ...st, ev: null };
   }
   if (calib) C.applyCalib(calib);
   for (const t of Object.keys(ks)) C.setPK(t, ks[t]);
   if (ks['1h']) C.setVS(C.vsOf(ks['1h']));
-  const cur = C.lockPick(C.pickList(now).filter((c: Cand) => c.go), now, m1[m1.length - 1], ms);
-  return { cur, last: st.last, ev: cur ? 'start' : null };
+  const go = C.pickList(now).filter((c: Cand) => c.go);
+  if (st.cur) {   // 진행 중: 열려 있는 것과 다른 자리만 따로 시작
+    const k = C.lockPick(C.lockFree(go, [st.cur, ...alts], now), now, m1[m1.length - 1], ms);
+    if (k) alts.push(k);
+    return { ...pack(st), ev: null };
+  }
+  const cur = C.lockPick(go, now, m1[m1.length - 1], ms);
+  return { ...pack({ cur, last: st.last }), ev: cur ? 'start' : null };
+}
+// 종료를 누른 회원(o = 구독 설정의 out[코인])에게 이번 분에 알릴 것: 따라가던 추천이 끝났거나 새로 시작한 것
+// deno-lint-ignore no-explicit-any
+export function mineEvent(C: any, prev: Reco | null, next: Reco, o: { t: number; at: number }, ms: number): Lock | Done | null {
+  const a = C.lkMine(prev, o, ms), b = C.lkMine(next, o, ms);
+  if (b.cur && b.cur.at !== a.cur?.at) return b.cur;
+  if (a.cur && !b.cur && b.last?.at === a.cur.at) return b.last.r === 'time' ? null : b.last;
+  return null;
 }
 const pctOf = (k: Lock, v: number) => { const p = (v - k.e) / k.e * 100 * (k.L ? 1 : -1); return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(2) + '%'; };
 export function lockMsg(coin: string, k: Lock | Done, at: Date) {
@@ -198,7 +225,7 @@ export async function tick() {
   // deno-lint-ignore no-explicit-any
   const fresh: { coin: string; c: Cand; msg: any }[] = [];
   const out: Record<string, string> = {};
-  const reco: Record<string, Reco> = (await getState('reco')) || {}, locked = !!makeCore(src).lockPick;
+  const reco: Record<string, Reco> = (await getState('reco')) || {}, CM = makeCore(src), locked = !!CM.lockPick, step: Record<string, [Reco | null, Reco]> = {};
   for (const coin of Object.keys(COINS)) {
     try {
       const sym = COINS[coin].sym, tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '1d'];
@@ -206,12 +233,13 @@ export async function tick() {
       const now = parseFloat(px.price), K: Record<string, unknown[]> = {};
       tfs.forEach((t, i) => (K[t] = ks[i]));
       if (locked) {
-        const prev = reco[coin] || null;
+        const prev = reco[coin] || null, was: Reco | null = prev && JSON.parse(JSON.stringify(prev));   // lockEnd 가 진행 기록을 고치므로 앞 상태는 따로 둔다
         // 서버가 오래 쉬었으면(1분봉 300개 넘게) 못 본 구간부터 다시 받아 놓친 익절·손절이 없게
 let m1 = ks[0];
-        if (prev?.cur && prev.cur.chk < m1[0].t) {
+        const chk0 = Math.min(...[prev?.cur, ...(prev?.alts || [])].filter(Boolean).map((k) => k!.chk));
+        if (isFinite(chk0) && chk0 < m1[0].t) {
           const old: any[] = [];
-          for (let from = prev.cur.chk, q = 0; q < 4 && from < ks[0][0].t; q++) {
+          for (let from = chk0, q = 0; q < 4 && from < ks[0][0].t; q++) {
             const a = (await klines(sym, '1m', from)).filter((c: any) => c.t < ks[0][0].t);
             if (!a.length) break;
             old.push(...a); from = a[a.length - 1].t + 60e3;
@@ -219,7 +247,7 @@ let m1 = ks[0];
           m1 = old.concat(m1);
         }
         const S = lockStep(src, calib, K as any, m1, now, nowMs, prev);
-        reco[coin] = { cur: S.cur, last: S.last };
+        const { ev: _ev, ...nx } = S; reco[coin] = nx; step[coin] = [was, nx];
         const k = S.ev === 'start' ? S.cur : S.ev === 'end' && S.last!.r !== 'time' ? S.last : null;
         if (k) fresh.push({ coin, c: k as any, msg: lockMsg(coin, k, at) });
         out[coin] = S.cur ? '진행 중 ' + S.cur.name + (S.cur.L ? ' 롱' : ' 숏') : S.ev === 'end' ? '끝 ' + S.last!.r : '대기';
@@ -254,7 +282,9 @@ let m1 = ks[0];
   await setState('seen', seen);
   if (locked) await setState('reco', reco);
   let sent = 0, gone = 0;
-  if (fresh.length || spk.length) {
+  // 종료한 회원만 받는 새 자리·결과가 있을 수 있으면 구독 목록을 읽는다
+  const side = Object.values(step).some(([a, b]) => JSON.stringify([a?.alts, a?.done, a?.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at))) !== JSON.stringify([b.alts, b.done, b.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at))));
+  if (fresh.length || spk.length || side) {
     const subs = await db('rpc/kb_push_targets', { method: 'POST', body: '{}' });
     const h = new Date(nowMs + 9 * 3600e3).getUTCHours();
     for (const s of subs) {
@@ -270,7 +300,9 @@ let m1 = ks[0];
       }
       if (dead) continue;
       for (const coin of coins) {   // 코인마다 최대 1건 (배너 윗줄 우선)
-        const f = fresh.find((x) => x.coin === coin && (x.c.ls === 'scalp' ? p.sc !== false : p.sw !== false));
+        const o = p.out?.[coin], sp = step[coin], own = CM.lkMine && sp && o && nowMs - o.t < KEEP;
+        const k = own ? mineEvent(CM, sp[0], sp[1], o, nowMs) : null;
+        const f = (own ? (k ? [{ coin, c: k as any, msg: lockMsg(coin, k, at) }] : []) : fresh).find((x) => x.coin === coin && (x.c.ls === 'scalp' ? p.sc !== false : p.sw !== false));
         if (!f) continue;
         try {
           const st = await sendPush(s, f.msg, V);

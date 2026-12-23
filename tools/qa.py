@@ -123,9 +123,9 @@ async def main():
                         for x in r['bad']: incons.append(f'{vw}px 자동박스 {tf} {mode} {lset}: {x}')
             await pg.click('#auto'); await pg.wait_for_timeout(200)
             # 추천 고정(진행 중·끝) — 서버 kb_reco 응답을 흉내 내고, 어느 봉·방식에서도 화면이 그 추천 하나만 말하는지
-            async def reco(cur,last):
+            async def reco(cur,last,alts=(),done=()):
                 now=int(time.time()*1000)
-                v={'BTC':{'cur':cur,'last':last},'ETH':{'cur':None,'last':None}}
+                v={'BTC':{'cur':cur,'last':last,'alts':list(alts),'done':list(done)},'ETH':{'cur':None,'last':None}}
                 await pg.unroute('**supabase.co/**')
                 await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',
                     body=json.dumps({'v':v,'age':5,'now':now}) if 'kb_reco' in rt.request.url else '{"ok":true}')))
@@ -163,6 +163,28 @@ async def main():
                                 if r['st']!=('추천new' if new else '추천run')+('' if only=='1' else '·직접'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
                                 for x in r['bad']: incons.append(f'{vw}px 진행 중({"롱" if L else "숏"}) 상자{ci} {tf} {mode} {lset} 보기{only}: {x}')
                                 if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                # 포지션 종료: 누른 회원만 대기로 → 되돌리기 → 다시 종료 → 진행 중에 나온 새 자리(alts)로 별개 진행 → 앞 추천 결과 배너는 안 뜸
+                async def xs(want,where):
+                    r=await pg.evaluate('window.__CONS()'); got=await pg.evaluate("(()=>{var x=document.getElementById('hl-x');return x?x.className:''})()")
+                    for x in r['bad']: incons.append(f'{vw}px 종료 {where}: {x}')
+                    if got!=want: incons.append(f'{vw}px 종료 줄 {where}: "{got}" (있어야 할 것 "{want}")')
+                    if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): incons.append(f'{vw}px 종료 {where}: 가로 넘침')
+                await pg.click('#kvbtn'); await xs('run','진행 중'); await pg.click('#hl-x [data-x=ask]'); await xs('ask','확인')
+                await pg.click('#hl-x [data-x=yes]'); await pg.wait_for_timeout(150); await xs('back','종료 뒤')
+                if await pg.is_visible('#hl-k') or '직접 종료' not in await pg.inner_text('#k-lr'): incons.append(f'{vw}px 종료했는데 추천이 남음')
+                await pg.click('#hl-x [data-x=back]'); await pg.wait_for_timeout(150); await xs('run','되돌린 뒤')
+                await pg.click('#hl-x [data-x=ask]'); await pg.click('#hl-x [data-x=yes]')
+                ms=int(time.time()*1000); alt=dict(cur,L=not L,t='30m',name='30분 다른 자리',e=PX,e2=None,tp=PX*(1-g*.007),sl=PX*(1+g*.007),at=ms+500)
+                for k in ('un','bs'): alt.pop(k,None)
+                await reco(cur,prev,[alt]); await xs('run','새 자리')
+                if '30분 다른 자리' not in await pg.inner_text('#hl-k') or '직접 종료' not in await pg.inner_text('#lk-pv'): incons.append(f'{vw}px 종료 뒤 새 자리가 안 뜸')
+                z=dict(cur,r='lose',x=cur['sl'],end=int(time.time()*1000)); await reco(None,z,[alt],[z])
+                if await pg.query_selector('#rb'): incons.append(f'{vw}px 종료한 추천의 결과 배너가 뜸')
+                await xs('run','앞 추천이 끝난 뒤')
+                za=dict(alt,r='win',x=alt['tp'],end=int(time.time()*1000)); await reco(None,z,[],[z,za])
+                if not await pg.query_selector('#rb.win'): incons.append(f'{vw}px 새 자리의 결과 배너가 안 뜸')
+                else: await pg.click('#rb button')
+                await xs('','새 자리도 끝난 뒤'); await pg.evaluate("localStorage.removeItem('bx_out')"); await pg.evaluate('window.__outReset()'); await reco(cur,prev)
                 for res in ('win','lose','time','small','cut'):
                     ms=int(time.time()*1000)
                     await reco(None,dict(cur,r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
