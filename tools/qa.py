@@ -138,12 +138,13 @@ async def main():
                     for mode in ('range','break'):
                         await pg.click(f'[data-mode="{mode}"]'); await pg.wait_for_timeout(120)
                         for lset in ('swing','scalp'):
+                            if not await pg.is_visible('#lsetgrp'): await pg.click(f'[data-mode="{mode}"]')
                             await pg.click(f'[data-lset="{lset}"]')
-                            for only in ('0','1'):
-                                await pg.click(f'[data-only="{only}"]'); await pg.wait_for_timeout(110)
+                            for only in ('0','1'):   # 0 = 직접 보기, 1 = 킹의 추천 탭
+                                await pg.click('#kvbtn' if only=='1' else f'[data-mode="{mode}"]'); await pg.wait_for_timeout(110)
                                 combos+=1; overlaps+=await pg.evaluate(OVER); r=await pg.evaluate('window.__CONS()')
                                 states[r['st']]=states.get(r['st'],0)+1
-                                if r['st']!=('locknew' if new else 'lock'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
+                                if r['st']!=('추천new' if new else '추천run')+('' if only=='1' else '·직접'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
                                 for x in r['bad']: incons.append(f'{vw}px 진행 중({"롱" if L else "숏"}) 상자{ci} {tf} {mode} {lset} 보기{only}: {x}')
                                 if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                 for res in ('win','lose','time'):
@@ -152,8 +153,12 @@ async def main():
                     shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
                     if shown!=('' if res=='time' else res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
-                    if await pg.is_visible('#su-k') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
-                    combos+=1; r=await pg.evaluate('window.__CONS()')
+                    if await pg.is_visible('#k-run') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
+                    if await pg.query_selector('#rb'): await pg.click('#rb button')
+                    for tab in ('[data-mode="range"]','[data-mode="break"]','#kvbtn'):   # 추천 대기 중 탭 셋
+                        await pg.click(tab); await pg.wait_for_timeout(110); combos+=1; overlaps+=await pg.evaluate(OVER); r=await pg.evaluate('window.__CONS()')
+                        states[r['st']]=states.get(r['st'],0)+1
+                        for x in r['bad']: incons.append(f'{vw}px 대기({res}) {tab}: {x}')
                     if await pg.query_selector('#rb'): await pg.click('#rb button')
                     if await pg.query_selector('#rb'): incons.append(f'{vw}px 배너가 안 닫힘')
             # 서버가 멈추면(응답 없음) 예전 방식으로 돌아오는지
@@ -161,6 +166,7 @@ async def main():
             await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',body='{"ok":true}')))
             await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
             r=await pg.evaluate('window.__CONS()')
+            if await pg.is_visible('#kvbtn') or not await pg.is_visible('#onlygrp'): incons.append(f'{vw}px 서버 없는데 예전 화면이 아님')
             for x in r['bad']: incons.append(f'{vw}px 서버 없음: {x}')
             # 둘 다 보기
             await pg.click('[data-only="0"]'); await pg.wait_for_timeout(400)
