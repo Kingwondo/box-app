@@ -884,7 +884,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <p class="k-an" id="k-an"></p>
       </div>
       <div class="liq" id="k-liq" hidden></div>
-      <div class="r"><dt>최근 측정 (원금 대비)</dt><dd class="mono" id="k-ms">—</dd></div>
+      <div class="r"><dt id="k-ml">최근 측정 (원금 대비)</dt><dd class="mono" id="k-ms">—</dd></div>
       </div>
     </div>
     <div class="su l" id="su-l">
@@ -1208,14 +1208,17 @@ function pickAll(now){
    sw 스윙 = 이탈 경보(1분 하단만 뺌: 151건 승률 46%·−3.0%), 익절·손절 가격 0.7%(50배 원금 ±35%), 12시간 제한
    sc 단타 = 15·30분 추세 자리 중 1시간봉 50·200 이평 방향과 같은 쪽만, 익절 0.3%·손절 0.5%(원금 +15%/−25%), 2시간 제한
    측정: 바이낸스 1분봉 2024-01~2026-12, 추천이 뜬 가격에 1차만 시장가, 같은 봉에 둘 다 닿으면 손절, 수수료 별도.
-   주간 재측정(calib.json)과 따로 고정된 값이다. 2차(물타기)는 넣으면 승률은 그대로고 손절 손실만 약 1.5배라 넣지 않는다 */
-var KP={sw:{tp:0.7,sl:0.7,mx:12*3600e3,roi:2.3,wr:52,n:2687}, sc:{tp:0.3,sl:0.5,mx:2*3600e3,roi:1.1,wr:61,n:2134}}, KPFROM='2024-01~2026-12';
+   주간 재측정(calib.json)과 따로 고정된 값이다. 
+   2차(물타기, 소유자 12/23)는 스윙에만: 진입가와 손절가의 가운데(가격 0.35%). 같은 금액을 더 넣고 익절·손절은 그대로일 때
+   승률 52% 그대로, 1회 평균 1차 원금 대비 +2.3 → +3.3%(오차 안), 손절 한 번 −35 → −52%. 단타는 +1.1 → +1.3%에 손절만 −25 → −38%라 넣지 않는다.
+   (2차 비교는 스윙·단타를 따로 돌린 값) roi·wr·n 은 이 코드 그대로 한 번에 하나씩 3년을 돌린, 1차만 들어간 결과다 */
+var KP={sw:{tp:0.7,sl:0.7,e2:0.35,mx:12*3600e3,roi:2.7,wr:53,n:2546}, sc:{tp:0.3,sl:0.5,mx:2*3600e3,roi:0.7,wr:61,n:1278}}, KPFROM='2024-01~2026-12';
 function evKing(x){ return x.t!=='1m'||x.L; }
 function pickList(now){
   var H=(TF==='1h'&&CTF==='1h'&&candles.length>=40)?candles:PK['1h'], up=H?trendOf(H,H.length-2):null;
   return pickAll(now).filter(function(c){ return (c.m==='ev'&&evKing(c))||(c.m==='break'&&c.ls==='swing'&&(c.t==='15m'||c.t==='30m')&&up===c.L); }).map(function(c){
     var ev=c.m==='ev', K=KP[ev?'sw':'sc'], g=c.L?1:-1, o={}, x; for(x in c) o[x]=c[x];
-    o.ls=ev?'ev':'scalp'; o.king=1; o.tp=now*(1+g*K.tp/100); o.sl=now*(1-g*K.sl/100); o.e2=null; o.mx=K.mx; o.wr=K.wr; o.roi=lv(K.roi); o.n=K.n;
+    o.ls=ev?'ev':'scalp'; o.king=1; o.tp=now*(1+g*K.tp/100); o.sl=now*(1-g*K.sl/100); o.e2=K.e2?now*(1-g*K.e2/100):null; o.mx=K.mx; o.wr=K.wr; o.roi=lv(K.roi); o.n=K.n;
     return o; });
 }
 function pickName(c){
@@ -1465,11 +1468,12 @@ function lockView(now){
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
   if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
     $('k-at2').textContent=usd(k.tp)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.tp,av),0)+'%'; $('k-as').textContent=usd(k.sl)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.sl,av),0)+'%';
-    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'; }
+    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비(수수료 포함)입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'+(k.wr?' 아래 3년 측정은 1차만 들어갔을 때의 결과입니다.':''); }
   $('k-now').textContent=usd(now)+' · '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   $('k-tp').textContent=usd(k.tp)+' · 원금 대비 '+sgn(lkRoi(k,k.tp),0)+'% (수수료 포함)';
   $('k-sl').textContent=usd(k.sl)+' · 원금 대비 '+sgn(lkRoi(k,k.sl),0)+'% (수수료 포함)';
-  $('k-ms').textContent=(k.wr?(k.ls==='scalp'?'단타':'스윙')+' 승률 '+k.wr+'% · ':'')+'1회 평균 '+sgn(lv(k.roi),1)+'% ('+k.n.toLocaleString('en-US')+'건'+(k.wr?', 수수료 별도':'')+')';
+  $('k-ml').textContent=k.wr?'3년 측정 (수수료 별도)':'최근 측정 (원금 대비)';
+  $('k-ms').textContent=k.wr?'승률 '+k.wr+'% · 1회 평균 '+sgn(lv(k.roi),1)+'%':'1회 평균 '+sgn(lv(k.roi),1)+'% ('+k.n.toLocaleString('en-US')+'건)';
   var w=$('k-liq'), bad=MM==='iso'&&(d+FEE)*LEV>100; w.hidden=!bad;
   if(bad) w.textContent='격리 '+LEV+'배로는 손절가에 닿기 전에 강제청산됩니다. 배율을 낮추거나 교차로 바꾸세요.';
 }
