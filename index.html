@@ -1289,9 +1289,10 @@ function whyTx(k){
   if(wi.length) a.push(nm(wi)+' 흐름도 '+w(g)+'이라 '+n+'과 방향이 같습니다');
   if(ag.length) b.push(nm(ag)+' 흐름은 '+w(-g)+'입니다. 흐름을 거스르는 '+n+'입니다');
   if(Math.abs(y.d)>=3) b.push('하루 사이 '+(y.d>0?'+':'−')+Math.abs(y.d).toFixed(1)+'% 움직인 뒤라 흔들림이 클 수 있습니다');
-  var lm=LONGM[[k.t,k.m,k.ls,k.L?'L':'S'].join('|')], wr=lm?lm[1]:y.wr;
+  /* 새 추천(mx 있음)은 카드·알림과 같은 스윙·단타 전체 값, 그 전에 시작한 추천은 자리별 값 */
+  var kn=k.mx?(k.ls==='scalp'?'단타':'스윙')+' 추천':'같은 자리', lm=k.mx?[k.n,k.wr,k.roi]:LONGM[[k.t,k.m,k.ls,k.L?'L':'S'].join('|')], wr=lm?lm[1]:y.wr;
   if(lm){ var lr=lv(lm[2]), lt=(lr<0?'−':'+')+Math.abs(lr).toFixed(1)+'%';
-    s0='2024년부터 '+(COIN==='BTC'?'':'비트코인으로 ')+'잰 같은 자리 '+lm[0].toLocaleString('en-US')+'건은 승률 '+lm[1]+'%, 1회 평균 ';
+    s0='2024년부터 '+(COIN==='BTC'?'':'비트코인으로 ')+'잰 '+kn+' '+lm[0].toLocaleString('en-US')+'건은 승률 '+lm[1]+'%, 1회 평균 ';
     if(lm[2]>=2) a.push(s0+lt+'였습니다 (원금 대비, 수수료 별도)'); else b.push(s0+(lm[2]>-2?'본전 부근('+lt+')이었습니다':lt+'였습니다')+' (원금 대비, 수수료 별도)'); }
   else if(wr) a.push('같은 자리의 최근 측정은 '+k.n.toLocaleString('en-US')+'건, 승률 '+wr+'%입니다');
   if(wr) b.push('열 번 중 '+['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][Math.max(1,Math.min(9,Math.round((100-wr)/10)))]+' 번쯤은 익절까지 가지 못한 자리입니다');
@@ -1453,7 +1454,7 @@ function lockView(now){
   $('k-now').textContent=usd(now)+' · '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   $('k-tp').textContent=usd(k.tp)+' · 원금 대비 '+sgn(lkRoi(k,k.tp),0)+'% (수수료 포함)';
   $('k-sl').textContent=usd(k.sl)+' · 원금 대비 '+sgn(lkRoi(k,k.sl),0)+'% (수수료 포함)';
-  $('k-ms').textContent=(k.wr?'승률 '+k.wr+'% · ':'')+'1회 평균 '+sgn(lv(k.roi),1)+'% ('+k.n.toLocaleString('en-US')+'건'+(k.wr?', 수수료 별도':'')+')';
+  $('k-ms').textContent=(k.wr?(k.ls==='scalp'?'단타':'스윙')+' 승률 '+k.wr+'% · ':'')+'1회 평균 '+sgn(lv(k.roi),1)+'% ('+k.n.toLocaleString('en-US')+'건'+(k.wr?', 수수료 별도':'')+')';
   var w=$('k-liq'), bad=MM==='iso'&&(d+FEE)*LEV>100; w.hidden=!bad;
   if(bad) w.textContent='격리 '+LEV+'배로는 손절가에 닿기 전에 강제청산됩니다. 배율을 낮추거나 교차로 바꾸세요.';
 }
