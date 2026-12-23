@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{
-  --bg:#0B1211; --panel:#141D1B; --panel2:#1C2724; --line:#283734; --line2:#1E2A28;
+  --tr2:#5B8CFF; --bg:#0B1211; --panel:#141D1B; --panel2:#1C2724; --line:#283734; --line2:#1E2A28;
   --mt:#4ADE9E; --mtd:#1C6B4A; --mtg:#0C2A1F;
   --co:#FF7A85; --cod:#80343C; --cog:#2A1418;
   --sd:#F2C879; --sdd:#86682A; --sdg:#2A2211;
@@ -569,9 +569,9 @@ body:not(.unlocked) .wrap{display:none}
 }
 /* 새 버전 안내 */
 /* 새 수렴 모양 알림 + 봉 버튼 점 */
-[data-tf]{position:relative}[data-tf].trd:after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#FF9F43}
+[data-tf]{position:relative}[data-tf].trd:after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#FF9F43}[data-tf].trd.x:after{background:var(--tr2)}
 #trt{position:fixed;z-index:1400;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;background:#16201E;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);word-break:keep-all}
-#trt[hidden]{display:none}#trt.up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#trt div{flex:1;min-width:0;line-height:1.4}#trt b{display:block;font-size:14px;color:var(--tx1)}#trt span{display:block;font-size:12px;color:var(--tx2);margin-top:2px}
+#trt.x{border-left-color:var(--tr2)}#trt.x #trt-g{border-color:var(--tr2);color:var(--tr2)}#trt[hidden]{display:none}#trt.up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#trt div{flex:1;min-width:0;line-height:1.4}#trt b{display:block;font-size:14px;color:var(--tx1)}#trt span{display:block;font-size:12px;color:var(--tx2);margin-top:2px}
 #trt-g{flex:none;height:38px;padding:0 14px;border:1px solid #FF9F43;border-radius:9px;background:none;color:#FF9F43;font:700 13.5px var(--body);cursor:pointer}#trt-x{flex:none;background:none;border:0;color:var(--tx3);font-size:20px;line-height:1;padding:8px 4px;cursor:pointer}
 @media (min-width:700px){#trt{left:50%;right:auto;width:500px;margin-left:-250px;bottom:24px}}
 #upd[hidden]{display:none!important}
@@ -696,10 +696,10 @@ body:not(.unlocked) .wrap{display:none}
 .why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}.why h4.t{margin-top:12px;color:#FF9F43}.why ul.t li:before{background:#FF9F43}
 .why h4[hidden],.why ul[hidden]{display:none}
 /* 삼각수렴 설명 */
-.trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin[hidden]{display:none}
+.trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin.x{border-left-color:var(--tr2)}.trin.x summary{color:var(--tr2)}.trin[hidden]{display:none}
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
 .trin.no{border-left-color:var(--line)}.trin [hidden]{display:none}.trin #tr-o:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:#FF9F43;margin-left:6px}
+.trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:var(--tr2);margin-left:6px}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -873,7 +873,8 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
         <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
         <span id="legbb" hidden><i style="background:#9AA6A3"></i>볼린저밴드 20·2 (회색, 참고)</span>
-        <span id="legtr" hidden><i style="background:#FF9F43"></i>삼각수렴 (주황, 참고)</span>
+        <span id="legtr" hidden><i style="background:#FF9F43"></i>삼각수렴 (이 봉)</span>
+        <span id="legtx" hidden><i style="background:var(--tr2)"></i>삼각수렴 (다른 봉)</span>
         <span><i style="background:#4ADE9E"></i>롱</span>
         <span><i style="background:#FF7A85"></i>숏</span>
         <span style="color:var(--tx3)" id="legonly"></span>
@@ -2506,6 +2507,8 @@ function triAt2(t){
 /* 다른 봉에서 찾은 모양을 지금 봉에도 같은 시간·가격으로 이어 그린다 (소유자 12/23 "모든 분봉에서 볼 수 있게").
    측정한 봉(15분~4시간)에서 찾은 것만, 한 번에 하나. 지금 봉에서 찾은 것과 같은 모양이거나, 화면에 선이 안 들어오거나, 캔들 6개보다 좁으면 그리지 않는다.
    고르는 순서: 아직 두 선 안인 것 > 화면에 더 넓게 보이는 것. 확대·축소로 고르는 모양이 바뀌지 않게 늘 최근 120봉으로 견준다 */
+/* 색: 보고 있는 봉에서 찾은 모양은 주황, 다른 봉에서 찾은 모양은 파랑 (소유자 12/23 "다른 컬러면 헷갈리지 않겠지"). 선·이름표·범례·안내 칸·봉 버튼 점이 모두 이 규칙 */
+var TRC2='#5B8CFF';
 var TRX=['4h','1h','30m','15m'];
 function triX(own){
   if(!TRON||candles.length<42||CTF!==TF) return null;
@@ -2536,12 +2539,12 @@ function triWatch(t){
   TRS[k]={z:z,on:!!r,s:r?s:q?q.s:null,at:r?z:q?q.at:0};
 }
 /* 모양이 있는 봉은 봉 버튼에 주황 점 */
-function triDots(){ document.querySelectorAll('[data-tf]').forEach(function(b){ b.classList.toggle('trd',TRON&&!!triAt2(b.dataset.tf)); }); }
+function triDots(){ document.querySelectorAll('[data-tf]').forEach(function(b){ var t=b.dataset.tf; b.classList.toggle('trd',TRON&&!!(t===TF?triNow():triAt2(t))); b.classList.toggle('x',t!==TF); }); }
 function triToast(t,ty){
   if($('rb')){ setTimeout(function(){ triToast(t,ty); },3000); return; } /* 결과 배너가 떠 있으면 닫힌 뒤에 */
   var b=$('trt'), n=TRN[ty][0]; clearTimeout(trT); b.dataset.t=t; b.dataset.c=COIN;
   $('trt-b').textContent=TFN[t]+'봉에 '+n+(/쐐기$/.test(n)?'가':'이')+' 나타났습니다';
-  b.classList.toggle('up',!!($('upd')&&!$('upd').hidden)); b.hidden=false; trT=setTimeout(function(){ b.hidden=true; },30000);
+  b.classList.toggle('x',t!==TF); b.classList.toggle('up',!!($('upd')&&!$('upd').hidden)); b.hidden=false; trT=setTimeout(function(){ b.hidden=true; },30000);
 }
 function paintTriNo(){
   var L=TFS.filter(function(t){return t!==TF&&triAt2(t);}), o=$('tr-o'), j=L.map(function(t){return t+TROC[t].r.ty;}).join('|'), put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
@@ -2553,13 +2556,13 @@ function paintTriNo(){
 }
 function paintTri(){
   var b=$('trin'), r, c; if(TRON&&candles.length&&CTF!==TF) return; /* 봉을 바꾸는 중이면 새 봉이 올 때까지 그대로 둔다 */
-  r=triNow(); c=triX(r); $('tr-x').hidden=!(r&&c); $('legtr').hidden=!r&&!c; b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r&&!c; $('tr-o').hidden=true; b.classList.toggle('no',!r&&!c);
+  r=triNow(); c=triX(r); $('tr-x').hidden=!(r&&c); $('legtr').hidden=!r; $('legtx').hidden=!c; b.classList.toggle('x',!r&&!!c); triDots(); b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r&&!c; $('tr-o').hidden=true; b.classList.toggle('no',!r&&!c);
   if(b.hidden) return; if(!r&&!c) return paintTriNo();
   var X=!r, e=X?c.e:candles.length-2, T=TFN[X?c.tf:TF]+'봉'; if(X) r=c.r;
   var m=TRN[r.ty], f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
   put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
   put('tr-s',(X?T+'에서 찾은 모양을 '+TFN[TF]+'봉에도 같은 자리에 이어 그렸습니다. ':'')+(r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':(X?T:'봉')+'이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.'));
-  if(!X&&c) put('tr-x','흐린 선은 '+TFN[c.tf]+'봉 '+TRN[c.ty][0]+'입니다'+(c.dir?' ('+(c.dir>0?'위':'아래')+'로 벗어남)':'')+'. 같은 자리에 이어 그렸습니다.');
+  if(!X&&c) put('tr-x','파란 선은 '+TFN[c.tf]+'봉 '+TRN[c.ty][0]+'입니다'+(c.dir?' ('+(c.dir>0?'위':'아래')+'로 벗어남)':'')+'. 같은 자리에 이어 그렸습니다.');
   put('tr-1',m[1]+'. 차트의 번호는 가격이 위 선과 아래 선에 번갈아 닿은 순서입니다.');
   put('tr-2',(m[2]?'교재에서는 '+(m[2]>0?'위쪽(롱)':'아래쪽(숏)')+'이 우세한 모양으로 설명합니다. ':'교재에서는 앞선 흐름 쪽으로 이어지기 쉬운 모양으로 설명합니다. ')+'비트코인 3년을 재 보니 이 모양 '+m[3].toLocaleString('en-US')+'번 중 위로 벗어난 것이 '+m[4]+'%, 아래로 벗어난 것이 '+(100-m[4])+'%였습니다.');
   put('tr-3','다섯 가지 수렴 모양을 모두 합치면, 벗어난 뒤 그쪽으로 더 간 경우와 되돌아온 경우가 44%씩으로 같았습니다. 그래서 진입 신호가 아니라 차트를 읽는 참고로 보시고, 킹의 추천도 이 모양으로 고르지 않습니다.');
@@ -2697,18 +2700,19 @@ function draw(){
   }
   /* 삼각수렴: 주황 두 선 + 옅은 면. 화면 범위는 넓히지 않는다 */
   var tx0=function(i){return X(tf0+i);}, ty0=function(l,i){return Y(l.p+l.m*(i-l.i));};
-  /* T: 그릴 모양, zp: 닿은 점의 가격, sub: 지금 봉의 모양 뒤에 흐리게 함께 그리는 다른 봉의 모양 */
+  /* T: 그릴 모양, zp: 닿은 점의 가격, sub: 지금 봉의 모양 뒤에 조금 가늘게 함께 그리는 다른 봉의 모양 */
   function triDraw(T,zp,sub){
+    var col=T.tf?TRC2:'#FF9F43';
     var te=T.ap, tn=Math.min(te,candles.length-0.5), ts=Math.max(T.u.i,T.d.i);
     clip();
-    if(!sub){ x.fillStyle='rgba(255,159,67,.07)'; x.beginPath(); x.moveTo(tx0(ts),ty0(T.u,ts)); x.lineTo(tx0(te),ty0(T.u,te)); x.lineTo(tx0(te),ty0(T.d,te)); x.lineTo(tx0(ts),ty0(T.d,ts)); x.fill(); }
-    x.globalAlpha=sub?.5:1; x.strokeStyle='#FF9F43'; x.lineWidth=sub?1.5:2; x.setLineDash([]);
+    if(!sub){ x.globalAlpha=.07; x.fillStyle=col; x.beginPath(); x.moveTo(tx0(ts),ty0(T.u,ts)); x.lineTo(tx0(te),ty0(T.u,te)); x.lineTo(tx0(te),ty0(T.d,te)); x.lineTo(tx0(ts),ty0(T.d,ts)); x.fill(); }
+    x.globalAlpha=1; x.strokeStyle=col; x.lineWidth=sub?1.7:2; x.setLineDash([]);
     [T.u,T.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(tn),ty0(l,tn)); x.stroke();
-      if(te>tn){ x.save(); x.globalAlpha=sub?.4:.75; x.lineWidth=sub?1.3:1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
+      if(te>tn){ x.save(); x.globalAlpha=.75; x.lineWidth=sub?1.3:1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
     /* 위·아래를 번갈아 닿은 순서 번호 */
     var no=0, pg=0; x.font='bold 10px ui-monospace,monospace'; x.textAlign='center';
     if(!sub&&!(T.w<15)) T.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), ny=Math.max(PT+8,Math.min(PT+ph-8,Y(zp(z))-pg*12));
-      if(nx<PL+7) return; x.fillStyle='#0B1211'; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.fillStyle='#FF9F43'; x.fillText(no,nx,ny+3.5); });
+      if(nx<PL+7) return; x.fillStyle='#0B1211'; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.fillStyle=col; x.fillText(no,nx,ny+3.5); });
     x.restore();
   }
   if(TX) triDraw(TX,function(z){return z[2];},!!TR);
@@ -2860,7 +2864,7 @@ function draw(){
     while(li<T.ap-dx&&!on(T.u)&&!on(T.d)) li+=dx; /* 선이 화면에 들어오는 자리까지 */
     var ly=on(T.u)?ty0(T.u,li)-25:on(T.d)?ty0(T.d,li)+22:null;
     if(ly===null||li>=T.ap||tx0(li)>=PL+pw-20) return;
-    var lx=(tx0(li)+(on(T.u)?14:40)-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ly,VP===null&&T===TR?Math.min(.6,lx):lx); });
+    var lx=(tx0(li)+(on(T.u)?14:40)-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),T.tf?TRC2:'#FF9F43',ly,VP===null&&T===TR?Math.min(.6,lx):lx); });
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
