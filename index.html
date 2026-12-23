@@ -594,7 +594,9 @@ body:not(.unlocked) .wrap{display:none}
 .lk-r{position:relative;height:16px}.lk-b{position:absolute;left:0;right:0;top:5px;height:6px;border-radius:3px;background:linear-gradient(90deg,#FF2D45,#80343C 30%,#283734 48%,#1C6B4A 65%,#00E57A)}
 .lk-e{position:absolute;top:1px;width:3px;height:14px;margin-left:-1.5px;background:#FFE600;border-radius:2px}
 .lk-e2{top:4px;height:8px;opacity:.6}.lk-e2[hidden],.lk-2[hidden]{display:none!important}
-.lk-2{margin-top:7px;text-align:center;font-size:11.5px;color:var(--tx3)}.price .hl .lk-2 b{display:inline;font:700 14px var(--mono);color:#FFE600;margin-left:7px}
+.lk-2{margin-top:7px;text-align:center;font-size:11.5px;color:var(--tx3)}.price .hl #lk-e2v{display:inline;font:700 14px var(--mono);color:#FFE600;margin-left:7px}.price .hl .lk-a .s,.price .hl .lk-a .e,.price .hl .lk-a .t{color:var(--tx3)}.lk-a .s{text-align:left}
+.lk-a{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);min-height:36px}.lk-a[class] .e{left:50%!important}
+.k-an{margin:0;padding:10px 16px 12px;border-bottom:1px solid var(--line2);font-size:12px;line-height:1.6;color:var(--tx2);word-break:keep-all}#k-avg[hidden]{display:none!important}
 .lk-n{position:absolute;top:1px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 0 14px #fff}
 .lk-l{display:flex;justify-content:space-between;margin-top:5px}.price .hl .lk-l span{font-size:11.5px;color:var(--tx3);margin:0}.price .hl .lk-l b{display:block;font:700 14px var(--mono);margin-top:1px}
 .price .hl .lk-l .s b{color:#FF5C6E}.lk-l{position:relative}.price .hl .lk-l .e{text-align:center;position:absolute;left:var(--p);transform:translateX(-50%);white-space:nowrap}.price .hl .lk-l .e b{color:#FFE600}.price .hl .lk-l .t{text-align:right}.price .hl .lk-l .t b{color:#00E57A}
@@ -730,7 +732,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 15:00</span>
+      <span class="ver">v12.23 15:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -870,10 +872,17 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><ul id="k-wa"></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
-      <div class="r" id="k-r2"><dt>2차 진입 (물타기)</dt><dd id="k-e2" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>현재가</dt><dd class="mono" id="k-now">—</dd></div>
       <div class="r"><dt><b>익절</b></dt><dd class="mt" id="k-tp">—</dd></div>
       <div class="r"><dt><b>손절</b></dt><dd class="co" id="k-sl">—</dd></div>
+      <div id="k-avg" hidden>
+      <div class="sec">2차까지 물탔을 때 — 1차와 같은 금액</div>
+      <div class="r"><dt>2차 진입 (물타기)</dt><dd id="k-e2" style="color:#FFE600">—</dd></div>
+      <div class="r"><dt>물탄 뒤 평단</dt><dd id="k-av" style="color:#FFE600">—</dd></div>
+      <div class="r"><dt><b>익절</b> 도달하면</dt><dd class="mt" id="k-at2">—</dd></div>
+      <div class="r"><dt><b>손절</b> 도달하면</dt><dd class="co" id="k-as">—</dd></div>
+      <p class="k-an" id="k-an"></p>
+      </div>
       <div class="liq" id="k-liq" hidden></div>
       <div class="r"><dt>최근 측정 (원금 대비)</dt><dd class="mono" id="k-ms">—</dd></div>
       </div>
@@ -1348,7 +1357,10 @@ function lkPct(k,v){ return (v-k.e)/k.e*100; }
 function sgn(v,d){ return (v>=0?'+':'−')+Math.abs(v).toFixed(d===undefined?2:d); }
 function lkAgo(k){ var m=Math.max(0,Math.floor((Date.now()-RLSKEW-k.at)/60000)); return m<1?'방금 시작':(m>=60?Math.floor(m/60)+'시간 ':'')+(m%60)+'분째'; }
 /* 원금 대비 %: 앱의 다른 칸과 같은 계산(왕복 수수료 포함) */
-function lkRoi(k,v){ return lkPct(k,v)*(k.L?1:-1)*LEV-FEE*LEV; }
+/* 원금(증거금) 대비 %. b = 기준 단가(없으면 1차 진입가). 물탄 뒤에는 평단(lkAvg)을 넣는다 → 1차·2차를 합친 증거금 대비 */
+function lkRoi(k,v,b){ b=b||k.e; return (v-b)/b*100*(k.L?1:-1)*LEV-FEE*LEV; }
+/* 2차는 1차와 같은 증거금(소유자 12/9) → 평단은 두 가격의 가운데 (카드 '평균 단가'와 같은 계산) */
+function lkAvg(k){ return k.e2?(k.e+k.e2)/2:null; }
 var LKTX={win:'익절 도달',lose:'손절가 도달',time:'12시간이 지나 종료'};
 function mkEl(tag,cls,txt){ var x=document.createElement(tag); if(cls) x.className=cls; if(txt!==undefined) x.textContent=txt; return x; }
 function paintLock(e,b,s,now,list,go){
@@ -1367,7 +1379,7 @@ function paintLock(e,b,s,now,list,go){
     old=mkEl('div'); old.id='hl-k';
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
       +'<b><span id="lk-h"></span><em id="lk-g"></em></b><div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
-      +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2">2차 진입 (물타기)<b></b></div>'
+      +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-as"></b></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-at"></b></span></div></div>'
       +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p>';
     e.appendChild(old);
     $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
@@ -1381,7 +1393,7 @@ function paintLock(e,b,s,now,list,go){
   $('lk-g').textContent=sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   old.querySelector('.lk-e:not(.lk-e2)').style.left=P(k.e)+'%';
   /* 2차(물타기)는 1차와 가격이 붙어 있을 때가 많아 글자는 아랫줄에 따로 둔다. 아래 카드(k-e2)와 같은 값, 없는 추천이면 안 보임 */
-  var t2=old.querySelector('.lk-e2'); $('lk-2').hidden=t2.hidden=!k.e2; if(k.e2){ t2.style.left=P(k.e2)+'%'; $('lk-2').querySelector('b').textContent=usdn(k.e2); }
+  var t2=old.querySelector('.lk-e2'); $('lk-2').hidden=t2.hidden=!k.e2; if(k.e2){ t2.style.left=P(k.e2)+'%'; $('lk-e2v').textContent=usdn(k.e2); var av=lkAvg(k); $('lk-av').textContent=usdn(av); $('lk-as').textContent=sgn(lkRoi(k,k.sl,av),0)+'%'; $('lk-at').textContent=sgn(lkRoi(k,k.tp,av),0)+'%'; }
   old.querySelector('.lk-n').style.left=P(now)+'%';
   old.querySelector('.lk-l').style.setProperty('--p',Math.max(28,Math.min(72,P(k.e)))+'%');
   $('lk-sl').textContent=usdn(k.sl); $('lk-e').textContent=usdn(k.e); $('lk-tp').textContent=usdn(k.tp);
@@ -1432,7 +1444,10 @@ function lockView(now){
   $('k-at').textContent=(t.getMonth()+1)+'/'+t.getDate()+' '+hm+' · '+lkAgo(k);
   var wy=whyTx(k); $('k-why').hidden=!wy;
   if(wy) [['k-wa',wy.a],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
-  $('k-e').textContent=usd(k.e); $('k-r2').style.display=k.e2?'':'none'; $('k-e2').textContent=k.e2?usd(k.e2):'';
+  $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
+  if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
+    $('k-at2').textContent=usd(k.tp)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.tp,av),0)+'%'; $('k-as').textContent=usd(k.sl)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.sl,av),0)+'%';
+    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'; }
   $('k-now').textContent=usd(now)+' · '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   $('k-tp').textContent=usd(k.tp)+' · 원금 대비 '+sgn(lkRoi(k,k.tp),0)+'%';
   $('k-sl').textContent=usd(k.sl)+' · 원금 대비 '+sgn(lkRoi(k,k.sl),0)+'%';
@@ -3243,6 +3258,10 @@ window.__CONS=function(){
       if(KING()&&(vis('k-why')!==!!WY||(WY&&(tx('k-wa')!==WY.a.join('')||tx('k-wb')!==WY.b.join('')||!WY.a.length||!WY.b.length)))) bad.push('카드 사유가 추천과 다름');
       if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
       if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
+    if(K&&K.e2){ var AV=lkAvg(K), P2=[lkRoi(K,K.tp,AV),lkRoi(K,K.sl,AV)].map(function(x){return sgn(x,0)+'%';}); /* 물탔을 때 값: 위 바와 카드가 같은지 */
+      if(tx('lk-av')!==usdn(AV)||tx('lk-at')!==P2[0]||tx('lk-as')!==P2[1]) bad.push('추천 바의 물탄 값이 다름');
+      if(KING()&&(!vis('k-avg')||tx('k-av')!==usd(AV)||tx('k-at2').indexOf(P2[0])<0||tx('k-as').indexOf(P2[1])<0)) bad.push('카드의 물탄 값이 추천 바와 다름'); }
+    else if(K&&vis('k-avg')) bad.push('2차가 없는데 물탄 값이 보임');
     if(K&&(vis('lk-2')!==!!K.e2||(K.e2&&tx('lk-2').indexOf(usdn(K.e2))<0)||(KING()&&K.e2&&tx('k-e2').indexOf(usdn(K.e2))<0))) bad.push('2차 자리가 위 추천 바와 카드에서 다름');
     if(K&&($('hl').className.indexOf('lk '+(K.L?'L':'S'))<0||tx('hl-k').indexOf(say)<0)) bad.push('추천 칸이 고정 추천과 다른 말');
     if(!K&&($('hl-k')||/진입!/.test(tx('hl-b')))) bad.push('추천이 없는데 추천 칸이 진입');
