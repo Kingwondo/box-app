@@ -83,8 +83,8 @@ export function lockMsg(coin: string, k: Lock | Done, at: Date) {
   return { ...base,
     title: '킹의 추천 · ' + k.name + ' · ' + side + ' 자리',
     body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) +
-      '\n과거 측정 1회 평균 원금 대비 +' + k.roi + '% (' + k.n.toLocaleString('en-US') + '건)' +
-      '\n' + hm + ' 기준 · 참고용, 판단은 직접' };
+      '\n과거 측정 1회 평균 원금 대비 ' + (k.roi < 0 ? '−' + Math.abs(k.roi) : '+' + k.roi) + '% (' + k.n.toLocaleString('en-US') + '건)' +
+      '\n' + hm + ' 기준 · 참고용\n모든 투자의 판단과 책임은 본인에게 있습니다.' };
 }
 export const keyOf = (coin: string, c: Cand) => [coin, c.t, c.m, c.ls, c.L ? 'L' : 'S'].join('|');
 const usd = (v: number) => (isFinite(v) ? '$' + Math.round(v).toLocaleString('en-US') : '—');
@@ -93,8 +93,8 @@ export function message(coin: string, c: Cand, name: (c: Cand) => string, now: n
   return {
     title: '킹의 추천 · ' + name(c) + ' · ' + (c.L ? '롱' : '숏') + ' 자리',
     body: COINS[coin].ko + ' ' + Math.round(now).toLocaleString('en-US') + ' · 손절 ' + usd(c.sl) +
-      '\n과거 측정 1회 평균 원금 대비 +' + c.roi + '% (' + c.n.toLocaleString('en-US') + '건)' +
-      '\n' + hm + ' 기준 · 참고용, 판단은 직접',
+      '\n과거 측정 1회 평균 원금 대비 ' + (c.roi < 0 ? '−' + Math.abs(c.roi) : '+' + c.roi) + '% (' + c.n.toLocaleString('en-US') + '건)' +
+      '\n' + hm + ' 기준 · 참고용\n모든 투자의 판단과 책임은 본인에게 있습니다.',
     tag: keyOf(coin, c),
     url: './?pick=' + encodeURIComponent([coin, c.t, c.m, c.ls].join('|')),
   };
