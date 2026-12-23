@@ -129,9 +129,12 @@ async def main():
                 await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',
                     body=json.dumps({'v':v,'age':5,'now':now}) if 'kb_reco' in rt.request.url else '{"ok":true}')))
                 await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
-            for ci,L,new in ((3,True,False),(4,False,False),(3,False,True),(5,True,True)):
+            # y = 추천 사유 값 (종류별 문장, 흐름 반대·같은 방향, 값이 없는 옛 추천)
+            WHY=dict(lo=44876.46,hi=47332.62,p=90,vr=None,h1=1,h4=None,d=3.3,wr=59)
+            for ci,L,new,km,kl,y in ((3,True,False,'range','swing',WHY),(4,False,False,'ev','ev',dict(WHY,p=-13,vr=4.4,h1=-1,d=-7.7,wr=82)),
+                                     (3,False,True,'range','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','swing',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None)):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
-                cur=dict(t='1h',m='range',ls='swing',L=L,name='1시간 스윙 역추세',e=PX-g*(20 if new else 160),tp=PX+g*400,sl=PX-g*600,e2=round(PX-g*230,2) if ci==3 else None,roi=4.4,n=183,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
+                cur=dict(t='1h',m=km,ls=kl,y=y,L=L,name='1시간 스윙 역추세',e=PX-g*(20 if new else 160),tp=PX+g*400,sl=PX-g*600,e2=round(PX-g*230,2) if ci==3 else None,roi=4.4,n=183,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 await pg.wait_for_timeout(3200); await reco(cur,None)
                 for tf in ('5m','30m','1h','4h'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)
