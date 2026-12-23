@@ -532,12 +532,23 @@ body:not(.unlocked) .wrap{display:none}
 /* 6. 버튼 높이 통일 */
 .bar{gap:8px;margin-bottom:14px}
 .seg button,.btn,select{height:38px;padding-top:0;padding-bottom:0}
+/* 차트 바로 위 버튼 줄: 작게, PC는 한 줄 */
+.bar{gap:6px}
+.bar .seg button,.bar .btn,.bar select{height:30px;font-size:12px;padding-left:8px;padding-right:8px;white-space:nowrap}
+.bar select{padding-left:6px;padding-right:2px}
+.bar .seg button{height:28px;padding-left:5px;padding-right:5px}
+.bar .seg,.bar .btn,.bar select{border-radius:7px}
+.bar .btn{padding-left:7px;padding-right:7px} .bar #pushbtn{margin-right:0}
 @media (max-width:560px){
   /* 휴대폰: 버튼 줄을 화면 폭에 맞춰 칸 나눔 (1일이 잘리지 않게) */
-  .bar .seg[aria-label="종목"],.bar .seg[aria-label="봉 주기"]{flex:1 1 100%}
-  .bar .seg[aria-label="레버리지"]{flex:1 1 200px}
-  .bar .seg[aria-label="마진 방식"]{flex:1 1 150px}
-  .bar .seg button{flex:1;padding-left:0;padding-right:0;font-size:13px}
+  /* 세 줄: 종목·거래소·LIVE / 봉 / 배율·교차격리·알림 */
+  .bar .seg[aria-label="종목"]{flex:1 1 130px;order:1}.bar #ex{order:2}.bar #live{order:3}
+  .bar .seg[aria-label="봉 주기"]{flex:1 1 100%;order:4}
+  .bar .seg[aria-label="레버리지"]{flex:1.7 1 130px;order:5}
+  .bar .seg[aria-label="마진 방식"]{flex:1 1 72px;order:6}
+  .bar #pushbtn{order:7}
+  .bar .seg button{flex:1;padding-left:0;padding-right:0}
+  .bar .btn,.bar select{height:34px} .bar .seg button{height:32px}
   .bar .sp{display:none}
   /* 현재가 줄: 가격 왼쪽·출처 오른쪽 한 줄, 킹의 추천은 아래 전체 폭 */
   .price{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
@@ -676,6 +687,8 @@ body:not(.unlocked) .wrap{display:none}
 /* 삼각수렴 설명 */
 .trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin[hidden]{display:none}
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
+.trin.no{border-left-color:var(--line)}.trin [hidden]{display:none}.trin #tr-o:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:#FF9F43;margin-left:6px}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -789,6 +802,18 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     </div>
   </div>
 
+  <div class="price">
+    <div>
+      <span class="k">현재가 (USDT)</span>
+      <span class="v" id="lp">—</span>
+    </div>
+    <div class="hl" id="hl" hidden><b id="hl-b"></b><span id="hl-s"></span></div>
+    <div class="meta">
+      <span id="dot" class="dot"></span><span id="srctxt">연결 중…</span><br>
+      <span id="tstamp">—</span>
+    </div>
+  </div>
+
   <div class="bar">
     <div class="seg" role="group" aria-label="종목">
       <button type="button" data-coin="BTC" aria-pressed="true">비트코인</button>
@@ -826,18 +851,6 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
 
   <div class="warn" id="neterr" hidden></div>
 
-  <div class="price">
-    <div>
-      <span class="k">현재가 (USDT)</span>
-      <span class="v" id="lp">—</span>
-    </div>
-    <div class="hl" id="hl" hidden><b id="hl-b"></b><span id="hl-s"></span></div>
-    <div class="meta">
-      <span id="dot" class="dot"></span><span id="srctxt">연결 중…</span><br>
-      <span id="tstamp">—</span>
-    </div>
-  </div>
-
   <div class="card">
     <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="tbtn" aria-pressed="true" title="삼각수렴·쐐기 모양을 자동으로 찾아 그리기 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">수렴</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
@@ -855,7 +868,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span style="color:var(--tx3)" id="legonly"></span>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
-      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><details><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
+      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><div id="tr-o" hidden></div><details id="tr-d"><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
     </div>
     <div class="verdict v-wait" id="verdict">
       <span class="vb" id="vb">계산 중</span>
@@ -1614,7 +1627,7 @@ function rbClose(){ clearTimeout(rbTimer); cancelAnimationFrame(rbRaf); ['rb','r
 function rbPlace(){
   var d=$('rb'), cv=$('rbc'); if(!d) return;
   var w=document.querySelector('.wrap').getBoundingClientRect(), a=document.querySelector('.price').getBoundingClientRect(), c=$('cv').getBoundingClientRect(),
-      ph=innerWidth<=600, W=Math.min(860,a.width+(ph?8:-28)), h=ph?Math.max(462,Math.min(500,c.top-a.top+118)):Math.max(330,Math.min(420,c.top-a.top+88)),
+      ph=innerWidth<=600, W=Math.min(860,a.width+(ph?8:-28)), h=ph?Math.max(462,Math.min(620,innerHeight-24,c.top-a.top+48)):Math.max(330,Math.min(420,c.top-a.top+88)),
       fx=a.bottom<60||a.top>innerHeight-120||(a.top+h>innerHeight+20&&h+20<=innerHeight), top=fx?(ph?Math.max(10,(innerHeight-h)/2):Math.min(70,Math.max(10,innerHeight-h-10))):a.top-w.top+(ph?-6:8), vl=a.left+(a.width-W)/2, left=vl-(fx?0:w.left), X=Math.max(0,Math.floor(Math.min(90,vl,document.documentElement.clientWidth-vl-W))), Y=70;
   d.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+top+'px;left:'+left+'px;width:'+W+'px;height:'+h+'px';
   if(cv){ cv.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+(top-Y)+'px;left:'+(left-X)+'px;width:'+(W+2*X)+'px;height:'+(h+2*Y)+'px'; cv.width=(W+2*X)*2; cv.height=(h+2*Y)*2; }
@@ -2385,8 +2398,25 @@ function triNow(){
   if(TRC.k!==k) TRC={k:k,r:triOf(candles.slice(0,-1))};
   return TRC.r;
 }
+/* 보고 있는 봉에 모양이 없을 때: 없다고 적고, 모양이 있는 다른 봉을 눌러서 갈 수 있게 한다 (소유자 12/23) */
+var TROC={};
+function triAt2(t){
+  var a=PK[t]; if(!a||a.length<42) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|');
+  if(!TROC[t]||TROC[t].k!==k) TROC[t]={k:k,r:triOf(a.slice(0,-1))};
+  return TROC[t].r;
+}
+function paintTriNo(){
+  var L=TFS.filter(function(t){return t!==TF&&triAt2(t);}), o=$('tr-o'), j=L.map(function(t){return t+TROC[t].r.ty;}).join('|'), put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
+  put('tr-b','지금 '+TFN[TF]+'봉에는 수렴 모양이 없습니다');
+  put('tr-s',L.length?'지금 모양이 보이는 봉입니다. 누르면 그 봉으로 바뀝니다.':'다른 봉에도 지금은 없습니다. 캔들이 쌓여 모양이 만들어지면 자동으로 그려집니다.');
+  o.hidden=!L.length; if(o.dataset.j===j) return; o.dataset.j=j; o.textContent='';
+  L.forEach(function(t){ var x=mkEl('button','',TFN[t]); x.type='button'; x.appendChild(mkEl('i','',TRN[TROC[t].r.ty][0]));
+    x.addEventListener('click',function(){ VSFOCUS=false; EVFOCUS=null; document.querySelector('[data-tf="'+t+'"]').click(); }); o.appendChild(x); });
+}
 function paintTri(){
-  var r=triNow(), b=$('trin'); $('legtr').hidden=b.hidden=!r; if(!r) return;
+  var b=$('trin'), r; if(TRON&&candles.length&&CTF!==TF) return; /* 봉을 바꾸는 중이면 새 봉이 올 때까지 그대로 둔다 */
+  r=triNow(); $('legtr').hidden=!r; b.hidden=!TRON||candles.length<42; $('tr-d').hidden=!r; $('tr-o').hidden=true; b.classList.toggle('no',!r);
+  if(b.hidden) return; if(!r) return paintTriNo();
   var m=TRN[r.ty], e=candles.length-2, f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', T=TFN[TF]+'봉', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
   put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
   put('tr-s',r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':'봉이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.');
