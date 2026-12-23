@@ -785,7 +785,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 20:45</span>
+      <span class="ver">v12.23 21:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1494,7 +1494,7 @@ function whyTx(k){
 }
 /* 시작 뒤 1분봉들의 고가·저가로 판정. 같은 봉에 둘 다 닿으면 손절로 본다(측정과 같은 기준).
    시작한 그 1분봉은 시작 뒤에 새로 찍은 고가·저가만 센다.
-   중간 정리 (소유자 12/23: 약익절 = 원금 +5~8%, 약손절 = +3~−5%, 나누지 않고 한 번에 전부, 승률 높은 쪽으로. xr=1 인 새 추천만):
+   중간 정리 (소유자 12/23: 약익절 = 원금 +5~8%, 약손절 = +3~−5%, 나누지 않고 한 번에 전부, 승률 높은 쪽으로. xr=1 은 이 규칙으로 도는 추천):
    약익절(small) 스윙 1시간·단타 30분이 지난 뒤 가격 0.12%(원금 +6%) 자리에 못 미친 적이 있으면(un) 그 자리로 올 때 끝.
                  단타는 0.2%(원금 +10%)를 지나면 손절가도 +0.12% 자리로 한 번 옮긴다(bs).
    약손절(cut)   스윙만. 원금 −10%까지 물린 적이 있고(dd) 1시간이 지난 뒤, 원금 +3~−5% 구간에서 15분봉이 앞 15분봉의 고점(숏)·저점(롱)을 추천 반대쪽으로 넘어 마감하면 끝.
@@ -1513,11 +1513,11 @@ function lockEnd(k,bars,now,ms){
   function hit(hi,lo){ return (k.L?lo<=k.sl:hi>=k.sl)?(k.bs?'small':'lose'):((k.L?hi>=k.tp:lo<=k.tp)?'win':null); }
   function end(r,x){ return {r:r,x:x===undefined?(r==='win'?k.tp:k.sl):x}; }
   function pc(p){ return (k.L?1:-1)*(p-k.e)/k.e*100; }
+  if(!k.xr) k.xr=1; /* 중간 정리가 생기기 전에 시작해 아직 진행 중인 추천도 지금부터 같은 규칙 (소유자 12/23). chk 이후 봉만 보므로 지난 가격으로 소급하지 않는다 */
   var sc=k.ls==='scalp', up=xrPx(k), r, i, c, hi, lo, q, el;
   for(i=0;i<bars.length;i++){ c=bars[i]; if(c.t<k.chk) continue;
     hi=c.h; lo=c.l; if(c.t===k.b){ if(!(hi>k.h)) hi=-Infinity; if(!(lo<k.l)) lo=Infinity; }
     if(r=hit(hi,lo)) return end(r);
-    if(!k.xr) continue;
     if(k.un&&(k.L?hi>=up:lo<=up)) return end('small',up);
     if(!sc&&!k.dd&&pc(k.L?lo:hi)<=-XR.dd) k.dd=1;
     if(c.t+6e4>ms) continue; /* 아직 진행 중인 1분봉 */
@@ -1530,7 +1530,7 @@ function lockEnd(k,bars,now,ms){
       if(q<XR.up) k.un=1; }
   }
   if(r=hit(now,now)) return end(r);
-  if(k.xr&&k.un&&pc(now)>=XR.up) return end('small',up);
+  if(k.un&&pc(now)>=XR.up) return end('small',up);
   return ms-k.at>=(k.mx||LKMAX)?{r:'time',x:now}:null;
 }
 /*@/core*/
