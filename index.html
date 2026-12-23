@@ -38,7 +38,7 @@
   --tx1:#EAF0EE; --tx2:#96A6A2; --tx3:#64756F;
   --disp:"Sora",system-ui,sans-serif;
   --body:"Noto Sans KR",system-ui,-apple-system,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --mono:"JetBrains Mono","Noto Sans KR",ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -414,7 +414,7 @@ body:not(.unlocked) .wrap{display:none}
   color:var(--tx3);margin-bottom:22px}
 .su .nb{padding:11px 16px;border-bottom:1px solid var(--line2);font-size:13.5px;line-height:1.6;
   background:#0E1614;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.su .nb b{font-family:var(--mono);font-weight:700;color:var(--tx1)}
+.su .nb b{word-break:keep-all;font-family:var(--mono);font-weight:700;color:var(--tx1)}
 .su .nb span{color:var(--tx2);font-size:12.5px}
 .su .nb.go{background:linear-gradient(90deg,var(--mtg),#0E1614 72%)}
 .su.s .nb.go{background:linear-gradient(90deg,var(--sdg),#0E1614 72%)}
@@ -629,7 +629,12 @@ body:not(.unlocked) .wrap{display:none}
 .lk-t{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)} .price .hl .lk-t span{display:inline;margin:0;font-size:12px} .lk-t .lk-c{margin-left:auto!important;font-family:var(--mono);color:var(--tx3)!important}
 .lk-p{font-style:normal;font-weight:700;font-size:11px;color:#07231A;background:var(--mt);border-radius:5px;padding:2px 7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lk.S .lk-p{background:var(--co);color:#2A1418}
 .lk-p s{text-decoration:none}.price .hl #lk-h{display:inline;font-size:inherit;color:inherit;margin:0}.lk-p u{width:6px;height:6px;border-radius:50%;background:currentColor;animation:updP 1.2s infinite}
-.price .hl.lk #hl-k>b{font-size:20px;margin:6px 0 11px;display:flex;justify-content:space-between;align-items:baseline} .hl.lk #hl-k>b em{font:700 17px var(--mono);font-variant-numeric:tabular-nums}
+.price .hl.lk #hl-k>b{font-size:20px;margin:6px 0 11px;display:flex;justify-content:space-between;align-items:baseline} .hl.lk #hl-k>b em{font:500 13px var(--mono);color:var(--tx2);font-variant-numeric:tabular-nums}
+.lk-w{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}.lk-w[hidden],.lk-w>[hidden],#k-w1r[hidden],#k-w2r[hidden]{display:none!important}
+.lk-w h5{grid-column:1/-1;margin:0;font-size:12px;font-weight:700;color:var(--tx2)}.lk-w h5 small{font-weight:400;color:var(--tx3);font-size:11.5px;margin-left:4px}
+.lk-w>div{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:9px;padding:7px 10px 8px}.lk-w>div:nth-child(2):nth-last-child(1),.lk-w>div:has(+[hidden]){grid-column:1/-1}
+.price .hl .lk-w span{display:block;margin:0;font-size:11.5px;color:var(--tx2)}.price .hl .lk-w b{display:block;font:700 22px/1.25 var(--mono);font-variant-numeric:tabular-nums;margin-top:1px}
+.price .hl .lk-w b.up,.su .r dd b.up{color:var(--mt)}.price .hl .lk-w b.dn,.su .r dd b.dn{color:var(--co)}.price .hl .lk-w b.no{font:500 12.5px/27px "Noto Sans KR",sans-serif;color:var(--tx3)}.su .r dd b.no{font-weight:500;color:var(--tx3)}.k-wl{font-weight:500;font-size:12px;color:var(--tx3)}
 .lk-r{position:relative;height:16px}.lk-b{position:absolute;left:0;right:0;top:5px;height:6px;border-radius:3px;background:linear-gradient(90deg,#FF2D45,#80343C 30%,#283734 48%,#1C6B4A 65%,#00E57A)}
 .lk-e{position:absolute;top:1px;width:3px;height:14px;margin-left:-1.5px;background:#FFE600;border-radius:2px}
 .lk-e2{top:4px;height:8px;opacity:.6}.lk-e2[hidden],.lk-2[hidden]{display:none!important}
@@ -921,12 +926,14 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>현재가</dt><dd class="mono" id="k-now">—</dd></div>
+      <div class="r" id="k-w1r"><dt><b>지금 손익</b> 1차만</dt><dd><span class="k-wl">원금 대비</span> <b id="k-w1">—</b></dd></div>
       <div class="r"><dt><b>익절</b></dt><dd class="mt" id="k-tp">—</dd></div>
       <div class="r"><dt><b>손절</b></dt><dd class="co" id="k-sl">—</dd></div>
       <div id="k-avg" hidden>
       <div class="sec">2차까지 물탔을 때 — 1차와 같은 금액</div>
       <div class="r"><dt>2차 진입 (물타기)</dt><dd id="k-e2" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>물탄 뒤 평단</dt><dd id="k-av" style="color:#FFE600">—</dd></div>
+      <div class="r" id="k-w2r"><dt><b>지금 손익</b> 2차까지</dt><dd><span class="k-wl" id="k-w2l">합친 원금 대비</span> <b id="k-w2">—</b></dd></div>
       <div class="r"><dt><b>익절</b> 도달하면</dt><dd class="mt" id="k-at2">—</dd></div>
       <div class="r"><dt><b>손절</b> 도달하면</dt><dd class="co" id="k-as">—</dd></div>
       <p class="k-an" id="k-an"></p>
@@ -1467,6 +1474,7 @@ function lockEnd(k,bars,now,ms){
     hi=c.h; lo=c.l; if(c.t===k.b){ if(!(hi>k.h)) hi=-Infinity; if(!(lo<k.l)) lo=Infinity; }
     if(r=hit(hi,lo)) return end(r);
     if(k.un&&(k.L?hi>=up:lo<=up)) return end('small',up);
+    if(k.e2&&!k.h2&&(k.L?lo<=k.e2:hi>=k.e2)) k.h2=1; /* 2차(물타기) 자리에 닿은 적 있음 → 화면이 '2차까지' 손익을 보여준다. 끝나는 판정에는 쓰지 않는다 */
     if(!sc&&!k.dd&&pc(k.L?lo:hi)<=-XR.dd) k.dd=1;
     if(c.t+6e4>ms) continue; /* 아직 진행 중인 1분봉 */
     q=pc(c.c); el=c.t+6e4-k.at;
@@ -1539,13 +1547,21 @@ function lkAgo(k){ var m=Math.max(0,Math.floor((Date.now()-RLSKEW-k.at)/60000));
 function lkRoi(k,v,b){ b=b||k.e; return (v-b)/b*100*(k.L?1:-1)*LEV-FEE*LEV; }
 /* 2차는 1차와 같은 증거금(소유자 12/9) → 평단은 두 가격의 가운데 (카드 '평균 단가'와 같은 계산) */
 function lkAvg(k){ return k.e2?(k.e+k.e2)/2:null; }
+/* 지금 손익(원금 대비 %, 익절·손절 %와 같은 lkRoi). 바와 카드가 같이 쓴다.
+   one = 1차만, two = 2차까지 물탄 경우. 2차 자리에 닿은 적이 없으면 물탄 사람이 없으므로 two 는 null. 한 번 닿으면 되돌아와도 계속 보여준다 */
+var lk2At=0;
+function lkNowRoi(k,now){
+  if(k.e2&&(k.h2||(k.L?now<=k.e2:now>=k.e2))) lk2At=k.at;
+  return {one:lkRoi(k,now), two:k.e2&&lk2At===k.at?lkRoi(k,now,lkAvg(k)):null};
+}
+function pctCol(el,v){ el.textContent=sgn(v,0)+'%'; el.className=v>=0?'up':'dn'; }
 var LKTX={win:'익절 도달',lose:'손절가 도달',small:'약익절로 정리',cut:'약손절로 정리',time:'시간이 지나 종료'};
 function lkHr(k){ return Math.round((k.mx||LKMAX)/3600e3)+'시간'; }
 /* 이 추천이 중간에 어떻게 끝날 수 있는지 한 줄. 바·판정·카드가 같은 말을 쓴다. 중간 정리 전에 시작한 추천(xr 없음)은 예전 말 */
 function lkUp(v){ return '원금 +'+Math.round(v*LEV)+'%'; }
 function lkPlan(k){
   if(!k.xr) return '';
-  var u='+'+Math.round(XR.up*LEV)+'%', p='('+usdn(xrPx(k))+')';
+  var u='+'+Math.round(XR.up*LEV)+'%', p='('+usdn(xrPx(k))+', 수수료 빼면 '+sgn(lkRoi(k,xrPx(k)),0)+'%)';
   if(k.ls==='scalp') return k.bs?lkUp(XR.be)+'를 지나 손절가를 '+u+' 자리로 옮겼습니다. 닿으면 약익절로 모두 정리합니다':lkUp(XR.be)+'를 지나면 손절가를 '+u+p+' 자리로 옮기고, 30분 뒤부터는 '+u+'에 오면 약익절로 모두 정리합니다';
   return (k.un?'1시간이 지나 ':'1시간 뒤부터는 ')+'원금 '+u+p+'에 오면 약익절, 물렸다 진입가 부근에서 다시 밀리면 약손절로 모두 정리합니다';
 }
@@ -1566,7 +1582,9 @@ function paintLock(e,b,s,now,list,go){
   if(!old){
     old=mkEl('div'); old.id='hl-k';
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
-      +'<b><span id="lk-h"></span><em id="lk-g"></em></b><div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
+      +'<b><span id="lk-h"></span><em id="lk-g"></em></b>'
+      +'<div class="lk-w" id="lk-w"><h5>지금 손익 <small>원금 대비 · 수수료 포함</small></h5><div><span>1차만 들어갔다면</span><b id="lk-w1"></b></div><div id="lk-w2c"><span>2차까지 물탔다면</span><b id="lk-w2"></b></div></div>'
+      +'<div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-as"></b></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-at"></b></span></div></div>'
       +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
     e.appendChild(old);
@@ -1578,7 +1596,10 @@ function paintLock(e,b,s,now,list,go){
   var nw=lkNew(k,now); $('lk-st').textContent=nw?'새 추천':'진행 중';
   $('lk-h').textContent='킹의 추천 · '+(nw?'지금 '+lkSide(k)+' 진입!':lkSide(k)+' 진행 중');
   $('lk-p').textContent=(nw?'체결되면 손절 주문부터 거세요. ':'')+(k.xr?lkPlan(k):nw?'익절이나 손절에 닿을 때까지 이 추천이 유지됩니다':'익절이나 손절에 닿을 때까지 다른 추천은 나오지 않습니다');
-  $('lk-g').textContent=sgn(lkPct(k,now)*(k.L?1:-1))+'%';
+  $('lk-g').textContent='가격 '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
+  /* 방금 나온 추천은 아직 들어간 사람이 없는 때라 손익 칸을 숨긴다 */
+  var pl=lkNowRoi(k,now); $('lk-w').hidden=nw; $('lk-w2c').hidden=!k.e2; pctCol($('lk-w1'),pl.one);
+  if(pl.two!==null) pctCol($('lk-w2'),pl.two); else { $('lk-w2').className='no'; $('lk-w2').textContent='아직 2차 자리에 안 닿음'; }
   old.querySelector('.lk-e:not(.lk-e2)').style.left=P(k.e)+'%';
   /* 2차(물타기)는 1차와 가격이 붙어 있을 때가 많아 글자는 아랫줄에 따로 둔다. 아래 카드(k-e2)와 같은 값, 없는 추천이면 안 보임 */
   var t2=old.querySelector('.lk-e2'); $('lk-2').hidden=t2.hidden=!k.e2; if(k.e2){ t2.style.left=P(k.e2)+'%'; $('lk-e2v').textContent=usdn(k.e2); var av=lkAvg(k); $('lk-av').textContent=usdn(av); $('lk-as').textContent=sgn(lkRoi(k,k.sl,av),0)+'%'; $('lk-at').textContent=sgn(lkRoi(k,k.tp,av),0)+'%'; }
@@ -1635,8 +1656,10 @@ function lockView(now){
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
   if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
     $('k-at2').textContent=usd(k.tp)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.tp,av),0)+'%'; $('k-as').textContent=usd(k.sl)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.sl,av),0)+'%';
-    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비(수수료 포함)입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'+(k.wr?' 아래 3년 측정은 1차만 들어갔을 때의 결과입니다.':''); }
-  $('k-now').textContent=usd(now)+' · '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
+    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비(수수료 포함)입니다. 왕복 수수료 약 '+Math.round(FEE*LEV)+'%를 미리 뺀 값이라 거래소 화면의 수익률보다 그만큼 낮게 보입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'+(k.wr?' 아래 3년 측정은 1차만 들어갔을 때의 결과입니다.':''); }
+  var pl=lkNowRoi(k,now); $('k-w1r').hidden=$('k-w2r').hidden=nw; pctCol($('k-w1'),pl.one);
+  $('k-w2l').hidden=pl.two===null; if(pl.two!==null) pctCol($('k-w2'),pl.two); else { $('k-w2').className='no'; $('k-w2').textContent='아직 2차 자리에 안 닿음'; }
+  $('k-now').textContent=usd(now)+' · 가격 '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   $('k-tp').textContent=usd(k.tp)+' · 원금 대비 '+sgn(lkRoi(k,k.tp),0)+'% (수수료 포함)';
   $('k-sl').textContent=usd(k.sl)+' · 원금 대비 '+sgn(lkRoi(k,k.sl),0)+'% (수수료 포함)';
   $('k-ml').textContent=k.wr?(btcMs(k)?'비트코인 ':'')+'3년 측정 (수수료 별도)':'최근 측정 (원금 대비)';
@@ -2484,7 +2507,7 @@ function cdLeft(){
 function cdPaint(){
   var L=cdLeft(), x=$('cv').getContext('2d'); if(!CDB||L===null) return;
   var q=Math.ceil(L/1000), h=Math.floor(q/3600), z2=function(v){return ('0'+v).slice(-2);}, t=(h?h+':':'')+z2(Math.floor(q/60)%60)+':'+z2(q%60);
-  x.save(); x.fillStyle='#FFFFFF'; x.fillRect(CDB.x,CDB.y-0.5,66,14.5); x.fillStyle='#3A4A46'; x.font='bold 11px ui-monospace,monospace'; x.textAlign='left'; x.fillText(t,CDB.x+3,CDB.y+10); x.restore(); window.__CD=t;
+  x.save(); x.fillStyle='#FFFFFF'; x.fillRect(CDB.x,CDB.y-0.5,66,14.5); x.fillStyle='#3A4A46'; x.font='bold 11px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; x.textAlign='left'; x.fillText(t,CDB.x+3,CDB.y+10); x.restore(); window.__CD=t;
 }
 /* 1초마다 그 줄만 다시 그리고, 봉이 바뀌면 새 봉을 바로 받아 온다 (한꺼번에 몰리지 않게 1~3초 사이) */
 function cdTick(){
@@ -2529,7 +2552,7 @@ function draw(){
   if(!W||!H) return;
   cv.width=W*dpr; cv.height=H*dpr;
   var x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
-  if(!candles.length){x.fillStyle='#64756F';x.font='14px monospace';x.fillText('차트 불러오는 중…',10,22);return;}
+  if(!candles.length){x.fillStyle='#64756F';x.font='14px "Noto Sans KR",sans-serif';x.fillText('차트 불러오는 중…',10,22);return;}
   var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), tf0=TOT-candles.length;
   /* 오른쪽 빈칸: 삼각수렴이 있으면 두 선이 만나는 꼭짓점까지 보이게 넓힌다 */
   if(VP===null) VG=Math.round(Math.min(n*0.4,Math.max(n*0.04,TR?TR.ap-candles.length+4:0)));
@@ -2568,7 +2591,7 @@ function draw(){
     x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bh-w*0.20)-Y(bh)));
     x.restore();
   }
-  x.strokeStyle='#1E2A28';x.lineWidth=1;x.fillStyle='#8DA09B';x.font='11.5px ui-monospace,monospace';
+  x.strokeStyle='#1E2A28';x.lineWidth=1;x.fillStyle='#8DA09B';x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   var TK=[]; /* 회색 눈금 숫자: 가격 칩과 겹치는 것은 flushAx()에서 빼고 그린다 */
   for(var i=0;i<=4;i++){
     var py=PT+ph*i/4, pv=hi-(hi-lo)*i/4;
@@ -2611,7 +2634,7 @@ function draw(){
     [TR.u,TR.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(tn),ty0(l,tn)); x.stroke();
       if(te>tn){ x.save(); x.globalAlpha=.75; x.lineWidth=1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
     /* 위·아래를 번갈아 닿은 순서 번호 */
-    var no=0, pg=0; x.font='bold 10px ui-monospace,monospace'; x.textAlign='center';
+    var no=0, pg=0; x.font='bold 10px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; x.textAlign='center';
     TR.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), c0=candles[z[0]], ny=Math.max(PT+8,Math.min(PT+ph-8,Y(pg>0?c0.h:c0.l)-pg*12));
       if(nx<PL+7) return; x.fillStyle='#0B1211'; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.fillStyle='#FF9F43'; x.fillText(no,nx,ny+3.5); });
     x.restore();
@@ -2619,7 +2642,7 @@ function draw(){
   var LBL=[];
   function lab(t,col,y,xf,side){
     if(!t||!isFinite(y))return;
-    x.font='bold 11.5px ui-monospace,monospace';
+    x.font='bold 11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
     var w=x.measureText(t).width+(side?13:0);
     var lx=Math.max(PL+4,Math.min(PL+pw*xf,PL+pw-w-4));
     LBL.push({t:t,c:col,s:side||null,ly:y,wy:y-5,x:lx,w:w});
@@ -2645,7 +2668,7 @@ function draw(){
       x.fillRect(L.x-4,y-11.5,L.w+8,15); x.restore();
       var tx=L.x;
       if(L.s){ x.fillStyle=L.s; x.fillRect(L.x,y-8.5,8,8); tx=L.x+13; }
-      x.fillStyle=L.c;x.font='bold 11.5px ui-monospace,monospace';x.fillText(L.t,tx,y);
+      x.fillStyle=L.c;x.font='bold 11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';x.fillText(L.t,tx,y);
     });
     window.__LBLT=LBL.map(function(L){return L.t;});
     LBL=[];
@@ -2671,7 +2694,7 @@ function draw(){
     /* 차트 밖으로 밀리면 안쪽으로 다시 모은다 */
     for(i=0;i<put.length;i++) put[i].y=Math.max(put[i].y,i?put[i-1].y+gap(put[i-1],put[i]):PT+put[i].up);
     for(i=put.length-1;i>=0;i--) put[i].y=Math.min(put[i].y,i<put.length-1?put[i+1].y-gap(put[i],put[i+1]):bot-8-put[i].dn);
-    x.fillStyle='#8DA09B';x.font='11.5px ui-monospace,monospace';
+    x.fillStyle='#8DA09B';x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
     TK.forEach(function(k){
       if(put.some(function(P){return k[1]>P.y-16-P.up&&k[1]<P.y+16+P.dn;})) return;
       x.fillText(k[0],PL+pw+6,k[1]+4);
@@ -2680,12 +2703,12 @@ function draw(){
       if(Math.abs(P.y-P.y0)>1){ x.save();x.strokeStyle=P.c;x.globalAlpha=.6;x.lineWidth=1;x.setLineDash([]);
         x.beginPath();x.moveTo(PL+pw,P.y0);x.lineTo(PL+pw+2,P.y);x.stroke();x.restore(); }
       x.fillStyle=P.c;x.fillRect(PL+pw+2,P.y-8,66,16);
-      x.fillStyle='#0B1211';x.font='bold 11.5px ui-monospace,monospace';
+      x.fillStyle='#0B1211';x.font='bold 11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
       x.fillText(P.t,PL+pw+5,P.y+4);
       if(P.up||P.dn){ CDB={x:PL+pw+2,y:P.up?P.y-22:P.y+8}; cdPaint(); }
     });
     window.__AX=put; AX=[];
-    x.font='11.5px ui-monospace,monospace';
+    x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   }
   function line(v,col,dash,tag,lw,side){
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT-1||y>PT+ph+1)return;
@@ -2693,7 +2716,7 @@ function draw(){
     x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     AX.push({v:v,y:y,c:col,p:1});
     lab(tag,col,y,0,side);
-    x.font='11.5px ui-monospace,monospace';
+    x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w2=bh-bl;
@@ -2763,7 +2786,7 @@ function draw(){
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
   flushLab();
-  x.fillStyle='#8DA09B';x.font='11px ui-monospace,monospace';
+  x.fillStyle='#8DA09B';x.font='11px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   /* 시각 글자는 봉에 붙어 있어 끌면 같이 움직인다. 움직인 화면에서는 날짜도 적는다 */
   var step=Math.max(1,!dt?Math.floor((n+VG)/5):Math.ceil(Math.max((n+VG)/4,88/cw))), z2=function(v){return ('0'+v).slice(-2);}; x.textAlign='center';
   view.forEach(function(c,k2){ var i=i0+k2, cx=X(i); if((TOT-n-i)%step||cx<PL+16||cx>PL+pw-10) return;
@@ -3645,6 +3668,9 @@ window.__CONS=function(){
       if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
       if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
     if(K&&(!vis('lk-d')||tx('lk-d')!=='모든 투자의 판단과 책임은 본인에게 있습니다.')) bad.push('추천 바에 책임 문구 없음');
+    if(K){ var PL=lkNowRoi(K,last), T2=PL.two===null?'아직 2차 자리에 안 닿음':sgn(PL.two,0)+'%'; /* 지금 손익: 바와 카드가 같은 값, 새 추천이면 둘 다 숨김 */
+      if(vis('lk-w')===nw||(!nw&&tx('lk-w1')!==sgn(PL.one,0)+'%')||(!nw&&vis('lk-w2')!==!!K.e2)||(!nw&&K.e2&&tx('lk-w2')!==T2)) bad.push('추천 바의 지금 손익이 다름');
+      if(KING()&&(vis('k-w1r')===nw||(!nw&&tx('k-w1')!==tx('lk-w1'))||(!nw&&K.e2&&tx('k-w2')!==T2))) bad.push('카드의 지금 손익이 추천 바와 다름'); }
     if(K&&K.e2){ var AV=lkAvg(K), P2=[lkRoi(K,K.tp,AV),lkRoi(K,K.sl,AV)].map(function(x){return sgn(x,0)+'%';}); /* 물탔을 때 값: 위 바와 카드가 같은지 */
       if(tx('lk-av')!==usdn(AV)||tx('lk-at')!==P2[0]||tx('lk-as')!==P2[1]) bad.push('추천 바의 물탄 값이 다름');
       if(KING()&&(!vis('k-avg')||tx('k-av')!==usd(AV)||tx('k-at2').indexOf(P2[0])<0||tx('k-as').indexOf(P2[1])<0)) bad.push('카드의 물탄 값이 추천 바와 다름'); }
