@@ -709,6 +709,13 @@ body:not(.unlocked) .wrap{display:none}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
+/* 포지션 종료 줄 */
+.price #hl-x{flex:1 1 60%;grid-column:1/-1;order:3;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:-4px;font-size:12.5px;color:var(--tx2);word-break:keep-all}.price:has(#hl-x) .meta{order:4}
+@media(max-width:560px){.price:has(#hl-x) .meta{order:0}}
+#hl-x span{margin-right:2px}#hl-x button{height:38px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13.5px var(--body);cursor:pointer}
+#hl-x button.y{background:var(--cog);border-color:var(--cod);color:var(--co)}
+.price #hl-x.ask{flex:1 1 100%;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--cod);border-radius:10px;background:#101816;margin-top:0}#hl-x p{flex:1 1 100%;margin:0 0 4px;line-height:1.6}#hl-x p b{display:block;font-size:14.5px;color:var(--tx1)}
+@media(max-width:600px){#hl-x.ask button{flex:1}}
 /* 탭 3개·직접 보기 안내 */
 .modes button[hidden],#selfn[hidden],#k-run[hidden],#k-wait[hidden]{display:none!important}
 .modes button[aria-pressed="true"] small{color:#7FBF9F}
@@ -791,7 +798,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 22:00</span>
+      <span class="ver">v12.23 22:45</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1328,6 +1335,24 @@ function lockPick(go,now,bar,ms){
   return {t:c.t,m:c.m,ls:c.ls,L:c.L,name:pickName(c),e:r(now),e2:e2,tp:r(c.tp),sl:r(c.sl),roi:c.roi,n:c.n,wr:c.wr,mx:c.mx,xr:1,at:ms,
           b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t,y:whyOf(c,now)};
 }
+/* 포지션 종료 (소유자 12/23 "먼저 끝난 사람은 별개로 진행"):
+   추천이 진행 중일 때 나온 다른 자리는 서버가 alts 에 따로 두고 같은 규칙(lockEnd)으로 끝까지 관리한다. 종료를 누른 회원만 이것을 받는다.
+   열려 있는 추천과 같은 자리(봉·방식·방향이 같거나, 같은 방향으로 진입가 0.2% 안쪽)는 새 자리로 치지 않는다 */
+function lockFree(go,open,now){
+  return go.filter(function(c){ return !open.some(function(o){ return lkSame(o,c,now); }); });
+}
+function lkSame(o,c,p){ return o.L===c.L&&((o.t===c.t&&o.m===c.m)||Math.abs(p-o.e)/o.e<=0.002); }
+/* v = 서버 상태 한 코인 {cur,last,alts,done}, o = 회원이 종료를 누른 기록 {t:그때부터의 새 자리를 받음, at:종료한 추천}.
+   t 뒤에 시작한 추천을 시작 순서대로 하나씩 따라간다. 앱과 알림 서버가 이 함수 하나로 정한다 → 화면과 폰 알림이 같다 */
+var OUTMAX=12*3600e3; /* 추천은 길어야 12시간이라 그보다 오래된 종료 기록은 끝난 이야기 → 모두의 추천으로 */
+function lkMine(v,o,ms){
+  if(!v) return {cur:null,last:null}; if(!o||ms-o.t>OUTMAX) return {cur:v.cur||null,last:v.last||null};
+  var seen={}, t=o.t, z=null, i, r, a=[].concat(v.done||[],v.last||[],v.alts||[],v.cur||[]), q=a.filter(function(r){return r.at===o.at;})[0];
+  a=a.filter(function(r){ if(r.at===o.at||r.at<o.t||seen[r.at]) return false;
+    if(q&&(!q.end||r.at<q.end)&&lkSame(q,r,r.e)) return false; /* 종료한 것이 아직 도는 동안 같은 자리가 또 나온 것 */ seen[r.at]=1; return true; }).sort(function(x,y){return x.at-y.at;});
+  for(i=0;i<a.length;i++){ r=a[i]; if(r.at<t) continue; if(!r.end) return {cur:r,last:z}; z=r; t=r.end; }
+  return {cur:null,last:z};
+}
 /* 삼각수렴 자동 찾기 (소유자 12/23 "차트에 삼각수렴도 알아서 그어주고, 진입 사유에도 설명"). 마감된 봉만 쓴다(진행 중인 봉은 빼고 넘길 것).
    화면 참고·설명용이고 추천을 고르는 조건이 아니다. 차트(draw)와 추천 사유(whyOf)가 이 함수 하나만 쓴다 */
 var TRI={k:3, win:110, min:20, tol:0.3, keep:10};
@@ -1589,7 +1614,37 @@ function syncTabs(){
   /* 눌러도 바뀌는 게 없는 버튼은 안 보이게: 추천/롱·숏은 탭이 대신하고, 스윙/단타는 직접 볼 때만 */
   $('onlygrp').style.display=RLON?'none':''; $('lsetgrp').style.display=KING()?'none':'';
 }
-function LK(){ return (RLON&&RL&&RL[COIN]&&RL[COIN].cur)||null; }
+/* 포지션 종료를 누른 기록 (이 기기에만). {t,at} 은 lkMine 설명, k = 종료한 추천(누른 때 가격 x 포함), p = 그 전 기록(되돌리기용) */
+var OUTS={}; try{ OUTS=JSON.parse(localStorage.getItem('bx_out')||'{}')||{}; }catch(e){}
+function outSave(){ try{ localStorage.setItem('bx_out',JSON.stringify(OUTS)); }catch(e){} if(window.__pushOut) window.__pushOut(); }
+window.__outReset=function(){ OUTS={}; }; /* 자동 점검용 */
+function outOf(){ return OUTS[COIN]||null; }
+/* 지금 이 회원이 보는 추천. 종료를 누른 적이 없으면 모두와 같은 추천 */
+function MY(){
+  var v=RLON&&RL&&RL[COIN], o=outOf(), m=lkMine(v||null,o,Date.now()-RLSKEW);
+  if(o&&!m.last&&o.k&&Date.now()-RLSKEW-o.t<=OUTMAX) m.last=o.k;
+  return m;
+}
+/* 새로 읽을 때마다: 따라가는 추천을 적어 두고, 모두의 추천과 같아졌다가 그것이 끝나면(main) 기록을 지운다 → 그 뒤로는 모두와 같은 화면 */
+function outTidy(){
+  var ch=false, ms=Date.now()-RLSKEW; Object.keys(OUTS).forEach(function(c){ var o=OUTS[c], v=RL&&RL[c], m; if(!v) return;
+    if(ms-o.t>OUTMAX||(o.main&&!(v.cur&&v.cur.at===o.t))){ delete OUTS[c]; ch=true; return; }
+    m=lkMine(v,o,ms); if(m.last) o.k=m.last;
+    if(m.cur&&!(o.t===m.cur.at&&o.on)){ o.t=m.cur.at; o.on=1; o.p=null; o.main=v.cur&&v.cur.at===m.cur.at?1:0; ch=true; } });
+  if(ch) outSave();
+}
+/* 종료한 추천이 아직 진행 중이고 새 자리를 안 받았으면 되돌릴 수 있다 */
+function outUndo(){ var o=outOf(), v=RLON&&RL&&RL[COIN]; if(!o||!v||LK()||MY().last.r!=='self'||!lkOpen(v).some(function(r){return r.at===o.at;})) return null; return o; }
+function lkOpen(v){ return [].concat(v&&v.cur||[],v&&v.alts||[]); }
+function outClose(){
+  var k=LK(); if(!k||last===null) return; var ms=Date.now()-RLSKEW, t=ms, z={}, x;
+  /* 방금 나온(지금 들어가도 되는) 다른 자리가 이미 있으면 바로 그것부터 */
+  lkOpen(RL[COIN]).forEach(function(r){ if(r.at!==k.at&&r.at>k.at&&ms-r.at<=600e3&&Math.abs(last-r.e)/r.e<=(r.ls==='scalp'?EVSLIP/2:EVSLIP)) t=Math.min(t,r.at); });
+  for(x in k) z[x]=k[x]; z.r='self'; z.x=last; z.end=ms;
+  OUTS[COIN]={t:t,at:k.at,k:z,p:outOf()}; outSave(); KV='king'; render();
+}
+function outBack(){ var o=outUndo(); if(!o) return; if(o.p) OUTS[COIN]=o.p; else delete OUTS[COIN]; outSave(); render(); }
+function LK(){ return MY().cur; }
 /* 지금 들어가도 되는 추천인가: 나온 지 10분 안 + 추천 진입가에서 가격 0.2% 안쪽(이탈 경보와 같은 폭, 단타는 익절이 0.3%라 절반인 0.1%). 한 번 벗어나면 그 추천은 다시 '진입'으로 바꾸지 않는다(말이 왔다 갔다 하지 않게) */
 var lkGone=0;
 function lkNew(k,now){ if(lkGone===k.at) return false;
@@ -1611,7 +1666,7 @@ function lkNowRoi(k,now){
   return {one:lkRoi(k,now), two:k.e2&&lk2At===k.at?lkRoi(k,now,lkAvg(k)):null};
 }
 function pctCol(el,v){ el.textContent=sgn(v,0)+'%'; el.className=v>=0?'up':'dn'; }
-var LKTX={win:'익절 도달',lose:'손절가 도달',small:'약익절로 정리',cut:'약손절로 정리',time:'시간이 지나 종료'};
+var LKTX={win:'익절 도달',lose:'손절가 도달',small:'약익절로 정리',cut:'약손절로 정리',time:'시간이 지나 종료',self:'직접 종료'};
 function lkHr(k){ return Math.round((k.mx||LKMAX)/3600e3)+'시간'; }
 /* 이 추천이 중간에 어떻게 끝날 수 있는지 한 줄. 바·판정·카드가 같은 말을 쓴다. 중간 정리 전에 시작한 추천(xr 없음)은 예전 말 */
 /* v = 가격 %. 익절·손절·지금 손익 %는 수수료를 뺀 값이라, 빼기 전 기준인 이 숫자에는 뺀 값을 같이 적는다 */
@@ -1624,15 +1679,32 @@ function lkPlan(k){
 }
 function lkTx(z){ return z.r==='time'?lkHr(z)+'이 지나 종료':LKTX[z.r]; }
 function mkEl(tag,cls,txt){ var x=document.createElement(tag); if(cls) x.className=cls; if(txt!==undefined) x.textContent=txt; return x; }
+/* 추천 칸 맨 아래 종료 줄: 진행 중 = 포지션 종료(한 번 더 확인), 종료한 뒤 = 되돌리기 */
+var OUTASK=0;
+function outBar(e,k){
+  var x=$('hl-x'), u=k?null:outUndo();
+  if(!k&&!u){ if(x) x.remove(); return; }
+  if(!x){ x=mkEl('div'); x.id='hl-x'; e.parentNode.insertBefore(x,e.nextSibling);
+    x.addEventListener('click',function(ev){ var a=ev.target.dataset&&ev.target.dataset.x; if(!a) return;
+      if(a==='ask') OUTASK=(LK()||{}).at||0; else OUTASK=0;
+      if(a==='yes') outClose(); else if(a==='back') outBack(); else paintPick(); }); }
+  var st=u?'back':OUTASK===k.at?'ask':'run', id=st+(k?k.at:u.at); if(x.dataset.s===id) return; x.dataset.s=id; x.className=st; x.textContent='';
+  function bt(a,t,c){ var q=mkEl('button',c||'',t); q.type='button'; q.dataset.x=a; x.appendChild(q); }
+  if(st==='run'){ x.appendChild(mkEl('span','','먼저 정리하셨나요?')); bt('ask','포지션 종료'); }
+  else if(st==='ask'){ var p=mkEl('p'); p.appendChild(mkEl('b','','이 추천을 내 화면에서 끝낼까요?')); p.appendChild(document.createTextNode('거래소 주문은 나가지 않습니다. 포지션이 남아 있다면 거래소에서 직접 정리해 주세요. 끝내면 이 추천의 결과와 알림은 더 오지 않고, 다음 자리부터 새로 진행됩니다.')); x.appendChild(p); bt('no','취소'); bt('yes','종료하기','y'); }
+  else { x.appendChild(mkEl('span','','잘못 누르셨나요?')); bt('back',lkSide(u.k)+' 추천 되돌리기'); }
+}
 function paintLock(e,b,s,now,list,go){
   var k=LK(), old=$('hl-k');
+  outBar(e,k);
   if(!k){
-    if(old) old.remove(); b.hidden=s.hidden=false;
-    var z=RL[COIN]&&RL[COIN].last, near=list.filter(function(c){return isFinite(c.dist)&&!c.go;}).sort(function(x,y){return x.dist-y.dist;})[0];
+    if(old) old.remove(); b.hidden=s.hidden=false; if(outOf()) go=lockFree(go,lkOpen(RL[COIN]),now);
+    var z=MY().last, near=list.filter(function(c){return isFinite(c.dist)&&!c.go;}).sort(function(x,y){return x.dist-y.dist;})[0];
     PICK=near||null; e.className='hl off';
     b.textContent='킹의 추천 · '+(go.length?'새 자리 확인 중':'다음 자리 대기'); if(near) clickTag(b);
     s.textContent=(z?'직전 추천: '+z.name+' '+lkSide(z)+' · '+lkTx(z)+(z.r==='time'?' (이미 들어간 분은 정해 둔 익절·손절가 그대로)':'')+' · ':'')
       +(near?'가장 가까운 자리: '+pickName(near)+' '+(near.L?'롱':'숏')+' — '+near.dist.toFixed(2)+'% 남음':'측정상 플러스인 자리가 지금은 멀리 있습니다');
+    if(z&&z.r==='self') s.textContent=z.name+' '+lkSide(z)+'은 직접 종료하셨습니다. 새 자리가 나오면 여기에 바로 뜹니다';
     return;
   }
   PICK=k; b.hidden=s.hidden=true; e.className='hl lk '+(k.L?'L':'S');
@@ -1681,10 +1753,10 @@ function lockView(now){
   $('boxwarn').hidden=true; $('su-l').style.display=$('su-s').style.display='none';
   nl.hidden=false; nl.textContent='';
   if(!k){
-    var z=RL[COIN]&&RL[COIN].last, chk=/새 자리 확인 중/.test($('hl-b').textContent);
+    var z=MY().last, chk=/새 자리 확인 중/.test($('hl-b').textContent);
     v.className='verdict v-wait';
     $('vb').textContent=chk?'킹의 추천 · 새 자리 확인 중':'킹의 추천 · 다음 자리 대기';
-    $('vd').textContent='지금은 진행 중인 추천이 없습니다. 자리가 오면 여기와 맨 위에 진입가·익절·손절이 함께 뜹니다.';
+    $('vd').textContent=(z&&z.r==='self'?'앞 추천은 직접 종료하셨습니다. ':'지금은 진행 중인 추천이 없습니다. ')+'자리가 오면 여기와 맨 위에 진입가·익절·손절이 함께 뜹니다.';
     nl.appendChild(mkEl('b','','추천이 나오면 차트에 진입·익절·손절 선이 그려집니다. '));
     nl.appendChild(document.createTextNode('기다리는 동안 직접 보시려면 위에서 역추세나 추세를 누르세요.'));
     $('legonly').textContent='';
@@ -1733,17 +1805,17 @@ function rlLoad(){
     .then(function(d){
       var was=RLON, first=!RLTRY; RLTRY=true; RLON=!!(d&&d.v&&d.age<600); RL=RLON?d.v:null;
       if(d&&d.now>0) RLSKEW=Date.now()-d.now;
-      if(RLON) RLOK=Date.now();
+      if(RLON){ RLOK=Date.now(); outTidy(); }
       if(!RLON&&!was){ if(first&&last!==null) render(); return; }
-      if(!RLON&&$('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; }
+      if(!RLON&&$('hl-x')) $('hl-x').remove(); if(!RLON&&$('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; }
       if(last!==null) render(); rbCheck();
     }).catch(function(){ if(!RLTRY){ RLTRY=true; if(last!==null) render(); } /* 잠깐 끊긴 것: 마지막 상태를 그대로 둔다. 10분 넘게 못 읽으면 예전 방식으로 */
-      if(RLON&&Date.now()-RLOK>600e3){ RLON=false; RL=null; if($('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; } if(last!==null) render(); }
+      if(RLON&&Date.now()-RLOK>600e3){ RLON=false; RL=null; if($('hl-x')) $('hl-x').remove(); if($('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; } if(last!==null) render(); }
     });
 }
 /* ── 결과 배너: 끝난 지 10분 안의 결과를 기기마다 한 번만 */
 function rbCheck(){
-  var z=RLON&&RL&&RL[COIN]&&RL[COIN].last; if(!z||z.r==='time'||last===null) return;
+  var z=MY().last; if(!z||z.r==='time'||z.r==='self'||last===null) return;
   var id=COIN+z.at, key='bx_rb_'+COIN, seen=null; try{ seen=localStorage.getItem(key); }catch(e){}
   if(seen===id||rbCheck.id===id||Date.now()-RLSKEW-z.end>600e3) return;
   rbCheck.id=id; try{ localStorage.setItem(key,id); }catch(e){}
@@ -1768,7 +1840,8 @@ function endTx(z){
 }
 /* 바로 앞 추천과 방향이 반대일 때 이어 주는 한 줄. 추천 바와 카드가 같은 말을 쓴다 */
 function prevTx(k){
-  var z=RL&&RL[COIN]&&RL[COIN].last, w=z&&{win:'익절',lose:'손절',small:'약익절',cut:'약손절'}[z.r];
+  var z=MY().last, w=z&&{win:'익절',lose:'손절',small:'약익절',cut:'약손절'}[z.r];
+  if(z&&z.r==='self'&&z.L!==k.L) return '이전 '+lkSide(z)+'은 직접 종료하셨고, 이번 '+lkSide(k)+'은 그 뒤 새로 나온 자리입니다';
   return w&&z.L!==k.L?'이전 '+lkSide(z)+'은 '+w+'로 끝났고, 이번 '+lkSide(k)+'은 그 뒤 새로 나온 자리입니다':'';
 }
 function rbShow(z){
@@ -4077,7 +4150,12 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     return fetch(a.SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':a.KEY,'Authorization':'Bearer '+a.KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }); }
   function prefs(){ var c=[]; if($('ps-btc').checked) c.push('BTC'); if($('ps-eth').checked) c.push('ETH');
-    return {coins:c, sw:$('ps-sw').checked, sc:$('ps-sc').checked, quiet:$('ps-q').checked}; }
+    return {coins:c, sw:$('ps-sw').checked, sc:$('ps-sc').checked, quiet:$('ps-q').checked, out:outP()}; }
+  function outP(){ var r={}; try{ var o=JSON.parse(localStorage.getItem('bx_out')||'{}')||{}; Object.keys(o).forEach(function(c){ r[c]={t:o[c].t,at:o[c].at}; }); }catch(e){} return r; }
+  /* 포지션 종료·되돌리기를 누르면 알림 서버도 같은 추천을 따라가게 설정만 다시 저장 */
+  window.__pushOut=function(){ var p=null; try{ p=JSON.parse(localStorage.getItem('bx_push')||'null'); }catch(e){} var c=A()&&A().code(); if(!p||!c) return;
+    p.out=outP(); localStorage.setItem('bx_push',JSON.stringify(p));
+    cur().then(function(s){ if(s) return rpc('kb_push_subscribe',{p_code:c,p_device:A().dev(),p_sub:s.toJSON(),p_prefs:p}); }).catch(function(){}); };
   function load(){ try{ var p=JSON.parse(localStorage.getItem('bx_push')||'null'); if(!p) return null;
     $('ps-btc').checked=p.coins.indexOf('BTC')>=0; $('ps-eth').checked=p.coins.indexOf('ETH')>=0;
     $('ps-sw').checked=p.sw!==false; $('ps-sc').checked=p.sc!==false; $('ps-q').checked=!!p.quiet; return p; }catch(e){ return null; } }
