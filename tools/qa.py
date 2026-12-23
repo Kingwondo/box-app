@@ -129,11 +129,16 @@ async def main():
                 await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',
                     body=json.dumps({'v':v,'age':5,'now':now}) if 'kb_reco' in rt.request.url else '{"ok":true}')))
                 await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
-            for ci,L,new in ((3,True,False),(4,False,False),(3,False,True),(5,True,True)):
+            # y = 추천 사유 값 (종류별 문장, 흐름 반대·같은 방향, 값이 없는 옛 추천)
+            WHY=dict(lo=44876.46,hi=47332.62,p=90,vr=None,h1=1,h4=None,d=3.3,wr=59)
+            for ci,L,new,km,kl,y in ((3,True,False,'range','swing',WHY),(4,False,False,'ev','ev',dict(WHY,p=-13,vr=4.4,h1=-1,d=-7.7,wr=82)),
+                                     (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None)):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
-                sc=ci in (4,5); e=PX-g*(20 if new else 100)
-                cur=dict(**(dict(t='15m',m='break',ls='scalp',name='15분 단타 추세',roi=1.1,wr=61,n=2134,mx=7200000) if sc else dict(t='1h',m='ev',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),roi=2.3,wr=52,n=2687,mx=43200000)),
-                    L=L,e=e,tp=e*(1+g*(.003 if sc else .007)),sl=e*(1-g*(.005 if sc else .007)),e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
+                e=PX-g*(20 if new else 100)   # 단타·스윙은 지금 추천 규칙, 역추세는 바꾸기 전에 시작한 옛 추천(제한 시간·승률 칸 없음)
+                cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=1.1,wr=61,n=2134,mx=7200000),
+                             'ev':dict(t='1h',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),tp=e*(1+g*.007),sl=e*(1-g*.007),roi=2.3,wr=52,n=2687,mx=43200000),
+                             'range':dict(t='1h',ls=kl,name='1시간 스윙 역추세',tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183)}[km]),
+                    m=km,y=y,L=L,e=e,e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 await pg.wait_for_timeout(3200); await reco(cur,None)
                 for tf in ('5m','30m','1h','4h'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)

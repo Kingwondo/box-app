@@ -640,6 +640,14 @@ body:not(.unlocked) .wrap{display:none}
  .rb-n{gap:7px;padding:8px 10px;font-size:11.5px;margin-top:12px}.rb-n b{font-size:13px}.rb-n em{font-size:17px}.rb-tx p{font-size:11px}
 }
 #rbc{z-index:61;pointer-events:none}
+/* 추천 사유 */
+.why{padding:13px 16px 14px;border-bottom:1px solid var(--line2);background:#0E1614}.why[hidden],#lk-y[hidden]{display:none!important}
+.why h4{margin:0 0 6px;font:700 13px var(--body);color:var(--mt)}.why h4.c{margin-top:12px;color:var(--sd)}
+.why ul{margin:0;padding:0;list-style:none}.why li{position:relative;padding-left:14px;font-size:13px;line-height:1.6;color:var(--tx1);word-break:keep-all}.why li+li{margin-top:4px}
+.why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}
+.hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
+.hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
+.rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
 /* 탭 3개·직접 보기 안내 */
 .modes button[hidden],#selfn[hidden],#k-run[hidden],#k-wait[hidden]{display:none!important}
 .modes button[aria-pressed="true"] small{color:#7FBF9F}
@@ -859,6 +867,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>직전 결과</dt><dd class="mono" id="k-lr">—</dd></div>
       </div>
       <div id="k-run">
+      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><ul id="k-wa"></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
       <div class="r" id="k-r2"><dt>2차 진입 (물타기)</dt><dd id="k-e2" style="color:#FFE600">—</dd></div>
@@ -866,7 +875,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt><b>익절</b></dt><dd class="mt" id="k-tp">—</dd></div>
       <div class="r"><dt><b>손절</b></dt><dd class="co" id="k-sl">—</dd></div>
       <div class="liq" id="k-liq" hidden></div>
-      <div class="r"><dt>과거 측정 (원금 대비)</dt><dd class="mono" id="k-ms">—</dd></div>
+      <div class="r"><dt>최근 측정 (원금 대비)</dt><dd class="mono" id="k-ms">—</dd></div>
       </div>
     </div>
     <div class="su l" id="su-l">
@@ -1172,7 +1181,7 @@ function pickAll(now){
       if(!D.ok||/^(narrow|size|nomeas|liq|data|regime)$/.test(D.st)) return;
       if(m==='break'&&!(D.B&&D.B.dir)) return;
       var gg=D.L?1:-1;
-      out.push({t:t,m:m,ls:ls,L:D.L,go:D.go,dist:D.dist,roi:lv(D.meas.roi),n:D.meas.n,sl:D.sl,st:D.st,
+      out.push({t:t,m:m,ls:ls,L:D.L,lo:lo,hi:hi,vr:D.B?D.B.vr:D.RG?D.RG.vr:null,go:D.go,dist:D.dist,roi:lv(D.meas.roi),n:D.meas.n,sl:D.sl,st:D.st,
         tp:now+gg*(ls==='scalp'?Math.abs(now-D.sl):Math.min(Math.abs(D.o.t1-now),TCAP1*now)), e2:ls==='swing'?D.o.e2:null});
     }); });
   });
@@ -1187,14 +1196,15 @@ function pickAll(now){
   return out;
 }
 /* 킹의 추천에 쓰는 자리는 두 종류뿐 (소유자 12/23 "단타는 단타답게 스윙은 스윙답게", 승률 50% 넘는 자리만):
-   sw 스윙 = 이탈 경보 전부, 익절·손절 가격 0.7%(50배 원금 ±35%), 12시간 제한
+   sw 스윙 = 이탈 경보(1분 하단만 뺌: 151건 승률 46%·−3.0%), 익절·손절 가격 0.7%(50배 원금 ±35%), 12시간 제한
    sc 단타 = 15·30분 추세 자리 중 1시간봉 50·200 이평 방향과 같은 쪽만, 익절 0.3%·손절 0.5%(원금 +15%/−25%), 2시간 제한
    측정: 바이낸스 1분봉 2024-01~2026-12, 추천이 뜬 가격에 1차만 시장가, 같은 봉에 둘 다 닿으면 손절, 수수료 별도.
    주간 재측정(calib.json)과 따로 고정된 값이다. 2차(물타기)는 넣으면 승률은 그대로고 손절 손실만 약 1.5배라 넣지 않는다 */
 var KP={sw:{tp:0.7,sl:0.7,mx:12*3600e3,roi:2.3,wr:52,n:2687}, sc:{tp:0.3,sl:0.5,mx:2*3600e3,roi:1.1,wr:61,n:2134}}, KPFROM='2024-01~2026-12';
+function evKing(x){ return x.t!=='1m'||x.L; }
 function pickList(now){
   var H=(TF==='1h'&&CTF==='1h'&&candles.length>=40)?candles:PK['1h'], up=H?trendOf(H,H.length-2):null;
-  return pickAll(now).filter(function(c){ return c.m==='ev'||(c.m==='break'&&c.ls==='swing'&&(c.t==='15m'||c.t==='30m')&&up===c.L); }).map(function(c){
+  return pickAll(now).filter(function(c){ return (c.m==='ev'&&evKing(c))||(c.m==='break'&&c.ls==='swing'&&(c.t==='15m'||c.t==='30m')&&up===c.L); }).map(function(c){
     var ev=c.m==='ev', K=KP[ev?'sw':'sc'], g=c.L?1:-1, o={}, x; for(x in c) o[x]=c[x];
     o.ls=ev?'ev':'scalp'; o.king=1; o.tp=now*(1+g*K.tp/100); o.sl=now*(1-g*K.sl/100); o.e2=null; o.mx=K.mx; o.wr=K.wr; o.roi=lv(K.roi); o.n=K.n;
     return o; });
@@ -1231,7 +1241,62 @@ function lockPick(go,now,bar,ms){
   /* 2차(물타기) 자리는 아직 앞에 남아 있을 때만 */
   var e2=(c.e2&&(c.L?(c.e2<now&&c.e2>c.sl):(c.e2>now&&c.e2<c.sl)))?r(c.e2):null;
   return {t:c.t,m:c.m,ls:c.ls,L:c.L,name:pickName(c),e:r(now),e2:e2,tp:r(c.tp),sl:r(c.sl),roi:c.roi,n:c.n,wr:c.wr,mx:c.mx,at:ms,
-          b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t};
+          b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t,y:whyOf(c,now)};
+}
+/* 추천 사유 (소유자 12/23 "틀려도 수긍할 수 있게"): 추천이 나온 순간의 값만 적어 두고(whyOf, 서버), 문장은 whyTx 가 만든다.
+   한 번 적으면 추천이 끝날 때까지 바뀌지 않는다. 값이 없으면 그 문장은 뺀다. 여기서 오류가 나도 추천은 그대로 나간다 */
+/* 자리별 긴 기간 성적 [건수, 승률%, 1회 평균%] — 2024-01~2026-12-22 OKX 1분봉, 추천 고정(익절·손절·12시간) 방식, 50배 원금 대비, 수수료 안 뺌.
+   최근 구간만 보는 calib 값은 이보다 좋게 나오는 자리가 많아, 사유에는 긴 기간 값을 적는다 */
+var LONGM={'5m|break|swing|S':[1315,47,0.8],'15m|break|swing|S':[608,67,3.2],'30m|break|swing|S':[491,56,2.5],'1h|break|swing|S':[531,66,0.6],
+'4h|break|swing|S':[96,77,6.7],'5m|break|swing|L':[1253,41,-0.8],'15m|break|swing|L':[559,60,1.6],'30m|break|swing|L':[501,51,0.1],
+'1h|break|swing|L':[572,64,-0.7],'4h|break|swing|L':[97,72,3],'1m|ev|ev|S':[241,50,-2.3],'3m|ev|ev|S':[375,56,2.9],
+'5m|ev|ev|S':[313,47,5.1],'15m|ev|ev|S':[633,52,4.4],'30m|ev|ev|S':[567,70,7.1],'1h|ev|ev|S':[284,74,9],
+'1m|ev|ev|L':[249,61,4.5],'30m|ev|ev|L':[451,51,2.3],'1h|ev|ev|L':[340,51,1.8],'3m|range|scalp|S':[718,47,-1.4],
+'30m|range|scalp|S':[2127,50,-0.1],'3m|range|scalp|L':[589,49,-0.1],'30m|range|scalp|L':[2144,47,-1.1],'5m|range|swing|S':[2479,48,-0.5],
+'30m|range|swing|S':[2259,41,-0.2],'1h|range|swing|S':[1738,46,-0.3],'1d|range|swing|S':[2470,26,-0.8],'4h|range|swing|S':[1042,60,-1.2],
+'5m|range|swing|L':[2594,48,-1.1],'30m|range|swing|L':[2335,43,-0.8],'1h|range|swing|L':[1806,51,0.2],'4h|range|swing|L':[1092,69,-1.6],
+'1d|range|swing|L':[2156,35,0.7]};
+function whyOf(c,now){
+  try{
+    var r=function(v,d){ return (typeof v==='number'&&isFinite(v))?+v.toFixed(d):null; }, H=PK['1h'], Q=PK['4h'], lo=c.ev?c.ev.lo:c.lo, hi=c.ev?c.ev.hi:c.hi, M=c.ev?c.ev.R.meas:c.m==='vs'?null:measOf(c.t,c.m,c.ls),
+        tr=function(a){ var x=a?trendOf(a,a.length-2):null; return x===null?null:x?1:-1; };
+    return {lo:r(lo,2), hi:r(hi,2), p:hi>lo?r((now-lo)/(hi-lo)*100,0):null, vr:r(c.ev?c.ev.vr:c.vr,1), h1:tr(H), h4:tr(Q),
+            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null};
+  }catch(e){ return null; }
+}
+function whyTx(k){
+  var y=k&&k.y; if(!y) return null;
+  var a=[], b=[], n=k.L?'롱':'숏', T=TFN[k.t]+'봉', up=k.L, f=function(v){return Math.round(v).toLocaleString('en-US');}, g=k.L?1:-1,
+      edge=up?'상단':'하단', s0, w=function(x){return x>0?'위쪽':'아래쪽';}, s, end=null;
+  var bx=y.hi>y.lo;
+  if(k.m==='range'&&bx){
+    s='박스 '+(up?'바닥':'천장')+' 부근';
+    a.push(T+' 박스('+f(y.lo)+'~'+f(y.hi)+')에서 '+(up?'바닥':'천장')+' 부근까지 왔습니다 (박스 높이의 '+y.p+'%)');
+    a.push((up?'바닥에서 다시 올라오는':'천장에서 다시 내려오는')+' 움직임을 노리는 자리입니다. '+(k.ls==='scalp'?'익절과 손절을 짧게 잡았습니다':'그래서 익절은 박스 안쪽'+((up?k.sl<y.lo:k.sl>y.hi)?', 손절은 박스 '+(up?'아래':'위')+'에 있습니다':'에 있습니다')));
+    end=up?['바닥 부근에서 다시 올라와 익절가에 닿았습니다','바닥에서 올라오지 못하고 더 내려갔습니다']:['천장 부근에서 다시 내려와 익절가에 닿았습니다','천장에서 내려오지 않고 더 올라갔습니다'];
+  } else if((k.m==='break'||k.m==='ev')&&bx){
+    s='박스 '+edge+' 돌파';
+    a.push(T+'이 박스 '+edge+' '+f(up?y.hi:y.lo)+(up?' 위로':' 아래로')+' 마감했습니다');
+    a.push('깨진 방향으로 더 '+(up?'올라가는':'내려가는')+' 움직임을 노리는 자리입니다');
+    end=[edge+' 돌파가 익절가까지 이어졌습니다',edge+' 돌파가 이어지지 않고 되돌아왔습니다'];
+  } else if(k.m==='vs'){
+    s='1시간봉 거래량 급등'; a.push('1시간봉 거래량이 크게 늘었고, 흐름 방향인 '+n+' 쪽을 따라가는 자리입니다');
+    end=['거래량이 몰린 방향이 익절가까지 이어졌습니다','거래량이 몰린 방향이 이어지지 않았습니다'];
+  } else return null;
+  if(y.vr>=1.2&&k.m!=='vs') a.push('직전 '+T+' 거래량이 평소의 '+y.vr.toFixed(1)+'배였습니다');
+  var hs=[[y.h1,'1시간'],[y.h4,'4시간']].filter(function(x){return x[0];}), wi=hs.filter(function(x){return x[0]===g;}), ag=hs.filter(function(x){return x[0]===-g;}),
+      nm=function(z){return z.map(function(x){return x[1];}).join('·');};
+  if(wi.length) a.push(nm(wi)+' 흐름도 '+w(g)+'이라 '+n+'과 방향이 같습니다');
+  if(ag.length) b.push(nm(ag)+' 흐름은 '+w(-g)+'입니다. 흐름을 거스르는 '+n+'입니다');
+  if(Math.abs(y.d)>=3) b.push('하루 사이 '+(y.d>0?'+':'−')+Math.abs(y.d).toFixed(1)+'% 움직인 뒤라 흔들림이 클 수 있습니다');
+  var lm=LONGM[[k.t,k.m,k.ls,k.L?'L':'S'].join('|')], wr=lm?lm[1]:y.wr;
+  if(lm){ var lr=lv(lm[2]), lt=(lr<0?'−':'+')+Math.abs(lr).toFixed(1)+'%';
+    s0='2024년부터 '+(COIN==='BTC'?'':'비트코인으로 ')+'잰 같은 자리 '+lm[0].toLocaleString('en-US')+'건은 승률 '+lm[1]+'%, 1회 평균 ';
+    if(lm[2]>=2) a.push(s0+lt+'였습니다 (원금 대비, 수수료 별도)'); else b.push(s0+(lm[2]>-2?'본전 부근('+lt+')이었습니다':lt+'였습니다')+' (원금 대비, 수수료 별도)'); }
+  else if(wr) a.push('같은 자리의 최근 측정은 '+k.n.toLocaleString('en-US')+'건, 승률 '+wr+'%입니다');
+  if(wr) b.push('열 번 중 '+['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][Math.max(1,Math.min(9,Math.round((100-wr)/10)))]+' 번쯤은 익절까지 가지 못한 자리입니다');
+  return {a:a, b:b, s:s+(hs.length?' · '+nm(ag.length?ag:wi)+' 흐름은 '+(ag.length?'반대':'같은 방향'):''),
+          end:end, ag:ag.length?nm(ag)+' 흐름을 거스르는 자리였습니다':''};
 }
 /* 시작 뒤 1분봉들의 고가·저가로 판정. 같은 봉에 둘 다 닿으면 손절로 본다(측정과 같은 기준).
    시작한 그 1분봉은 시작 뒤에 새로 찍은 고가·저가만 센다 */
@@ -1320,10 +1385,12 @@ function paintLock(e,b,s,now,list,go){
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
       +'<b><span id="lk-h"></span><em id="lk-g"></em></b><div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2">2차 진입 (물타기)<b></b></div>'
-      +'<p id="lk-p"></p>';
+      +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p>';
     e.appendChild(old);
+    $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
   }
   var P=function(v){ return Math.max(1,Math.min(99,(v-k.sl)/(k.tp-k.sl)*100)); };
+  var wy=whyTx(k); $('lk-y').hidden=!wy; if(wy) $('lk-y').querySelector('span').textContent=wy.s;
   $('lk-nm').textContent=k.name; $('lk-ag').textContent=lkAgo(k);
   var nw=lkNew(k,now); $('lk-st').textContent=nw?'새 추천':'진행 중';
   $('lk-h').textContent='킹의 추천 · '+(nw?'지금 '+lkSide(k)+' 진입!':lkSide(k)+' 진행 중');
@@ -1380,6 +1447,8 @@ function lockView(now){
   $('k-nb2').textContent=nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
   var t=new Date(k.at), hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
   $('k-at').textContent=(t.getMonth()+1)+'/'+t.getDate()+' '+hm+' · '+lkAgo(k);
+  var wy=whyTx(k); $('k-why').hidden=!wy;
+  if(wy) [['k-wa',wy.a],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
   $('k-e').textContent=usd(k.e); $('k-r2').style.display=k.e2?'':'none'; $('k-e2').textContent=k.e2?usd(k.e2):'';
   $('k-now').textContent=usd(now)+' · '+sgn(lkPct(k,now)*(k.L?1:-1))+'%';
   $('k-tp').textContent=usd(k.tp)+' · 원금 대비 '+sgn(lkRoi(k,k.tp),0)+'% (수수료 포함)';
@@ -1423,7 +1492,7 @@ function rbShow(z){
   rbClose();
   var win=z.r==='win', d=mkEl('div',win?'win':'lose'); d.id='rb'; d.setAttribute('role','alert');
   d.innerHTML='<div class="rb-ring"></div><div class="rb-in"><div class="rb-ray"></div><div class="rb-dg l"></div><div class="rb-dg r"></div><div class="rb-sh"></div><div class="rb-fl"></div>'
-    +'<div class="rb-tx"><small></small><h2><span></span> <span></span></h2><h3></h3><div class="rb-n"><span>추천 진입 <b></b></span><i>→</i><span><u></u> <b></b></span><em></em></div><p></p></div>'
+    +'<div class="rb-tx"><small></small><h2><span></span> <span></span></h2><h3></h3><div class="rb-n"><span>추천 진입 <b></b></span><i>→</i><span><u></u> <b></b></span><em></em></div><div class="rb-y"></div><p></p></div>'
     +'<button type="button" aria-label="닫기">×</button></div>';
   var q=function(x){return d.querySelector(x);}, sp=d.querySelectorAll('h2 span'), bs=d.querySelectorAll('.rb-n b');
   q('small').textContent=COINS[COIN].ko+' · '+z.name+' · '+lkSide(z);
@@ -1432,6 +1501,7 @@ function rbShow(z){
   bs[0].textContent=usdn(z.e); bs[1].textContent=usdn(z.x); q('.rb-n u').textContent=win?'익절':'손절';
   q('em').textContent=sgn(lkPct(z,z.x)*(z.L?1:-1))+'%';
   q('p').textContent=LEV+'배 원금 대비 '+sgn(lkRoi(z,z.x),0)+'% · 추천가 기준 결과라 실제 체결과 다를 수 있습니다';
+  var wy=whyTx(z); q('.rb-y').textContent=wy&&wy.end?wy.end[win?0:1]+(!win&&wy.ag?'. '+wy.ag:''):'';
   q('button').onclick=rbClose;
   var W=document.querySelector('.wrap'), calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   W.appendChild(d);
@@ -2422,8 +2492,8 @@ function paintSB(){
   var now=last; if(!isFinite(now)||RLON){ w.hidden=true; return; } /* 추천 진행 중에는 새 자리를 따로 띄우지 않는다 */
   /* 보고 있는 봉의 경보 → 없으면 킹의 추천 맨 위 경보 */
   var ev=(EVNOW[TF]&&evLive(EVNOW[TF],now))?EVNOW[TF]:null;
-  if(!ev){ var go=Object.keys(EVNOW).map(function(t){return EVNOW[t];}).filter(function(x){return evGo(x,now)&&!evIsoBad(x);}).sort(function(x,y){return EVMIN[y.t]-EVMIN[x.t];}); ev=go[0]||null; }
-  if(!ev){ w.hidden=true; return; }
+  if(!ev){ var go=Object.keys(EVNOW).map(function(t){return EVNOW[t];}).filter(function(x){return evGo(x,now)&&!evIsoBad(x)&&evKing(x);}).sort(function(x,y){return EVMIN[y.t]-EVMIN[x.t];}); ev=go[0]||null; }
+  if(!ev||!evKing(ev)){ w.hidden=true; return; }
   var g=evGo(ev,now), iso=evIsoBad(ev), side=ev.L?'롱':'숏', M=KP.sw, u=ev.L?1:-1, E=g?now:ev.e, tp=E*(1+u*M.tp/100), sl=E*(1-u*M.sl/100); /* 익절·손절·측정값은 킹의 추천과 같은 값 */
   w.hidden=false; w.className='vs '+(g&&!iso?(ev.L?'L':'S'):'');
   $('sb-b').textContent='⚠ '+evName(ev)+'!';
@@ -3183,6 +3253,11 @@ window.__CONS=function(){
   if(RLON){ /* 추천 고정 화면: 탭·추천 칸·판정·카드·차트가 같은 말을 하는지 */
     var K=LK(), T0=window.__LBLT||[], tx=function(i){return $(i).textContent;}, vis=function(i){return $(i).offsetParent!==null;}, n=K?lkSide(K):'', nw=K?lkNew(K,now):false,
         say=K?(nw?'지금 '+n+' 진입':n+' 진행 중'):'';
+    if(K){ var WY=whyTx(K); /* 사유: 값이 있으면 위 추천 바와 카드에 같이, 빈 말·깨진 값 없이 */
+      if(vis('lk-y')!==!!WY||(WY&&tx('lk-y').indexOf(WY.s)<0)) bad.push('추천 바 사유가 추천과 다름');
+      if(KING()&&(vis('k-why')!==!!WY||(WY&&(tx('k-wa')!==WY.a.join('')||tx('k-wb')!==WY.b.join('')||!WY.a.length||!WY.b.length)))) bad.push('카드 사유가 추천과 다름');
+      if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
+      if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
     if(K&&(vis('lk-2')!==!!K.e2||(K.e2&&tx('lk-2').indexOf(usdn(K.e2))<0)||(KING()&&K.e2&&tx('k-e2').indexOf(usdn(K.e2))<0))) bad.push('2차 자리가 위 추천 바와 카드에서 다름');
     if(K&&($('hl').className.indexOf('lk '+(K.L?'L':'S'))<0||tx('hl-k').indexOf(say)<0)) bad.push('추천 칸이 고정 추천과 다른 말');
     if(!K&&($('hl-k')||/진입!/.test(tx('hl-b')))) bad.push('추천이 없는데 추천 칸이 진입');
@@ -3270,7 +3345,7 @@ window.__CONS=function(){
   var vsOn=/vs (L|S)/.test($('vs').className), inPick=list.some(function(c){return c.m==='vs';});
   if(vsOn!==inPick) bad.push('거래량 급등 칸≠킹의 추천');
   /* 이탈 경보: 칸 불 = 추천 목록, 살아 있으면 같은 봉 반대 방향 역추세 추천 없음 */
-  var sbOn=!$('sb').hidden&&/vs (L|S)/.test($('sb').className), sbIn=list.some(function(c){return c.m==='ev';});
+  var sbOn=!$('sb').hidden&&/vs (L|S)/.test($('sb').className), sbIn=kl.some(function(c){return c.m==='ev';});
   if(sbOn!==sbIn) bad.push('이탈 경보 칸≠킹의 추천');
   Object.keys(EVNOW).forEach(function(t){ var x=EVNOW[t];
     if(x&&evLive(x,last)&&list.some(function(c){return c.go&&c.t===t&&c.m==='range'&&c.L!==x.L;})) bad.push(TFN[t]+' 이탈 경보 중 반대 역추세 추천'); });
