@@ -530,12 +530,23 @@ body:not(.unlocked) .wrap{display:none}
 /* 6. 버튼 높이 통일 */
 .bar{gap:8px;margin-bottom:14px}
 .seg button,.btn,select{height:38px;padding-top:0;padding-bottom:0}
+/* 차트 바로 위 버튼 줄: 작게, PC는 한 줄 */
+.bar{gap:6px}
+.bar .seg button,.bar .btn,.bar select{height:30px;font-size:12px;padding-left:8px;padding-right:8px;white-space:nowrap}
+.bar select{padding-left:6px;padding-right:2px}
+.bar .seg button{height:28px;padding-left:5px;padding-right:5px}
+.bar .seg,.bar .btn,.bar select{border-radius:7px}
+.bar .btn{padding-left:7px;padding-right:7px} .bar #pushbtn{margin-right:0}
 @media (max-width:560px){
   /* 휴대폰: 버튼 줄을 화면 폭에 맞춰 칸 나눔 (1일이 잘리지 않게) */
-  .bar .seg[aria-label="종목"],.bar .seg[aria-label="봉 주기"]{flex:1 1 100%}
-  .bar .seg[aria-label="레버리지"]{flex:1 1 200px}
-  .bar .seg[aria-label="마진 방식"]{flex:1 1 150px}
-  .bar .seg button{flex:1;padding-left:0;padding-right:0;font-size:13px}
+  /* 세 줄: 종목·거래소·LIVE / 봉 / 배율·교차격리·알림 */
+  .bar .seg[aria-label="종목"]{flex:1 1 130px;order:1}.bar #ex{order:2}.bar #live{order:3}
+  .bar .seg[aria-label="봉 주기"]{flex:1 1 100%;order:4}
+  .bar .seg[aria-label="레버리지"]{flex:1.7 1 130px;order:5}
+  .bar .seg[aria-label="마진 방식"]{flex:1 1 72px;order:6}
+  .bar #pushbtn{order:7}
+  .bar .seg button{flex:1;padding-left:0;padding-right:0}
+  .bar .btn,.bar select{height:34px} .bar .seg button{height:32px}
   .bar .sp{display:none}
   /* 현재가 줄: 가격 왼쪽·출처 오른쪽 한 줄, 킹의 추천은 아래 전체 폭 */
   .price{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
@@ -759,7 +770,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 18:30</span>
+      <span class="ver">v12.23 19:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -784,6 +795,18 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span class="touch none" id="t-acc">—</span></div>
       <div class="bf"><div class="bl"><label for="f-seed">진입 시드</label><span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="true">권장 10%</button><button type="button" data-sm="free" aria-pressed="false">Free</button></span></div><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
         <span class="touch none" id="t-seed">—</span></div>
+    </div>
+  </div>
+
+  <div class="price">
+    <div>
+      <span class="k">현재가 (USDT)</span>
+      <span class="v" id="lp">—</span>
+    </div>
+    <div class="hl" id="hl" hidden><b id="hl-b"></b><span id="hl-s"></span></div>
+    <div class="meta">
+      <span id="dot" class="dot"></span><span id="srctxt">연결 중…</span><br>
+      <span id="tstamp">—</span>
     </div>
   </div>
 
@@ -823,18 +846,6 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </div>
 
   <div class="warn" id="neterr" hidden></div>
-
-  <div class="price">
-    <div>
-      <span class="k">현재가 (USDT)</span>
-      <span class="v" id="lp">—</span>
-    </div>
-    <div class="hl" id="hl" hidden><b id="hl-b"></b><span id="hl-s"></span></div>
-    <div class="meta">
-      <span id="dot" class="dot"></span><span id="srctxt">연결 중…</span><br>
-      <span id="tstamp">—</span>
-    </div>
-  </div>
 
   <div class="card">
     <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="tbtn" aria-pressed="true" title="삼각수렴·쐐기 모양을 자동으로 찾아 그리기 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">수렴</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
@@ -1611,7 +1622,7 @@ function rbClose(){ clearTimeout(rbTimer); cancelAnimationFrame(rbRaf); ['rb','r
 function rbPlace(){
   var d=$('rb'), cv=$('rbc'); if(!d) return;
   var w=document.querySelector('.wrap').getBoundingClientRect(), a=document.querySelector('.price').getBoundingClientRect(), c=$('cv').getBoundingClientRect(),
-      ph=innerWidth<=600, W=Math.min(860,a.width+(ph?8:-28)), h=ph?Math.max(462,Math.min(500,c.top-a.top+118)):Math.max(330,Math.min(420,c.top-a.top+88)),
+      ph=innerWidth<=600, W=Math.min(860,a.width+(ph?8:-28)), h=ph?Math.max(462,Math.min(620,innerHeight-24,c.top-a.top+48)):Math.max(330,Math.min(420,c.top-a.top+88)),
       fx=a.bottom<60||a.top>innerHeight-120||(a.top+h>innerHeight+20&&h+20<=innerHeight), top=fx?(ph?Math.max(10,(innerHeight-h)/2):Math.min(70,Math.max(10,innerHeight-h-10))):a.top-w.top+(ph?-6:8), vl=a.left+(a.width-W)/2, left=vl-(fx?0:w.left), X=Math.max(0,Math.floor(Math.min(90,vl,document.documentElement.clientWidth-vl-W))), Y=70;
   d.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+top+'px;left:'+left+'px;width:'+W+'px;height:'+h+'px';
   if(cv){ cv.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+(top-Y)+'px;left:'+(left-X)+'px;width:'+(W+2*X)+'px;height:'+(h+2*Y)+'px'; cv.width=(W+2*X)*2; cv.height=(h+2*Y)*2; }
