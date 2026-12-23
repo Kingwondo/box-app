@@ -54,8 +54,8 @@ export function judge(src: string, calib: any, ks: Record<string, any[]>, now: n
 }
 // ── 추천 고정: 앞 상태 + 지금 시세 → 다음 상태. 규칙(lockPick·lockEnd)은 앱 core 의 것을 그대로 씀
 // deno-lint-ignore no-explicit-any
-export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number };
-export type Done = Lock & { r: 'win' | 'lose' | 'time'; x: number; end: number };
+export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number; xr?: number };
+export type Done = Lock & { r: 'win' | 'lose' | 'small' | 'cut' | 'time'; x: number; end: number };
 export type Reco = { cur: Lock | null; last: Done | null };
 // deno-lint-ignore no-explicit-any
 export function lockStep(src: string, calib: any, ks: Record<string, any[]>, m1: any[], now: number, ms: number, prev: Reco | null): Reco & { ev: 'start' | 'end' | null } {
@@ -77,12 +77,12 @@ export function lockMsg(coin: string, k: Lock | Done, at: Date) {
   const hm = new Date(at.getTime() + 9 * 3600e3).toISOString().slice(11, 16), side = k.L ? '롱' : '숏', z = k as Done;
   const base = { tag: 'reco|' + coin, url: './?pick=' + encodeURIComponent([coin, k.t, k.m, k.ls, k.L ? 'L' : 'S'].join('|')) };
   if (z.r) return { ...base, url: './',
-    title: z.r === 'win' ? '킹의 추천 수익 도달 · ' + k.name + ' ' + side : '킹의 추천 손절가 도달 · ' + k.name + ' ' + side,
-    body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + ' (' + pctOf(k, z.x) + ')' +
+    title: '킹의 추천 ' + (({ win: '수익 도달', small: '약익절로 정리', cut: '약손절로 정리' } as Record<string, string>)[z.r] || '손절가 도달') + ' · ' + k.name + ' ' + side,
+    body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + ' (' + pctOf(k, z.x) + ')' + (z.r === 'small' || z.r === 'cut' ? '\n이 추천은 여기서 모두 정리합니다' : '') +
       '\n' + hm + ' 기준 · 추천가 기준 결과라 실제 체결과 다를 수 있습니다' };
   return { ...base,
     title: '킹의 추천 · ' + k.name + ' · ' + side + ' 자리',
-    body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) +
+    body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) + (k.xr ? '\n중간에 약익절' + (k.ls === 'scalp' ? '로' : '·약손절로') + ' 먼저 끝날 수 있습니다' : '') +
       '\n과거 측정 1회 평균 원금 대비 ' + (k.roi < 0 ? '−' + Math.abs(k.roi) : '+' + k.roi) + '% (' + k.n.toLocaleString('en-US') + '건)' +
       '\n' + hm + ' 기준 · 참고용\n모든 투자의 판단과 책임은 본인에게 있습니다.' };
 }
