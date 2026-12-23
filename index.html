@@ -646,7 +646,11 @@ body:not(.unlocked) .wrap{display:none}
 .why{padding:13px 16px 14px;border-bottom:1px solid var(--line2);background:#0E1614}.why[hidden],#lk-y[hidden]{display:none!important}
 .why h4{margin:0 0 6px;font:700 13px var(--body);color:var(--mt)}.why h4.c{margin-top:12px;color:var(--sd)}
 .why ul{margin:0;padding:0;list-style:none}.why li{position:relative;padding-left:14px;font-size:13px;line-height:1.6;color:var(--tx1);word-break:keep-all}.why li+li{margin-top:4px}
-.why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}
+.why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}.why h4.t{margin-top:12px;color:#FF9F43}.why ul.t li:before{background:#FF9F43}
+.why h4[hidden],.why ul[hidden]{display:none}
+/* 삼각수렴 설명 */
+.trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin[hidden]{display:none}
+.trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -793,7 +797,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="tbtn" aria-pressed="true" title="삼각수렴·쐐기 모양을 자동으로 찾아 그리기 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">수렴</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
       <canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간"></canvas>
       <div class="leg">
@@ -803,11 +807,13 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
         <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
         <span id="legbb" hidden><i style="background:#9AA6A3"></i>볼린저밴드 20·2 (회색, 참고)</span>
+        <span id="legtr" hidden><i style="background:#FF9F43"></i>삼각수렴 (주황, 참고)</span>
         <span><i style="background:#4ADE9E"></i>롱</span>
         <span><i style="background:#FF7A85"></i>숏</span>
         <span style="color:var(--tx3)" id="legonly"></span>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
+      <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><details><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
     </div>
   </div>
 
@@ -869,7 +875,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>직전 결과</dt><dd class="mono" id="k-lr">—</dd></div>
       </div>
       <div id="k-run">
-      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><ul id="k-wa"></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
+      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><ul id="k-wa"></ul><h4 class="t" id="k-wch" hidden>함께 보인 차트 모양</h4><ul class="t" id="k-wc" hidden></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>현재가</dt><dd class="mono" id="k-now">—</dd></div>
@@ -1159,6 +1165,7 @@ function acfg(){ var c=measOf(TF,MODE,LSET); return okMeas(c)?c:null; }
 function okTfs(m,ls){ return TFS.filter(function(t){return okMeas(measOf(t,m,ls));}).map(function(t){return TFN[t];}); }
 function lbl(t,m,ls){ return TFN[t]+' '+(ls==='swing'?'스윙':'단타')+' '+(m==='break'?'추세':'역추세')+(isRS(t,m,ls)?' · '+RSR[t].tag:''); }
 var ONLY=true, ONLYU=true, ACT='L';
+var TRON=true; try{TRON=localStorage.getItem('bx_tr')!=='0';}catch(e){}
 var BB=false; try{BB=localStorage.getItem('bx_bb')==='1';}catch(e){}
 /* 킹의 추천: 7개 분봉 × 역추세·추세 × 스윙·단타 + 거래량 급등을 한꺼번에 계산해
    과거 측정 1회 평균(원금 대비)이 플러스이고 표본 30건 이상인 것 중 지금 자리가 온 것을 고른다.
@@ -1255,6 +1262,67 @@ function lockPick(go,now,bar,ms){
   return {t:c.t,m:c.m,ls:c.ls,L:c.L,name:pickName(c),e:r(now),e2:e2,tp:r(c.tp),sl:r(c.sl),roi:c.roi,n:c.n,wr:c.wr,mx:c.mx,at:ms,
           b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t,y:whyOf(c,now)};
 }
+/* 삼각수렴 자동 찾기 (소유자 12/23 "차트에 삼각수렴도 알아서 그어주고, 진입 사유에도 설명"). 마감된 봉만 쓴다(진행 중인 봉은 빼고 넘길 것).
+   화면 참고·설명용이고 추천을 고르는 조건이 아니다. 차트(draw)와 추천 사유(whyOf)가 이 함수 하나만 쓴다 */
+var TRI={k:3, win:110, min:20, tol:0.3, keep:10};
+function triAt(cs,e,P,atr){
+  /* e번째 봉까지만 보고, 그 봉이 두 선 안에 있는 가장 좋은 수렴 하나 */
+  var K=TRI.k, s0=Math.max(0,e-TRI.win), H=P.H.filter(function(i){return i>=s0&&i<=e-K;}), L=P.L.filter(function(i){return i>=s0&&i<=e-K;}), tol=atr*TRI.tol, best=null;
+  function lines(A,g){ /* g=1 위 선(고점), -1 아래 선(저점). 첫 닿은 자리부터 e까지 종가가 선 밖으로 나가지 않아야 한다 */
+    var out=[], a, b, i, v=function(i){return g>0?cs[i].h:cs[i].l;};
+    for(a=0;a<A.length-1;a++) for(b=a+1;b<A.length;b++){
+      var i1=A[a], i2=A[b]; if(i2-i1<8) continue;
+      var m=(v(i2)-v(i1))/(i2-i1), ok=true;
+      for(i=i1;i<=e&&ok;i++){ var y=v(i1)+m*(i-i1); if(g*(cs[i].c-y)>tol||g*(v(i)-y)>tol*2.5) ok=false; }
+      if(!ok) continue;
+      var t=A.filter(function(i){return i>=i1&&Math.abs(v(i)-(v(i1)+m*(i-i1)))<=tol;});
+      out.push({i:i1,p:v(i1),m:m,t:t});
+    }
+    return out;
+  }
+  var U=lines(H,1), D=lines(L,-1);
+  U.forEach(function(u){ D.forEach(function(d){
+    var n=u.t.length+d.t.length; if(n<5) return;
+    var s=Math.max(u.i,d.i), s1=Math.min(u.i,d.i), len=e-s1; if(len<TRI.min||s-s1>len*0.35) return;
+    var W=function(i){return (u.p+u.m*(i-u.i))-(d.p+d.m*(i-d.i));}, w0=W(s), w1=W(e);
+    if(!(w1>0)||w0<atr*3||w1>w0*0.7||w1<atr*0.5) return;
+    var ap=e+w1/(d.m-u.m); if(!(ap>e)||ap-e>len) return;
+    /* 닿은 자리가 한쪽에 몰리지 않게: 양쪽 마지막 닿은 자리가 최근 절반 안 */
+    if(Math.max(u.t[u.t.length-1],d.t[d.t.length-1])<s1+len*0.6) return;
+    /* 위·아래를 번갈아 4번 이상 닿아야 한다 (①②③④) */
+    var z=u.t.map(function(i){return [i,1];}).concat(d.t.map(function(i){return [i,-1];})).sort(function(x,y){return x[0]-y[0];}), g=0, pv=0;
+    z.forEach(function(x){ if(x[1]!==pv){ g++; pv=x[1]; } }); if(g<4) return;
+    var q=n*10+len*0.1-(w1/w0)*5; if(!best||q>best.q) best={q:q,u:u,d:d,s:s1,e:e,ap:ap,w0:w0,n:n,z:z};
+  }); });
+  if(!best) return null;
+  /* 이름: 구간 전체에서 선이 처음 폭의 15%보다 적게 움직이면 수평으로 본다 */
+  var len=e-best.s, f=function(m){var x=m*len/best.w0; return x>0.15?1:x<-0.15?-1:0;}, a=f(best.u.m), b=f(best.d.m);
+  best.ty=a<0&&b>0?'sym':a===0&&b>0?'asc':b===0&&a<0?'desc':a>0&&b>0?'rw':a<0&&b<0?'fw':'sym';
+  return best;
+}
+function triOf(cs){
+  if(!cs||cs.length<40) return null;
+  var N=cs.length, K=TRI.k, P={H:[],L:[]}, i, j, a=[], from=Math.max(K,N-TRI.win-TRI.keep-2);
+  for(i=Math.max(1,N-TRI.win);i<N;i++) a.push(Math.max(cs[i].h,cs[i-1].c)-Math.min(cs[i].l,cs[i-1].c));
+  a.sort(function(x,y){return x-y;}); var atr=a[a.length>>1]; if(!(atr>0)) return null;
+  for(i=from;i<N-K;i++){ var h=true,l=true; for(j=i-K;j<=i+K;j++){ if(j===i) continue; if(cs[j].h>cs[i].h||(cs[j].h===cs[i].h&&j<i)) h=false; if(cs[j].l<cs[i].l||(cs[j].l===cs[i].l&&j<i)) l=false; } if(h)P.H.push(i); if(l)P.L.push(i); }
+  for(var e=N-1;e>=N-1-TRI.keep&&e>30;e--){
+    var r=triAt(cs,e,P,atr); if(!r) continue;
+    r.dir=0; r.age=N-1-e;
+    if(e<N-1){ var c=cs[e+1].c, u=r.u.p+r.u.m*(e+1-r.u.i), d=r.d.p+r.d.m*(e+1-r.d.i); r.dir=c>u?1:c<d?-1:0; if(!r.dir) continue;
+      /* 벗어났다가 되돌아온 것은 끝난 모양이라 그리지 않는다 */
+      var z=N-1, y=r.dir>0?r.u:r.d; if(r.dir*(cs[z].c-(y.p+y.m*(z-y.i)))<=0) return null; }
+    return r;
+  }
+  return null;
+}
+/* 이름, 모양 설명, 교재에서 말하는 쪽(1 위, -1 아래, 0 어느 쪽이든), 측정 [이탈 횟수, 위로 벗어난 %]
+   측정: 바이낸스 BTCUSDT 선물 2024-01~2026-12, 5분·15분·30분·1시간·4시간봉, 이 함수 그대로. 벗어난 쪽으로 가격 0.7%를 먼저 간 경우 44%, 반대로 0.7% 되돌아온 경우 44%, 12시간 안에 둘 다 아님 12% (12,638번) */
+var TRN={sym:['대칭 삼각형','고점은 낮아지고 저점은 높아지며 폭이 좁아지는 모양입니다',0,4212,50],
+  asc:['상승 삼각형','고점은 비슷한 높이에 막히고 저점만 높아지며 폭이 좁아지는 모양입니다',1,1614,36],
+  desc:['하락 삼각형','저점은 비슷한 높이에서 버티고 고점만 낮아지며 폭이 좁아지는 모양입니다',-1,1206,62],
+  rw:['상승 쐐기','고점과 저점이 같이 높아지지만 저점이 더 빨리 따라붙어 폭이 좁아지는 모양입니다',-1,3211,22],
+  fw:['하락 쐐기','고점과 저점이 같이 낮아지지만 고점이 더 빨리 내려와 폭이 좁아지는 모양입니다',1,2395,77]};
 /* 추천 사유 (소유자 12/23 "틀려도 수긍할 수 있게"): 추천이 나온 순간의 값만 적어 두고(whyOf, 서버), 문장은 whyTx 가 만든다.
    한 번 적으면 추천이 끝날 때까지 바뀌지 않는다. 값이 없으면 그 문장은 뺀다. 여기서 오류가 나도 추천은 그대로 나간다 */
 /* 자리별 긴 기간 성적 [건수, 승률%, 1회 평균%] — 2024-01~2026-12-22 OKX 1분봉, 추천 고정(익절·손절·12시간) 방식, 50배 원금 대비, 수수료 안 뺌.
@@ -1268,12 +1336,13 @@ var LONGM={'5m|break|swing|S':[1315,47,0.8],'15m|break|swing|S':[608,67,3.2],'30
 '30m|range|swing|S':[2259,41,-0.2],'1h|range|swing|S':[1738,46,-0.3],'1d|range|swing|S':[2470,26,-0.8],'4h|range|swing|S':[1042,60,-1.2],
 '5m|range|swing|L':[2594,48,-1.1],'30m|range|swing|L':[2335,43,-0.8],'1h|range|swing|L':[1806,51,0.2],'4h|range|swing|L':[1092,69,-1.6],
 '1d|range|swing|L':[2156,35,0.7]};
+function triWhy(a){ var x=a&&a.length>41?triOf(a.slice(0,-1)):null; return x?{ty:x.ty,dir:x.dir,n:x.n}:null; }
 function whyOf(c,now){
   try{
     var r=function(v,d){ return (typeof v==='number'&&isFinite(v))?+v.toFixed(d):null; }, H=PK['1h'], Q=PK['4h'], lo=c.ev?c.ev.lo:c.lo, hi=c.ev?c.ev.hi:c.hi, M=c.ev?c.ev.R.meas:c.m==='vs'?null:measOf(c.t,c.m,c.ls),
         tr=function(a){ var x=a?trendOf(a,a.length-2):null; return x===null?null:x?1:-1; };
     return {lo:r(lo,2), hi:r(hi,2), p:hi>lo?r((now-lo)/(hi-lo)*100,0):null, vr:r(c.ev?c.ev.vr:c.vr,1), h1:tr(H), h4:tr(Q),
-            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null};
+            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null, tr:triWhy(PK[c.t])};
   }catch(e){ return null; }
 }
 function whyTx(k){
@@ -1308,7 +1377,15 @@ function whyTx(k){
     if(lm[2]>=2) a.push(s0+lt+'였습니다 (원금 대비, 수수료 별도)'); else b.push(s0+(lm[2]>-2?'본전 부근('+lt+')이었습니다':lt+'였습니다')+' (원금 대비, 수수료 별도)'); }
   else if(wr) a.push('같은 자리의 최근 측정은 '+k.n.toLocaleString('en-US')+'건, 승률 '+wr+'%입니다');
   if(wr) b.push('열 번 중 '+['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][Math.max(1,Math.min(9,Math.round((100-wr)/10)))]+' 번쯤은 익절까지 가지 못한 자리입니다');
-  return {a:a, b:b, s:s+(hs.length?' · '+nm(ag.length?ag:wi)+' 흐름은 '+(ag.length?'반대':'같은 방향'):''),
+  /* 함께 보인 모양: 추천을 고른 조건이 아니라서 이유와 따로 적는다. 측정은 비트코인 추천 3,824건(2024-01~2026-12): 같은 쪽 이탈 859건 57%, 모양 없음 2,621건 55% */
+  var c=[], q=y.tr, nt=q&&TRN[q.ty];
+  if(nt){
+    if(q.dir===-g) b.push('같은 '+T+'에 보이는 '+nt[0]+'은 추천과 반대인 '+w(q.dir)+'으로 벗어난 상태였습니다');
+    else { c.push('같은 '+T+'에 '+nt[0]+' 모양이 있었고, '+(q.dir?'추천과 같은 '+w(q.dir)+'으로 벗어난 상태였습니다':'아직 두 선 안이라 방향은 나오지 않은 상태였습니다'));
+      c.push(nt[1]);
+      c.push('추천을 고른 조건은 아닙니다.'+(q.dir&&COIN==='BTC'?' 3년을 재 보니 이런 모양이 함께 있던 추천의 승률은 57%, 없던 추천은 55%로 차이가 작았습니다':' 차트를 볼 때 참고하세요')); }
+  }
+  return {a:a, b:b, c:c, s:s+(hs.length?' · '+nm(ag.length?ag:wi)+' 흐름은 '+(ag.length?'반대':'같은 방향'):''),
           end:end, ag:ag.length?nm(ag)+' 흐름을 거스르는 자리였습니다':''};
 }
 /* 시작 뒤 1분봉들의 고가·저가로 판정. 같은 봉에 둘 다 닿으면 손절로 본다(측정과 같은 기준).
@@ -1463,8 +1540,8 @@ function lockView(now){
   $('k-nb2').textContent=nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
   var t=new Date(k.at), hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
   $('k-at').textContent=(t.getMonth()+1)+'/'+t.getDate()+' '+hm+' · '+lkAgo(k);
-  var wy=whyTx(k); $('k-why').hidden=!wy;
-  if(wy) [['k-wa',wy.a],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
+  var wy=whyTx(k); $('k-why').hidden=!wy; $('k-wch').hidden=$('k-wc').hidden=!(wy&&wy.c.length);
+  if(wy) [['k-wa',wy.a],['k-wc',wy.c],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
   if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
     $('k-at2').textContent=usd(k.tp)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.tp,av),0)+'%'; $('k-as').textContent=usd(k.sl)+' · 합친 원금 대비 '+sgn(lkRoi(k,k.sl,av),0)+'%';
@@ -2251,8 +2328,25 @@ function render(){
 }
 
 function usdn(v){return Math.round(v).toLocaleString('en-US');}
+/* 지금 보는 봉의 삼각수렴. 새 봉이 마감될 때만 다시 찾는다 */
+var TRC={k:'',r:null};
+function triNow(){
+  if(!TRON||candles.length<42||CTF!==TF) return null;
+  var z=candles[candles.length-2], k=[COIN,EX,TF,candles.length,z.t,z.c].join('|');
+  if(TRC.k!==k) TRC={k:k,r:triOf(candles.slice(0,-1))};
+  return TRC.r;
+}
+function paintTri(){
+  var r=triNow(), b=$('trin'); $('legtr').hidden=b.hidden=!r; if(!r) return;
+  var m=TRN[r.ty], e=candles.length-2, f=function(l){return usdn(l.p+l.m*(e-l.i));}, w=r.dir>0?'위':'아래', T=TFN[TF]+'봉', put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
+  put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
+  put('tr-s',r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':'봉이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.');
+  put('tr-1',m[1]+'. 차트의 번호는 가격이 위 선과 아래 선에 번갈아 닿은 순서입니다.');
+  put('tr-2',(m[2]?'교재에서는 '+(m[2]>0?'위쪽(롱)':'아래쪽(숏)')+'이 우세한 모양으로 설명합니다. ':'교재에서는 앞선 흐름 쪽으로 이어지기 쉬운 모양으로 설명합니다. ')+'비트코인 3년을 재 보니 이 모양 '+m[3].toLocaleString('en-US')+'번 중 위로 벗어난 것이 '+m[4]+'%, 아래로 벗어난 것이 '+(100-m[4])+'%였습니다.');
+  put('tr-3','다섯 가지 수렴 모양을 모두 합치면, 벗어난 뒤 그쪽으로 더 간 경우와 되돌아온 경우가 44%씩으로 같았습니다. 그래서 진입 신호가 아니라 차트를 읽는 참고로 보시고, 킹의 추천도 이 모양으로 고르지 않습니다.');
+}
 function draw(){
-  var cv=$('cv'); if(!cv) return;
+  var cv=$('cv'); if(!cv) return; paintTri();
   var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   if(!W||!H) return;
   cv.width=W*dpr; cv.height=H*dpr;
@@ -2312,6 +2406,20 @@ function draw(){
         var px=PL+cw*(k+0.5), py=Y(v); if(st) x.lineTo(px,py); else {x.moveTo(px,py); st=true;} });
       x.stroke();
     });
+    x.restore();
+  }
+  /* 삼각수렴: 주황 두 선 + 옅은 면. 화면 범위는 넓히지 않는다 */
+  var TR=triNow(), t0=candles.length-n;
+  if(TR){
+    var tx0=function(i){return PL+cw*(i-t0+0.5);}, ty0=function(l,i){return Y(l.p+l.m*(i-l.i));}, te=Math.min(TR.ap,candles.length-0.5), ts=Math.max(TR.u.i,TR.d.i);
+    x.save(); x.beginPath(); x.rect(PL,PT,pw,ph); x.clip();
+    x.fillStyle='rgba(255,159,67,.07)'; x.beginPath(); x.moveTo(tx0(ts),ty0(TR.u,ts)); x.lineTo(tx0(te),ty0(TR.u,te)); x.lineTo(tx0(te),ty0(TR.d,te)); x.lineTo(tx0(ts),ty0(TR.d,ts)); x.fill();
+    x.strokeStyle='#FF9F43'; x.lineWidth=2; x.setLineDash([]);
+    [TR.u,TR.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); });
+    /* 위·아래를 번갈아 닿은 순서 번호 */
+    var no=0, pg=0; x.font='bold 10px ui-monospace,monospace'; x.textAlign='center';
+    TR.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), c0=candles[z[0]], ny=Math.max(PT+8,Math.min(PT+ph-8,Y(pg>0?c0.h:c0.l)-pg*12));
+      if(nx<PL+7) return; x.fillStyle='#0B1211'; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.fillStyle='#FF9F43'; x.fillText(no,nx,ny+3.5); });
     x.restore();
   }
   var LBL=[];
@@ -2448,6 +2556,7 @@ function draw(){
       }
     }
   }
+  if(TR){ var li=Math.max(ts,t0+1), lx=(tx0(li)+14-PL)/pw; lab(TRN[TR.ty][0]+(TR.dir?(TR.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ty0(TR.u,li)-14,Math.min(.6,lx)); }
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
@@ -2600,6 +2709,8 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
     render(); meta();
   });
 });
+(function(){var b=$('tbtn'); function p(){b.setAttribute('aria-pressed',TRON?'true':'false');} p();
+  b.addEventListener('click',function(){TRON=!TRON; try{localStorage.setItem('bx_tr',TRON?'1':'0');}catch(e){} p(); draw();}); })();
 (function(){var b=$('bbtn'), lg=$('legbb');
   function paint(){b.setAttribute('aria-pressed',BB?'true':'false'); if(lg) lg.hidden=!BB;}
   paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); render(); tvRender();});
