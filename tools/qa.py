@@ -131,7 +131,7 @@ async def main():
                 await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
             for ci,L,new in ((3,True,False),(4,False,False),(3,False,True),(5,True,True)):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
-                cur=dict(t='1h',m='range',ls='swing',L=L,name='1시간 스윙 역추세',e=PX-g*(20 if new else 160),tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
+                cur=dict(t='1h',m='range',ls='swing',L=L,name='1시간 스윙 역추세',e=PX-g*(20 if new else 160),tp=PX+g*400,sl=PX-g*600,e2=round(PX-g*230,2) if ci==3 else None,roi=4.4,n=183,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 await pg.wait_for_timeout(3200); await reco(cur,None)
                 for tf in ('5m','30m','1h','4h'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)
