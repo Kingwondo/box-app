@@ -489,6 +489,28 @@ body:not(.unlocked) .wrap{display:none}
 .verdict{padding:14px 16px}
 .bf{padding:14px 16px}
 .bf label{font-size:12px;color:var(--tx2);margin-bottom:7px}
+/* 맨 위 설정 칸(박스·시드): PC는 한 줄, 휴대폰은 접힌 한 줄 → 누르면 펼침 */
+.setb .boxgrid{grid-template-columns:104px repeat(4,minmax(0,1fr))}
+.setb .bf{padding:10px 12px}
+.setb .bf label{margin-bottom:5px;line-height:20px;white-space:nowrap}
+.setb .bf input{height:36px;padding-top:0;padding-bottom:0}
+.setb .bf .touch{font:400 11px/1.45 var(--body);letter-spacing:-.02em;margin-top:4px;word-break:keep-all}
+.setb .bl{display:flex;justify-content:space-between;align-items:center;gap:6px;height:20px;margin-bottom:5px}
+.setb .bl label{margin:0}.setb .sdm{margin:0}.setb .sdm button{font:600 11px/1.2 var(--body);padding:3px 6px;white-space:nowrap}
+.setb .bm .btn{width:100%;height:36px;padding:0 4px;white-space:nowrap}
+.setb-t{display:none}
+@media(max-width:760px){
+  .setb-t{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px 9px 14px;background:#101816;border:0;color:var(--tx1);text-align:left;font-family:var(--body);cursor:pointer}
+  .setb-t span{flex:1;min-width:0}
+  .setb-t b{display:block;font-size:13.5px;font-weight:700;line-height:1.45}
+  .setb-t small{display:block;font-size:11.5px;line-height:1.45;color:var(--tx2);letter-spacing:-.02em}
+  .setb-t small em{font-style:normal;color:var(--sd)}
+  .setb-t i{flex:none;font:700 12px/28px var(--body);padding:0 11px;border:1px solid var(--line);border-radius:8px;color:var(--mt);background:#0B1211}
+  .setb .boxgrid{display:none;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+  .setb.open .boxgrid{display:grid}
+  .setb .bm{grid-column:1/3;display:flex;align-items:center;gap:10px}
+  .setb .bm label{margin:0}.setb .bm .btn{order:3;width:auto;padding:0 14px;margin-left:auto}.setb .bm .touch{margin:0}
+}
 /* 2. 카드 제목 위계: 제목 15px, 보조 설명은 한 단계 흐리게 */
 .ch{padding:12px 16px;row-gap:8px;align-items:center}
 .ch b{font-size:15px}
@@ -737,7 +759,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 18:00</span>
+      <span class="ver">v12.23 18:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -747,6 +769,23 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </div>
 
   <div class="intro">모든 투자는 <b>확률을 높여가는 싸움</b>입니다. 이 계산기는 맞는 방향을 찍어주는 게 아니라, <b>그때그때 기분으로 판단하지 않도록</b> 들어갈 자리·나올 자리·수량을 미리 숫자로 잡아주는 도구입니다. 계산 규칙은 아래에 전부 적어뒀습니다.</div>
+
+  <!-- 처음 한 번 맞추는 칸: 박스 상단·하단, 시드. 휴대폰에서는 한 줄로 접혀 있다 -->
+  <div class="card setb" id="setb">
+    <button type="button" class="setb-t" id="setb-t" aria-expanded="false" aria-controls="setb-g"><span><b id="setb-b">시드·박스 설정</b><small id="setb-s">—</small></span><i>설정</i></button>
+    <div class="boxgrid" id="setb-g">
+      <div class="bf bm"><label for="auto">박스 구간</label><button type="button" class="btn on" id="auto">자동</button>
+        <span class="touch none" id="boxmode">봉에서 자동</span></div>
+      <div class="bf"><label for="f-hi">박스 상단</label><input id="f-hi" type="number" inputmode="decimal" step="1" disabled>
+        <span class="touch" id="t-hi">—</span></div>
+      <div class="bf"><label for="f-lo">박스 하단</label><input id="f-lo" type="number" inputmode="decimal" step="1" disabled>
+        <span class="touch" id="t-lo">—</span></div>
+      <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
+        <span class="touch none" id="t-acc">—</span></div>
+      <div class="bf"><div class="bl"><label for="f-seed">진입 시드</label><span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="true">권장 10%</button><button type="button" data-sm="free" aria-pressed="false">Free</button></span></div><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
+        <span class="touch none" id="t-seed">—</span></div>
+    </div>
+  </div>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="종목">
@@ -815,24 +854,6 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
       <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><details><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="ch"><b>박스 구간</b><span id="boxmode">봉에서 자동으로 찾습니다</span>
-      <span class="sp"></span>
-      <button type="button" class="btn on" id="auto" style="margin-left:auto">자동</button>
-    </div>
-    <div class="boxgrid">
-      <div class="bf"><label for="f-hi">박스 상단</label><input id="f-hi" type="number" inputmode="decimal" step="1" disabled>
-        <span class="touch" id="t-hi">—</span></div>
-      <div class="bf"><label for="f-lo">박스 하단</label><input id="f-lo" type="number" inputmode="decimal" step="1" disabled>
-        <span class="touch" id="t-lo">—</span></div>
-      <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
-        <span class="touch none" id="t-acc">—</span></div>
-      <div class="bf"><label for="f-seed">진입 시드 (USDT)</label><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
-        <span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="true">권장 10%</button><button type="button" data-sm="free" aria-pressed="false">Free</button></span>
-        <span class="touch none" id="t-seed">—</span></div>
     </div>
     <div class="verdict v-wait" id="verdict">
       <span class="vb" id="vb">계산 중</span>
@@ -2151,11 +2172,22 @@ function touchLabel(id,n){
   if(!n){e.textContent=(id==='t-hi'?'터치 자리 없음 — 최근 최고가로 대신 잡음':'터치 자리 없음 — 최근 최저가로 대신 잡음');e.className='touch none';return;}
   e.textContent='터치 '+n+'회';
   e.className='touch'+(n>=3?'':' weak');
-  if(n<3) e.textContent='터치 '+n+'회 — 3회 미만, 믿지 마세요';
+  if(n<3) e.textContent='터치 '+n+'회 · 3회 미만, 믿지 마세요';
 }
 
 /* 진입 시드: 권장(총 시드의 10%, 회원 운용 방식) / Free(직접 입력) */
 var SEEDM='rec'; try{ if(localStorage.getItem('bx_sm')==='free') SEEDM='free'; }catch(e){}
+/* 총 시드·직접 넣은 진입 시드는 이 기기에 기억해 다시 열어도 그대로 둔다 */
+try{ var _a=+localStorage.getItem('bx_acc'), _s=+localStorage.getItem('bx_seed');
+  if(_a>0&&isFinite(_a)) $('f-acc').value=_a; if(SEEDM==='free'&&_s>0&&isFinite(_s)) $('f-seed').value=_s; }catch(e){}
+function keepSeed(){ try{ var a=num('f-acc'), m=num('f-seed'); if(a>0&&isFinite(a)) localStorage.setItem('bx_acc',a); if(SEEDM==='free'&&m>0&&isFinite(m)) localStorage.setItem('bx_seed',m); }catch(e){} }
+/* 휴대폰에서 접힌 설정 칸의 한 줄 요약 */
+function setbLine(){
+  var f=function(x){return isFinite(x)?x.toLocaleString('en-US'):'—';}, hi=num('f-hi'), lo=num('f-lo'), s=$('setb-s');
+  $('setb-b').textContent='총 시드 '+f(num('f-acc'))+' · 진입 '+f(num('f-seed'))+' USDT';
+  s.textContent='박스 '+f(lo)+' ~ '+f(hi)+' · '+(AUTO?'자동':'직접 입력');
+  if(AUTO&&box&&(box.nhi<3||box.nlo<3)){ var e=document.createElement('em'); e.textContent=' · 터치 3회 미만'; s.appendChild(e); }
+}
 function syncSeed(){
   var f=$('f-seed'); if(!f) return;
   f.classList.toggle('rec',SEEDM==='rec');
@@ -2183,6 +2215,7 @@ function render(){
   if(AUTO&&box){ $('f-hi').value=Math.round(box.hi); $('f-lo').value=Math.round(box.lo);
     touchLabel('t-hi',box.nhi); touchLabel('t-lo',box.nlo); }
 
+  setbLine();
   var hi=num('f-hi'), lo=num('f-lo'), acc=num('f-acc'), now=last;
   var v=$('verdict'), vb=$('vb'), vd=$('vd'), bw=$('boxwarn');
   v.className='verdict v-wait'; bw.hidden=true;
@@ -2197,7 +2230,7 @@ function render(){
   ACCNOW=acc; levLabels();
   var risk=acc*rp, maxN=acc*ACCMULT, maxMar=maxN/LEV;
   $('t-acc').textContent='거래소에 들어 있는 전체 금액';
-  $('t-seed').textContent='1차 증거금 · 2차도 같은 금액 · 둘 다 들어가면 명목 '+usdt(2*mar*LEV).replace(' USDT','')+'어치';
+  $('t-seed').textContent='2차도 같은 금액 · 합쳐 명목 '+usdt(2*mar*LEV).replace(' USDT','');
   var W=hi-lo, wpct=W/lo*100;
   BRK=brk(lo,hi);
   var L=side(true,lo,hi,mar,risk,MODE), S=side(false,lo,hi,mar,risk,MODE);
@@ -2764,7 +2797,8 @@ document.querySelectorAll('[data-tf]').forEach(function(b){
 });
 /* 권장 상태에서 진입 시드를 직접 고치면 Free 로 바뀐다 (render 보다 먼저 등록) */
 $('f-seed').addEventListener('input',function(){ if(SEEDM==='rec'){ SEEDM='free'; try{localStorage.setItem('bx_sm','free');}catch(e){} } });
-['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',render);});
+['f-hi','f-lo','f-acc','f-seed'].forEach(function(i){$(i).addEventListener('input',function(){ keepSeed(); render(); });});
+$('setb-t').addEventListener('click',function(){ var o=$('setb').classList.toggle('open'); this.setAttribute('aria-expanded',o?'true':'false'); this.querySelector('i').textContent=o?'닫기':'설정'; });
 $('ex').addEventListener('change',function(){EX=$('ex').value;PK={};pullP();pullK();pullV();pullPick();});
 $('live').addEventListener('click',function(){
   LIVE=!LIVE;var b=$('live');b.textContent=LIVE?'LIVE ON':'LIVE OFF';
@@ -2775,7 +2809,7 @@ $('auto').addEventListener('click',function(){
   AUTO=!AUTO;var b=$('auto');
   b.textContent=AUTO?'자동':'직접 입력';b.className='btn '+(AUTO?'on':'');
   $('f-hi').disabled=AUTO;$('f-lo').disabled=AUTO;
-  $('boxmode').textContent=AUTO?'봉에서 자동으로 찾습니다':'직접 넣은 숫자로 계산합니다';
+  $('boxmode').textContent=AUTO?'봉에서 자동':'넣은 숫자로';
   if(!AUTO){$('t-hi').textContent='직접 입력';$('t-hi').className='touch none';
             $('t-lo').textContent='직접 입력';$('t-lo').className='touch none';}
   render();

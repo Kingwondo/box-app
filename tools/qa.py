@@ -86,6 +86,7 @@ async def main():
             assert await pg.is_visible('#gate'), '게이트가 안 보임'
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
             assert not await pg.is_visible('#gate'), '코드 넣어도 안 열림'
+            if await pg.is_visible('#setb-t'): await pg.click('#setb-t')   # 휴대폰에서는 설정 칸이 접혀 있다
             await pg.click('#auto'); await pg.wait_for_timeout(200)
             # 레버리지·마진: 휴대폰 폭은 기본(교차 50배)만, PC 폭은 20/100배·격리까지
             levs=[(50,'cross')] if vw<1000 else [(50,'cross'),(20,'cross'),(100,'iso'),(50,'iso')]
