@@ -1562,11 +1562,12 @@ function pctCol(el,v){ el.textContent=sgn(v,0)+'%'; el.className=v>=0?'up':'dn';
 var LKTX={win:'익절 도달',lose:'손절가 도달',small:'약익절로 정리',cut:'약손절로 정리',time:'시간이 지나 종료'};
 function lkHr(k){ return Math.round((k.mx||LKMAX)/3600e3)+'시간'; }
 /* 이 추천이 중간에 어떻게 끝날 수 있는지 한 줄. 바·판정·카드가 같은 말을 쓴다. 중간 정리 전에 시작한 추천(xr 없음)은 예전 말 */
-function lkUp(v){ return '원금 +'+Math.round(v*LEV)+'%'; }
+/* v = 가격 %. 익절·손절·지금 손익 %는 수수료를 뺀 값이라, 빼기 전 기준인 이 숫자에는 뺀 값을 같이 적는다 */
+function lkUp(v){ return '원금 +'+Math.round(v*LEV)+'%(수수료 빼면 '+sgn((v-FEE)*LEV,0)+'%)'; }
 function lkPlan(k){
   if(!k.xr) return '';
   var u='+'+Math.round(XR.up*LEV)+'%', p='('+usdn(xrPx(k))+', 수수료 빼면 '+sgn(lkRoi(k,xrPx(k)),0)+'%)';
-  if(k.ls==='scalp') return k.bs?lkUp(XR.be)+'를 지나 손절가를 '+u+' 자리로 옮겼습니다. 닿으면 약익절로 모두 정리합니다':lkUp(XR.be)+'를 지나면 손절가를 '+u+p+' 자리로 옮기고, 30분 뒤부터는 '+u+'에 오면 약익절로 모두 정리합니다';
+  if(k.ls==='scalp') return k.bs?lkUp(XR.be)+'를 지나 손절가를 '+u+p+' 자리로 옮겼습니다. 닿으면 약익절로 모두 정리합니다':lkUp(XR.be)+'를 지나면 손절가를 '+u+p+' 자리로 옮기고, 30분 뒤부터는 '+u+'에 오면 약익절로 모두 정리합니다';
   return (k.un?'1시간이 지나 ':'1시간 뒤부터는 ')+'원금 '+u+p+'에 오면 약익절, 물렸다 진입가 부근에서 다시 밀리면 약손절로 모두 정리합니다';
 }
 function lkTx(z){ return z.r==='time'?lkHr(z)+'이 지나 종료':LKTX[z.r]; }
