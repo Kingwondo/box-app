@@ -136,11 +136,14 @@ async def main():
                                      (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None)):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
                 e=PX-g*(20 if new else 100)   # 단타·스윙은 지금 추천 규칙, 역추세는 바꾸기 전에 시작한 옛 추천(제한 시간·승률 칸 없음)
-                cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=0.7,wr=61,n=1278,mx=7200000),
-                             'ev':dict(t='1h',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),tp=e*(1+g*.007),sl=e*(1-g*.007),roi=2.7,wr=53,n=2546,mx=43200000),
+                cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=0.7,wr=68,n=1605,mx=7200000,xr=1),
+                             'ev':dict(t='1h',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),tp=e*(1+g*.007),sl=e*(1-g*.007),roi=2.0,wr=62,n=2693,mx=43200000,xr=1),
                              'range':dict(t='1h',ls=kl,name='1시간 스윙 역추세',tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183)}[km]),
                     m=km,y=y,L=L,e=e,e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
+                if not new and km!='range': cur['un']=1          # 1시간 뒤 약익절 대기 중
+                if km=='break' and ci==5: cur.update(bs=1,sl=round(e*(1+g*.0012),2))   # 단타: 손절가를 +6% 자리로 옮긴 뒤
                 await pg.wait_for_timeout(3200); await reco(cur,None)
+                if ('정리' in await pg.inner_text('#lk-p'))!=bool(cur.get('xr')): incons.append(f'{vw}px 중간 정리 안내가 추천과 다름')
                 for tf in ('5m','30m','1h','4h'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)
                     for mode in ('range','break'):
@@ -155,11 +158,11 @@ async def main():
                                 if r['st']!=('추천new' if new else '추천run')+('' if only=='1' else '·직접'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
                                 for x in r['bad']: incons.append(f'{vw}px 진행 중({"롱" if L else "숏"}) 상자{ci} {tf} {mode} {lset} 보기{only}: {x}')
                                 if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
-                for res in ('win','lose','time'):
+                for res in ('win','lose','time','small','cut'):
                     ms=int(time.time()*1000)
-                    await reco(None,dict(cur,r=res,x=cur['tp'] if res=='win' else cur['sl'],end=ms-5000,at=ms-{'win':1,'lose':2,'time':3}[res]*3600000))
+                    await reco(None,dict(cur,r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
                     shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
-                    if shown!=('' if res=='time' else res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
+                    if shown!={'time':'','small':'lose even small','cut':'lose cut'}.get(res,res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                     if await pg.is_visible('#k-run') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
                     if await pg.query_selector('#rb'): await pg.click('#rb button')
