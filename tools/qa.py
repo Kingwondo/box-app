@@ -142,7 +142,12 @@ async def main():
                     m=km,y=y,L=L,e=e,e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 if not new and km!='range': cur['un']=1          # 1시간 뒤 약익절 대기 중
                 if km=='break' and ci==5: cur.update(bs=1,sl=round(e*(1+g*.0012),2))   # 단타: 손절가를 +6% 자리로 옮긴 뒤
-                await pg.wait_for_timeout(3200); await reco(cur,None)
+                await pg.wait_for_timeout(3200)
+                prev=dict(cur,L=(not L) if ci!=5 else L,r='cut' if ci==3 else 'small',x=e,at=ms-9*3600000,end=ms-8*3600000)   # 앞 추천: 반대 방향이면 이어 주는 한 줄, 같은 방향이면 없음
+                await reco(cur,prev)
+                await pg.click('#kvbtn'); await pg.wait_for_timeout(110)   # 카드는 킹의 추천 탭에서만 그려진다
+                for q in ('#lk-pv','#k-pv'):
+                    if ('끝났고' in (await pg.text_content(q)))!=(ci!=5): incons.append(f'{vw}px 이전 추천 안내 {q} 가 방향과 안 맞음 (상자{ci})')
                 if ('정리' in await pg.inner_text('#lk-p'))!=bool(cur.get('xr')): incons.append(f'{vw}px 중간 정리 안내가 추천과 다름')
                 for tf in ('5m','30m','1h','4h'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)
@@ -161,7 +166,7 @@ async def main():
                 for res in ('win','lose','time','small','cut'):
                     ms=int(time.time()*1000)
                     await reco(None,dict(cur,r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
-                    shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
+                    shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(/small|cut/.test(r.className)&&!/정리했습니다\\. 규칙에/.test(r.querySelector('.rb-y').textContent)?'!설명':'')+(/NaN|undefined/.test(r.textContent)?'!값':'')+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
                     if shown!={'time':'','small':'lose even small','cut':'lose cut'}.get(res,res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                     if await pg.is_visible('#k-run') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
