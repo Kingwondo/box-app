@@ -601,6 +601,7 @@ body:not(.unlocked) .wrap{display:none}
 .lk-l{display:flex;justify-content:space-between;margin-top:5px}.price .hl .lk-l span{font-size:11.5px;color:var(--tx3);margin:0}.price .hl .lk-l b{display:block;font:700 14px var(--mono);margin-top:1px}
 .price .hl .lk-l .s b{color:#FF5C6E}.lk-l{position:relative}.price .hl .lk-l .e{text-align:center;position:absolute;left:var(--p);transform:translateX(-50%);white-space:nowrap}.price .hl .lk-l .e b{color:#FFE600}.price .hl .lk-l .t{text-align:right}.price .hl .lk-l .t b{color:#00E57A}
 .hl.lk p{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line2);font-size:12px;color:var(--tx2);text-align:center;word-break:keep-all}
+.hl.lk #lk-d{margin-top:4px;padding-top:0;border-top:0;font-size:13px;font-weight:700;color:var(--tx1)}
 /* 추천 결과 배너 (소유자 12/23 그림: 현재가 줄부터 차트 윗부분까지, 화려하게) */
 #rb{--c:#FFE600;--g:255,214,0;z-index:60;border-radius:20px;padding:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 60px rgba(var(--g),.5),0 24px 70px rgba(0,0,0,.8);animation:rbIn .55s cubic-bezier(.2,1.5,.4,1) both,rbGl 1.3s ease-in-out .55s infinite}
 #rb.lose{--c:#FF7A85;--g:255,122,133;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 34px rgba(var(--g),.22),0 24px 70px rgba(0,0,0,.8);animation:rbIn2 .5s ease-out both}
@@ -732,7 +733,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 15:30</span>
+      <span class="ver">v12.23 16:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1380,7 +1381,7 @@ function paintLock(e,b,s,now,list,go){
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
       +'<b><span id="lk-h"></span><em id="lk-g"></em></b><div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-as"></b></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-at"></b></span></div></div>'
-      +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p>';
+      +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
     e.appendChild(old);
     $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
   }
@@ -3258,6 +3259,7 @@ window.__CONS=function(){
       if(KING()&&(vis('k-why')!==!!WY||(WY&&(tx('k-wa')!==WY.a.join('')||tx('k-wb')!==WY.b.join('')||!WY.a.length||!WY.b.length)))) bad.push('카드 사유가 추천과 다름');
       if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
       if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
+    if(K&&(!vis('lk-d')||tx('lk-d')!=='모든 투자의 판단과 책임은 본인에게 있습니다.')) bad.push('추천 바에 책임 문구 없음');
     if(K&&K.e2){ var AV=lkAvg(K), P2=[lkRoi(K,K.tp,AV),lkRoi(K,K.sl,AV)].map(function(x){return sgn(x,0)+'%';}); /* 물탔을 때 값: 위 바와 카드가 같은지 */
       if(tx('lk-av')!==usdn(AV)||tx('lk-at')!==P2[0]||tx('lk-as')!==P2[1]) bad.push('추천 바의 물탄 값이 다름');
       if(KING()&&(!vis('k-avg')||tx('k-av')!==usd(AV)||tx('k-at2').indexOf(P2[0])<0||tx('k-as').indexOf(P2[1])<0)) bad.push('카드의 물탄 값이 추천 바와 다름'); }
