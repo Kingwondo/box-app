@@ -2860,7 +2860,7 @@ function draw(){
     while(li<T.ap-dx&&!on(T.u)&&!on(T.d)) li+=dx; /* 선이 화면에 들어오는 자리까지 */
     var ly=on(T.u)?ty0(T.u,li)-25:on(T.d)?ty0(T.d,li)+22:null;
     if(ly===null||li>=T.ap||tx0(li)>=PL+pw-20) return;
-    var lx=(tx0(li)+14-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ly,VP===null?Math.min(.6,lx):lx); });
+    var lx=(tx0(li)+(on(T.u)?14:40)-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),'#FF9F43',ly,VP===null&&T===TR?Math.min(.6,lx):lx); });
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
