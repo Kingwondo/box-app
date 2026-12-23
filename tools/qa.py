@@ -121,6 +121,47 @@ async def main():
                         combos+=1; r=await pg.evaluate('window.__CONS()')
                         for x in r['bad']: incons.append(f'{vw}px 자동박스 {tf} {mode} {lset}: {x}')
             await pg.click('#auto'); await pg.wait_for_timeout(200)
+            # 추천 고정(진행 중·끝) — 서버 kb_reco 응답을 흉내 내고, 어느 봉·방식에서도 화면이 그 추천 하나만 말하는지
+            async def reco(cur,last):
+                now=int(time.time()*1000)
+                v={'BTC':{'cur':cur,'last':last},'ETH':{'cur':None,'last':None}}
+                await pg.unroute('**supabase.co/**')
+                await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',
+                    body=json.dumps({'v':v,'age':5,'now':now}) if 'kb_reco' in rt.request.url else '{"ok":true}')))
+                await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
+            for ci,L,new in ((3,True,False),(4,False,False),(3,False,True),(5,True,True)):
+                st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
+                cur=dict(t='1h',m='range',ls='swing',L=L,name='1시간 스윙 역추세',e=PX-g*(20 if new else 160),tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
+                await pg.wait_for_timeout(3200); await reco(cur,None)
+                for tf in ('5m','30m','1h','4h'):
+                    await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420)
+                    for mode in ('range','break'):
+                        await pg.click(f'[data-mode="{mode}"]'); await pg.wait_for_timeout(120)
+                        for lset in ('swing','scalp'):
+                            await pg.click(f'[data-lset="{lset}"]')
+                            for only in ('0','1'):
+                                await pg.click(f'[data-only="{only}"]'); await pg.wait_for_timeout(110)
+                                combos+=1; overlaps+=await pg.evaluate(OVER); r=await pg.evaluate('window.__CONS()')
+                                states[r['st']]=states.get(r['st'],0)+1
+                                if r['st']!=('locknew' if new else 'lock'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
+                                for x in r['bad']: incons.append(f'{vw}px 진행 중({"롱" if L else "숏"}) 상자{ci} {tf} {mode} {lset} 보기{only}: {x}')
+                                if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                for res in ('win','lose','time'):
+                    ms=int(time.time()*1000)
+                    await reco(None,dict(cur,r=res,x=cur['tp'] if res=='win' else cur['sl'],end=ms-5000,at=ms-{'win':1,'lose':2,'time':3}[res]*3600000))
+                    shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
+                    if shown!=('' if res=='time' else res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
+                    if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                    if await pg.is_visible('#su-k') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
+                    combos+=1; r=await pg.evaluate('window.__CONS()')
+                    if await pg.query_selector('#rb'): await pg.click('#rb button')
+                    if await pg.query_selector('#rb'): incons.append(f'{vw}px 배너가 안 닫힘')
+            # 서버가 멈추면(응답 없음) 예전 방식으로 돌아오는지
+            await pg.unroute('**supabase.co/**')
+            await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',body='{"ok":true}')))
+            await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
+            r=await pg.evaluate('window.__CONS()')
+            for x in r['bad']: incons.append(f'{vw}px 서버 없음: {x}')
             # 둘 다 보기
             await pg.click('[data-only="0"]'); await pg.wait_for_timeout(400)
             both = (await pg.is_visible('#su-l')) and (await pg.is_visible('#su-s'))

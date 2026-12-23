@@ -3,7 +3,9 @@
 //  1) dykingsbox.com/index.html 에서 /*@core*/ 표시 구간(킹의 추천 계산 코드)을 그대로 읽어 실행
 //     → 앱 화면의 킹의 추천과 글자 하나 다르지 않은 같은 코드로 판정 (서로 엇갈리지 않게)
 //  2) 바이낸스 선물 시세(앱과 같은 주소)로 BTC·ETH 킹의 추천을 계산
-//  3) 새로 뜬 자리만, 알림 켠 회원 폰으로 웹 푸시 발송 (같은 자리는 20분 안에 다시 안 보냄)
+//  3) 추천 하나를 익절·손절에 닿을 때까지 고정해 DB(kb_push_state 의 'reco')에 둠 (소유자 12/23). 앱은 kb_reco() 로 이것을 읽어 모두 같은 추천을 봄
+//  4) 추천이 새로 시작할 때와 익절·손절로 끝날 때만, 알림 켠 회원 폰으로 웹 푸시 발송
+//     (사이트가 고정 기능 없는 옛 버전이면 예전처럼 새로 뜬 자리마다 발송, 같은 자리는 20분 안에 다시 안 보냄)
 // 비밀값: Supabase 가 함수에 자동으로 넣어주는 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 만 씁니다.
 // 웹 푸시 서명 키(VAPID)는 첫 실행 때 함수가 스스로 만들어 DB(kb_push_state, 회원 접근 불가)에 둡니다.
 
@@ -30,6 +32,7 @@ function num(id){return id==='f-acc'?3000:(id==='f-seed'?300:NaN);}
 `;
 const POST = `
 return {applyCalib:applyCalib,pickList:pickList,pickTop:pickTop,pickName:pickName,vsOf:vsOf,
+  lockPick:(typeof lockPick!=='undefined'?lockPick:null), lockEnd:(typeof lockEnd!=='undefined'?lockEnd:null),
   setPK:function(t,c){PK[t]=c;}, setVS:function(v){VS=v;}, TFS:TFS, PICKX:PICKX, CFG:CFG,
   SPK:(typeof SPK!=='undefined'?SPK:{}), SPKW:(typeof SPKW!=='undefined'?SPKW:5),
   spkOf:(typeof spkOf!=='undefined'?spkOf:null), spkTitle:(typeof spkTitle!=='undefined'?spkTitle:null), spkBody:(typeof spkBody!=='undefined'?spkBody:null)};`;
@@ -48,6 +51,40 @@ export function judge(src: string, calib: any, ks: Record<string, any[]>, now: n
   if (!go.length) return { first: null, second: null, name: C.pickName };
   const P = C.pickTop(go);
   return { first: P.first as Cand, second: (P.second || null) as Cand | null, name: C.pickName };
+}
+// ── 추천 고정: 앞 상태 + 지금 시세 → 다음 상태. 규칙(lockPick·lockEnd)은 앱 core 의 것을 그대로 씀
+// deno-lint-ignore no-explicit-any
+export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number };
+export type Done = Lock & { r: 'win' | 'lose' | 'time'; x: number; end: number };
+export type Reco = { cur: Lock | null; last: Done | null };
+// deno-lint-ignore no-explicit-any
+export function lockStep(src: string, calib: any, ks: Record<string, any[]>, m1: any[], now: number, ms: number, prev: Reco | null): Reco & { ev: 'start' | 'end' | null } {
+  const C = makeCore(src), st: Reco = { cur: prev?.cur || null, last: prev?.last || null };
+  if (st.cur) {
+    const r = C.lockEnd(st.cur, m1, now, ms);
+    // 끝난 그 분에는 새 추천을 시작하지 않는다 (결과가 먼저 보이게)
+    if (r) return { cur: null, last: { ...st.cur, r: r.r, x: r.x, end: ms }, ev: 'end' };
+    return { cur: { ...st.cur, chk: m1[m1.length - 1].t }, last: st.last, ev: null };
+  }
+  if (calib) C.applyCalib(calib);
+  for (const t of Object.keys(ks)) C.setPK(t, ks[t]);
+  if (ks['1h']) C.setVS(C.vsOf(ks['1h']));
+  const cur = C.lockPick(C.pickList(now).filter((c: Cand) => c.go), now, m1[m1.length - 1], ms);
+  return { cur, last: st.last, ev: cur ? 'start' : null };
+}
+const pctOf = (k: Lock, v: number) => { const p = (v - k.e) / k.e * 100 * (k.L ? 1 : -1); return (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(2) + '%'; };
+export function lockMsg(coin: string, k: Lock | Done, at: Date) {
+  const hm = new Date(at.getTime() + 9 * 3600e3).toISOString().slice(11, 16), side = k.L ? '롱' : '숏', z = k as Done;
+  const base = { tag: 'reco|' + coin, url: './?pick=' + encodeURIComponent([coin, k.t, k.m, k.ls, k.L ? 'L' : 'S'].join('|')) };
+  if (z.r) return { ...base, url: './',
+    title: z.r === 'win' ? '킹의 추천 수익 도달 · ' + k.name + ' ' + side : '킹의 추천 손절가 도달 · ' + k.name + ' ' + side,
+    body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + ' (' + pctOf(k, z.x) + ')' +
+      '\n' + hm + ' 기준 · 추천가 기준 결과라 실제 체결과 다를 수 있습니다' };
+  return { ...base,
+    title: '킹의 추천 · ' + k.name + ' · ' + side + ' 자리',
+    body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) +
+      '\n과거 측정 1회 평균 원금 대비 +' + k.roi + '% (' + k.n.toLocaleString('en-US') + '건)' +
+      '\n' + hm + ' 기준 · 참고용, 판단은 직접' };
 }
 export const keyOf = (coin: string, c: Cand) => [coin, c.t, c.m, c.ls, c.L ? 'L' : 'S'].join('|');
 const usd = (v: number) => (isFinite(v) ? '$' + Math.round(v).toLocaleString('en-US') : '—');
@@ -141,8 +178,8 @@ async function claim() {   // 40초 안에 두 번 돌지 않게
 }
 
 async function getJ(u: string) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
-async function klines(sym: string, t: string) {
-  const j = await getJ(FAPI + 'klines?symbol=' + sym + '&interval=' + t + '&limit=300');
+async function klines(sym: string, t: string, from?: number) {
+  const j = await getJ(FAPI + 'klines?symbol=' + sym + '&interval=' + t + (from ? '&startTime=' + from + '&limit=1500' : '&limit=300'));
   // deno-lint-ignore no-explicit-any
   return j.map((r: any) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
 }
@@ -161,12 +198,33 @@ export async function tick() {
   // deno-lint-ignore no-explicit-any
   const fresh: { coin: string; c: Cand; msg: any }[] = [];
   const out: Record<string, string> = {};
+  const reco: Record<string, Reco> = (await getState('reco')) || {}, locked = !!makeCore(src).lockPick;
   for (const coin of Object.keys(COINS)) {
     try {
       const sym = COINS[coin].sym, tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '1d'];
       const [px, ...ks] = await Promise.all([getJ(FAPI + 'ticker/price?symbol=' + sym), ...tfs.map((t) => klines(sym, t))]);
       const now = parseFloat(px.price), K: Record<string, unknown[]> = {};
       tfs.forEach((t, i) => (K[t] = ks[i]));
+      if (locked) {
+        const prev = reco[coin] || null;
+        // 서버가 오래 쉬었으면(1분봉 300개 넘게) 못 본 구간부터 다시 받아 놓친 익절·손절이 없게
+let m1 = ks[0];
+        if (prev?.cur && prev.cur.chk < m1[0].t) {
+          const old: any[] = [];
+          for (let from = prev.cur.chk, q = 0; q < 4 && from < ks[0][0].t; q++) {
+            const a = (await klines(sym, '1m', from)).filter((c: any) => c.t < ks[0][0].t);
+            if (!a.length) break;
+            old.push(...a); from = a[a.length - 1].t + 60e3;
+          }
+          m1 = old.concat(m1);
+        }
+        const S = lockStep(src, calib, K as any, m1, now, nowMs, prev);
+        reco[coin] = { cur: S.cur, last: S.last };
+        const k = S.ev === 'start' ? S.cur : S.ev === 'end' && S.last!.r !== 'time' ? S.last : null;
+        if (k) fresh.push({ coin, c: k as any, msg: lockMsg(coin, k, at) });
+        out[coin] = S.cur ? '진행 중 ' + S.cur.name + (S.cur.L ? ' 롱' : ' 숏') : S.ev === 'end' ? '끝 ' + S.last!.r : '대기';
+        continue;
+      }
       const J = judge(src, calib, K as any, now);
       for (const c of [J.first, J.second]) {
         if (!c) continue;
@@ -194,6 +252,7 @@ export async function tick() {
   } catch (e) { out.spk = '오류: ' + (e as Error).message; }
   for (const k of Object.keys(seen)) if (nowMs - seen[k] > 6 * 3600e3) delete seen[k];
   await setState('seen', seen);
+  if (locked) await setState('reco', reco);
   let sent = 0, gone = 0;
   if (fresh.length || spk.length) {
     const subs = await db('rpc/kb_push_targets', { method: 'POST', body: '{}' });
