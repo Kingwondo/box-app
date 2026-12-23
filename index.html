@@ -684,7 +684,7 @@ body:not(.unlocked) .wrap{display:none}
 #rb.even{--c:#F2C879;--g:242,200,121}.even .rb-ring{background:linear-gradient(#7A6235,#F2C879,#7A6235)}.even .rb-in{background:radial-gradient(ellipse at 50% 40%,#2C2515 0,#17140C 50%,#0B0F0E 100%)}.even .rb-tx small{color:#F6DFAE}.even .rb-tx h2{-webkit-text-fill-color:#F2C879}.even .rb-n em{color:#F2C879}.small .rb-n em{color:#00E57A}
 #rbc{z-index:61;pointer-events:none}
 /* 추천 사유 */
-.why{padding:13px 16px 14px;border-bottom:1px solid var(--line2);background:#0E1614}.why[hidden],#lk-y[hidden]{display:none!important}
+.why{padding:13px 16px 14px;border-bottom:1px solid var(--line2);background:#0E1614}.why[hidden],#lk-y[hidden],#lk-pv[hidden],#k-pv[hidden]{display:none!important}
 .why h4{margin:0 0 6px;font:700 13px var(--body);color:var(--mt)}.why h4.c{margin-top:12px;color:var(--sd)}
 .why ul{margin:0;padding:0;list-style:none}.why li{position:relative;padding-left:14px;font-size:13px;line-height:1.6;color:var(--tx1);word-break:keep-all}.why li+li{margin-top:4px}
 .why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}.why h4.t{margin-top:12px;color:#FF9F43}.why ul.t li:before{background:#FF9F43}
@@ -694,6 +694,7 @@ body:not(.unlocked) .wrap{display:none}
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
 .trin.no{border-left-color:var(--line)}.trin [hidden]{display:none}.trin #tr-o:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:#FF9F43;margin-left:6px}
+#k-pv{margin:0 0 9px;padding:8px 11px;border-left:3px solid var(--sd);background:#17211F;border-radius:0 6px 6px 0;font-size:13px;line-height:1.5;color:var(--tx1);word-break:keep-all}.hl #lk-pv{color:var(--sd);font-size:12.5px;word-break:keep-all}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -779,7 +780,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 21:00</span>
+      <span class="ver">v12.23 21:15</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -917,7 +918,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r"><dt>직전 결과</dt><dd class="mono" id="k-lr">—</dd></div>
       </div>
       <div id="k-run">
-      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><ul id="k-wa"></ul><h4 class="t" id="k-wch" hidden>함께 보인 차트 모양</h4><ul class="t" id="k-wc" hidden></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
+      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><p id="k-pv" hidden></p><ul id="k-wa"></ul><h4 class="t" id="k-wch" hidden>함께 보인 차트 모양</h4><ul class="t" id="k-wc" hidden></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>현재가</dt><dd class="mono" id="k-now">—</dd></div>
@@ -1447,7 +1448,7 @@ function whyTx(k){
                  단타는 0.2%(원금 +10%)를 지나면 손절가도 +0.12% 자리로 한 번 옮긴다(bs).
    약손절(cut)   스윙만. 원금 −10%까지 물린 적이 있고(dd) 1시간이 지난 뒤, 원금 +3~−5% 구간에서 15분봉이 앞 15분봉의 고점(숏)·저점(롱)을 추천 반대쪽으로 넘어 마감하면 끝.
    측정(2024-01~2026-12, 107가지 + 조합을 앞·뒤 구간으로 나눠 고름): 비트 승률 56 → 64%, 1회 평균 +2.0 → +1.5%(오차 ±0.4).
-   k 에 적은 un·bs·dd·sl 은 알림 서버가 그대로 이어서 저장한다. un·bs 는 마감된 1분봉에서만 바꾼다 */
+   k 에 적은 un·bs·dd·sl·pw 는 알림 서버가 그대로 이어서 저장한다. un·bs 는 마감된 1분봉에서만 바꾼다 */
 var XR={up:0.12, be:0.2, wait:{sw:3600e3, sc:1800e3}, dd:0.2, lo:-0.1, hi:0.06};
 function xrPx(k){ return Math.round(k.e*(1+(k.L?1:-1)*XR.up/100)*100)/100; }
 /* i 번째 1분봉에서 마감한 15분봉이 앞 15분봉을 추천 반대쪽으로 넘었나. 앞 1분봉이 모자라면 판단하지 않는다 */
@@ -1462,9 +1463,12 @@ function lockEnd(k,bars,now,ms){
   function end(r,x){ return {r:r,x:x===undefined?(r==='win'?k.tp:k.sl):x}; }
   function pc(p){ return (k.L?1:-1)*(p-k.e)/k.e*100; }
   if(!k.xr) k.xr=1; /* 중간 정리가 생기기 전에 시작해 아직 진행 중인 추천도 지금부터 같은 규칙 (소유자 12/23). chk 이후 봉만 보므로 지난 가격으로 소급하지 않는다 */
+  if(k.pw===undefined&&k.chk===k.b) k.pw=k.e; /* 결과 설명용: 시작부터 본 추천만 가장 물렸던 가격을 적는다 */
+  function bad(p){ if(k.pw!==undefined&&isFinite(p)&&(k.L?p<k.pw:p>k.pw)) k.pw=p; }
   var sc=k.ls==='scalp', up=xrPx(k), r, i, c, hi, lo, q, el;
   for(i=0;i<bars.length;i++){ c=bars[i]; if(c.t<k.chk) continue;
     hi=c.h; lo=c.l; if(c.t===k.b){ if(!(hi>k.h)) hi=-Infinity; if(!(lo<k.l)) lo=Infinity; }
+    bad(k.L?lo:hi);
     if(r=hit(hi,lo)) return end(r);
     if(k.un&&(k.L?hi>=up:lo<=up)) return end('small',up);
     if(!sc&&!k.dd&&pc(k.L?lo:hi)<=-XR.dd) k.dd=1;
@@ -1568,12 +1572,12 @@ function paintLock(e,b,s,now,list,go){
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
       +'<b><span id="lk-h"></span><em id="lk-g"></em></b><div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-as"></b></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-at"></b></span></div></div>'
-      +'<p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
+      +'<p id="lk-pv"></p><p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
     e.appendChild(old);
     $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
   }
   var P=function(v){ return Math.max(1,Math.min(99,(v-k.sl)/(k.tp-k.sl)*100)); };
-  var wy=whyTx(k); $('lk-y').hidden=!wy; if(wy) $('lk-y').querySelector('span').textContent=wy.s;
+  var pv=prevTx(k), wy=whyTx(k); $('lk-pv').hidden=!pv; $('lk-pv').textContent=pv; $('lk-y').hidden=!wy; if(wy) $('lk-y').querySelector('span').textContent=wy.s;
   $('lk-nm').textContent=k.name; $('lk-ag').textContent=lkAgo(k);
   var nw=lkNew(k,now); $('lk-st').textContent=nw?'새 추천':'진행 중';
   $('lk-h').textContent='킹의 추천 · '+(nw?'지금 '+lkSide(k)+' 진입!':lkSide(k)+' 진행 중');
@@ -1630,7 +1634,7 @@ function lockView(now){
   $('k-nb2').textContent=nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
   var t=new Date(k.at), hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
   $('k-at').textContent=(t.getMonth()+1)+'/'+t.getDate()+' '+hm+' · '+lkAgo(k);
-  var wy=whyTx(k); $('k-why').hidden=!wy; $('k-wch').hidden=$('k-wc').hidden=!(wy&&wy.c.length);
+  var pv=prevTx(k), wy=whyTx(k); $('k-pv').hidden=!pv; $('k-pv').textContent=pv; $('k-why').hidden=!wy; $('k-wch').hidden=$('k-wc').hidden=!(wy&&wy.c.length);
   if(wy) [['k-wa',wy.a],['k-wc',wy.c],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
   if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
@@ -1676,6 +1680,19 @@ function rbPlace(){
   d.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+top+'px;left:'+left+'px;width:'+W+'px;height:'+h+'px';
   if(cv){ cv.style.cssText='position:'+(fx?'fixed':'absolute')+';top:'+(top-Y)+'px;left:'+(left-X)+'px;width:'+(W+2*X)+'px;height:'+(h+2*Y)+'px'; cv.width=(W+2*X)*2; cv.height=(h+2*Y)*2; }
 }
+/* 중간 정리 설명 (소유자 12/23 승인): 이미 일어난 일만 적는다. 방향 예측은 적지 않고, 정리 조건이 아닌 차트 모양도 적지 않는다 */
+function endTx(z){
+  var m=Math.max(1,Math.round((z.end-z.at)/6e4)), T=[m>=60?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '), u=usdn(xrPx(z)), t;
+  if(z.ls==='scalp'&&(z.r==='cut'||z.bs||z.x!==xrPx(z))) t=lkUp(XR.be)+'를 지났지만 익절가 '+usdn(z.tp)+'까지 가지 못했고, '+(z.bs?'옮겨 둔 손절가 '+u+'로 ':'')+'되돌아와 모두 정리했습니다';
+  else if(z.r==='small') t=T+' 동안 익절가 '+usdn(z.tp)+'에 닿지 못했고, 정해 둔 약익절 자리 '+u+'에 와서 모두 정리했습니다';
+  else t='한때 '+(isFinite(z.pw)?usdn(z.pw)+'까지':'진입가에서 '+XR.dd+'% 넘게')+' 물렸다가 진입가 부근으로 돌아왔고, 15분봉이 다시 '+(z.L?'아래로':'위로')+' 마감해 모두 정리했습니다';
+  return t+'. 규칙에 닿아 끝난 것이고, 다음 방향을 뜻하지는 않습니다.';
+}
+/* 바로 앞 추천과 방향이 반대일 때 이어 주는 한 줄. 추천 바와 카드가 같은 말을 쓴다 */
+function prevTx(k){
+  var z=RL&&RL[COIN]&&RL[COIN].last, w=z&&{win:'익절',lose:'손절',small:'약익절',cut:'약손절'}[z.r];
+  return w&&z.L!==k.L?'이전 '+lkSide(z)+'은 '+w+'로 끝났고, 이번 '+lkSide(k)+'은 그 뒤 새로 나온 자리입니다':'';
+}
 function rbShow(z){
   rbClose();
   var win=z.r==='win', ct=z.r==='cut', sm=z.r==='small', d=mkEl('div',win?'win':sm?'lose even small':ct?'lose cut':'lose'); d.id='rb'; d.setAttribute('role','alert');
@@ -1690,9 +1707,7 @@ function rbShow(z){
   q('em').textContent=sgn(lkPct(z,z.x)*(z.L?1:-1))+'%';
   q('p').textContent=LEV+'배 원금 대비 '+sgn(lkRoi(z,z.x),0)+'% · 추천가 기준 결과라 실제 체결과 다를 수 있습니다';
   var wy=whyTx(z); q('.rb-y').textContent=wy&&wy.end?wy.end[win?0:1]+(!win&&wy.ag?'. '+wy.ag:''):'';
-  if(z.ls==='scalp'&&(sm||ct)) q('.rb-y').textContent=lkUp(XR.be)+'를 지났지만 익절가까지 가지 못하고 되돌아와 끝냈습니다';
-  else if(sm) q('.rb-y').textContent='1시간이 넘도록 익절가에 가지 못해, 작은 수익 자리에서 모두 정리했습니다';
-  else if(ct) q('.rb-y').textContent='물렸다가 진입가 부근까지 돌아왔지만 15분봉이 다시 반대로 움직여, 크게 밀리기 전에 모두 정리했습니다';
+  if(sm||ct) q('.rb-y').textContent=endTx(z);
   q('button').onclick=rbClose;
   var W=document.querySelector('.wrap'), calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   W.appendChild(d);
