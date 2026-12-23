@@ -761,7 +761,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 19:00</span>
+      <span class="ver">v12.23 19:45</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -843,7 +843,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="pad">
       <div class="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직입니다"></canvas><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
       <div class="leg">
-        <span><i style="background:#FFFFFF"></i>현재가 (흰 점선)</span>
+        <span><i style="background:#FFFFFF"></i>현재가 (흰 점선) · 아래는 봉 마감까지 남은 시간</span>
         <span><i style="background:#33E1FF"></i>박스 상단·하단</span>
         <span><i style="background:#FFE600"></i>진입 (굵은 실선)</span>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
@@ -1593,7 +1593,8 @@ function rlLoad(){
     .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
     .then(function(d){
       var was=RLON, first=!RLTRY; RLTRY=true; RLON=!!(d&&d.v&&d.age<600); RL=RLON?d.v:null;
-      if(RLON){ RLSKEW=Date.now()-d.now; RLOK=Date.now(); }
+      if(d&&d.now>0) RLSKEW=Date.now()-d.now;
+      if(RLON) RLOK=Date.now();
       if(!RLON&&!was){ if(first&&last!==null) render(); return; }
       if(!RLON&&$('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; }
       if(last!==null) render(); rbCheck();
@@ -2396,6 +2397,23 @@ function paintTri(){
 /* 차트 끌어 움직이기. CH 는 그리기 전용 봉(지난 봉 포함)이고, 박스·판정·추천은 언제나 candles(최근 300봉)로만 계산한다.
    VP: 오른쪽 끝에서 지난 쪽으로 민 봉 수(null = 지금 화면), VG: 오른쪽 빈칸 봉 수, YM: 위아래로 끈 정도(화면 높이 대비, 0 = 그대로) */
 var CH=[], CHK='', CHEND=false, CHBUSY=false, VP=null, VG=0, YM=0, VW=null, DRAF=0;
+/* 지금 봉이 마감될 때까지 남은 시간(ms). 거래소마다 1일봉 시작 시각이 달라 받아 온 마지막 봉의 시작 시각으로 센다. 기기 시계가 틀려도 맞게 서버 시각(RLSKEW)을 쓴다 */
+var CDMS={'1m':1,'3m':3,'5m':5,'15m':15,'30m':30,'1h':60,'4h':240,'1d':1440}, CDB=null, CDP=null;
+function cdLeft(){
+  var z=candles[candles.length-1], ms=(CDMS[CTF]||0)*60000; if(!z||!ms||CTF!==TF) return null;
+  return ms-(((Date.now()-RLSKEW-z.t)%ms)+ms)%ms;
+}
+function cdPaint(){
+  var L=cdLeft(), x=$('cv').getContext('2d'); if(!CDB||L===null) return;
+  var q=Math.ceil(L/1000), h=Math.floor(q/3600), z2=function(v){return ('0'+v).slice(-2);}, t=(h?h+':':'')+z2(Math.floor(q/60)%60)+':'+z2(q%60);
+  x.save(); x.fillStyle='#FFFFFF'; x.fillRect(CDB.x,CDB.y-0.5,66,14.5); x.fillStyle='#3A4A46'; x.font='bold 11px ui-monospace,monospace'; x.textAlign='left'; x.fillText(t,CDB.x+3,CDB.y+10); x.restore(); window.__CD=t;
+}
+/* 1초마다 그 줄만 다시 그리고, 봉이 바뀌면 새 봉을 바로 받아 온다 (한꺼번에 몰리지 않게 1~3초 사이) */
+function cdTick(){
+  if(document.hidden) return; var L=cdLeft(), k=chKey(TF); cdPaint();
+  if(L!==null&&CDP&&CDP.k===k&&L>CDP.L+1000) setTimeout(function(){ if(k===chKey(TF)) pullK(); },1000+Math.random()*2000);
+  CDP=L===null?null:{k:k,L:L};
+}
 function chKey(t){ return [COIN,EX,t].join('|'); }
 function chSet(k,cs){
   if(!cs.length) return;
@@ -2547,25 +2565,27 @@ function draw(){
     LBL=[];
     window.__LBL=put;
   }
-  /* 오른쪽 가격축 칩: 박스·현재가(고정)를 먼저 놓고, 진입·익절·손절 칩은 겹치면 위아래로 비킨다.
+  /* 오른쪽 가격축 칩: 현재가(고정, 아래에 봉 마감까지 남은 시간)를 먼저 놓고, 박스·진입·익절·손절 칩은 겹치면 위아래로 비킨다.
      같은 가격이 이미 칩으로 있으면(지금 시장가 진입 = 현재가) 다시 그리지 않는다 */
   var AX=[];
   function flushAx(){
-    var put=[];
+    var put=[]; CDB=null;
     AX.sort(function(a,b){return b.p-a.p;}).forEach(function(A){
       var t=Math.round(A.v).toLocaleString('en-US');
       if(put.some(function(P){return P.t===t&&Math.abs(P.y-A.y)<16;})) return;
       var lo=PT+8, hi=PT+ph+8, y=A.y, mv;
-      function hit(yy){return put.some(function(P){return Math.abs(P.y-yy)<17;});}
-      if(!A.p) for(mv=0;mv<=60;mv+=2){
+      function hit(yy){return put.some(function(P){return yy>P.y-17-P.up&&yy<P.y+17+P.dn;});}
+      if(A.p<2) for(mv=0;mv<=90;mv+=2){
         var up=Math.max(lo,A.y-mv), dn=Math.min(hi,A.y+mv);
         if(!hit(up)){y=up;break;} if(!hit(dn)){y=dn;break;}
       }
-      put.push({t:t,y:y,c:A.c,y0:A.y});
+      /* 남은 시간 줄은 가격 아래, 차트 맨 밑이면 가격 위 */
+      var cd=A.p===2&&cdLeft()!==null, ab=cd&&y+22>PT+ph+PB;
+      put.push({t:t,y:y,c:A.c,y0:A.y,up:ab?14:0,dn:cd&&!ab?14:0});
     });
     x.fillStyle='#8DA09B';x.font='11.5px ui-monospace,monospace';
     TK.forEach(function(k){
-      if(put.some(function(P){return Math.abs(P.y-k[1])<16;})) return;
+      if(put.some(function(P){return k[1]>P.y-16-P.up&&k[1]<P.y+16+P.dn;})) return;
       x.fillText(k[0],PL+pw+6,k[1]+4);
     });
     put.forEach(function(P){
@@ -2574,6 +2594,7 @@ function draw(){
       x.fillStyle=P.c;x.fillRect(PL+pw+2,P.y-8,66,16);
       x.fillStyle='#0B1211';x.font='bold 11.5px ui-monospace,monospace';
       x.fillText(P.t,PL+pw+5,P.y+4);
+      if(P.up||P.dn){ CDB={x:PL+pw+2,y:P.up?P.y-22:P.y+8}; cdPaint(); }
     });
     window.__AX=put; AX=[];
     x.font='11.5px ui-monospace,monospace';
@@ -2896,7 +2917,7 @@ $('auto').addEventListener('click',function(){
 });
 window.addEventListener('resize',draw);
 pullP(); pullK(); pullV(); pullPick();
-setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000); setInterval(pullPick,60000);
+setInterval(cdTick,1000); setInterval(pullP,3000); setInterval(pullK,30000); setInterval(pullV,60000); setInterval(pullPick,60000);
 $('hl').addEventListener('click',goPick);
 $('kvbtn').addEventListener('click',function(){ setKV('king'); });
 $('selfn-go').addEventListener('click',function(){ setKV('king'); });
