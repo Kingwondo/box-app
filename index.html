@@ -1483,7 +1483,7 @@ function levLabels(){
   document.querySelectorAll('.scw').forEach(function(e){e.textContent='+'+Math.round(scW())+'%';});
   document.querySelectorAll('.scl').forEach(function(e){e.textContent='−'+Math.round(scL())+'%';});
   document.querySelectorAll('.levx').forEach(function(e){e.textContent=LEV+'배';});
-  var n=$('levnote'); if(n) n.textContent='%는 '+mmName()+' 기준'+(LEV!==50?' (과거 측정은 50배라 %만 환산, 승률은 그대로)':'')+(KING()?'':' · 위에서 스윙/단타 전환');
+  var n=$('levnote'); if(n) n.textContent='%는 '+mmName()+' 기준'+(LEV!==50?' (과거 측정은 50배라 %만 환산, 승률은 그대로)':'')+(typeof KING==='function'&&KING()?'':' · 위에서 스윙/단타 전환');
   document.querySelectorAll('[data-lev]').forEach(function(b){b.setAttribute('aria-pressed',(+b.dataset.lev===LEV)?'true':'false');});
   document.querySelectorAll('[data-mm]').forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.mm===MM)?'true':'false');});
 }
@@ -1781,7 +1781,7 @@ function nowbar(p,o,now,isLong){
     put('현재가 '+usd(now)+' · '+noMeasTxt());
     return;
   }
-  if(st==='go'&&SELF()){
+  if(st==='go'&&RLON){
     var kk=LK(); o.goNow=true; e.className='nb';
     put('이 봉만 보면 '+side+' 자리입니다 (참고)','b');
     put('현재가 '+usd(now)+(kk?' · 킹의 추천은 '+lkSide(kk)+' 진행 중'+(kk.L===isLong?'입니다':'이라 방향이 반대입니다'):' · 킹의 추천은 아직 대기 중입니다'));
