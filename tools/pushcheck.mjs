@@ -15,6 +15,11 @@ function mk(seed, tf, LO, HI, PX) {
     const c = LO + (HI - LO) * (0.5 + 0.45 * (R() * 2 - 1)), o = c * (1 + (R() - 0.5) * 0.003);
     out.push([t0 + i * TFMS[tf], o.toFixed(1), (Math.max(o, c) * 1.0015).toFixed(1), (Math.min(o, c) * 0.9985).toFixed(1), c.toFixed(1), (300 + R() * 300 * (i > 296 ? 3 : 1)).toFixed(1)]);
   }
+  if (S.brk) { // 이탈 상황: 흐름 있는 앞부분 + 직전 봉이 거래량과 함께 박스 밖 마감 → 킹의 추천(이탈 경보·15·30분 추세)이 실제로 뜨는 경우
+    const g = S.brk; for (let i = 0; i < 180; i++) { const d = -g * (180 - i) * 12; for (const k of [1, 2, 3, 4]) out[i][k] = (+out[i][k] + d).toFixed(1); }
+    const E = g > 0 ? HI : LO, on = S.only === 'all' || (S.only === '15m' ? tf === '15m' : tf === '30m');
+    if (on) { out[298] = [out[298][0], (E - g * 40).toFixed(1), (Math.max(PX, E) + 20).toFixed(1), (Math.min(PX, E) - 60).toFixed(1), (PX - g * 5).toFixed(1), '2500.0']; out[299][1] = PX.toFixed(1); }
+  }
   out[299][4] = PX.toFixed(1); out[299][2] = (Math.max(+out[299][1], PX) * 1.0005).toFixed(1); out[299][3] = (Math.min(+out[299][1], PX) * 0.9995).toFixed(1);
   return out;
 }
@@ -34,22 +39,23 @@ await pg.route('**binance.com/**', (rt) => {
 await pg.route('**supabase.co/**', (rt) => rt.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
 await pg.route('**tradingview.com/**', (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 await pg.addInitScript('window.WebSocket=function(){};window.WebSocket.prototype.close=function(){};');
-let same = 0, diff = [], goN = 0;
+let same = 0, diff = [], goN = 0, kinds = {};
 const N = +(process.env.N || 40);
 for (let i = 0; i < N; i++) {
   const LO = 46000 + (i % 5) * 300, HI = LO * (1.02 + (i % 4) * 0.01), pos = [0.01, 0.06, 0.94, 0.99, 0.5, 1.01, -0.01][i % 7];
   S = { seed: i + 1, LO, HI, PX: LO + (HI - LO) * pos };
+  if (i % 2) { const g = i % 4 === 1 ? 1 : -1; S = { ...S, brk: g, only: ['all', '15m', '30m'][(i >> 2) % 3], PX: g > 0 ? HI - 130 : LO + 130 }; }
   await pg.goto('http://127.0.0.1:8793/index.html');
   await pg.evaluate(() => localStorage.setItem('bx_code', 'TESTTEST'));
   await pg.goto('http://127.0.0.1:8793/index.html'); await pg.waitForTimeout(2500);
   const banner = (await pg.textContent('#hl-b') || '').replace('[클릭 시 이동]', '').trim();
   const K = {}; for (const t of ['1m', '3m', '5m', '15m', '30m', '1h', '1d']) K[t] = mk(S.seed, t, LO, HI, S.PX).map((r) => ({ t: +r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4], v: +r[5] }));
   const J = PT.judge(src, calib, K, S.PX);
-  const srvTxt = J.first ? '킹의 추천 · ' + J.name(J.first) + ' · 지금 ' + (J.first.L ? '롱' : '숏') + ' 진입!' : '킹의 추천 · 지금은 진입 자리 없음 · 대기';
-  if (J.first) goN++;
+  const srvTxt = J.first ? (J.first.m === 'ev' ? '⚠ ' : '킹의 추천 · ') + J.name(J.first) + (J.first.m === 'ev' ? '! · 킹의 추천 · ' : ' · 지금 ') + (J.first.L ? '롱' : '숏') + (J.first.m === 'ev' ? ' 쪽 참고 자리' : ' 진입!') : '킹의 추천 · 지금은 진입 자리 없음 · 대기';
+  if (J.first) { goN++; kinds[J.first.t + ' ' + J.first.m] = (kinds[J.first.t + ' ' + J.first.m] || 0) + 1; }
   if (srvTxt === banner) same++; else diff.push(`#${i} 앱: ${banner} | 서버: ${srvTxt}`);
 }
-console.log(`일치 ${same}/${N} (서버가 자리 있다고 본 경우 ${goN})`); diff.forEach((d) => console.log('  엇갈림', d));
+console.log(`일치 ${same}/${N} (서버가 자리 있다고 본 경우 ${goN})`, kinds); diff.forEach((d) => console.log('  엇갈림', d));
 if (errs.length) console.log('페이지 오류', errs.slice(0, 5));
 await b.close(); srv.close();
 process.exit(diff.length || errs.length ? 1 : 0);
