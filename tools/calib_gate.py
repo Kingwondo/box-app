@@ -13,6 +13,10 @@
   · 나머지는 보류. calib-pending.json 에 남기고 소유자 텔레그램으로 보고.
     소유자가 "반영"이라고 하면  --apply-pending  으로 넣는다.
 
+★ 2026-12-25 소유자 결정: 전략 숫자는 승인 없이 앱에 넣지 않는다 (AUTO = False).
+  위 '자동 반영' 기준을 통과한 줄도 calib.json 에 쓰지 않고 '기준 통과'(ok) 표시로 보류에 남긴다.
+  승인을 받으면  --apply-pending good (기준 통과분만) / all / 줄 이름  으로 넣는다.
+
 줄 = 봉(1분~1일) × 역추세(range)·추세(brk)·역추세 단타(scR)·추세 단타(scB).
 
 calib.json 이 아직 없으면 index.html 의 CFG(12/4 측정값)를 현재값으로 본다.
@@ -21,13 +25,14 @@ calib.json 이 아직 없으면 index.html 의 CFG(12/4 측정값)를 현재값�
 
 사용법
   python3 tools/calib_gate.py --new calib-new.json          (측정 직후)
-  python3 tools/calib_gate.py --apply-pending [all|1h.range,4h.brk,...]
+  python3 tools/calib_gate.py --apply-pending [good|all|1h.range,4h.brk,...]
 """
 
 import argparse, json, os, re, sys, time
 
 TFS = ["1m", "3m", "5m", "15m", "30m", "1h", "4h", "1d"]
 KEYS = ["range", "brk", "scR", "scB"]
+AUTO = False                 # True 면 기준을 통과한 줄을 승인 없이 바로 넣는다 (12/25 소유자: 끔)
 MIN_WR, MIN_N = 70, 30
 MIN_OPEN_WR = 30             # 막혀 있던 자리를 자동으로 열 때의 최소 승률
 
@@ -186,6 +191,10 @@ def gate(new_path):
                 # 지금도 막혀 있고 새로 재도 막힌 줄: 회원이 보는 결론은 같으니 숫자만 조용히 갱신
                 if n is None or (k in ("scR", "scB") and (n.get("n") or 0) < MIN_N):
                     continue
+                if not AUTO:
+                    held.append({"tf": tf, "key": k, "cur": c, "new": n, "ok": True, "quiet": True,
+                                 "why": "막힌 줄의 숫자만 새로 고침"})
+                    continue
                 n = dict(n, at=day)
                 applied.append({"tf": tf, "key": k, "cur": c, "new": n, "quiet": True})
                 cur[tf][k] = n
@@ -195,6 +204,9 @@ def gate(new_path):
                 w = "앱 검사 기준에 안 맞음"
             if w:
                 held.append({"tf": tf, "key": k, "cur": c, "new": n, "why": w})
+            elif not AUTO:
+                held.append({"tf": tf, "key": k, "cur": c, "new": n, "ok": True,
+                             "why": "기준 통과 · 승인하시면 반영"})
             else:
                 n = dict(n, at=day)
                 applied.append({"tf": tf, "key": k, "cur": c, "new": n})
@@ -233,14 +245,15 @@ def apply_pending(which):
     p = load("calib-pending.json")
     if not p:
         raise SystemExit("calib-pending.json 이 없습니다")
-    want = None if which in ("", "all") else {w.strip() for w in which.split(",") if w.strip()}
+    good = which == "good"                              # 기준을 통과한 줄만
+    want = None if which in ("", "all", "good") else {w.strip() for w in which.split(",") if w.strip()}
     at = p.get("updated") or time.strftime("%Y-%m-%dT%H:%M:%S+09:00")
     day = (time.strftime("%Y-%m-%d") if not at else at[:10])
     cur = current()
     done, left = [], []
     for h in p.get("held") or []:
         name = "%s.%s" % (h["tf"], h["key"])
-        if want is not None and name not in want:
+        if (good and not h.get("ok")) or (want is not None and name not in want):
             left.append(h)
             continue
         n = h["new"]
