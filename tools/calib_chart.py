@@ -77,7 +77,7 @@ def rows():
         return rows_vs_prev()
     pend = calib_gate.load("calib-pending.json") or {}
     app = calib_gate.current()                       # calib.json 이 반영된 지금 앱 값
-    held = {(h["tf"], h["key"]): h for h in pend.get("held") or []}
+    held = {(h["tf"], h["key"]): h for h in pend.get("held") or [] if not h.get("quiet")}
     chg = {(a["tf"], a["key"]): a for a in pend.get("applied") or []
            if not a.get("quiet") and not visible_same(a.get("cur"), a.get("new"))}
     out = []
@@ -149,7 +149,7 @@ def draw(out_path):
             axL.barh(y, p["roi"], height=0.56, fill=False, edgecolor=C_HOLD, ls=(0, (3, 2)), lw=1.6, zorder=4)
             axR.barh(y, p.get("wr", 0), height=0.56, fill=False, edgecolor=C_HOLD, ls=(0, (3, 2)), lw=1.6, zorder=4)
             axL.text(max(p["roi"], 0) + (hi - lo) * 0.015, y - 0.42,
-                     "새로 잰 값 %+.1f%% · 승률 %d%% (보류)" % (p["roi"], p.get("wr", 0)),
+                     "새로 잰 값 %+.1f%% · 승률 %d%% (승인 대기)" % (p["roi"], p.get("wr", 0)),
                      color=C_HOLD, fontsize=9.5, va="center", ha="left", zorder=5)
 
     for ax in (axL, axR):
@@ -180,7 +180,7 @@ def draw(out_path):
     lx = 0.02
     leg = [(C_NEW, "이번에 바뀜 %d (흰 눈금 = 전 값)" % nn, False), (C_SAME, "그대로", False)]
     if MODE == "gate":
-        leg.append((C_HOLD, "보류 %d (점선=새로 잰 값, 앱엔 안 들어감)" % nh, True))
+        leg.append((C_HOLD, "승인 대기 %d (점선=새로 잰 값, 앱엔 안 들어감)" % nh, True))
     for c, t, dash in leg:
         fig.patches.append(matplotlib.patches.Rectangle(
             (lx, 0.17 / H), 0.016, 0.2 / H, transform=fig.transFigure, figure=fig,

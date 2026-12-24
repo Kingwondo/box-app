@@ -1,12 +1,14 @@
 name: 전략 수치 주간 재측정
 
 # 매주 일요일 04:26 (한국시간) 에 tools/calib.py 로 봉별 성적을 다시 재고,
-# tools/calib_gate.py 가 '자동으로 넣어도 되는 줄'만 calib.json 에 넣는다.
+# tools/calib_gate.py 가 줄마다 기준을 통과했는지 가려 calib-pending.json 에 남긴다.
+# ★ 2026-12-25 소유자 결정: 전략 숫자는 승인 없이 앱(calib.json)에 넣지 않는다 (calib_gate.py 의 AUTO = False).
+#   아래에서 '자동 반영'이라고 적힌 줄도 지금은 '기준 통과' 표시로 승인을 기다린다.
 #   · 승률 70% 이상 · 1회 평균 플러스 · 표본 30건 이상 · 지금 승률보다 안 낮아짐 → 자동 반영
 #   · 지금 "권하지 않습니다"인 줄이 1회 평균 플러스 · 30건 이상 · 승률 30% 이상으로 나오면 → 자동으로 연다
 #   · 손절·거래량 조건이 그대로이고 승률·평균이 둘 다 나아진 줄 → 70% 미만이어도 자동 반영
 #   · 나머지(숫자가 내려가거나 "권하지 않습니다"로 바뀌는 줄)는 보류 → calib-pending.json 에 남기고 소유자 텔레그램으로 보고
-# 소유자가 "반영"이라고 하면: Actions → 이 워크플로 → Run workflow → mode = apply
+# 소유자가 "반영"이라고 하면: Actions → 이 워크플로 → Run workflow → mode = apply, rows = good (기준 통과분만)
 #
 # 예약 작업 서버와 이 서버(미국)에서는 fapi.binance.com 이 막혀서(451)
 # 바이낸스 공식 과거 데이터 보관소(data.binance.vision)에서 같은 BTCUSDT 무기한 캔들을 받는다.
@@ -26,9 +28,9 @@ on:
         type: choice
         options: [measure, apply]
       rows:
-        description: 'apply 때 넣을 줄 (all 또는 1h.range,4h.brk 처럼)'
+        description: 'apply 때 넣을 줄 (good = 기준 통과분만 / all / 1h.range,4h.brk 처럼)'
         required: false
-        default: all
+        default: good
 
 permissions:
   contents: write
@@ -92,7 +94,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add calib-pending.json calib.json 2>/dev/null || git add calib-pending.json
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git commit -m "전략 수치 재측정: $(python3 -c "import json;d=json.load(open('calib-pending.json'));print('자동 반영 %d줄 · 보류 %d줄'%(len(d['applied']),len(d['held'])))")"
+          git commit -m "전략 수치 재측정: $(python3 -c "import json;d=json.load(open('calib-pending.json'));print('앱 반영 %d줄 · 승인 대기 %d줄'%(len(d['applied']),len(d['held'])))")"
           for i in 1 2 3 4; do
             if git push origin HEAD:main; then exit 0; fi
             git pull --rebase origin main || exit 1

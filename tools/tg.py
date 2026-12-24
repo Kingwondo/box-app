@@ -226,15 +226,15 @@ def cap_calib_gate():
     if not d:
         return None
     ap = [a for a in (d.get("applied") or []) if not a.get("quiet") and not _vsame(a.get("cur"), a.get("new"))]
-    held = d.get("held") or []
+    held = sorted([h for h in (d.get("held") or []) if not h.get("quiet")], key=lambda h: not h.get("ok"))
     nm = lambda a: "%s %s" % (NM_ALL.get(a["tf"], a["tf"]), KN_ALL.get(a["key"], a["key"]))
     L = ["<b>🏆 주간 재측정</b>  <i>%s</i>" % esc(when(d.get("updated")))]
     L.append("✅ 바뀜 %d줄" % len(ap) + (": " + esc(", ".join("%s %s→%s" % (nm(a), _roi(a.get("cur")), _roi(a.get("new")))
                                                             for a in ap[:6])) if ap else ""))
-    L.append("⏸ 보류 %d줄" % len(held) + (": " + esc(", ".join("%s(%s)" % (nm(h), h.get("why", "")) for h in held[:5]))
+    L.append("⏸ 승인 대기 %d줄" % len(held) + (": " + esc(", ".join("%s(%s)" % (nm(h), h.get("why", "")) for h in held[:5]))
                                          if held else ""))
     if held:
-        L.append("넣으시려면 Claude에게 <b>\"반영\"</b>")
+        L.append("앱은 그대로입니다. 넣으시려면 Claude에게 <b>\"반영\"</b> (기준 통과한 줄만 들어갑니다)")
     L.append(SITE)
     t = "\n".join(L)
     return t if len(t) <= 1000 else t[:990] + "…"
@@ -252,9 +252,9 @@ def msg_calib_gate():
     ap = [a for a in (d.get("applied") or []) if a.get("by") != "owner" and not a.get("quiet")
           and not _vsame(a.get("cur"), a.get("new"))]
     quiet = [a for a in (d.get("applied") or []) if a.get("quiet")]
+    heldq = [h for h in (d.get("held") or []) if h.get("quiet")]
     L.append("")
-    L.append("<b>✅ 앱에 자동 반영</b>")
-    L.append("<i>승률 %d%% 이상 · 같은 조건에서 승률·평균이 둘 다 나아짐 · 막혀 있던 자리가 플러스(승률 30%% 이상)</i>" % d.get("minWr", 70))
+    L.append("<b>✅ 앱에 들어간 줄</b>")
     if ap:
         for a in ap:
             L.append("• %s %s\n  %s → <b>%s</b>" % (esc(NM.get(a["tf"], a["tf"])), KN.get(a["key"], a["key"]),
@@ -263,9 +263,9 @@ def msg_calib_gate():
         L.append("없음")
     if quiet:
         L.append("<i>(이미 '권하지 않습니다'인 %d줄은 숫자만 새로 고침 — 회원이 보는 결론은 같음)</i>" % len(quiet))
-    held = d.get("held") or []
+    held = sorted([h for h in (d.get("held") or []) if not h.get("quiet")], key=lambda h: not h.get("ok"))
     L.append("")
-    L.append("<b>⏸ 보류 (앱은 그대로)</b>")
+    L.append("<b>⏸ 승인 대기 (앱은 그대로)</b>")
     if held:
         for h in held[:14]:
             L.append("• %s %s\n  %s → %s\n  <i>%s</i>" % (
@@ -274,9 +274,11 @@ def msg_calib_gate():
         if len(held) > 14:
             L.append("… 외 %d줄" % (len(held) - 14))
         L.append("")
-        L.append("보류분도 넣으시려면 Claude에게 <b>\"반영\"</b>이라고 보내주세요.")
+        L.append("넣으시려면 Claude에게 <b>\"반영\"</b>이라고 보내주세요. 기준을 통과한 줄만 들어갑니다.")
     else:
         L.append("없음")
+    if heldq:
+        L.append("<i>(이미 '권하지 않습니다'인 줄의 숫자 %d개도 승인 때 함께 새로 고칩니다)</i>" % len(heldq))
     L.append("")
     L.append(SITE)
     return "\n".join(L)
