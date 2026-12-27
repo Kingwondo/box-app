@@ -799,7 +799,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.23 23:00</span>
+      <span class="ver">v12.27 22:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1059,9 +1059,17 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <li>화면에 보이는 봉에서 <b>꼭지와 바닥</b>을 전부 찾습니다 (앞뒤 2봉보다 높거나 낮은 지점)</li>
         <li>비슷한 높이끼리 <b>묶습니다.</b> 묶는 폭은 그 구간 봉의 평균 길이로 자동 조정됩니다</li>
         <li>아래쪽 40% 구간에서 <b>가장 많이 묶인 높이</b>가 하단, 위쪽 40%에서 가장 많이 묶인 높이가 상단입니다</li>
-        <li>터치 횟수를 칸 아래 적어둡니다. <b>3회 미만이면 노란색</b>으로 표시되니 믿지 마세요</li>
+        <li>터치 횟수를 칸 아래 적어둡니다. <b>3회 미만이면 차트에 흐린 점선</b>으로 그려지니 믿지 마세요</li>
       </ul>
       <p><b>자동은 참고용입니다.</b> 자기 차트와 다르면 "자동" 버튼을 눌러 끄고 직접 넣으세요. 그게 더 정확합니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>킹의 추천은 어떻게 정해지나요</summary>
+    <div class="body">
+      <p>아래 '진입·손절·목표' 설명은 <b>역추세·추세 탭</b>에서 직접 보실 때의 기준입니다. 킹의 추천은 따로 정해 둔 조건으로 고릅니다.</p>
+      <ul id="kingrule"></ul>
     </div>
   </details>
 
@@ -1073,7 +1081,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <p><b>역추세</b> — 진입은 박스 끝에서 안쪽으로 7%·18% 두 군데, <b>1차 목표는 박스의 40% 지점</b>, 2차는 65%. 손절 폭은 봉마다 과거 측정으로 정한 값입니다.</p>
       <p><b>추세</b> — 깬 자리 바로 옆에서 진입합니다. 되돌림은 가격의 0.8%까지만, 추격은 0.4%까지만 인정하고 그 밖이면 "너무 멀리 갔습니다"로 막습니다. 1차 목표는 깬 자리에서 박스 폭의 65%, 2차는 100%.</p>
       <p><b>스윙 목표 상한</b> — 박스가 넓어도 1차 목표는 평단에서 가격 1%, 2차는 2%를 넘지 않게 자릅니다 (50배 기준 약 +46% / +96%). 과거 측정도 이 상한으로 잰 값입니다.</p>
-      <p>이 숫자들은 <b>매주 일요일 새벽에 자동으로 다시 잽니다.</b> 최근 시세로 다시 계산해서 더 나은 조합이 나오면 그걸로 바뀝니다. 아래가 지금 기준입니다.</p>
+      <p>이 숫자들은 <b>매주 일요일 새벽에 자동으로 다시 잽니다.</b> 다시 잰 값은 바로 바꾸지 않고, 확인을 거친 것만 앱에 넣습니다. 아래가 지금 기준입니다.</p>
       <ul id="okmeas"></ul>
       <p><b>목표를 길게 잡을수록 나빴습니다.</b> 역추세에서 목표를 박스의 65%나 90%로 늘리면 모든 봉에서 마이너스였습니다. 40%에서 끊는 쪽이 수수료를 이깁니다.</p>
       <p><b>스윙과 단타</b> — 스윙은 박스 반대편까지 끌고 가는 자리이고, 단타는 50배에서 +12% 수익 실현하고 끊는 자리입니다. 단타는 익절과 손절이 가격으로는 같은 거리라, 10번 중 6.3번은 익절해야 본전입니다. 수수료 때문입니다.</p>
@@ -1129,9 +1137,9 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </details>
 
   <div class="note">
-    <p><b>이 앱이 하는 일</b> — 공개 시세와 입력한 숫자로 <b>정해진 계산식을 돌릴 뿐</b>입니다. 어느 방향으로 갈지 예측하지 않고, 특정 매매를 권하지도 않습니다. 계산 규칙은 위 접힌 항목에 전부 적어두었습니다.</p>
+    <p><b>이 앱이 하는 일</b> — 공개 시세와 입력한 숫자로 <b>정해진 계산식을 돌릴 뿐</b>입니다. 킹의 추천도 정해 둔 조건에 맞는 자리를 보여주는 참고이고, 어느 방향으로 갈지 예측하지 않습니다. 계산 규칙은 위 접힌 항목에 전부 적어두었습니다.</p>
     <p><b>짚고 갈 것</b> — 선물 거래는 짧은 시간에 넣은 돈을 전부 잃을 수도 있고, 전체 담보 방식에서는 넣은 돈보다 더 잃을 수도 있습니다. <b>여유 자금으로만</b> 하시고, 쓸지 말지와 그 결과에 대한 책임은 본인에게 있습니다.</p>
-    <p><b>자동 박스는 참고용</b>입니다. 지나간 봉에서 찾은 것이라 앞으로도 같게 작동한다는 보장이 없습니다. 터치 횟수가 3회 미만이면 노란색으로 표시되니 그때는 직접 그어보고 쓰세요.</p>
+    <p><b>자동 박스는 참고용</b>입니다. 지나간 봉에서 찾은 것이라 앞으로도 같게 작동한다는 보장이 없습니다. 터치 횟수가 3회 미만인 선은 차트에 흐린 점선으로 그려지니 그때는 직접 그어보고 쓰세요.</p>
     <p><b>시세</b>는 선택한 거래소의 <b>무기한 선물</b> 공개 API에서 3초마다 가져옵니다. 거래소마다 체결가가 몇 달러씩 다를 수 있습니다. <b>주문은 본인이 보시는 거래소 가격으로</b> 하세요. 모든 금액은 USDT 기준입니다.</p>
   </div>
 
@@ -2457,8 +2465,26 @@ function paintOkList(){
   });
   if(CALIBAT){ var li=document.createElement('li'); li.textContent='마지막 측정 '+CALIBAT; u.appendChild(li); }
 }
+/* 접힌 설명 '킹의 추천은 어떻게 정해지나요': 숫자는 추천이 실제로 쓰는 값(KPW·KPC·XR)에서 바로 만든다. 규칙이 바뀌면 설명도 같이 바뀐다 */
+function paintKingRule(){
+  var u=$('kingrule'); if(!u||u.childNodes.length) return;
+  function pc(x){ return Math.round(Math.abs(x)*50)+'%'; }
+  function hr(ms){ return ms>=3600e3?ms/3600e3+'시간':ms/6e4+'분'; }
+  function rule(k){ return '익절은 가격 '+k.tp+'%(원금 약 +'+pc(k.tp)+'), 손절은 '+k.sl+'%(약 −'+pc(k.sl)+') 자리, 길어야 '+hr(k.mx)+'입니다'; }
+  function rec(c,n){ return n+' 스윙 '+KPC[c].sw.wr+'%('+KPC[c].sw.n.toLocaleString('en-US')+'건)·단타 '+KPC[c].sc.wr+'%('+KPC[c].sc.n.toLocaleString('en-US')+'건)'; }
+  function avg(c,n){ function g(x){ return (x<0?'−':'+')+Math.abs(x)+'%'; } return n+' 스윙 '+g(KPC[c].sw.roi)+'·단타 '+g(KPC[c].sc.roi); }
+  [['스윙','박스를 막 벗어난 자리(이탈 경보)입니다. '+rule(KPW.sw)+'. 2차(물타기) 자리가 있습니다.'],
+   ['단타','15분·30분봉 추세 자리 중 1시간봉 큰 흐름과 같은 방향만 고릅니다. '+rule(KPW.sc)+'. 2차는 없습니다.'],
+   ['한 번에 하나','추천이 나오면 끝날 때까지 바꾸지 않고, 끝난 뒤에 다음 자리를 찾습니다.'],
+   ['약익절','스윙 '+hr(XR.wait.sw)+'·단타 '+hr(XR.wait.sc)+' 뒤부터 가격이 원금 +'+pc(XR.up)+' 자리에 오면 모두 정리합니다. 단타는 +'+pc(XR.be)+'를 지나면 손절가를 그 자리로 옮깁니다.'],
+   ['약손절','스윙이 원금 −'+pc(XR.dd)+'까지 물렸다가 진입가 부근으로 돌아온 뒤 다시 밀리면, 손절가까지 기다리지 않고 모두 정리합니다.'],
+   ['과거 측정','바이낸스 1분봉 '+KPFROM+', 1차만 들어간 결과입니다. 승률(약익절 포함)은 '+rec('BTC','비트코인')+', '+rec('ETH','이더리움')+'입니다. 1회 평균은 원금 대비 '+avg('BTC','비트코인')+', '+avg('ETH','이더리움')+'입니다. 원금의 약 '+Math.round(FEE*50)+'%인 왕복 수수료를 빼기 전 값이라 실제 결과는 이보다 낮습니다.'],
+   ['추천이 없을 때','조건에 맞는 자리가 없으면 비워 둡니다. 몇 시간씩 비어 있을 수도 있습니다.']
+  ].forEach(function(x){ var li=document.createElement('li'), b=document.createElement('b'); b.textContent=x[0]; li.appendChild(b); li.appendChild(document.createTextNode(' — '+x[1])); u.appendChild(li); });
+  var n=document.createElement('li'); n.textContent='원금 %는 모두 50배 기준입니다.'; u.appendChild(n);
+}
 function render(){
-  syncTabs(); syncSeed(); paintOkList();
+  syncTabs(); syncSeed(); paintOkList(); paintKingRule();
   var lv=$('lp');
   var dp=(COIN==='ETH')?2:1;
   lv.textContent=last===null?'—':last.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
@@ -3524,7 +3550,7 @@ function brTag(t){
   var m={'호재':'p','악재':'n','중립':'z'};
   var s=document.createElement('span'); s.className='tg '+(m[t]||'z'); s.textContent=t||'중립'; return s;
 }
-function brFill(el,d){
+function brFill(el,d,near){ /* near: 바로 위에 오늘의 꿀팁 칸이 보이는 좁은 화면. 4시간봉·꿀팁은 그 칸에 있으므로 여기서 되풀이하지 않는다 */
   if(!el) return;
   el.textContent='';
   function P(txt,cls){var p=document.createElement('p');if(cls)p.className=cls;p.textContent=txt;el.appendChild(p);return p;}
@@ -3535,7 +3561,7 @@ function brFill(el,d){
     h.textContent=d.headline; el.appendChild(h);
   }
   (d.lines||[]).forEach(function(t){ P(t); });
-  // 순서·소제목은 텔레그램(tools/tg.py msg_brief)과 똑같이 맞춥니다. 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다.
+  // 순서·소제목은 텔레그램(tools/tg.py msg_brief)과 똑같이 맞춥니다(near 는 위 꿀팁 칸까지 합쳐서 같은 내용). 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다.
   function H(txt){ var h=document.createElement('div'); h.className='bsh'; h.textContent=txt; el.appendChild(h); }
   if((d.news||[]).length){
     H('주요 소식');
@@ -3553,7 +3579,7 @@ function brFill(el,d){
   }
   var ta=d.ta4h;
   if(ta && (!ta.updated || Date.now()-new Date(ta.updated).getTime()>9*3600*1000)) ta=null;
-  if(ta && ((ta.lines||[]).length || (ta.up&&ta.up.range) || (ta.down&&ta.down.range))){
+  if(!near && ta && ((ta.lines||[]).length || (ta.up&&ta.up.range) || (ta.down&&ta.down.range))){
     H('📊 비트코인 4시간봉');
     var tb=document.createElement('div'); tb.className='t4'; el.appendChild(tb);
     (ta.lines||[]).slice(0,2).forEach(function(t){ var p=document.createElement('p'); p.textContent=t; tb.appendChild(p); });
@@ -3567,7 +3593,7 @@ function brFill(el,d){
     if(ta.src){ var sr=document.createElement('i'); sr.textContent='시세: '+ta.src; tb.appendChild(sr); }
   }
   var tips=(d.tips||[]).map(function(x){ return typeof x==='string'?{t:x}:x; }).filter(function(x){ return x&&x.t; }).slice(0,6);
-  if(tips.length){
+  if(!near && tips.length){
     H('💡 오늘의 꿀팁');
     var tl=document.createElement('div'); tl.className='wt tp';
     tips.forEach(function(x){
@@ -3639,7 +3665,7 @@ function brLoad(){
     .then(function(d){
       if(d && d.hidden===true) d=null;
       ktFill($('kt-s'),d); ktFill($('tipsc'),d);
-      brFill($('br-body'),d); brFill($('br-body-s'),d);
+      brFill($('br-body'),d,true); brFill($('br-body-s'),d);
       var at=brTime(d&&d.updated);
       if($('br-at')) $('br-at').textContent=at;
       if($('br-at-s')) $('br-at-s').textContent=at;
