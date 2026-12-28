@@ -2776,6 +2776,10 @@ function render(){
       vb.textContent='하단을 깨고 내려갔습니다 — 숏 돌파 자리';
       vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     }
+  } else if(!brkMode&&CHP()&&DA.go){ /* 차트 자리 스윙: 카드가 자리라고 하면 여기도 자리로 본다. 박스 선을 살짝 넘어도 손절 자리 안쪽이면 자리다 */
+    var xL=ACT==='L', xO=xL?now<lo:now>hi; v.className='verdict '+(xL?'v-long':'v-short'); $(xL?'su-l':'su-s').classList.add('on');
+    vb.textContent=xO?'박스 '+(xL?'하단 아래':'상단 위')+'로 살짝 나온 '+(xL?'롱':'숏')+' 구간입니다':'규칙상 '+(xL?'아래쪽 롱':'위쪽 숏')+' 구간입니다';
+    vd.textContent=!xO?'박스 '+(xL?'하단':'상단')+'에 닿은 자리입니다. 진입·익절·손절은 아래 '+(xL?'롱':'숏')+' 카드에 있습니다. '+measTxt():(xL?'하단':'상단')+'을 '+pct(Math.abs(now-(xL?lo:hi))/(xL?lo:hi)*100)+' 벗어났지만 아직 손절 자리('+usd((xL?L:S).sl)+') 안쪽입니다. 더 멀어지면 쉬는 자리입니다. '+measTxt();
   } else if(!brkMode&&(now<lo||now>hi)){
     v.className='verdict v-out';
     vb.textContent='박스 밖입니다 — 역추세로는 쓰지 마세요';
@@ -4197,7 +4201,7 @@ function aqCard(D,m){
   var g=D.L?1:-1, o=D.o, ep=D.go?last:o.avg, sc=scpOf(D.t,m)/100;
   if(LSET==='scalp') return {e:D.go?last:o.e1,tp:ep*(1+g*sc),sl:ep*(1-g*sc)};
   if(o.ch) return {e:D.go?last:o.e1,tp:o.t1,sl:o.sl}; /* 차트 자리 */
-  return {e:D.go?last:o.e1,tp:D.go?ep+g*Math.min(Math.abs(o.t1-ep),TCAP1*ep):o.t1,sl:o.sl};
+  return {e:D.go?last:o.e1,tp:D.go&&o.r1!==null?ep+g*Math.min(Math.abs(o.r1-ep),TCAP1*ep):o.t1,sl:o.sl};
 }
 function aqTab(t,m){ /* {tx:문장, go:지금 자리인 판정, L, S} */
   var b=aqBx(t); if(!b) return {tx:'봉 데이터를 기다리는 중입니다'};
@@ -4572,6 +4576,7 @@ window.__CONS=function(){
     if(LSET==='swing'&&t.indexOf(side+' 손절 ')===0&&t!==side+' 손절 '+V.sl) bad.push('차트 손절 %≠카드');
     if(LSET==='swing'&&t.indexOf(side+' 익절 ')===0&&t!==side+' 익절 '+V.t1) bad.push('차트 익절 %≠카드');
   });
+  if(LSET==='swing'&&SELF()&&(D.go||/^(outbox|blown)$/.test(D.st))&&/v-(long|short)/.test($('verdict').className)!==D.go) bad.push('판정 상자≠카드 자리('+D.st+')');
   if(LSET==='swing'&&$((ACT==='L'?'l':'s')+'-sl').textContent.indexOf(noSpot(D)?'—':V.sl)<0) bad.push('카드 손절 칸≠차트');
   /* 거래량 급등: 칸 불 = 추천 목록 */
   var vsOn=/vs (L|S)/.test($('vs').className), inPick=list.some(function(c){return c.m==='vs';});
