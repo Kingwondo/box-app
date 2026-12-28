@@ -829,7 +829,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.29 04:20</span>
+      <span class="ver">v12.29 05:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1099,6 +1099,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <summary>킹의 추천은 어떻게 정해지나요</summary>
     <div class="body">
       <p>아래 '진입·손절·목표' 설명은 <b>역추세·추세 탭</b>에서 직접 보실 때의 기준입니다. 킹의 추천은 따로 정해 둔 조건으로 고릅니다.</p>
+      <p>두 탭은 지금 가격에서 <b>가까운 자리 하나</b>만 보여줍니다. 그 봉의 평균 봉 길이만큼 안으로 들어오면 나오고, 멀어지거나 이미 지난 자리는 숨깁니다.</p>
       <ul id="kingrule"></ul>
     </div>
   </details>
@@ -1825,8 +1826,7 @@ function lockView(now){
     $('selfn-b').textContent='참고용 · '+lbl(TF,MODE,LSET);
     $('selfn-s').textContent=k?'킹의 추천은 '+k.name+' '+lkSide(k)+' 진행 중입니다. 방향이 다를 수 있습니다':'킹의 추천은 다음 자리를 기다리는 중입니다';
     $('vb').textContent='참고 · '+$('vb').textContent;
-    var nL=noSpot(SETUP.L.D), nS=noSpot(SETUP.S.D), sw=LSET==='swing';
-    $('legonly').textContent=lbl(TF,MODE,LSET)+' 롱·숏 (참고용)'+(sw&&(nL||nS)?' · '+(nL&&nS?'':nL?'롱은 ':'숏은 ')+'지금 '+'자리가 없어 선을 그리지 않았습니다':'');
+    $('legonly').textContent=lbl(TF,MODE,LSET)+' · '+(NSIDE?'가까운 '+(NSIDE==='L'?'롱':'숏')+' 자리만 표시 (참고용)':'가까운 자리가 없어 선을 그리지 않았습니다');
     return;
   }
   $('boxwarn').hidden=true; $('su-l').style.display=$('su-s').style.display='none';
@@ -2319,6 +2319,39 @@ function chDec(t,m,b,now,isL){
   if(D.o&&b.cs.length>=60){ D.o.D=D; chApply(D.o,isL,m,b.lo,b.hi,now,num('f-seed'),num('f-acc')*.03,t,b.cs,b.bx); }
   return D;
 }
+/* 가까운 자리가 없는 까닭 한 줄 */
+function nearNo(L,S,lo,hi,now){
+  if(noSpot(L.D)&&noSpot(S.D)) return LSET==='swing'?'이 봉 차트에는 지금 롱도 숏도 잡을 자리가 없습니다.':'박스가 좁아 쉬는 편이 낫습니다.';
+  if(MODE==='break'&&BRK&&BRK.dir) return '박스를 깬 자리는 이미 지나갔거나 멀어졌습니다.';
+  if(MODE==='break') return '아직 박스를 깨지 않았고, 50·200봉 평균선 방향에 맞는 쪽 선은 멀리 있습니다.';
+  return now>=lo&&now<=hi?'롱도 숏도 진입가에서 멀거나 이미 지난 자리입니다.':'박스 밖이라 이미 지난 자리입니다.';
+}
+/* 직접 보기는 가까운 자리 하나만 보여준다 (소유자 12/29: 이미 지난 자리·먼 자리는 표기하지 않기).
+   거리 = 현재가에서 진입가까지를 그 봉의 평균 봉 길이(ATR14)로 나눈 값이라 봉마다 폭이 저절로 달라진다.
+   NRIN 안으로 오면 보이고, 보이던 자리는 NROUT 을 넘어야 사라진다. 반대쪽으로는 NRSW 만큼 더 가까워야 넘어간다 → 가운데서 오갈 때 깜빡이지 않는다 */
+var NRIN=1, NROUT=1.7, NRSW=0.5, NR={k:'',s:null}, NSIDE=null;
+/* 진입가까지 거리(ATR 몇 개). 자리가 아니거나 이미 지난 자리면 Infinity. e = 차트에 그리는 진입가 */
+function nearD(D,e,m,lo,hi,now,A){
+  var L=D.L, B=D.B, E=L?hi:lo;
+  if(!(A>0)||!isFinite(e)) return Infinity;
+  if(D.go) return 0;
+  if(/^(narrow|size|data|nospot|blown|outbox|back|against|weakvol|evblock|regime)$/.test(D.st)) return Infinity;
+  if(m==='range'){ if(L?now<lo:now>hi) return Infinity; }
+  else if(B&&!B.dir&&typeof B.tr==='boolean'&&B.tr!==L) return Infinity; /* 깨도 이평 방향과 반대라 자리가 안 되는 쪽 */
+  else if(B&&B.dir&&(B.dir==='up')!==L) return Infinity;
+  else if(B&&B.dir&&(L?now<E-zone(E,hi-lo).pb:now>E+zone(E,hi-lo).pb)) return Infinity;
+  return Math.abs(now-e)/A;
+}
+function nearPick(dL,dS,prev){
+  var d={L:dL,S:dS}, o=prev==='L'?'S':'L';
+  if(prev&&d[prev]<=NROUT&&!(d[o]===0&&d[prev]>0)&&!(d[o]<=NRIN&&d[o]<d[prev]-NRSW)) return prev;
+  o=dL<=dS?'L':'S'; return d[o]<=NRIN?o:null;
+}
+/* 보고 있는 봉은 화면에 보이는 쪽(NR 기억)을 그대로 쓰고, 다른 봉은 지금 가격만으로 고른다. b = {cs,lo,hi} */
+function nearOf(t,m,b,D1,D2,now){
+  var A=atrOf(b.cs.slice(0,-1)), f=function(D){ return D.o?nearD(D,D.o.e1,m,b.lo,b.hi,now,A):Infinity; }, k=[COIN,EX,t,m,LSET].join('|');
+  return nearPick(f(D1),f(D2),NR.k===k?NR.s:null);
+}
 /* 직접 보기 스윙의 과거 측정 [건수, 승률%, 1회 평균%(원금 대비 50배, 수수료 안 뺌)]. 바이낸스 1분봉, 1차만 들어가 1차 익절에서 모두 정리, 같은 분에 둘 다 닿으면 손절, 100봉 뒤 종가 정리.
    5분~1일은 2022-01~2026-12, 3분은 최근 1년, 1분은 최근 60일. 30건 미만은 적지 않는다 */
 var CHM={BTC:{'1m':{range:[9347,37,-0.7], break:[2688,38,-0.8]}, '3m':{range:[4546,42,-0.5], break:[1066,43,-0.8]}, '5m':{range:[16392,46,-0.7], break:[5652,49,-0.4]}, '15m':{range:[6799,50,-1.4], break:[1092,54,-0.2]}, '30m':{range:[3701,52,-0.9], break:[476,59,2.6]}, '1h':{range:[1797,52,-0.9], break:[224,54,-1.6]}, '4h':{range:[275,50,-9.2]}},
@@ -2680,21 +2713,22 @@ function render(){
   CHON=CHP(); L.D=decide(TF,candles,lo,hi,now,MODE,LSET,true); S.D=decide(TF,candles,lo,hi,now,MODE,LSET,false); CHON=false;
   if(CHP()&&candles.length>=60&&CTF===TF){ chApply(L,true,MODE,lo,hi,now,mar,risk,TF,candles,AUTO?box:null); chApply(S,false,MODE,lo,hi,now,mar,risk,TF,candles,AUTO?box:null); }
   capLoss(L); capLoss(S);
-  SETUP={L:L,S:S};
+  SETUP={L:L,S:S}; NSIDE=null;
+  if(SELF()&&CTF===TF&&candles.length>=40){ NSIDE=nearOf(TF,MODE,{cs:candles,lo:lo,hi:hi},L.D,S.D,now); NR={k:[COIN,EX,TF,MODE,LSET].join('|'),s:NSIDE}; }
   var brkMode=(MODE==='break');
   $('l-ttl').textContent=brkMode?'롱 돌파':'롱 오픈';
   $('s-ttl').textContent=brkMode?'숏 돌파':'숏 오픈';
   $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'박스 하단에서 진입';
   $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'박스 상단에서 진입';
-  ACT=activeSide(lo,hi,now); var DA=(ACT==='L'?L:S).D;
+  ACT=NSIDE||activeSide(lo,hi,now); var DA=(ACT==='L'?L:S).D;
   var boxOk=(wpct>=1.5||CHP()) /* 직접 보기 스윙은 박스 폭 대신 익절까지의 거리(CHMIN)로 거른다 */, sizeOk=(mar>0&&mar<=maxMar);
   var ok=boxOk&&sizeOk;
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
   (function(){
     var nl=$('onlynote'), L=$('su-l'), S=$('su-s');
-    L.style.display = (ONLY&&ACT!=='L') ? 'none' : '';
-    S.style.display = (ONLY&&ACT!=='S') ? 'none' : '';
+    var sf=SELF(); L.style.display = (sf?NSIDE!=='L':ONLY&&ACT!=='L') ? 'none' : '';
+    S.style.display = (sf?NSIDE!=='S':ONLY&&ACT!=='S') ? 'none' : '';
     $('legonly').textContent = ONLY ? '추천 자리만 표시 중' : '';
     if(!ONLY){ nl.hidden=true; nl.textContent=''; return; }
     nl.hidden=false; nl.textContent='';
@@ -2732,6 +2766,16 @@ function render(){
     v.className='verdict '+(VS.g>0?'v-long':'v-short');
     vb.textContent='킹의 추천 · '+lbl('1h','break','swing')+' · 거래량 급등 → 지금 시장가 '+(VS.g>0?'롱':'숏')+' 진입';
     vd.textContent='이 자리는 박스 규칙이 아니라 거래량 급등 규칙입니다. 아래 \u2018거래량 급등 · 지금 진입\u2019 칸의 익절·손절·권장 시드대로 보세요. 박스 카드의 판정은 참고만 하세요.';
+  } else if(ok&&SELF()&&(acfg()||CHP())&&NSIDE&&/^(wait|nobreak|far)$/.test(DA.st)){
+    var nL=ACT==='L', nO=nL?L:S, nX=nL?'롱':'숏', nE=nO.e1, nD=(nE-now)/now*100;
+    v.className='verdict '+(nL?'v-long':'v-short'); $(nL?'su-l':'su-s').classList.add('on');
+    if(DA.st==='nobreak'){ vb.textContent='박스 '+(nL?'상단':'하단')+' 돌파를 지켜볼 자리입니다';
+      vd.textContent='아직 깨지 않았습니다. 봉이 '+usd(nL?hi:lo)+(nL?' 위로':' 아래로')+' 마감하면 '+nX+' 자리로 봅니다. '+measTxt(); }
+    else { vb.textContent='가까운 자리는 '+nX+'입니다';
+      vd.textContent='진입가 '+usd(nE)+'까지 '+pct(Math.abs(nD))+' '+(nD<0?'내려오면':'올라오면')+' 봅니다. '+measTxt(); }
+  } else if(ok&&SELF()&&!NSIDE&&(acfg()||CHP())&&!/^(evblock|regime|liq|against|weakvol|outbox|blown)$/.test(DA.st)){
+    vb.textContent='가까운 자리가 없습니다';
+    vd.textContent=nearNo(L,S,lo,hi,now)+' 가격이 진입가 가까이 오면 롱·숏 중 그 자리만 나옵니다.';
   } else if(ok&&DA.st==='nospot'){
     v.className='verdict v-out';
     vb.textContent=TFN[TF]+'봉 차트에 지금은 스윙 '+(ACT==='L'?'롱':'숏')+' 자리가 없습니다';
@@ -2776,7 +2820,7 @@ function render(){
       vb.textContent='하단을 깨고 내려갔습니다 — 숏 돌파 자리';
       vd.textContent='마감가 '+usd(BRK.px)+' · 거래량 평소의 '+BRK.vr.toFixed(1)+'배. 바로 들어가지 말고 하단 '+usd(lo)+' 부근으로 되돌아올 때 시장가로 들어가세요. '+measTxt();
     }
-  } else if(!brkMode&&CHP()&&DA.go){ /* 차트 자리 스윙: 카드가 자리라고 하면 여기도 자리로 본다. 박스 선을 살짝 넘어도 손절 자리 안쪽이면 자리다 */
+  } else if(!brkMode&&SELF()&&(acfg()||CHP())&&DA.go){ /* 차트 자리 스윙: 카드가 자리라고 하면 여기도 자리로 본다. 박스 선을 살짝 넘어도 손절 자리 안쪽이면 자리다 */
     var xL=ACT==='L', xO=xL?now<lo:now>hi; v.className='verdict '+(xL?'v-long':'v-short'); $(xL?'su-l':'su-s').classList.add('on');
     vb.textContent=xO?'박스 '+(xL?'하단 아래':'상단 위')+'로 살짝 나온 '+(xL?'롱':'숏')+' 구간입니다':'규칙상 '+(xL?'아래쪽 롱':'위쪽 숏')+' 구간입니다';
     vd.textContent=!xO?'박스 '+(xL?'하단':'상단')+'에 닿은 자리입니다. 진입·익절·손절은 아래 '+(xL?'롱':'숏')+' 카드에 있습니다. '+measTxt():(xL?'하단':'상단')+'을 '+pct(Math.abs(now-(xL?lo:hi))/(xL?lo:hi)*100)+' 벗어났지만 아직 손절 자리('+usd((xL?L:S).sl)+') 안쪽입니다. 더 멀어지면 쉬는 자리입니다. '+measTxt();
@@ -2970,7 +3014,7 @@ function draw(){
   var extra=[last]; if(isFinite(bl)&&isFinite(bh)){var w=bh-bl;extra.push(bl+w*R.sl,bh-w*R.sl);}
   var KL=LKV(), KW=KING()&&!KL; if(KL) extra.push(KL.e,KL.tp,KL.sl);
   if(SETUP&&!KING()){[[SETUP.L,'L'],[SETUP.S,'S']].forEach(function(p){
-    if(ONLY&&ACT!==p[1]) return; var o=p[0];
+    if(SELF()?NSIDE!==p[1]:ONLY&&ACT!==p[1]) return; var o=p[0];
     if(LSET==='swing'&&noSpot(o.D)) return; if(LSET==='swing') extra.push(o.base,o.t1,o.t2,o.sl); else extra.push(o.avg,o.q12,o.qsl);});}
   /* 지난 봉만 보일 때는 그 봉들에 맞춘다 (지금 선까지 넣으면 봉이 납작해진다) */
   if(live) extra.forEach(function(v){if(isFinite(v)&&v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});
@@ -3161,6 +3205,7 @@ function draw(){
     var VL=atEntry(SETUP.L,1), VS=atEntry(SETUP.S,-1);
     var showL=(!ONLY||(ACT==='L'&&!noLine(SETUP.L.D))), showS=(!ONLY||(ACT==='S'&&!noLine(SETUP.S.D)));
     if(sw){ if(noSpot(SETUP.L.D)) showL=false; if(noSpot(SETUP.S.D)) showS=false; } /* 자리가 없으면 선도 없다 */
+    if(SELF()){ showL=NSIDE==='L'; showS=NSIDE==='S'; } /* 직접 보기: 가까운 자리 하나만 */
     if(KW) showL=showS=false; /* 추천 대기 중: 진입선 없음 */
     if(KL){ /* 진행 중인 추천: 어느 봉에서든 그 추천의 선만 */
       showL=showS=false; var kc=KL.L?LS:SS;
@@ -4209,6 +4254,12 @@ function aqTab(t,m){ /* {tx:문장, go:지금 자리인 판정, L, S} */
       v=function(D){ var c=aqCard(D,m); return '익절 '+usd(c.tp)+', 손절 '+usd(c.sl); };
   D=L.go?L:S.go?S:null;
   if(D){ x.go=D; x.tx='이 봉만 보면 '+(D.L?'롱':'숏')+' 자리입니다 ('+v(D)+')'; return x; }
+  if(RLON){ /* 화면처럼 가까운 자리 하나만 */
+    z=nearOf(t,m,b,L,S,last); if(z){ D=z==='L'?L:S;
+      if(/^(wait|far|nobreak)$/.test(D.st)){ var c1=aqCard(D,m), n1=D.L?'롱':'숏'; x.near=z;
+        x.tx=D.st==='nobreak'?'봉이 '+usd(D.L?b.hi:b.lo)+(D.L?' 위로':' 아래로')+' 마감하면 '+n1+' 자리를 봅니다 ('+v(D)+')'
+          :n1+'은 '+usd(c1.e)+'까지 '+(Math.abs(c1.e-last)/last*100).toFixed(2)+'% '+(c1.e<last?'내려오면':'올라오면')+' 봅니다 ('+v(D)+')'; return x; } }
+    else if(![L,S].some(function(D){return /^(narrow|evblock|regime|liq|against|weakvol|nomeas|size|data)$/.test(D.st);})){ x.tx='지금은 가까운 자리가 없습니다. '+(m==='break'&&B&&!B.dir?'아직 박스를 깨지 않았고, 볼 만한 쪽 선은 멀리 있습니다':'롱도 숏도 멀거나 이미 지난 자리입니다'); return x; } }
   if(st==='narrow') z='박스 폭이 1.5%보다 좁아 쉬는 편이 낫습니다. 더 큰 봉을 보세요';
   else if(st==='size') z='진입 시드가 총 시드에 비해 너무 커서 계산을 막아 두었습니다';
   else if(st==='nomeas') z='과거 측정이 좋지 않아 이 봉에서는 권하지 않습니다';
@@ -4230,9 +4281,11 @@ function aqTab(t,m){ /* {tx:문장, go:지금 자리인 판정, L, S} */
 /* 직접 보는 탭에 나오는 자리 목록. 단타는 pickAll 그대로, 스윙은 탭 카드와 같은 차트 자리(chDec) */
 function aqAll(){
   var l=pickAll(last); if(!RLON) return l;
-  l=l.filter(function(c){return c.ls!=='swing';});
-  TFS.forEach(function(t){ var b=PICKX[t]?null:aqBx(t); if(b) ['range','break'].forEach(function(m){ [true,false].forEach(function(isL){
-    var D=chDec(t,m,b,last,isL); if(/^(go|wait|far)$/.test(D.st)) l.push({t:t,m:m,ls:'swing',L:isL,go:D.go,dist:D.dist}); }); }); });
+  var NA={}; l=l.filter(function(c){ if(c.ls==='swing') return false; if(c.go||!isFinite(c.dist)) return true; /* 단타도 가까운 것만 */
+    var b=aqBx(c.t); if(!b) return false; NA[c.t]=NA[c.t]||atrOf(b.cs.slice(0,-1)); return c.dist/100*last<=NRIN*NA[c.t]; });
+  TFS.forEach(function(t){ var b=PICKX[t]?null:aqBx(t); if(b) ['range','break'].forEach(function(m){ var DD=[chDec(t,m,b,last,true),chDec(t,m,b,last,false)], A=atrOf(b.cs.slice(0,-1)), ns=nearPick(nearD(DD[0],DD[0].o?DD[0].o.e1:NaN,m,b.lo,b.hi,last,A),nearD(DD[1],DD[1].o?DD[1].o.e1:NaN,m,b.lo,b.hi,last,A),null);
+    [true,false].forEach(function(isL){
+    var D=DD[isL?0:1]; if(D.st==='go'||(/^(wait|far)$/.test(D.st)&&ns===(isL?'L':'S'))) l.push({t:t,m:m,ls:'swing',L:isL,go:D.go,dist:D.dist}); }); }); });
   return l;
 }
 function aqGoL(){ return aqAll().filter(function(c){return c.go&&(c.m==='range'||c.m==='break');}).map(function(c){return pickName(c)+' '+(c.L?'롱':'숏');}); }
@@ -4507,7 +4560,10 @@ window.__CONS=function(){
       } else if(kl||!vis('k-wait')||vis('k-run')||tx('k-ttl').indexOf('대기')<0) bad.push('대기 중인데 추천 값이 보임');
     } else {
       if(kl) bad.push('직접 보기인데 차트에 추천 선');
-      if(!vis('su-l')||!vis('su-s')||vis('su-k')) bad.push('직접 보기에 롱·숏 카드가 다 안 보임');
+      if(vis('su-l')!==(NSIDE==='L')||vis('su-s')!==(NSIDE==='S')||vis('su-k')) bad.push('직접 보기 카드≠가까운 자리');
+      if((window.__LBLT||[]).some(function(t){return NSIDE?t.indexOf((NSIDE==='L'?'숏':'롱')+' ')===0:/^(롱|숏) (진입|익절|손절)/.test(t);})) bad.push('차트에 먼 자리나 지난 자리 선');
+      if(NSIDE&&noSpot(SETUP[NSIDE].D)) bad.push('자리가 없는데 가까운 자리라고 함');
+      if((SETUP.L.D.go||SETUP.S.D.go)&&!NSIDE) bad.push('자리가 왔는데 안 보임');
       if(!vis('selfn')||(K?tx('selfn-s').indexOf(n+' 진행 중')<0:tx('selfn-s').indexOf('기다리는 중')<0)) bad.push('직접 보기 안내에 추천 방향 없음');
       if(tx('vb').indexOf('참고 · ')!==0) bad.push('직접 보기 판정에 참고 표시 없음');
       ['L','S'].forEach(function(q){ var o=SETUP[q], g=q==='L'?1:-1, k2=q==='L'?'l':'s', n2=q==='L'?'롱':'숏', T=T0.filter(function(t){return t.indexOf(n2+' ')===0;}); /* 스윙·단타 %를 가격에서 따로 다시 재서 카드·차트와 견준다 */
