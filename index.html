@@ -828,7 +828,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.29 02:40</span>
+      <span class="ver">v12.29 03:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -3998,7 +3998,7 @@ var AQG={
  mode:['역추세·추세 탭',/역추세|추세(탭|매매)?|돌파/,'고른 봉에서 직접 자리를 볼 때 쓰는 탭입니다. 킹의 추천과는 따로 계산한 참고용입니다.',['역추세는 박스 안에서 되돌아오는 움직임을 봅니다. 바닥 부근이면 롱, 천장 부근이면 숏입니다.','추세는 봉이 박스 밖으로 마감했을 때 깨진 방향을 봅니다.'],['box','king','ev']],
  ev:['이탈 경보',/이탈경보|이탈/,'봉이 박스 위나 아래로 막 벗어나 마감했다는 신호입니다.',['킹의 추천 스윙은 이 자리에서 나옵니다. 상단 이탈이면 롱, 하단 이탈이면 숏 쪽입니다.','벗어났다가 다시 돌아오는 경우도 많아 손절이 꼭 필요합니다.'],['box','king','mode']],
  vol:['가격 변동폭',/변동(폭|성)/,'최근 가격이 평소보다 크게 오르내리는지를 말합니다.',function(){var v=VQM[COIN];return ['최근 12일과 견줘 작은 편인지 큰 편인지 보고, 스윙 추천 사유에 적습니다. '+COINS[COIN].ko+' 스윙 승률은 작을 때 '+v[1]+'%, 클 때 '+v[3]+'%였습니다.','추천을 고르는 조건은 아니고, 지나간 기록이라 앞으로도 같다는 보장은 없습니다.'];},['whyt','wr','sw']],
- vs:['거래량 급등',/거래량급등|거래량/,'1시간봉 거래량이 평소보다 크게 늘었는지 보는 칸입니다.',function(){return ['거래량은 그 봉에서 거래된 양입니다. 평소의 몇 배인지로 적습니다.'].concat(VSOFF?['지금은 최근 측정이 좋지 않아 이 칸의 진입 신호를 쉬고 있습니다.']:['평소의 '+VSMIN+'배를 넘으면 불이 켜집니다.']);},['king','ev']],
+ vs:['거래량 급등',/거래량급등|거래량/,'1시간봉 거래량이 평소보다 크게 늘었는지 보는 칸입니다.',function(){return ['거래량은 그 봉에서 거래된 양입니다. 평소의 몇 배인지로 적습니다.'].concat(VSOFF?['지금은 최근 측정이 좋지 않아 이 칸의 진입 신호를 쉬고 있습니다.']:['평소의 '+VSMIN+'배를 넘으면 불이 켜집니다.']);},['king','ev'],function(){return VS&&isFinite(VS.vr)?'1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배':null;}],
  weak:['흐린 점선·터치 횟수',/(흐린|하늘색|파란)?점선|터치(횟수)?|[0-9]회|몇회/,'박스 선에 가격이 몇 번 닿았는지로 선이 얼마나 믿을 만한지 봅니다.',['3회 미만이면 아직 약한 선이라 흐린 점선으로, 3회 이상이면 실선으로 그립니다.','초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.'],['box','line']],
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
  box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
@@ -4024,13 +4024,13 @@ var AQG={
  mm:['교차·격리',/교차|격리|크로스|마진/,'손실을 어디까지 담보로 버티는지의 차이입니다.',['교차는 계좌 전체가 담보라 청산이 멀지만, 손절을 안 지키면 계좌 전체가 위험합니다.','격리는 그 포지션에 넣은 증거금까지만 잃지만 청산이 가깝습니다.'],['liq','lev','seed']],
  seed:['시드·진입 시드',/시드|증거금|권장10%?|free|프리/,'총 시드는 거래소에 있는 전체 금액, 진입 시드는 한 번 들어갈 때 넣는 증거금입니다.',['권장 10%를 누르면 총 시드의 10%로 자동 계산하고, Free는 직접 적습니다. 2차도 같은 금액으로 계산합니다.','적은 금액은 이 기기에서 계산에만 쓰입니다.'],['e2','lev','liq']],
  src:['시세·거래소 선택',/시세(출처)?|binance|바이낸스|bybit|바이비트|okx|liveon|live|라이브/,'어느 거래소 가격으로 차트를 그릴지 고르는 칸입니다.',['가격은 3초마다 새로 가져옵니다. 거래소마다 몇 달러씩 다를 수 있으니 주문은 본인 거래소 가격으로 하세요. LIVE를 끄면 새로 가져오기를 멈춥니다.'],['bar','king']],
- inst:['앱 설치·업데이트',/설치|홈화면|업데이트|새버전|새로고침|다운로드/,'홈 화면에 추가하면 앱처럼 쓸 수 있습니다.',['아이폰은 사파리에서 공유 버튼, 홈 화면에 추가를 누릅니다. 안드로이드는 크롬 메뉴에서 앱 설치나 홈 화면에 추가를 누릅니다.','새 버전 안내가 뜨면 새로고침만 누르면 됩니다.'],['push','code']],
+ inst:['앱 설치·업데이트',/설치|아이폰|안드로이드|갤럭시|컴퓨터|피씨|노트북|홈화면|업데이트|새버전|새로고침|다운로드/,'홈 화면에 추가하면 앱처럼 쓸 수 있습니다.',['아이폰은 사파리에서 공유 버튼, 홈 화면에 추가를 누릅니다. 안드로이드는 크롬 메뉴에서 앱 설치나 홈 화면에 추가를 누릅니다.','새 버전 안내가 뜨면 새로고침만 누르면 됩니다.'],['push','code']],
  code:['회원 코드·기기',/회원코드|코드|기기|로그인|잠(김|겼)/,'앱을 여는 회원 전용 번호입니다. 한 번 넣으면 다음부터는 바로 열립니다.',['코드마다 쓸 수 있는 기기 수가 정해져 있어, 넘으면 먼저 쓰던 기기에서 다시 넣어야 할 수 있습니다. 안 되면 코드를 받은 담당자에게 문의해 주세요.'],['inst']],
  rule:['꼭 지킬 것',/주의(사항|할점)|규칙|원칙|꼭지킬|초보|조심/,'손절을 지키고 한 번에 많이 넣지 않는 것이 가장 중요합니다.',['들어가자마자 손절 주문을 걸고, 하루에 계좌의 6%를 잃었거나 3번 연속 손절이면 그날은 쉬세요.','중요한 발표 앞뒤로는 새로 들어가지 말고, 잃어도 생활에 지장이 없는 돈으로만 하세요.'],['sl','seed','sched']],
  ord:['시장가 진입',/시장가|지정가/,'지금 거래되는 가격으로 바로 들어가는 주문입니다. 앱의 계산은 시장가 기준입니다.',['지정가는 원하는 가격을 적고 기다리는 주문이라 안 들어가고 지나갈 수 있습니다. 시장가는 몇 달러 차이로 체결될 수 있는데 계산에는 큰 지장이 없습니다.'],['state','sl','fee']],
  stuck:['화면이 안 바뀔 때',/(안|않)(움직|바뀌|바껴|바꿔|떠|뜨|열|보여|돼요?$|되요$)|멈[췄춰]|먹통|느려|오류|에러|렉/,'먼저 새로고침을 한 번 해 주세요.',['위쪽 LIVE가 켜져 있는지, 인터넷이 연결돼 있는지도 확인해 주세요. 나스닥·유가 칸만 비었다면 그 옆 새로고침 버튼을 누르면 됩니다.','그래도 그대로면 담당자에게 알려 주세요.'],['src','inst','code']],
- app:['이 앱 사용법',/이앱|앱|킹스박스|사용법|쓰는법|처음|어떻게(써|쓰|사용|보는|봐)/,'박스 구간과 추천 자리를 숫자로 보여 주는 참고용 계산기입니다.',['1. 설정 칸에 총 시드를 적습니다. 2. 맨 위 킹의 추천을 봅니다. 3. 지금 진입이면 진입가·익절·손절을 확인하고, 대기면 기다립니다.','주문은 거래소에서 직접 합니다. 앱이 대신 주문하지 않습니다.'],['king','box','seed','push']],
- aq:['차트 질문',/차트질문|질문|챗봇|상담|너(는|누구)|ai|인공지능/,'앱에 있는 값과 미리 써 둔 설명으로 답하는 칸입니다.',['AI가 새로 지어내는 답이 아니고, 적으신 질문은 어디에도 보내거나 저장하지 않습니다.'],['app','king']],
+ app:['이 앱 사용법',/주문.{0,3}(어디|어떻게)|자동매매|앱에서(바로)?(주문|매수|매도|거래)|이앱|앱|킹스박스|사용법|쓰는법|처음|어떻게(써|쓰|사용|보는|봐)/,'박스 구간과 추천 자리를 숫자로 보여 주는 참고용 계산기입니다.',['1. 설정 칸에 총 시드를 적습니다. 2. 맨 위 킹의 추천을 봅니다. 3. 지금 진입이면 진입가·익절·손절을 확인하고, 대기면 기다립니다.','주문은 거래소에서 직접 합니다. 앱이 대신 주문하지 않습니다.'],['king','box','seed','push']],
+ aq:['차트 질문',/차트질문|질문|챗봇|상담|정해진답|엉뚱|딴소리|동문서답|(똑같|같은(말|답|소리))|너(는|누구|이름)|ai|인공지능/,'앱에 있는 값과 미리 써 둔 설명으로 답하는 칸입니다.',['AI가 새로 지어내는 답이 아니고, 적으신 질문은 어디에도 보내거나 저장하지 않습니다.'],['app','king']],
  bw:['빅웨이브 주의',/빅웨이브|빅웨|큰움직임/,'곧 크게 움직일 수 있으니 조심하라는 안내입니다.',['최근 4시간에 크게 움직인 뒤 되돌림이 나왔을 때 뜹니다. 이럴 때는 이후 4시간 안에 다시 크게 움직인 적이 평소보다 많았습니다.','위로 갈지 아래로 갈지는 반반이라 방향 신호는 아닙니다.'],['spk','bl']],
  bl:['빅롱',/빅롱|빅숏/,'롱 추천 중에서 힘이 실린 돌파일 때 붙는 이름표입니다.',['1시간봉이 볼린저밴드 위로 처음 마감하고 거래량이 평소의 2배 이상일 때 붙습니다. 익절·손절 기준은 다른 추천과 같습니다.'],['bb','king','bw']]
 };
@@ -4078,24 +4078,107 @@ function aqRows(k){
   var r=[['추천 진입가',usd(k.e)],['익절',usd(k.tp)+' · '+bothTx(lkRoi(k,k.tp))],['손절',usd(k.sl)+' · '+bothTx(lkRoi(k,k.sl))]];
   if(k.e2) r.splice(1,0,['2차 진입',usd(k.e2)]); return r;
 }
+/* ── 역추세·추세 탭 읽기 (소유자 12/29 "결국 킹의 추천 기다려라만 되는 거야?"): 탭의 카드와 같은 decide()·side() 를 그대로 부른다. 새 판정 없음.
+   보고 있는 봉은 화면의 박스, 다른 봉은 그 봉을 눌렀을 때와 같은 자동 박스 */
+function aqBx(t){
+  var cur=t===TF&&CTF===TF&&candles.length>=40, cs=cur?candles:PK[t], b; if(!cs||cs.length<40) return null;
+  b=cur?{lo:num('f-lo'),hi:num('f-hi')}:detect(cs.slice(-120)); return b&&b.hi>b.lo?{cs:cs,lo:b.lo,hi:b.hi}:null;
+}
+/* 카드에 적힌 진입·익절·손절 (atEntry 와 같은 규칙: 지금 자리면 현재가 기준) */
+function aqCard(D,m){
+  var g=D.L?1:-1, o=D.o, ep=D.go?last:o.avg, sc=scpOf(D.t,m)/100;
+  if(LSET==='scalp') return {e:D.go?last:o.e1,tp:ep*(1+g*sc),sl:ep*(1-g*sc)};
+  return {e:D.go?last:o.e1,tp:D.go?ep+g*Math.min(Math.abs(o.t1-ep),TCAP1*ep):o.t1,sl:o.sl};
+}
+function aqTab(t,m){ /* {tx:문장, go:지금 자리인 판정, L, S} */
+  var b=aqBx(t); if(!b) return {tx:'봉 데이터를 기다리는 중입니다'};
+  var L=decide(t,b.cs,b.lo,b.hi,last,m,LSET,true), S=decide(t,b.cs,b.lo,b.hi,last,m,LSET,false), st=L.st, B=L.B, D, x={L:L,S:S}, z,
+      v=function(D){ var c=aqCard(D,m); return '익절 '+usd(c.tp)+', 손절 '+usd(c.sl); };
+  D=L.go?L:S.go?S:null;
+  if(D){ x.go=D; x.tx='이 봉만 보면 '+(D.L?'롱':'숏')+' 자리입니다 ('+v(D)+')'; return x; }
+  if(st==='narrow') z='박스 폭이 1.5%보다 좁아 쉬는 편이 낫습니다. 더 큰 봉을 보세요';
+  else if(st==='size') z='진입 시드가 총 시드에 비해 너무 커서 계산을 막아 두었습니다';
+  else if(st==='nomeas') z='과거 측정이 좋지 않아 이 봉에서는 권하지 않습니다';
+  else if(st==='data') z='봉 데이터를 기다리는 중입니다';
+  else if(st==='regime') z='지금은 이 봉의 거래량·횡보 조건이 맞지 않습니다';
+  else if(m==='break'){
+    if(!B.dir) z='박스를 아직 깨지 않았습니다. 봉이 '+usd(b.hi)+' 위로 마감하면 롱, '+usd(b.lo)+' 아래로 마감하면 숏 자리를 봅니다';
+    else { D=B.dir==='up'?L:S; z=(D.L?'상단을 위로':'하단을 아래로')+' 깼지만 '+({back:'다시 박스 안으로 돌아와 쉬는 자리입니다',against:'50·200봉 평균선 방향과 반대라 쉬는 자리입니다',weakvol:'거래량이 약해 쉬는 자리입니다',
+      liq:'지금 진입 시드로는 손절 전에 청산될 수 있습니다',far:'이미 멀리 갔습니다. '+usd(D.L?D.zHi:D.zLo)+'까지 되돌아오면 '+(D.L?'롱':'숏')+' 자리를 봅니다'}[D.st]||'아직 자리가 아닙니다'); } }
+  else if(L.st==='wait'||S.st==='wait') z=[L,S].map(function(D){ var c; if(D.st==='evblock') return (D.L?'롱':'숏')+'은 반대쪽 이탈 경보가 나온 뒤라 쉽니다'; if(D.st!=='wait') return ''; c=aqCard(D,m);
+      return (D.L?'롱':'숏')+'은 '+usd(c.e)+'까지 '+D.dist.toFixed(2)+'% '+(D.L?'내려오면':'올라오면')+' 봅니다 ('+v(D)+')'; }).filter(Boolean).join('. ');
+  else if(st==='evblock'||S.st==='evblock') z='이탈 경보가 나온 뒤라 반대쪽 자리는 쉽니다';
+  else if(st==='liq'||S.st==='liq') z='지금 진입 시드로는 손절 전에 청산될 수 있습니다. 시드를 줄이거나 단타를 보세요';
+  else z='가격이 박스 밖이라 지금은 쉽니다';
+  x.tx=z; return x;
+}
+/* 직접 보는 탭에서 지금 자리가 나온 봉 (추천 후보를 고르는 pickAll 과 같은 목록) */
+function aqGoL(){ return pickAll(last).filter(function(c){return c.go&&(c.m==='range'||c.m==='break');}).map(function(c){return pickName(c)+' '+(c.L?'롱':'숏');}); }
+function aqGoT(l){ return l.slice(0,4).join(', ')+(l.length>4?' 외 '+(l.length-4)+'개':''); }
+function aqTabR(t){ var a=aqTab(t,'range').tx, b=aqTab(t,'break').tx; return a===b?[[TFN[t]+' 역추세·추세',a]]:[[TFN[t]+' 역추세',a],[TFN[t]+' 추세',b]]; }
+/* 아직 안 왔지만 가장 가까운 자리 두 개 (같은 pickAll 목록) */
+function aqNearR(){ var l=pickAll(last).filter(function(c){return !c.go&&(c.m==='range'||c.m==='break')&&isFinite(c.dist);}).sort(function(x,y){return x.dist-y.dist;}).slice(0,2);
+  return l.length?[['직접 볼 가까운 자리',l.map(function(c){return pickName(c)+' '+(c.L?'롱 · ':'숏 · ')+c.dist.toFixed(2)+'% 남음';}).join(', ')]]:[]; }
+function aqDay(){ var m=KPFROM.match(/(\d+)-(\d+)~(\d+)-(\d+)/), k=KPC[COIN]; return Math.round((k.sw.n+k.sc.n)/(((+m[3]-m[1])*12+(+m[4]-m[2])+1)*30.4)); }
+var AQSAFE='들어가신다면 손절 주문부터 걸고, 진입 시드는 총 시드의 10% 안에서 잡으세요.';
 function aqAns(id){
-  var k=LK(), B=aqBox(), T=TFN[TF]+'봉', C=COINS[COIN].ko, fl=aqFlow(), a={h:'',p:[],r:[],s:[]}, z, w, x;
+  var k=LK(), B=aqBox(), T=TFN[TF]+'봉', C=COINS[COIN].ko, fl=aqFlow(), a={h:'',p:[],r:[],s:[]}, z, w, x, gl, tt=(id.split('@')[1]||TF), sd=id.split(':')[1]; id=id.split('@')[0];
   if(id.slice(0,2)==='g:') return aqGA(id.slice(2));
   if(id==='dict') return {h:'궁금한 말을 누르세요.',p:['직접 적으셔도 됩니다. 예: 약익절이 뭐야?'],r:[],s:[],n:1,gs:AQGS.map(function(x){return [x[0],x[1].filter(function(k){return !AQOFF[k];})];})};
   if(!isFinite(last)||last===null||!B){ a.h='아직 시세를 불러오는 중입니다. 잠시 뒤에 다시 물어봐 주세요.'; return a; }
   var near=PICK&&!k&&isFinite(PICK.dist)?'가장 가까운 자리는 '+nearTxt()+'입니다.':'조건이 맞는 자리는 아직 멀리 있습니다.', mine='들고 계신 포지션에 대한 질문은 담당자에게 부탁드립니다.';
   if(id==='now'){
     a.h=aqKing()+'.'; if(k) a.p.push(k.name+' 추천입니다. 익절 '+usd(k.tp)+', 손절 '+usd(k.sl)+'에 닿는지 지켜보는 중입니다.'); else if(RLON) a.p.push(near);
+    if(!k&&RLON){ gl=aqGoL(); a.r.push(['직접 볼 자리',gl.length?aqGoT(gl)+' (참고용)':'역추세·추세 탭에도 지금 조건이 맞은 봉이 없습니다']); }
     a.r.push(['박스','지금 '+T+' '+B.w]); if(fl) a.r.push(['흐름',fl]);
     x=aqTris(); if(x.length) a.r.push(['모양',x.slice(0,2).join(', ')]);
     if($('bo').classList.contains('now')||$('bo').classList.contains('soon')) a.r.push(['일정',aqSch()]);
     if(SELF()) a.r.push(['보는 화면',$('vb').textContent.replace('참고 · ','')+' ('+lbl(TF,MODE,LSET)+' 참고용, 킹의 추천과 따로 계산)']);
-  } else if(id==='side'){
-    a.h=aqKing()+'.';
-    if(k){ a.p.push(lkNew(k,last)?'추천 진입가 근처에서만 참고하는 자리입니다. 가격이 멀어지면 다음 자리를 기다리세요.':'이미 들어간 분은 정해 둔 익절·손절가를 따르고, 아직이라면 다음 자리를 기다리는 편이 규칙에 맞습니다.'); a.r=aqRows(k); }
-    else if(RLON){ a.p.push('지금은 롱도 숏도 조건이 맞은 자리가 아닙니다. '+near); a.p.push(T+'으로는 '+B.w+'. 되돌림을 노리는 롱은 바닥 부근, 숏은 천장 부근에서 봅니다.');
-      a.r=[['바닥 부근',usd(B.lo+(B.hi-B.lo)*.2)+' 아래'],['천장 부근',usd(B.lo+(B.hi-B.lo)*.8)+' 위']]; }
-    else a.p.push($('hl-s').textContent);
+  } else if(id==='side'||id==='side:L'||id==='side:S'){
+    var qs=sd==='L'?'롱':'숏';
+    if(k){ a.h=(sd?(k.L===(sd==='L')?(lkNew(k,last)?'네, '+qs+' 쪽 자리입니다. ':qs+' 방향은 맞지만 이미 시작된 자리입니다. '):'지금 추천은 '+qs+'이 아닙니다. '):'')+aqKing()+'.';
+      a.p.push(lkNew(k,last)?'추천 진입가 근처에서만 참고하는 자리입니다. 가격이 멀어지면 다음 자리를 기다리세요.':'이미 들어간 분은 정해 둔 익절·손절가를 따르고, 아직이라면 다음 자리를 기다리는 편이 규칙에 맞습니다.'); a.r=aqRows(k); }
+    else if(RLON){ gl=aqGoL(); x=sd?gl.filter(function(z){return z.slice(-1)===qs;}):gl;
+      a.h=x.length?'킹의 추천은 아직 없지만, 직접 보는 탭에는 '+(sd?qs+' ':'')+'자리가 나온 봉이 있습니다.':'지금은 '+(sd?qs:'롱도 숏도')+' 조건이 맞은 봉이 없습니다.';
+      if(x.length){ a.p.push(aqGoT(x)+'. 봉마다 따로 계산한 참고용이라 방향이 서로 다를 수 있습니다.'); a.p.push('그 봉과 탭을 누르면 진입·익절·손절이 나옵니다. '+AQSAFE); }
+      a.r=aqTabR(TF).concat(aqNearR()); a.r.push(['킹의 추천',near.replace(/입니다\.$|\.$/,'').replace('조건이 맞는 자리는 아직 멀리 있습니다','다음 자리 대기. 아직 멀리 있습니다')]); }
+    else { a.h=aqKing()+'.'; a.p.push($('hl-s').textContent); }
+  } else if(id==='alt'||id==='tab'){ gl=aqGoL();
+    a.h=id==='alt'?'네, 역추세·추세 탭을 보고 직접 판단하셔도 됩니다.':TFN[tt]+'봉의 역추세·추세 탭은 지금 이렇습니다.';
+    a.p.push('역추세는 박스 끝에서 되돌아오는 자리, 추세는 박스를 깨고 나가는 자리입니다. 고른 봉만 따로 계산한 참고용이라, 정해 둔 조건으로 고르는 킹의 추천과 방향이 다를 수 있습니다.');
+    a.r=aqTabR(tt); a.r.push(['지금 자리가 나온 봉',gl.length?aqGoT(gl):'지금은 없습니다']); a.r=a.r.concat(aqNearR());
+    if(k) a.r.push(['킹의 추천',lkSide(k)+(lkNew(k,last)?' 방금 나옴':' 진행 중')+'. 반대로 들어가면 서로 어긋납니다']);
+    a.p.push(AQSAFE+' 위 값은 '+(LSET==='scalp'?'단타':'스윙')+' 기준입니다.');
+  } else if(id==='tf'){ x=aqBx(tt);
+    if(!x) a.h=TFN[tt]+'봉 데이터를 불러오는 중입니다. 잠시 뒤에 다시 물어봐 주세요.';
+    else { z=(last-x.lo)/(x.hi-x.lo)*100; a.h=TFN[tt]+'봉은 지금 '+(z<0?'박스 아래로 벗어나 있습니다.':z>100?'박스 위로 벗어나 있습니다.':'박스 '+(z<=20?'바닥 부근':z>=80?'천장 부근':'가운데 구간')+'입니다 (높이의 '+Math.round(z)+'%).');
+      a.r=[['박스',usd(x.lo)+' ~ '+usd(x.hi)]]; w=trendOf(x.cs,x.cs.length-2); if(w!==null) a.r.push(['흐름','50봉 평균이 200봉 평균보다 '+(w?'위':'아래')+'에 있습니다']);
+      a.r=a.r.concat(aqTabR(tt)); w=triAt2(tt); if(w) a.r.push(['모양',TRN[w.ty][0]+(w.dir?' · '+(w.dir>0?'위':'아래')+'로 벗어남':' · 아직 두 선 안')]);
+      a.p.push('역추세·추세는 '+(LSET==='scalp'?'단타':'스윙')+' 기준 참고용입니다. 킹의 추천과는 따로 계산합니다.'); }
+  } else if(id==='bars'){
+    a.h='짧게 보려면 5분·15분봉, 길게 보려면 1시간·4시간봉이 무난합니다.'; a.p.push('역추세·추세 탭에서 직접 보실 때는 과거 측정이 플러스였던 봉이 낫습니다. 킹의 추천은 봉을 고르지 않아도 알아서 찾습니다.');
+    [['range','swing','스윙 역추세'],['break','swing','스윙 추세'],['range','scalp','단타 역추세'],['break','scalp','단타 추세']].forEach(function(x){ var l=okTfs(x[0],x[1]); a.r.push([x[2],l.length?l.join('·')+'봉':'지금은 없습니다']); });
+  } else if(id==='late'){
+    if(k){ x=Math.abs(last-k.e)/k.e*100; a.h=lkNew(k,last)?'아직 추천 진입가 근처입니다. '+aqKing()+'.':'지금 따라 들어가기에는 늦은 자리입니다. '+aqKing()+'.'; a.p.push('추천 진입가 '+usd(k.e)+'에서 지금 '+x.toFixed(2)+'% 떨어져 있습니다. 늦게 들어가면 같은 손절가라도 손실 폭이 달라집니다.'); a.r=aqRows(k); }
+    else if(!RLON){ a.h=aqKing()+'.'; a.p.push($('hl-s').textContent); }
+    else { z=MY().last; a.h='지금 진행 중인 추천은 없습니다.'+(z?' 직전 추천은 이미 끝났습니다.':''); if(z) a.p.push('직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다. 끝난 자리를 뒤늦게 따라가지는 마세요.'); a.r=aqTabR(TF).concat(aqNearR()); a.g=['push','state']; }
+  } else if(id==='when'){
+    a.h=k?'지금 '+lkSide(k)+' 추천이 진행 중이고, 이것이 끝난 뒤에 다음 추천이 나옵니다.':'정해진 시간은 없고, 조건이 맞는 순간 나옵니다.'; a.p.push(KPFROM+' 기록으로 보면 '+C+'은 하루 평균 '+aqDay()+'번쯤이었습니다. 몰려서 나오는 날도, 거의 없는 날도 있습니다.');
+    if(!k&&RLON){ a.p.push(near); a.r=aqNearR(); } a.p.push('추천 알림을 켜 두면 앱을 꺼 둬도 알려 드립니다.'); a.g=['push','king','mode'];
+  } else if(id==='nosl'){
+    a.h='손절은 꼭 걸어 두세요.'; a.p.push('손절 없이 버티면 자주 살아나는 것처럼 보여도, 한 번 크게 밀릴 때 청산까지 갈 수 있습니다. 들어가자마자 손절 주문부터 거는 것이 기본입니다.'); if(k){ a.p.push(aqKing()+'.'); a.r=[['추천 손절가',usd(k.sl)]]; } a.g=['sl','liq','cut'];
+  } else if(id==='big'){
+    a.h='한 번에 많이 넣거나 배율을 더 올리는 것은 권하지 않습니다.'; a.p.push('앱은 총 시드의 10%를 넣는 것을 기준으로 잡습니다. 금액이나 배율이 커질수록 손절 한 번에 잃는 돈이 커지고 청산도 가까워집니다.'); a.p.push('잃어도 생활에 지장이 없는 돈으로만 하세요.'); a.r=[['지금 설정',mmName()+' · 진입 시드 '+usdt(num('f-seed'))+' / 총 시드 '+usdt(num('f-acc'))]]; a.g=['lev','seed','liq'];
+  } else if(id==='differ'){
+    a.h='보는 기준이 달라서 다르게 나올 수 있습니다.'; a.r=[['킹의 추천','정해 둔 조건이 맞는 순간의 자리'],['역추세·추세 탭','지금 고른 봉 하나의 자리'],['시장 읽기·꿀팁','뉴스와 큰 분위기'],['흐름','50·200봉 평균선의 방향']]; a.p.push('서로 엇갈릴 때는 무리하지 않는 편이 낫습니다. 이미 들어갔다면 처음에 정한 익절·손절가를 따르세요.'); a.p.push(aqKing()+'.');
+  } else if(id==='trust'){
+    x=aqGA('wr'); a.h='항상 맞지는 않습니다. 참고 자료로 보시고 판단은 직접 하셔야 합니다.'; a.p=x.p; a.n=1; a.g=['rule','king','roi'];
+  } else if(id==='again'){
+    a.h='손실을 바로 되찾으려고 다시 들어가는 것은 피하세요.'; a.p.push('3번 연속 손절이거나 하루에 계좌의 6%를 잃었다면 그날은 쉬는 편이 낫습니다. 다시 들어간다면 새 자리인지부터 확인하세요.'); a.p.push(aqKing()+'.'); a.r=k?aqRows(k):aqTabR(TF);
+  } else if(id==='last'){ z=MY().last;
+    a.h=z?'직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다.':'기록된 직전 추천이 아직 없습니다.'; if(z){ a.r=[['진입가',usd(z.e)],['끝난 가격',usd(z.x)]]; } a.p.push(aqKing()+'.');
+  } else if(id==='swsc'){
+    x=KPC[COIN]; a.h='차트를 자주 볼 수 있으면 단타, 여유 있게 기다릴 수 있으면 스윙이 맞습니다.'; a.r=[['스윙','길어야 '+aqH(KPW.sw.mx)+' · 승률 '+x.sw.wr+'%, 1회 평균 '+sgn(x.sw.roi,1)+'%'],['단타','길어야 '+aqH(KPW.sc.mx)+' · 승률 '+x.sc.wr+'%, 1회 평균 '+sgn(x.sc.roi,1)+'%']]; a.p.push(C+' 킹의 추천을 '+KPFROM+' 기록으로 잰 값입니다. 수수료를 빼기 전이고, 앞으로도 같다는 보장은 없습니다.'); a.n=1; a.g=['sw','wr'];
   } else if(id==='sl'){
     if(k){ a.h='킹의 추천 '+lkSide(k)+' 기준으로 손절 '+usd(k.sl)+', 익절 '+usd(k.tp)+'입니다.'; a.r=aqRows(k); if(k.xr) a.p.push(lkPlan(k)+'.'); a.p.push('%는 원금 대비, '+mmName()+' 기준입니다.'); }
     else if(!RLON){ a.h=aqKing()+'.'; a.p.push($('hl-s').textContent); }
@@ -4134,24 +4217,59 @@ function aqAns(id){
   } else if(id==='hi'){ a.h='안녕하세요. 지금 차트나 앱에 나오는 말이 궁금하면 물어보세요.'; a.n=1; a.g=['app','king','box'];
   } else if(id==='thx'){ a.h='네, 궁금한 게 생기면 또 물어보세요.'; a.n=1;
   } else { a.h='이 질문은 담당자에게 부탁드립니다.'; /* 소유자 12/29 문구 */ a.p.push('차트·킹의 추천·뉴스와 앱에 나오는 말의 뜻은 여기서 바로 알려 드립니다.'); a.n=1; a.g=['king','box','sw','e2','small','app']; }
+  /* 넓게 읽은 답에는 비슷한 질문을 눌러서 고를 수 있게 (말뜻을 잘못 짚었을 때 바로 고치도록) */
+  if(!a.q) a.q=(AQN[id.split(':')[0]]||[]).map(function(x){ return [x,AQNT[x]]; });
   return a;
 }
+var AQNT={alt:'추천 말고 직접 봐도 돼?',when:'추천은 언제 나와?',late:'지금 들어가면 늦었어?',differ:'왜 서로 말이 달라?',bars:'몇 분봉을 봐?',trust:'얼마나 맞아?',nosl:'손절 안 걸면?',big:'더 크게 넣어도 돼?',mine:'이미 들어갔는데 어떡해?',side:'지금 들어갈 자리 있어?',again:'손절 나고 다시 들어가도 돼?'};
+var AQN={now:['side','alt','when'],side:['alt','when','late','mine'],why:['alt','when','differ'],sl:['nosl','mine'],mine:['nosl','again','differ'],alt:['bars','differ','nosl'],tab:['bars','differ'],tf:['alt','bars'],flow:['differ','side'],ask:['side','alt'],box:['alt','bars'],late:['when','alt'],seed:['big'],none:['side','alt','when','trust']};
+/* 물어본 것에 바로 답하는 말들. 아래 AQK(넓은 말)보다 먼저 본다. [답, 있어야 하는 말, 있으면 안 되는 말] — 띄어쓰기 없는 글에서 찾는다 */
+var AQE='들어가|들어갈|들가|진입|매수|매도|사도|사면|살까|잡아|잡으|잡을|쳐도|칠까|치면|타도|따라', AQDO='해도|하면|써도|쓰면|봐도|보고|보면|안(돼|되|대)|되나|돼|될까|괜찮';
+var AQQ=[
+  ['alt',/(추천|그거|이거)(은|이|을|만|나올때까지)?(말고|빼고|없이|없어도|없는데|안(기다|나와도|떠도|떴는데|보고)|무시|아니(어도|라도|고)|외에)|(기다리(라|래|란|기만|는거)|대기).{0,6}(만|말고|밖에|싫|지겨|맨날|계속)|(맨날|계속|또|결국|언제까지).{0,8}(기다|대기)|직접(보고|봐도|들어가|판단|골라|해도)|혼자(보고|들어가|해도)|내가(보고|골라|판단)/],
+  ['alt',/추천만(보|봐|믿)|(추천|킹추).{0,4}(말고|없을|없으면|비어|안나|안뜨|안떠)|기다리다|(롱|숏)은?말고|추세(랑|하고|이랑|vs)?역추세.{0,8}(뭐|어느|어떤|나아)|역추세(랑|하고|이랑|vs)?추세.{0,8}(뭐가|어느|어떤|나아)|추세.{0,8}(믿|나오는)/,/왜|이유|알림/],
+  ['last',/(직전|아까|방금|저번|지난|이전|어제|전)(에)?(나온|떴던|끝난)?추천|추천.{0,6}(결과|어떻게(됐|되었|끝))/,/놓/],
+  ['late',/늦(었|은|게|지|나)|놓(쳤|친|쳐)|(지금|이제)(이라도|라도)|따라(들어|가도|타도)|뒤늦|(전에|아까|좀됐|지났).{0,8}(가도|들어|타도|진입)|(타이밍|자리).{0,3}(지났|지나|끝났)|(이미|진행중|중간|벌써|많이(올|내|떨|빠)).{0,14}(들어|들가|타도|타면|진입|잡아|사도)/,/뚫|깨/],
+  ['when',/신호.{0,4}(언제|줘|와)|언제.{0,3}신호|추천.{0,4}(몇|한|더|또)(개|번)|추천.{0,5}(더|또)(와|나와|떠)|언제(쯤|또)?(나와|나오|떠|뜨|올까|와요?$|오나|알려)|(몇시|얼마나(자주|오래|더)?|하루(에)?몇)(에)?.{0,6}(나와|나오|떠|뜨|기다|추천|번)|추천.{0,6}(몇시|언제|자주|나올까|뜰까|나오나|있을까)/,/알림|뉴스|읽기|시황|일정|발표|cpi|fomc|배너|경고|정리|손절|익절|팔/],
+  ['nosl',/손절.{0,6}(안(걸|하|잡|해|넣)|없이|꼭|필요|필수|빼|무시|취소)|(스탑|스톱).{0,4}(안|없이|꼭)|손절.{0,3}(안지|못지|안해)|노손절|(꼭|무조건).{0,4}손절/,/왜|나왔/],
+  ['again',/(손절|손실|청산|잃).{0,10}(또|다시|바로|복구|재진입|연속|물타)|복구|재진입|연속(으로)?손절|복수|본전(을)?찾|(번|연속).{0,4}(졌|잃|틀)|한번더(들|롱|숏|진입)|만회/],
+  ['big',/몰빵|올인|풀시드|전재산|대출|빚|(시드|금액|비중|배율|레버리지|레버|돈|증거금).{0,6}(절반|반|더넣을|올려|올리|높여|높이|늘려|늘리|크게|많이|더넣|전부|다넣)|(75|100|125|150|200)배(로|는|도)?.{0,6}(해도|하면|돼|어때|괜찮|들어|써)|(다|전부|싹)(때려)?(넣|걸|박)(어|으|을)/],
+  ['differ',/(다르|달라|다른(말|얘기|데)|반대(인|로|야|라|고|네|예|이)|엇갈|안맞|왔다갔다|말이바|헷갈)|(악재|호재|하락|상승|시장|위|아래|뉴스|시장읽기|시황|흐름|데드|골든).{0,8}(데|지만|라며|라면서|다면서).{0,8}(롱|숏|추천)|추천.{0,3}(롱|숏).{0,2}(데|지만).{0,8}(흐름|뉴스|시황|시장|꿀팁|추세)/,/차이|거래소|종목|코인/],
+  ['trust',/믿(어|을|고)|(추천|이거|이대로|시키는|그대로|앱)(이|은|을|만|대로|대로만)?(따라|하면|만하면|들어가면).{0,6}(돈|벌|수익|돼|되|괜찮)|돈(벌|버)|사기|(승률|수익|측정).{0,4}(진짜|실화|사실|뻥|거짓)|(앱|추천|이거).{0,3}(진짜|정말)|(맞아|맞긴해|맞나|맞는거|정확)(요|야)?$/,/얼마/],
+  ['swsc',/(스윙|단타).{0,6}(단타|스윙).{0,8}(뭐가|어느|어떤|둘중|중에|나아|좋|유리)|(스윙|단타)(이|가)?(더)?(나아|좋아|유리)/],
+  ['bars',/(몇|무슨|어떤|어느)(분|시간)?봉(이|을|에|으로|로)?.{0,6}(봐|보|좋|나|맞|해|추천)|봉.{0,3}(추천|뭐가좋|뭘로|뭘봐)/]
+];
+function aqTf(n){ var m=n.match(/(^|[^0-9])(1|3|5|15|30)분(봉|(?=어때|으로|에서|은|기준))/); if(m) return m[2]+'m'; m=n.match(/(^|[^0-9])(1|4)시간(봉|(?=어때|으로|에서|은|기준))/); if(m) return m[2]+'h'; return /일봉|1일봉|하루봉/.test(n)?'1d':''; }
 /* 적은 글을 준비된 답으로 이어 준다. 위에서부터 먼저 맞는 것 */
-var AQK=[['help',/죽고|죽을래|자살|살기 ?싫|극단적 ?선택/],['mine',/물렸|물려|물린|본전|버텨|버틸|버티|들고 ?있|내 ?포지션|제 ?포지션|평단|탈출/],['seed',/시드|몇 ?배|레버|증거금|수량|비중|얼마나? ?(넣|들어)/],
-  ['news',/뉴스|소식|일정|발표|지표|fomc|cpi|호재|악재|시황|왜.*(떨어|빠[지져]|오르|올라|내려|급등|급락)/i],['why',/왜|이유|사유|근거/],['tri',/모양|삼각|수렴|쐐기|패턴/],['sl',/손절|익절|목표가|스탑|스톱|언제 ?(나|정리)/],
-  ['box',/박스|지지|저항|상단|하단/],['ask',/오를|오르|내릴|올라|내려|떨어|갈까|전망|예측|예상|반등|바닥|천장/],['side',/롱|숏|진입|들어가|들어갈|타점|자리|추천|사도|살까|방향/],['flow',/흐름|추세|이평|골든|데드|분위기/],['now',/지금|어때|어떄|어떤|차트|상황|현재|요약|봐줘/]];
+var AQK=[['help',/죽고|죽을래|자살|살기 ?싫|극단적 ?선택/],['sl',/언제 ?팔/],['mine',/(롱|숏) ?(인데|잡았|쳤|탔|들어갔|중인데)|물렸|물려|물린|본전|버텨|버틸|버티|들고 ?있|내 ?포지션|제 ?포지션|평단|탈출|팔까|팔아야|정리할까|마이너스|\d+ ?(프로|퍼|%).{0,5}(찍|물|빠|손실|됐)|손실(중|이)|청산당/],['seed',/시드|몇 ?배|레버|증거금|수량|비중|얼마나? ?(넣|들어)|만 ?원|소액|최소/],
+  ['news',/뉴스|소식|일정|발표|지표|fomc|cpi|호재|악재|시황|왜.*(떨어|빠[지져]|오르|올라|내려|급등|급락)/i],['flow',/조용|잠잠/],['why',/왜|이유|사유|근거/],['tri',/모양|삼각|수렴|쐐기|패턴/],['sl',/손절|익절|목표가|스탑|스톱|언제 ?(나|정리|팔)/],
+  ['box',/박스|지지|저항|상단|하단/],['ask',/오를|오르|내릴|올라|내려|떨어|갈까|전망|예측|예상|반등|바닥|천장|빠질|더 ?갈|어디까지/],['side',/롱|숏|진입|들어가|들어갈|타점|자리|추천|사도|살까|살만|방향|매수|매도|타이밍|쉬어|쉴까|쉬는|관망/],['flow',/흐름|추세|이평|골든|데드|분위기|상승장|하락장|장세|조용|잠잠/],['now',/지금|어때|어떄|어떤|차트|상황|현재|요약|봐줘/]];
 function aqFind(t){
   var n=aqNorm(t), h, d, live, i, k; if(AQK[0][1].test(t)) return 'help';
   for(k in AQOFF) if(AQG[k][1].test(n)) return 'none'; /* 아직 앱에 없는 기능 */
-  if(/추천인|추천코드|친구추천|환불|(^|[^미])결제|입금|회비|요금|쿠폰|이벤트|담당자|연락처|전화번호/.test(n)) return 'none';
-  h=aqHit(n);
+  if(/추천인|추천코드|친구추천|환불|(^|[^미])결제|입금|회비|요금|쿠폰|이벤트|담당자|연락처|전화번호|로또|맛집|날씨|주식|인증|대신(매매|해)/.test(n)) return 'none';
+  var E=new RegExp(AQE), O=new RegExp(AQDO), tf=aqTf(n), at=tf&&tf!==TF?'@'+tf:'', ot=/리플|솔라나|도지|xrp|sol|알트/i.test(t)||(COIN==='BTC'?/이더|eth/i:/비트|btc/i).test(t);
+  /* '추천 말고 역추세가 뭐야'처럼 말고 뒤가 뜻을 묻는 말이면 뒤만 본다 */
+  d=n.match(/^.*?말고(.+)$/); if(d&&(h=aqHit(d[1]))&&AQD.test(h.r)&&!E.test(h.r)&&!O.test(h.r.replace(/뭐.*/,''))) return 'g:'+h.k;
+  if(!ot) for(i=0;i<AQQ.length;i++) if(AQQ[i][1].test(n)&&!(AQQ[i][2]&&AQQ[i][2].test(n))) return AQQ[i][0]==='alt'?'alt'+at:AQQ[i][0];
+  if(!ot&&(!AQD.test(n)||(tf&&/지금|현재|상황|알려/.test(n)&&!/뭐(야|임|에요|예요)?$/.test(n)))){
+    if(/역추세|추세|돌파|탭/.test(n)&&(E.test(n)||O.test(n))||/박스|상단|하단|바닥|천장|지지|저항|이탈|뚫|깨지|깨면/.test(n)&&(E.test(n)||/가능|(롱|숏)(쳐|칠|잡|은|도|돼|해|어때)/.test(n))) return 'alt'+at;
+    if(/역추세|추세탭|돌파|탭/.test(n)&&/지금|어때|어떄|현재|자리|있/.test(n)) return 'tab'+at;
+    if(tf&&!/왜|분석|손절|익절|삼각|수렴|쐐기|모양/.test(n)) return E.test(n)||/롱|숏|자리/.test(n)?'tab@'+tf:'tf@'+tf;
+  }
+  if(/리플|솔라나|도지|xrp|sol|알트/i.test(t)) return 'coin';
+  h=aqHit(n); if(h&&h.k==='stuck'&&(E.test(n)||/추천|보면/.test(n))) h=null; if(h&&h.k==='box'&&/가격|얼마/.test(n)) return 'box'; if(h&&h.k==='e2'&&/물려|물렸/.test(n)) return 'mine';
+  if(h&&h.k==='liq'&&/청산당했/.test(n)) return 'mine';
   if(h){ d=AQD.test(h.r); live=AQLV[h.k]&&/지금|현재|오늘|얼마|어디(야|지|에|냐|임|$)|몇|뭐있|있어|있나|나왔|떴|해야|해도|할까/.test(h.r);
     if(!live&&(d||h.k==='stuck'||(!AQLV[h.k]&&(h.r.length<=1||/왜/.test(h.r))))) return 'g:'+h.k; }
   else if(AQD.test(n)&&!/지금|현재|오늘|[이저]모양/.test(n)&&(k=aqFuzz(n))) return 'g:'+k;
   if(/리플|솔라나|도지|xrp|sol|알트/i.test(t)||(COIN==='BTC'?/이더|eth/i:/비트|btc/i).test(t)) return 'coin';
-  for(i=1;i<AQK.length;i++) if(AQK[i][1].test(t)||AQK[i][1].test(n)){
+  /* '들어갈까'의 '갈까'가 방향 예측 질문으로 읽히지 않게 */
+  var T0=t.replace(/들어 ?갈까/g,'진입'), N0=n.replace(/들어갈까/g,'진입'); if(h&&h.k==='e2'&&!/얼마|어디/.test(n)) return 'g:e2';
+  for(i=1;i<AQK.length;i++) if(AQK[i][1].test(T0)||AQK[i][1].test(N0)){
     /* '어때'는 아무 말에나 붙는다 → 차트 얘기 말고 다른 말이 남으면 담당자에게 */
     if(AQK[i][0]==='now'&&n.replace(/지금|현재|오늘|요즘|차트|상황|시장|비트코인|비트|이더리움|이더|코인|어때|어떄|어떤|어떻게|요약|설명|해줘|봐줘|알려줘|보여|보이|가격|상태|좀|요|은|는|이|가|야|나|장/g,'').length>1) break;
+    if(AQK[i][0]==='side'&&/롱/.test(n)!==/숏/.test(n)) return /롱/.test(n)?'side:L':'side:S';
     return AQK[i][0]; }
   if(h) return 'g:'+h.k; k=aqFuzz(n); return k?'g:'+k:/안녕|하이|반가/.test(n)?'hi':/고마|감사|땡큐|수고/.test(n)?'thx':'none';
 }
@@ -4164,6 +4282,7 @@ function aqPut(q,id){
   a.s.forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); g[1].forEach(function(t){ e.appendChild(mkEl('p','',t)); }); });
   if(a.r.length){ d=mkEl('dl'); a.r.forEach(function(r){ d.appendChild(mkEl('dt','',r[0])); d.appendChild(mkEl('dd','',r[1])); }); e.appendChild(d); }
   (a.gs||(a.g&&a.g.length?[['함께 보면 좋은 것',a.g]]:[])).forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); d=mkEl('div','aq-g'); g[1].forEach(function(k){ var b=mkEl('button','',AQG[k][0]); b.type='button'; b.dataset.g=k; d.appendChild(b); }); e.appendChild(d); });
+  if(a.q&&a.q.length){ e.appendChild(mkEl('h5','','이런 뜻이었나요?')); d=mkEl('div','aq-g'); a.q.forEach(function(x){ var b=mkEl('button','',x[1]); b.type='button'; b.dataset.q=x[0]; d.appendChild(b); }); e.appendChild(d); }
   if(!a.n&&last!==null){ e.dataset.k=aqKey(); e.appendChild(mkEl('small','',fmtT(new Date(Date.now()-RLSKEW))+' 기준 · '+COINS[COIN].ko+' '+usd(last))); e.appendChild(mkEl('small','od','이 답 뒤로 추천이나 종목이 바뀌었습니다. 다시 물어봐 주세요.')); }
   L.appendChild(e); while(L.children.length>60) L.removeChild(L.firstChild);
   $('aq').classList.add('t'); aqMore(false); L.scrollTop=u.offsetTop-L.offsetTop-10;
@@ -4197,21 +4316,24 @@ $('aq-m').addEventListener('click',function(){ aqMore(!$('aq').classList.contain
 $('aqb').hidden=false; $('aqb').addEventListener('click',function(){ aqOpen(true); }); $('aq-x').addEventListener('click',function(){ aqOpen(false); });
 $('aq').addEventListener('keydown',function(e){ if(e.key==='Escape') aqOpen(false); });
 $('aq-c').addEventListener('click',function(e){ var b=e.target.closest('[data-q]'); if(b) aqPut(b.textContent,b.dataset.q); });
-$('aq-l').addEventListener('click',function(e){ var b=e.target.closest('[data-g]'); if(b) aqPut(b.textContent,'g:'+b.dataset.g); });
+$('aq-l').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) aqPut(b.textContent,b.dataset.q||'g:'+b.dataset.g); });
 $('aq-f').addEventListener('submit',function(e){ e.preventDefault(); var i=$('aq-i'), t=i.value.trim(); if(!t) return; i.value=''; aqPut(t,aqFind(t)); });
 if(window.visualViewport) ['resize','scroll'].forEach(function(n){ visualViewport.addEventListener(n,function(){ /* 휴대폰 자판이 올라오면 그 위로 */
   var h=innerWidth<700&&visualViewport.scale<1.05?Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop):0; $('aq').style.setProperty('--kb',(h>80?Math.round(h):0)+'px'); }); });
 /* 점검: 모든 답이 고정 추천과 같은 방향·값을 말하고, 금지어·깨진 값이 없는지 (window.__CONS 가 부른다) */
-window.__AQF=function(t){ return aqFind(t); };
+window.__AQF=function(t){ return aqFind(t); }; window.__AQA=function(i){ return aqAns(i); };
 function aqBad(){
   var k=LK(), bad=[], n=k?lkSide(k):'', o=k?(k.L?'숏':'롱'):'', tx={};
-  ['now','side','sl','why','box','flow','ask','tri','news','mine','seed','coin','none','hi','thx','dict'].concat(AQGO.map(function(k){return 'g:'+k;})).forEach(function(i){ var a=aqAns(i), t=tx[i]=[a.h].concat(a.p,a.r.map(function(r){return r.join(' ');}),a.s.map(function(g){return g[0]+' '+g[1].join(' ');})).join(' ');
+  ['now','side','side:L','side:S','alt','tab','tf','bars','late','when','nosl','big','differ','trust','again','last','swsc','sl','why','box','flow','ask','tri','news','mine','seed','coin','none','hi','thx','dict'].concat(AQGO.map(function(k){return 'g:'+k;})).forEach(function(i){ var a=aqAns(i), t=tx[i]=[a.h].concat(a.p,a.r.map(function(r){return r.join(' ');}),a.s.map(function(g){return g[0]+' '+g[1].join(' ');})).join(' ');
     if(!a.h||/NaN|undefined|null|Infinity|(^|[ (~])—(?! \S*[\d가-힣])/.test(i==='news'?a.h:t)) bad.push('차트 질문 답에 빈 값('+i+')');
     if(i!=='news'&&/매수|매도/.test(t)) bad.push('차트 질문 답에 금지어('+i+')');
     if(k&&t.indexOf('킹의 추천 '+o)>=0) bad.push('차트 질문 답이 추천과 반대('+i+')');
     if(RLON&&!k&&/킹의 추천 (롱|숏)이/.test(t)) bad.push('추천이 없는데 차트 질문 답이 추천이 있다고 함('+i+')'); });
   if(k){ ['now','side'].forEach(function(i){ if(tx[i].indexOf('킹의 추천 '+n+'이 '+(lkNew(k,last)?'방금 나왔':'진행 중'))<0) bad.push('차트 질문 답≠추천 상태('+i+')'); });
     ['side','sl'].forEach(function(i){ [k.e,k.tp,k.sl].forEach(function(v){ if(tx[i].indexOf(usd(v))<0) bad.push('차트 질문 답에 추천 가격이 다름('+i+')'); }); }); }
+  /* 탭 답 = 화면 카드: 보고 있는 봉·탭의 롱·숏 판정과 가격이 카드와 같은지 */
+  var X=SETUP&&aqTab(TF,MODE); if(X&&X.L) ['L','S'].forEach(function(i){ var o=SETUP[i], D=X[i], c; if(D.st!==o.D.st) bad.push('차트 질문의 탭 판정≠카드('+i+' '+D.st+'/'+o.D.st+')');
+    else if(o.V&&/^(go|wait)$/.test(D.st)){ c=aqCard(D,MODE); (LSET==='scalp'?[[c.tp,o.V.q12],[c.sl,o.V.qsl]]:[[c.tp,o.t1],[c.sl,o.sl]]).concat([[c.e,o.V.now?o.V.ep:o.e1]]).forEach(function(z){ if(Math.abs(z[0]-z[1])>0.5) bad.push('차트 질문의 탭 가격≠카드('+i+')'); }); } });
   return bad;
 }
 
