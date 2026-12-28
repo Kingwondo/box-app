@@ -567,6 +567,31 @@ body:not(.unlocked) .wrap{display:none}
   .ch:has(.zm) .sp{display:none}
   .ch:has(.zm) .zm button{padding:0 10px!important}
 }
+/* 차트 질문 (AI 없이 앱이 계산한 값으로만 답하는 칸) */
+#aqb{position:fixed;z-index:900;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 7px;border-radius:23px;border:1px solid var(--mtd);background:var(--mtg);color:var(--mt);font:700 14px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
+#aqb img,.aq-h img{border-radius:50%;display:block}#aqb[hidden],#aq[hidden]{display:none}
+body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#aq{position:fixed;z-index:950;left:0;right:0;bottom:var(--kb,0px);height:min(74dvh,calc(100dvh - var(--kb,0px) - 10px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.6);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.aq-h{flex:none;display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;background:#101816;border-bottom:1px solid var(--line)}
+.aq-h div{flex:1;min-width:0;line-height:1.4}.aq-h b{display:block;font-size:15px}.aq-h span{display:block;font-size:12px;color:var(--tx2)}
+#aq-x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:22px;line-height:1;cursor:pointer}
+#aq-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.aq-q{align-self:flex-end;max-width:82%;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--mtg);border:1px solid var(--mtd);color:var(--tx1);font-size:14px;line-height:1.5}
+.aq-a{align-self:flex-start;width:100%;max-width:94%;padding:11px 14px;border-radius:4px 14px 14px 14px;background:var(--panel2);border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--tx1)}
+.aq-a>b{display:block;font-size:15px;line-height:1.5}.aq-a p{margin:6px 0 0;color:#C3CECA}.aq-a h5{margin:10px 0 0;font-size:12.5px;color:var(--sd)}
+.aq-a dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:9px 0 0;padding:9px 0 0;border-top:1px solid var(--line)}
+.aq-a dt{color:var(--tx2);white-space:nowrap}.aq-a dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.aq-a small{display:block;margin-top:9px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.aq-a .od{display:none;color:var(--sd)}.aq-a.old .od{display:block}.aq-a.old>b,.aq-a.old p,.aq-a.old dl,.aq-a.old h5{opacity:.55}
+#aq-c{flex:none;display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px 0}
+#aq-c button{flex:none;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:#101816;color:var(--tx1);font:700 13px var(--body);white-space:nowrap;cursor:pointer}
+#aq.t #aq-c{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#aq-c::-webkit-scrollbar{display:none}
+#aq-f{flex:none;display:flex;gap:8px;margin:0;padding:10px 14px 0}
+#aq-i{flex:1;min-width:0;height:42px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx1);font:400 16px var(--body);text-align:left}
+#aq-f button{flex:none;height:42px;padding:0 16px;border:1px solid var(--mtd);border-radius:10px;background:var(--mtg);color:var(--mt);font:700 14px var(--body);cursor:pointer}
+.aq-d{flex:none;margin:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));font-size:11.5px;line-height:1.5;color:var(--tx2)}
+#aqb:focus-visible,#aq button:focus-visible,#aq-i:focus-visible{outline:2px solid var(--mt);outline-offset:1px}
+@media (min-width:700px){#aq{left:auto;right:14px;bottom:14px;width:388px;height:min(680px,calc(100dvh - 28px));border-radius:16px}#aq.t #aq-c{flex-wrap:wrap;overflow:visible}#aqb{bottom:10px}#aq-i{font-size:14px}}
 /* 새 버전 안내 */
 /* 새 수렴 모양 알림 + 봉 버튼 점 */
 [data-tf]{position:relative}[data-tf].trd:after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#FF9F43}[data-tf].trd.x:after{background:var(--tr2)}
@@ -1149,6 +1174,14 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </footer>
 </div>
 
+<button type="button" id="aqb" hidden aria-haspopup="dialog" aria-controls="aq"><img src="icon-192.png" width="32" height="32" alt="">차트 질문</button>
+<div id="aq" hidden role="dialog" aria-labelledby="aq-t">
+  <div class="aq-h"><img src="icon-192.png" width="36" height="36" alt=""><div><b id="aq-t">차트에게 물어보기</b><span>앱이 지금 계산한 값으로 답합니다</span></div><button type="button" id="aq-x" aria-label="닫기">&times;</button></div>
+  <div id="aq-l" role="log" aria-live="polite"></div>
+  <div id="aq-c"></div>
+  <form id="aq-f"><input id="aq-i" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="질문 적기" placeholder="예: 지금 들어가도 돼?"><button type="submit">묻기</button></form>
+  <p class="aq-d">참고용 차트 설명이며 개인 투자 상담이 아닙니다. 모든 투자의 판단과 책임은 본인에게 있습니다.</p>
+</div>
 <div id="trt" role="status" hidden><div><b id="trt-b"></b><span>가격 폭이 좁아지는 모양입니다. 진입 신호가 아니라 차트 참고입니다</span></div><button type="button" id="trt-g">보기</button><button type="button" id="trt-x" aria-label="닫기">×</button></div>
 <script>
 window.__startApp=function(){
@@ -2646,6 +2679,7 @@ function render(){
   }
   lockView(now);
   draw();
+  aqTick();
 }
 
 function usdn(v){return Math.round(v).toLocaleString('en-US');}
@@ -3659,11 +3693,13 @@ function ktFill(el,d){
     E('span',null,x.t,li);
   });
 }
+var BRD=null; /* 차트 질문의 '뉴스' 답이 같은 글을 읽는다 */
 function brLoad(){
   fetch('brief.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       if(d && d.hidden===true) d=null;
+      BRD=d;
       ktFill($('kt-s'),d); ktFill($('tipsc'),d);
       brFill($('br-body'),d,true); brFill($('br-body-s'),d);
       var at=brTime(d&&d.updated);
@@ -3902,10 +3938,136 @@ fetch('calib.json?t='+Date.now(),{cache:'no-store'})
     if(applyCalib(d)){ CALIBAT=(d.updated||'').slice(0,10); render(); }
   }).catch(function(){});
 
+/* ── 차트 질문 (소유자 12/28 "무료로 해야 해"): AI·서버를 부르지 않는다. 화면에 이미 있는 값(LK·whyTx·lkRoi·박스·triAt2·trendOf·brief·일정)을 문장으로 읽어 줄 뿐이라
+   질문을 아무리 많이 해도 비용이 없고, 새 판정을 만들지 않으므로 킹의 추천과 말이 달라지지 않는다. 질문 글은 어디로도 보내거나 저장하지 않는다.
+   답 = {h:첫 줄, p:[문단], r:[[이름,값]], s:[[소제목,[문단]]]} */
+var AQC=[['now','지금 어때?'],['side','롱이야 숏이야?'],['sl','손절·익절은?'],['why',''],['box','박스 어디야?'],['flow','흐름은?'],['tri','이 모양은 뭐야?'],['news','뉴스·일정은?']];
+function aqWhyQ(){ return LK()?'왜 이 추천이야?':'왜 추천이 없어?'; }
+function aqKing(){ /* 추천 상태 한 문장. 위 추천 칸과 같은 LK·lkNew 를 본다 */
+  var k=LK(), n, b=$('hl-b').firstChild;
+  if(!RLON) return $('hl').hidden||!b?'추천 상태를 불러오는 중입니다':'맨 위 추천 칸: '+b.textContent;
+  if(!k) return /새 자리 확인 중/.test($('hl-b').textContent)?'킹의 추천은 새 자리를 확인하는 중입니다':'킹의 추천은 다음 자리를 기다리는 중입니다';
+  n=lkSide(k); return lkNew(k,last)?'킹의 추천 '+n+'이 방금 나왔습니다':'킹의 추천 '+n+'이 진행 중입니다. 새로 들어가는 자리는 아닙니다';
+}
+function aqBox(){
+  var hi=num('f-hi'), lo=num('f-lo'), p; if(!(hi>lo)||!isFinite(last)) return null; p=(last-lo)/(hi-lo)*100;
+  return {hi:hi,lo:lo,p:p,w:p<0?'박스 아래로 벗어나 있습니다':p>100?'박스 위로 벗어나 있습니다':'박스 '+(p<=20?'바닥 부근':p>=80?'천장 부근':'가운데 구간')+'입니다 (높이의 '+Math.round(p)+'%)'};
+}
+function aqFlow(){
+  var o=[['1h','1시간봉'],['4h','4시간봉']].map(function(x){ var a=PK[x[0]], t=a?trendOf(a,a.length-2):null; return t===null?null:[x[1],t]; }).filter(Boolean);
+  if(!o.length) return '';
+  return '긴 평균선(50·200봉)으로 보면 '+(o.length===2&&o[0][1]===o[1][1]?'1시간봉·4시간봉 모두 '+(o[0][1]?'위쪽':'아래쪽'):o.map(function(x){return x[0]+'은 '+(x[1]?'위쪽':'아래쪽');}).join(', '))+' 흐름입니다';
+}
+function aqTris(){ return TFS.map(function(t){ var r=triAt2(t); return r?TFN[t]+'봉 '+TRN[r.ty][0]+(r.dir?' · '+(r.dir>0?'위':'아래')+'로 벗어남':' · 아직 두 선 안'):null; }).filter(Boolean); }
+function aqSch(){ var b=$('bo'); return b.classList.contains('show')?b.textContent.trim():''; }
+function aqRows(k){
+  var r=[['추천 진입가',usd(k.e)],['익절',usd(k.tp)+' · '+bothTx(lkRoi(k,k.tp))],['손절',usd(k.sl)+' · '+bothTx(lkRoi(k,k.sl))]];
+  if(k.e2) r.splice(1,0,['2차 진입',usd(k.e2)]); return r;
+}
+function aqAns(id){
+  var k=LK(), B=aqBox(), T=TFN[TF]+'봉', C=COINS[COIN].ko, fl=aqFlow(), a={h:'',p:[],r:[],s:[]}, z, w, x;
+  if(!isFinite(last)||last===null||!B){ a.h='아직 시세를 불러오는 중입니다. 잠시 뒤에 다시 물어봐 주세요.'; return a; }
+  var near=PICK&&!k&&isFinite(PICK.dist)?'가장 가까운 자리는 '+nearTxt()+'입니다.':'조건이 맞는 자리는 아직 멀리 있습니다.', mine='들고 계신 포지션은 앱이 볼 수 없어 따로 답해 드리지 못합니다.';
+  if(id==='now'){
+    a.h=aqKing()+'.'; if(k) a.p.push(k.name+' 추천입니다. 익절 '+usd(k.tp)+', 손절 '+usd(k.sl)+'에 닿는지 지켜보는 중입니다.'); else if(RLON) a.p.push(near);
+    a.r.push(['박스','지금 '+T+' '+B.w]); if(fl) a.r.push(['흐름',fl]);
+    x=aqTris(); if(x.length) a.r.push(['모양',x.slice(0,2).join(', ')]);
+    if($('bo').classList.contains('now')||$('bo').classList.contains('soon')) a.r.push(['일정',aqSch()]);
+    if(SELF()) a.r.push(['보는 화면',$('vb').textContent.replace('참고 · ','')+' ('+lbl(TF,MODE,LSET)+' 참고용, 킹의 추천과 따로 계산)']);
+  } else if(id==='side'){
+    a.h=aqKing()+'.';
+    if(k){ a.p.push(lkNew(k,last)?'추천 진입가 근처에서만 참고하는 자리입니다. 가격이 멀어지면 다음 자리를 기다리세요.':'이미 들어간 분은 정해 둔 익절·손절가를 따르고, 아직이라면 다음 자리를 기다리는 편이 규칙에 맞습니다.'); a.r=aqRows(k); }
+    else if(RLON){ a.p.push('지금은 롱도 숏도 조건이 맞은 자리가 아닙니다. '+near); a.p.push(T+'으로는 '+B.w+'. 되돌림을 노리는 롱은 바닥 부근, 숏은 천장 부근에서 봅니다.');
+      a.r=[['바닥 부근',usd(B.lo+(B.hi-B.lo)*.2)+' 아래'],['천장 부근',usd(B.lo+(B.hi-B.lo)*.8)+' 위']]; }
+    else a.p.push($('hl-s').textContent);
+  } else if(id==='sl'){
+    if(k){ a.h='킹의 추천 '+lkSide(k)+' 기준으로 손절 '+usd(k.sl)+', 익절 '+usd(k.tp)+'입니다.'; a.r=aqRows(k); if(k.xr) a.p.push(lkPlan(k)+'.'); a.p.push('%는 원금 대비, '+mmName()+' 기준입니다.'); }
+    else if(!RLON){ a.h=aqKing()+'.'; a.p.push($('hl-s').textContent); }
+    else { a.h='진행 중인 추천이 없어 정해진 손절·익절가도 없습니다.'; a.p.push('자리가 오면 진입가·익절·손절이 함께 뜹니다. '+near); a.p.push('차트를 직접 보실 때는 '+T+' 박스 하단 '+usd(B.lo)+'와 상단 '+usd(B.hi)+'이 참고할 선입니다.'); }
+    if(SELF()) a.p.push('아래 롱·숏 카드의 값은 '+lbl(TF,MODE,LSET)+'를 따로 계산한 참고용이라 다를 수 있습니다.');
+  } else if(id==='why'){
+    if(k){ w=whyTx(k); a.h=k.name+' '+lkSide(k)+' 추천입니다.'; if(w){ a.s.push(['이유',w.a],['조심할 점',w.b]); if(w.c.length) a.s.push(['함께 보인 차트 모양',w.c]); } else a.p.push('이 추천에는 적어 둔 사유가 없습니다.'); }
+    else if(!RLON){ a.h=aqKing()+'.'; a.p.push($('hl-s').textContent); }
+    else { z=MY().last; a.h=aqKing()+'.'; a.p.push('정해 둔 조건에 맞는 자리에서만 추천이 나옵니다. '+near); if(z) a.p.push('직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다.'); }
+  } else if(id==='box'){
+    a.h=T+' 박스는 '+usd(B.lo)+' ~ '+usd(B.hi)+'입니다.'; a.p.push('지금은 '+B.w+'.');
+    a.r=[['상단',usd(B.hi)+(AUTO&&box?' · '+box.nhi+'회 닿음':' · 직접 입력')],['하단',usd(B.lo)+(AUTO&&box?' · '+box.nlo+'회 닿음':' · 직접 입력')]];
+    if(AUTO&&box&&Math.min(box.nhi,box.nlo)<3) a.p.push('닿은 횟수가 3회 미만인 선은 아직 약해서 차트에 흐린 점선으로 그립니다.');
+  } else if(id==='flow'||id==='ask'){
+    a.h=id==='ask'?'다음에 오를지 내릴지는 앱도 알 수 없습니다. 지금 보이는 것만 말씀드릴게요.':(fl||'흐름을 계산할 봉이 아직 모자랍니다')+'.';
+    if(id==='ask'){ a.p.push(aqKing()+'.'); if(fl) a.p.push(fl+'.'); }
+    a.p.push('50봉 평균 가격이 200봉 평균보다 높으면 위쪽, 낮으면 아래쪽으로 봅니다.'+(COIN==='BTC'&&BRD&&BRD.ta4h?' 꿀팁 칸의 4시간봉 글은 더 짧은 20·60봉 평균으로 봐서 다르게 적힐 때가 있습니다.':''));
+    x=PK['1h']; if(x&&x.length>25){ w=(last/x[x.length-25].c-1)*100; a.r.push(['하루 사이',sgn(w,1)+'%']); } a.r.push(['박스',T+' '+B.w]);
+    if(id==='flow'&&k) a.p.push('킹의 추천은 '+k.name+' '+lkSide(k)+' 진행 중입니다. 흐름만 보고 고른 자리는 아닙니다.');
+  } else if(id==='tri'){
+    x=aqTris(); a.h=x.length?'지금 수렴 모양이 보이는 봉은 '+x.length+'개입니다.':'지금은 어느 봉에도 수렴 모양이 없습니다.'; x.forEach(function(t){ var i=t.indexOf('봉 '); a.r.push([t.slice(0,i+1),t.slice(i+2)]); });
+    if(x.length){ a.p.push('가격 폭이 좁아지는 모양입니다. 벗어난 뒤 그대로 이어지는지, 다시 안으로 돌아오는지 지켜봐야 합니다.'); a.p.push('비트코인 3년을 재 보니 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 참고로만 보시면 됩니다.'); }
+    else a.p.push('캔들이 쌓여 모양이 만들어지면 차트에 자동으로 그려집니다.');
+  } else if(id==='news'){
+    if(BRD&&BRD.headline){ a.h=BRD.headline; w=(BRD.lines||[]).join('\n').match(/한 줄 정리:\s*([^\n]+)/); if(w) a.p.push(w[1]);
+      (BRD.news||[]).slice(0,3).forEach(function(n){ a.r.push([n.tag||'중립',n.t]); }); a.p.push('시장 읽기 '+brTime(BRD.updated)+' 글입니다. 킹의 추천을 고르는 조건은 아닙니다.'); }
+    else a.h='아직 올라온 시장 읽기가 없습니다.';
+    if(aqSch()) a.r.push(['일정',aqSch()]);
+  } else if(id==='mine'){
+    a.h=mine; a.p.push('버틸지 정리할지는 처음 정해 둔 손절가를 기준으로 직접 판단해 주세요.');
+    if(k){ a.p.push('참고로 '+aqKing()+'.'); a.r=aqRows(k); } else a.r=[[T+' 상단',usd(B.hi)],[T+' 하단',usd(B.lo)]];
+  } else if(id==='seed'){
+    a.h='지금 설정은 '+mmName()+', 진입 시드 '+usdt(num('f-seed'))+'입니다.'; a.p.push('앱의 권장은 총 시드의 10%이고, 2차도 같은 금액으로 계산합니다. 시드·박스 설정 칸에서 바꿀 수 있습니다.'); a.r=[['총 시드',usdt(num('f-acc'))]];
+  } else if(id==='coin'){ a.h='지금 화면은 '+C+'입니다.'; a.p.push('이 앱은 비트코인과 이더리움만 계산합니다. 위쪽 종목 버튼으로 바꾼 뒤 다시 물어봐 주세요.');
+  } else if(id==='help'){ a.h='많이 힘드시다면 차트는 잠시 닫아 두셔도 됩니다.'; a.p.push('혼자 견디지 마시고 자살예방상담전화 109에 전화해 주세요. 24시간 무료로 이야기할 수 있습니다.'); a.n=1;
+  } else { a.h='아직 답할 수 없는 질문입니다.'; a.p.push('차트·킹의 추천·박스·뉴스에 대해 물어봐 주세요. 아래 버튼을 누르셔도 됩니다.'); }
+  return a;
+}
+/* 적은 글을 준비된 답으로 이어 준다. 위에서부터 먼저 맞는 것 */
+var AQK=[['help',/죽고|죽을래|자살|살기 ?싫|극단적 ?선택/],['mine',/물렸|물려|물린|본전|버텨|버틸|버티|들고 ?있|내 ?포지션|제 ?포지션|평단|탈출/],['seed',/시드|몇 ?배|레버|증거금|수량|비중|얼마나? ?(넣|들어)/],
+  ['news',/뉴스|소식|일정|발표|지표|fomc|cpi|호재|악재|시황|왜.*(떨어|빠[지져]|오르|올라|내려|급등|급락)/i],['why',/왜|이유|사유|근거/],['tri',/모양|삼각|수렴|쐐기|패턴/],['sl',/손절|익절|목표가|스탑|스톱|언제 ?(나|정리)/],
+  ['box',/박스|지지|저항|상단|하단/],['ask',/오를|오르|내릴|올라|내려|떨어|갈까|전망|예측|예상|반등|까지|바닥|천장/],['side',/롱|숏|진입|들어가|들어갈|타점|자리|추천|사도|살까|방향/],['flow',/흐름|추세|이평|골든|데드|분위기/],['now',/지금|어때|어떄|어떤|차트|상황|현재|요약|봐줘/]];
+function aqFind(t){
+  if(!AQK[0][1].test(t)&&(/리플|솔라나|도지|xrp|sol|알트/i.test(t)||(COIN==='BTC'?/이더|eth/i:/비트|btc/i).test(t))) return 'coin';
+  for(var i=0;i<AQK.length;i++) if(AQK[i][1].test(t)) return AQK[i][0]; return 'none';
+}
+function aqKey(){ var k=LK(); return [COIN,RLON,k?k.at+(lkNew(k,last)?'n':'r'):$('hl-b').textContent.indexOf('진입!')>=0].join('|'); }
+function aqChips(){ var c=$('aq-c'); if(!c.firstChild) AQC.forEach(function(q){ var b=mkEl('button','',q[1]); b.type='button'; b.dataset.q=q[0]; c.appendChild(b); });
+  var w=c.querySelector('[data-q=why]'), t=aqWhyQ(); if(w.textContent!==t) w.textContent=t; }
+function aqPut(q,id){
+  var L=$('aq-l'), a=aqAns(id), e=mkEl('div','aq-a'), d, u=mkEl('div','aq-q',q);
+  L.appendChild(u); e.appendChild(mkEl('b','',a.h)); a.p.forEach(function(t){ e.appendChild(mkEl('p','',t)); });
+  a.s.forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); g[1].forEach(function(t){ e.appendChild(mkEl('p','',t)); }); });
+  if(a.r.length){ d=mkEl('dl'); a.r.forEach(function(r){ d.appendChild(mkEl('dt','',r[0])); d.appendChild(mkEl('dd','',r[1])); }); e.appendChild(d); }
+  if(!a.n&&last!==null){ e.dataset.k=aqKey(); e.appendChild(mkEl('small','',fmtT(new Date(Date.now()-RLSKEW))+' 기준 · '+COINS[COIN].ko+' '+usd(last))); e.appendChild(mkEl('small','od','이 답 뒤로 추천이나 종목이 바뀌었습니다. 다시 물어봐 주세요.')); }
+  L.appendChild(e); while(L.children.length>60) L.removeChild(L.firstChild);
+  $('aq').classList.add('t'); L.scrollTop=u.offsetTop-L.offsetTop-10;
+}
+function aqTick(){ if($('aq').hidden) return; aqChips(); var k=aqKey(); document.querySelectorAll('.aq-a[data-k]').forEach(function(e){ if(e.dataset.k!==k) e.classList.add('old'); }); }
+function aqOpen(on){
+  $('aq').hidden=!on; $('aqb').hidden=on; if(!on){ $('aqb').focus({preventScroll:true}); return; }
+  if(!$('aq-l').firstChild){ var e=mkEl('div','aq-a'); e.appendChild(mkEl('b','','지금 차트가 궁금하면 눌러서 물어보세요.')); e.appendChild(mkEl('p','','킹의 추천·박스·흐름·뉴스를 화면에 나온 값 그대로 읽어 드립니다. 아래에 직접 적으셔도 됩니다.')); $('aq-l').appendChild(e); }
+  aqTick(); $('aq-x').focus({preventScroll:true});
+}
+$('aqb').hidden=false; $('aqb').addEventListener('click',function(){ aqOpen(true); }); $('aq-x').addEventListener('click',function(){ aqOpen(false); });
+$('aq').addEventListener('keydown',function(e){ if(e.key==='Escape') aqOpen(false); });
+$('aq-c').addEventListener('click',function(e){ var b=e.target.closest('[data-q]'); if(b) aqPut(b.textContent,b.dataset.q); });
+$('aq-f').addEventListener('submit',function(e){ e.preventDefault(); var i=$('aq-i'), t=i.value.trim(); if(!t) return; i.value=''; aqPut(t,aqFind(t)); });
+if(window.visualViewport) ['resize','scroll'].forEach(function(n){ visualViewport.addEventListener(n,function(){ /* 휴대폰 자판이 올라오면 그 위로 */
+  var h=innerWidth<700&&visualViewport.scale<1.05?Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop):0; $('aq').style.setProperty('--kb',(h>80?Math.round(h):0)+'px'); }); });
+/* 점검: 모든 답이 고정 추천과 같은 방향·값을 말하고, 금지어·깨진 값이 없는지 (window.__CONS 가 부른다) */
+function aqBad(){
+  var k=LK(), bad=[], n=k?lkSide(k):'', o=k?(k.L?'숏':'롱'):'', tx={};
+  ['now','side','sl','why','box','flow','ask','tri','news','mine','seed','coin','none'].forEach(function(i){ var a=aqAns(i), t=tx[i]=[a.h].concat(a.p,a.r.map(function(r){return r.join(' ');}),a.s.map(function(g){return g[0]+' '+g[1].join(' ');})).join(' ');
+    if(!a.h||/NaN|undefined|null|Infinity|(^|[ (~])—(?! \S*[\d가-힣])/.test(i==='news'?a.h:t)) bad.push('차트 질문 답에 빈 값('+i+')');
+    if(i!=='news'&&/매수|매도/.test(t)) bad.push('차트 질문 답에 금지어('+i+')');
+    if(k&&t.indexOf('킹의 추천 '+o)>=0) bad.push('차트 질문 답이 추천과 반대('+i+')');
+    if(RLON&&!k&&/킹의 추천 (롱|숏)이/.test(t)) bad.push('추천이 없는데 차트 질문 답이 추천이 있다고 함('+i+')'); });
+  if(k){ ['now','side'].forEach(function(i){ if(tx[i].indexOf('킹의 추천 '+n+'이 '+(lkNew(k,last)?'방금 나왔':'진행 중'))<0) bad.push('차트 질문 답≠추천 상태('+i+')'); });
+    ['side','sl'].forEach(function(i){ [k.e,k.tp,k.sl].forEach(function(v){ if(tx[i].indexOf(usd(v))<0) bad.push('차트 질문 답에 추천 가격이 다름('+i+')'); }); }); }
+  return bad;
+}
+
 /* 자동 점검(tools/qa.py)용: 화면에 보이는 판정·숫자가 서로 엇갈리는지 센다. 회원 화면에는 아무것도 안 바꾼다. */
 window.__CONS=function(){
   var bad=[], now=last;
   if(!SETUP||!isFinite(now)||!SETUP.L.D) return {bad:[],st:'none',go:false};
+  bad=aqBad();
   if(RLON){ /* 추천 고정 화면: 탭·추천 칸·판정·카드·차트가 같은 말을 하는지 */
     var K=LK(), T0=window.__LBLT||[], tx=function(i){return $(i).textContent;}, vis=function(i){return $(i).offsetParent!==null;}, n=K?lkSide(K):'', nw=K?lkNew(K,now):false,
         say=K?(nw?'지금 '+n+' 진입':n+' 진행 중'):'';
