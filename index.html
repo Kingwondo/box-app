@@ -4116,7 +4116,7 @@ var AQK=[['help',/죽고|죽을래|자살|살기 ?싫|극단적 ?선택/],['mine
 function aqFind(t){
   var n=aqNorm(t), h, d, live, i, k; if(AQK[0][1].test(t)) return 'help';
   for(k in AQOFF) if(AQG[k][1].test(n)) return 'none'; /* 아직 앱에 없는 기능 */
-  if(/추천인|추천코드|친구추천|환불|결제|입금|회비|요금|쿠폰|이벤트|담당자|연락처|전화번호/.test(n)) return 'none';
+  if(/추천인|추천코드|친구추천|환불|(^|[^미])결제|입금|회비|요금|쿠폰|이벤트|담당자|연락처|전화번호/.test(n)) return 'none';
   h=aqHit(n);
   if(h){ d=AQD.test(h.r); live=AQLV[h.k]&&/지금|현재|오늘|얼마|어디(야|지|에|냐|임|$)|몇|뭐있|있어|있나|나왔|떴|해야|해도|할까/.test(h.r);
     if(!live&&(d||h.k==='stuck'||(!AQLV[h.k]&&(h.r.length<=1||/왜/.test(h.r))))) return 'g:'+h.k; }
