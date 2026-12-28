@@ -829,7 +829,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.29 05:00</span>
+      <span class="ver">v12.29 06:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -913,6 +913,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="leg">
         <span><i style="background:#FFFFFF"></i>현재가 (흰 점선) · 아래는 봉 마감까지 남은 시간</span>
         <span><i style="background:#33E1FF"></i>박스 상단·하단 (터치 3회 미만은 흐린 점선)</span>
+        <span id="legob" hidden><i style="background:#B9C4CE"></i>전 박스 (이미 깨진 박스)</span>
         <span><i style="background:#FFE600"></i>진입 (굵은 실선)</span>
         <span><i style="background:#00E57A"></i>익절 (점선)</span>
         <span><i style="background:#FF2D45"></i>손절 (긴 점선)</span>
@@ -1110,6 +1111,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <p>단타와 킹의 추천 후보는 <b>실제 데이터로 재서</b> 고릅니다. 바이낸스 BTCUSDT 무기한 봉을 봉 종류마다 <b>4,500개씩</b> 받아서, 매 시점 박스를 다시 그리고 실제 주문처럼 굴려봤습니다. 왕복 수수료 0.08%를 뺀 <b>1회당 평균 수익률</b>이 가장 높은 조합을 골랐습니다.</p>
       <p><b>스윙은 차트에 있는 자리에서 잡습니다.</b> 박스 폭의 몇 %처럼 정해진 비율로 찍지 않습니다.</p>
       <p><b>역추세</b> — 1차 진입은 여러 번 닿은 <b>박스 선</b>, 2차는 그 선에 닿았던 <b>꼬리 끝</b>입니다. 손절은 꼬리 끝에서 평균 봉 길이만큼 바깥입니다. 최근에 선을 살짝 넘어갔던 저점(숏은 고점)이 있으면 이미 한 번 깨진 선으로 보고 자리로 치지 않습니다.</p>
+      <p><b>전 박스·현 박스</b> — 봉이 박스 선에서 평균 봉 길이의 2.5배 넘게 벗어나 마감하면 그 박스는 회색 <b>전 박스</b>로 남깁니다. 그 뒤 봉이 20개 쌓이면 새 봉들만으로 하늘색 <b>현 박스</b>를 그리고, 역추세 자리는 현 박스에서만 잡습니다. 킹의 추천과 단타는 최근 120봉 박스를 그대로 씁니다.</p>
       <p><b>추세</b> — 진입은 <b>깬 선</b>, 손절은 <b>직전 저점(숏은 직전 고점)</b> 바깥입니다. 되돌림은 가격의 0.8%까지만, 추격은 0.4%까지만 인정하고 그 밖이면 "너무 멀리 갔습니다"로 막습니다.</p>
       <p><b>익절</b> — 가는 길에 있는 <b>저항·지지 바로 앞</b>입니다. 보고 있는 봉의 고점·저점이 두 번 이상 모인 곳과, 더 큰 봉의 고점·저점을 함께 봅니다. 손절 거리의 절반보다 가까운 곳은 건너뜁니다.</p>
       <p><b>자리가 없으면 선을 그리지 않습니다.</b> 익절이 가격 0.3%(50배에서 원금 15%)보다 가깝거나, 익절이나 손절이 가격 2%(원금 100%)보다 멀면 스윙 자리로 치지 않습니다.</p>
@@ -2301,9 +2303,35 @@ function chPlan(cs,hs,m,L,lo,hi){
   return {e1:E,e2:e2,sl:sl,t1:t.p,t2:t2&&g*(t2.p-E)/E<=CHMAXD?t2.p:null,w1:t,w2:t2,x:x,A:A};
 }
 function CHP(){ return SELF()&&LSET==='swing'; }
+/* 전 박스·현 박스 (소유자 12/29): 봉이 박스 선 밖으로 평균 봉 길이(ATR14)의 BXX배 넘게 나가 마감하면 그 박스는 '전 박스'로 남기고,
+   그 봉부터 BXK봉이 쌓이면 새 봉들만으로 '현 박스'를 찾는다. 그 사이에는 새 박스를 만드는 중이라 역추세 자리를 내지 않고, 추세는 깬 선(전 박스)을 쓴다.
+   직접 보기 스윙에서만 쓴다. 킹의 추천·단타·알림 서버의 박스는 예전처럼 최근 120봉 그대로.
+   돌려줌: 박스 {lo,hi,nlo,nhi, t0:시작 시각, old:전 박스 {lo,hi,t0,t1,up} 또는 null, left:현 박스까지 남은 봉 수(0이면 다 만듦)} */
+var BXK=20, BXX=2.5, BXC={};
+function boxNow(key,cs){ /* cs = 마감된 봉 */
+  var n=cs.length, z=cs[n-1], k; if(n<60) return null;
+  k=[COIN,EX,n,z.t,z.c].join('|'); if(BXC[key]&&BXC[key].k===k) return BXC[key].r;
+  var i, p=null, a=0, A=[], s=0, cur=null, old=null, form=false, c, u;
+  for(i=0;i<n;i++){ c=cs[i]; p=i?cs[i-1].c:c.o; u=Math.max(c.h-c.l,Math.abs(c.h-p),Math.abs(c.l-p)); a=i?a+(u-a)/14:u; A.push(a); }
+  for(i=Math.min(120,n-1);i<n;i++){
+    if(!form){
+      cur=detect(cs.slice(Math.max(s,i-120),i)); if(!cur) continue;
+      c=cs[i].c; u=c>cur.hi+BXX*A[i-1]?1:c<cur.lo-BXX*A[i-1]?-1:0;
+      if(u){ old={lo:cur.lo,hi:cur.hi,nlo:cur.nlo,nhi:cur.nhi,t0:cs[Math.max(s,i-120)].t,t1:cs[i].t,up:u>0,i:i}; s=i; form=true; }
+    } else if(i-s+1>=BXK) form=false;
+  }
+  if(old&&n-1-old.i>=120) old=null; /* 120봉이 지나면 전 박스는 지운다 */
+  cur=form?{lo:old.lo,hi:old.hi,nlo:old.nlo,nhi:old.nhi}:detect(cs.slice(Math.max(s,n-120)));
+  if(cur){ cur.old=old; cur.left=form?BXK-(n-s):0; cur.t0=form?old.t0:cs[Math.max(s,n-120,0)].t; }
+  BXC[key]={k:k,r:cur}; return cur;
+}
+/* 화면이 쓸 박스: 직접 보기 스윙이면 전·현 박스, 아니면 최근 120봉 박스 */
+function bxForm(b){ return '박스가 '+(b.old.up?'위로':'아래로')+' 깨져 새 박스를 만드는 중입니다 ('+(BXK-b.left)+'/'+BXK+'봉)'; }
+function boxOf(t,cs){ return (CHP()&&boxNow(t,cs.slice(0,-1)))||detect(cs.slice(-120)); }
 /* 차트 자리 값을 카드·차트가 쓰는 o 에 넣고, 그 자리 기준으로 판정(st)을 다시 정한다 */
 function chApply(o,isL,m,lo,hi,now,mar,risk,t,cs,bx){ /* t 봉, cs 그 봉 데이터, bx 자동 박스(직접 입력한 박스면 null) */
   var D=o.D, u=CHU[t], h=u&&PK[u]&&PK[u].length>40?PK[u].slice(0,-1):null, g=isL?1:-1, P=chPlan(cs.slice(0,-1),h,m,isL,lo,hi); o.ch=P;
+  if(m==='range'&&bx&&bx.left) P=o.ch={no:bxForm(bx)};
   if(!P.no&&m==='range'&&bx&&(isL?bx.nlo:bx.nhi)<2) P=o.ch={no:'박스 '+(isL?'하단':'상단')+'에 닿은 것이 한 번뿐이라 아직 선으로 보기 어렵습니다'};
   if(P.no){ D.st='nospot'; D.go=false; return; }
   o.e1=P.e1; o.e2=P.e2; o.avg=P.e2===null?P.e1:(P.e1+P.e2)/2; o.base=P.e1; o.sl=D.sl=P.sl; o.t1=P.t1; o.t2=P.t2===null?NaN:P.t2; o.r1=o.r2=null;
@@ -2323,8 +2351,8 @@ function chDec(t,m,b,now,isL){
 }
 /* 직접 보기 스윙의 과거 측정 [건수, 승률%, 1회 평균%(원금 대비 50배, 수수료 안 뺌)]. 바이낸스 1분봉, 1차만 들어가 1차 익절에서 모두 정리, 같은 분에 둘 다 닿으면 손절, 100봉 뒤 종가 정리.
    5분~1일은 2022-01~2026-12, 3분은 최근 1년, 1분은 최근 60일. 30건 미만은 적지 않는다 */
-var CHM={BTC:{'1m':{range:[7008,38,-0.6], break:[2688,38,-0.8]}, '3m':{range:[2831,44,-0.3], break:[1066,43,-0.8]}, '5m':{range:[9158,48,0.1], break:[5652,49,-0.4]}, '15m':{range:[3435,53,0.5], break:[1092,54,-0.2]}, '30m':{range:[1729,53,0.4], break:[476,59,2.6]}, '1h':{range:[799,53,0.9], break:[224,54,-1.6]}, '4h':{range:[122,56,-1.7]}},
-  ETH:{'1m':{range:[7774,40,-0.4], break:[2917,41,-1]}, '3m':{range:[2989,46,-0.4], break:[1112,48,0.2]}, '5m':{range:[9880,49,-0.1], break:[5616,52,-0.3]}, '15m':{range:[3485,52,0.3], break:[922,55,0.2]}, '30m':{range:[1681,55,0.6], break:[345,53,-5.2]}, '1h':{range:[700,58,3.3], break:[123,58,1.5]}, '4h':{range:[38,58,3.6]}}};
+var CHM={BTC:{'1m':{range:[6158,37,-0.6], break:[4067,39,-0.7]}, '3m':{range:[2487,44,0.1], break:[1396,46,-0.4]}, '5m':{range:[8063,46,-0.2], break:[5855,51,0.5]}, '15m':{range:[2968,50,0], break:[1378,54,0.5]}, '30m':{range:[1537,55,1.9], break:[614,58,0.5]}, '1h':{range:[713,52,0.9], break:[245,55,-2.6]}, '4h':{range:[92,54,-2.5]}},
+  ETH:{'1m':{range:[6764,41,-0.4], break:[4043,42,-0.3]}, '3m':{range:[2607,47,-0.1], break:[1469,49,-0.5]}, '5m':{range:[8641,47,-0.7], break:[5648,53,0.3]}, '15m':{range:[3107,52,0.4], break:[1123,55,-0.8]}, '30m':{range:[1508,54,1.1], break:[423,54,-3.4]}, '1h':{range:[596,59,3.5], break:[151,60,2.9]}, '4h':{range:[46,63,11.4]}}};
 function chMeasTxt(){
   var c=((CHM[COIN]||{})[TF]||{})[MODE], t=lbl(TF,MODE,LSET);
   if(!c||c[0]<30) return '차트 자리 방식의 '+t+'는 과거 표본이 30건이 안 돼 성적을 적지 않습니다. 참고로만 보세요.';
@@ -2655,8 +2683,10 @@ function render(){
   lv.textContent=last===null?'—':last.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
   lv.className='v'+(prev!==null&&last<prev?' dn':'');
 
+  if(AUTO&&CTF===TF&&candles.length>=60){ box=boxOf(TF,candles); meta(); }
   if(AUTO&&box){ $('f-hi').value=Math.round(box.hi); $('f-lo').value=Math.round(box.lo);
-    touchLabel('t-hi',box.nhi); touchLabel('t-lo',box.nlo); }
+    touchLabel('t-hi',box.nhi); touchLabel('t-lo',box.nlo);
+    if(box.left) ['t-hi','t-lo'].forEach(function(i){ $(i).textContent='전 박스 값 · 새 박스 만드는 중 ('+(BXK-box.left)+'/'+BXK+'봉)'; $(i).className='touch weak'; }); }
 
   setbLine();
   var hi=num('f-hi'), lo=num('f-lo'), acc=num('f-acc'), now=last;
@@ -2842,7 +2872,7 @@ function triAt2(t){
    측정한 봉(15분~4시간)에서 찾은 것만, 한 번에 하나. 지금 봉에서 찾은 것과 같은 모양이거나, 화면에 선이 안 들어오거나, 캔들 6개보다 좁으면 그리지 않는다.
    고르는 순서: 아직 두 선 안인 것 > 화면에 더 넓게 보이는 것. 확대·축소로 고르는 모양이 바뀌지 않게 늘 최근 120봉으로 견준다 */
 /* 색: 보고 있는 봉에서 찾은 모양은 주황, 다른 봉에서 찾은 모양은 파랑 (소유자 12/23 "다른 컬러면 헷갈리지 않겠지"). 선·이름표·범례·안내 칸·봉 버튼 점이 모두 이 규칙 */
-var TRC2='#5B8CFF';
+var TRC2='#5B8CFF', OBC='#B9C4CE'; /* OBC: 전 박스 */
 var TRX=['4h','1h','30m','15m'];
 function triX(own){
   if(!TRON||candles.length<42||CTF!==TF) return null;
@@ -2985,17 +3015,21 @@ function draw(){
   var pw=W-PR-PL, ph=H-PB-PT, Y=function(p){return PT+(hi-p)/(hi-lo)*ph;};
   var cw=pw/(n+VG), X=function(i){return PL+cw*(i-st0+0.5);}, bw2=Math.max(1,Math.min(40,cw*0.62));
 
+  $('legob').hidden=!(AUTO&&box&&box.old);
   VW={cw:cw,ph:ph,pw:pw,n:n,ym:((hi+lo)/2-am)/ar};
   function clip(){ x.save(); x.beginPath(); x.rect(PL,PT,pw,ph); x.clip(); }
 
-  if(isFinite(bl)&&isFinite(bh)&&bh>bl){
+  /* 전 박스가 있으면 구역 색은 현 박스가 시작한 봉부터, 새 박스를 만드는 중이면 칠하지 않는다 */
+  var bi=function(t){ var i=CH.length-1; while(i>0&&CH[i].t>t) i--; return i; }, OB=AUTO&&box&&CHK===chKey(TF)&&box.old||null,
+      cx=OB&&!box.left?Math.max(PL,Math.min(PL+pw-40,X(bi(box.t0)-.5))):PL;
+  if(isFinite(bl)&&isFinite(bh)&&bh>bl&&!(OB&&box.left)){
     var w=bh-bl; clip();
     x.fillStyle='rgba(51,225,255,0.05)';
-    x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bl)-Y(bh)));
+    x.fillRect(cx,Y(bh),PL+pw-cx,Math.max(1,Y(bl)-Y(bh)));
     x.fillStyle='rgba(74,222,158,0.075)';
-    x.fillRect(PL,Y(bl+w*0.20),pw,Math.max(1,Y(bl)-Y(bl+w*0.20)));
+    x.fillRect(cx,Y(bl+w*0.20),PL+pw-cx,Math.max(1,Y(bl)-Y(bl+w*0.20)));
     x.fillStyle='rgba(255,122,133,0.075)';
-    x.fillRect(PL,Y(bh),pw,Math.max(1,Y(bh-w*0.20)-Y(bh)));
+    x.fillRect(cx,Y(bh),PL+pw-cx,Math.max(1,Y(bh-w*0.20)-Y(bh)));
     x.restore();
   }
   x.strokeStyle='#1E2A28';x.lineWidth=1;x.fillStyle='#8DA09B';x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
@@ -3122,19 +3156,31 @@ function draw(){
     window.__AX=put; AX=[];
     x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   }
-  function line(v,col,dash,tag,lw,side,al){
+  function line(v,col,dash,tag,lw,side,al,x0){ /* x0: 선이 시작하는 x (없으면 왼쪽 끝) */
     if(!isFinite(v)||v<=0)return; var y=Y(v); if(y<PT-1||y>PT+ph+1)return;
     x.save();x.strokeStyle=col;x.globalAlpha=al||1;x.lineWidth=lw||1.4;x.setLineDash(dash||[]);
-    x.beginPath();x.moveTo(PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
+    x.beginPath();x.moveTo(x0||PL,y);x.lineTo(PL+pw,y);x.stroke();x.restore();
     AX.push({v:v,y:y,c:col,p:1});
-    lab(tag,col,y,0,side);
+    lab(tag,col,y,x0?(x0-PL)/pw:0,side);
     x.font='11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   }
   if(isFinite(bl)&&isFinite(bh)&&bh>bl){
     var w2=bh-bl;
     /* 자동 박스에서 터치 3회 미만인 쪽은 흐린 점선(약한 선). 직접 넣은 박스는 언제나 실선 */
-    var bxl=function(v,k,n){ var wk=box&&AUTO&&n<3;
-      line(v,'#33E1FF',wk?[7,7]:[], box&&AUTO?(n?k+' '+n+'회':k+(k==='하단'?'(최저가)':'(최고가)')):k,0,null,wk?.55:1); };
+    /* 전 박스: 깨지기 전 구간만 회색으로. 새 박스를 만드는 동안에는 오른쪽 끝까지 점선으로 잇는다 (추세 자리가 이 선을 쓴다) */
+    if(OB){
+      var ox0=Math.max(PL,X(bi(OB.t0)-.5)), ox1=Math.min(PL+pw,X(bi(OB.t1)-.5)), oy=[Y(OB.hi),Y(OB.lo)];
+      clip(); x.strokeStyle=x.fillStyle=OBC;
+      if(ox1>ox0){ x.globalAlpha=.07; x.fillRect(ox0,oy[0],ox1-ox0,oy[1]-oy[0]); }
+      x.globalAlpha=.9; x.lineWidth=1.4;
+      oy.forEach(function(y){ if(ox1>ox0){ x.setLineDash([]); x.beginPath(); x.moveTo(ox0,y); x.lineTo(ox1,y); x.stroke(); }
+        if(box.left&&ox1<PL+pw){ x.setLineDash([3,5]); x.beginPath(); x.moveTo(Math.max(PL,ox1),y); x.lineTo(PL+pw,y); x.stroke(); } });
+      x.restore();
+      var oly=oy[0]>PT+16&&oy[0]<PT+ph?oy[0]:oy[1]>PT+10&&oy[1]<PT+ph?oy[1]:NaN;
+      if(ox1-ox0>40||box.left) lab('전 박스',OBC,oly,Math.max(0,(ox0-PL)/pw));
+    }
+    var bxl=function(v,k,n){ var wk=box&&AUTO&&n<3; if(OB){ if(box.left) return; k='현 박스 '+k; }
+      line(v,'#33E1FF',wk?[7,7]:[], box&&AUTO?(n?k+' '+n+'회':k+(/하단$/.test(k)?'(최저가)':'(최고가)')):k,0,null,wk?.55:1,cx); };
     bxl(bl,'하단',box?box.nlo:0); bxl(bh,'상단',box?box.nhi:0);
   }
   function mark(v,col,label,xf,dash,side,lw){
@@ -3323,7 +3369,7 @@ function pullK(){
   get(a.k(t)).then(function(j){
     if(ck!==chKey(TF)) return;
     candles=a.pk(j); CTF=t; PK[t]=candles; chSet(ck,candles);
-    box=detect(candles.slice(-120));
+    box=boxOf(t,candles);
     meta();
     render();
   }).catch(function(){ $('cmeta').textContent='차트를 못 불러왔습니다'; });
@@ -3333,7 +3379,7 @@ function meta(){
   var nm=TFN[TF];
   if(VP!==null&&VP>VG){ $('cmeta').textContent='지난 봉 보는 중 · '+nm+' · 박스와 추천은 지금 시세 기준'; return; }
   $('cmeta').textContent='최근 '+Math.min(zn(),Math.max(CH.length,candles.length))+'봉 보는 중 · '+nm+
-    (box?' · 박스는 120봉 기준':'');
+    (!box||!AUTO?'':box.left?' · 새 박스 만드는 중 '+(BXK-box.left)+'/'+BXK+'봉':box.old?' · 현 박스는 깨진 뒤 '+candles.filter(function(c){return c.t>=box.t0;}).length+'봉 기준':' · 박스는 120봉 기준');
 }
 function zoom(d){
   var k=ZI+d;
@@ -4115,7 +4161,7 @@ var AQG={
  vs:['거래량 급등',/거래량급등|거래량/,'1시간봉 거래량이 평소보다 크게 늘었는지 보는 칸입니다.',function(){return ['거래량은 그 봉에서 거래된 양입니다. 평소의 몇 배인지로 적습니다.'].concat(VSOFF?['지금은 최근 측정이 좋지 않아 이 칸의 진입 신호를 쉬고 있습니다.']:['평소의 '+VSMIN+'배를 넘으면 불이 켜집니다.']);},['king','ev'],function(){return VS&&isFinite(VS.vr)?'1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배':null;}],
  weak:['흐린 점선·터치 횟수',/(흐린|하늘색|파란)?점선|터치(횟수)?|[0-9]회|몇회/,'박스 선에 가격이 몇 번 닿았는지로 선이 얼마나 믿을 만한지 봅니다.',['3회 미만이면 아직 약한 선이라 흐린 점선으로, 3회 이상이면 실선으로 그립니다.','초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.'],['box','line']],
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
- box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
+ box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','직접 보기 스윙에서는 크게 깨진 박스를 회색 전 박스로 남기고, 그 뒤 봉 20개가 쌓이면 새 봉들만으로 현 박스를 그립니다. 킹의 추천과 단타는 최근 120봉 박스를 씁니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
  tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',['삼각형은 폭이 좁아지는 모양, 쐐기는 두 선이 같은 쪽으로 기울면서 좁아지는 모양입니다.','비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 차트를 읽는 참고입니다. 차트 위 수렴 버튼으로 끄고 켭니다.'],['line','box']],
  bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 밴드 버튼으로 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
  flow:['흐름(평균선)',/흐름|이평선?|평균선|골든(크로스)?|데드(크로스)?/,'최근 가격이 큰 그림에서 위쪽인지 아래쪽인지입니다.',['50봉 평균이 200봉 평균보다 높으면 위쪽(골든), 낮으면 아래쪽(데드)으로 봅니다. 킹의 추천 단타는 1시간봉 흐름과 같은 방향만 고릅니다.'],['king','sw']],
@@ -4196,7 +4242,7 @@ function aqRows(k){
    보고 있는 봉은 화면의 박스, 다른 봉은 그 봉을 눌렀을 때와 같은 자동 박스 */
 function aqBx(t){
   var cur=t===TF&&CTF===TF&&candles.length>=40, cs=cur?candles:PK[t], b; if(!cs||cs.length<40) return null;
-  b=cur?{lo:num('f-lo'),hi:num('f-hi')}:detect(cs.slice(-120)); return b&&b.hi>b.lo?{cs:cs,lo:b.lo,hi:b.hi,bx:cur?(AUTO?box:null):b}:null;
+  b=cur?{lo:num('f-lo'),hi:num('f-hi')}:boxOf(t,cs); return b&&b.hi>b.lo?{cs:cs,lo:b.lo,hi:b.hi,bx:cur?(AUTO?box:null):b}:null;
 }
 /* 카드에 적힌 진입·익절·손절 (atEntry 와 같은 규칙: 지금 자리면 현재가 기준) */
 function aqCard(D,m){
@@ -4315,6 +4361,7 @@ function aqAns(id){
   } else if(id==='box'){
     a.h=T+' 박스는 '+usd(B.lo)+' ~ '+usd(B.hi)+'입니다.'; a.p.push('지금은 '+B.w+'.');
     a.r=[['상단',usd(B.hi)+(AUTO&&box?' · '+box.nhi+'회 닿음':' · 직접 입력')],['하단',usd(B.lo)+(AUTO&&box?' · '+box.nlo+'회 닿음':' · 직접 입력')]];
+    if(AUTO&&box&&box.left) a.p.push('위 값은 전 박스입니다. '+bxForm(box)+'.');
     if(AUTO&&box&&Math.min(box.nhi,box.nlo)<3) a.p.push('닿은 횟수가 3회 미만인 선은 아직 약해서 차트에 흐린 점선으로 그립니다.');
   } else if(id==='flow'||id==='ask'){
     a.h=id==='ask'?'방향을 예측하는 앱은 아니라서, 지금 보이는 것을 말씀드릴게요.':(fl||'흐름을 계산할 봉이 아직 모자랍니다')+'.';
