@@ -571,8 +571,8 @@ body:not(.unlocked) .wrap{display:none}
 #aqb{position:fixed;z-index:900;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 7px;border-radius:23px;border:1px solid var(--mtd);background:var(--mtg);color:var(--mt);font:700 14px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
 #aqb img,.aq-h img{border-radius:50%;display:block}#aqb[hidden],#aq[hidden]{display:none}
 body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-#aq{position:fixed;z-index:950;left:0;right:0;bottom:var(--kb,0px);height:min(74dvh,calc(100dvh - var(--kb,0px) - 10px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.6);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-.aq-h{flex:none;display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;background:#101816;border-bottom:1px solid var(--line)}
+#aq{position:fixed;z-index:950;left:0;right:0;bottom:var(--kb,0px);height:min(var(--ah,54dvh),calc(100dvh - var(--kb,0px) - 10px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.6);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.aq-h{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:none;display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;background:#101816;border-bottom:1px solid var(--line)}
 .aq-h div{flex:1;min-width:0;line-height:1.4}.aq-h b{display:block;font-size:15px}.aq-h span{display:block;font-size:12px;color:var(--tx2)}
 #aq-x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:22px;line-height:1;cursor:pointer}
 #aq-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
@@ -584,15 +584,18 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 .aq-a small{display:block;margin-top:9px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .aq-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aq-g button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:18px;background:#101816;color:var(--mt);font:700 12.5px var(--body);cursor:pointer}
 .aq-a .od{display:none;color:var(--sd)}.aq-a.old .od{display:block}.aq-a.old>b,.aq-a.old p,.aq-a.old dl,.aq-a.old h5{opacity:.55}
-#aq-c{flex:none;display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px 0}
-#aq-c button{flex:none;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:#101816;color:var(--tx1);font:700 13px var(--body);white-space:nowrap;cursor:pointer}
-#aq.t #aq-c{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#aq-c::-webkit-scrollbar{display:none}
+.aq-r{flex:none;display:flex;align-items:flex-start;gap:6px;padding:8px 14px 0}#aq-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+#aq-m{display:none;flex:none;height:36px;padding:0 10px;border:0;border-radius:18px;background:none;color:var(--mt);font:700 12.5px var(--body);cursor:pointer}#aq.t #aq-m{display:block}
+#aq-c button{flex:none;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:#101816;color:var(--tx1);font:700 13px var(--body);white-space:nowrap;cursor:pointer}
+#aq.t:not(.m) #aq-c{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#aq-c::-webkit-scrollbar{display:none}
 #aq-f{flex:none;display:flex;gap:8px;margin:0;padding:10px 14px 0}
 #aq-i{flex:1;min-width:0;height:42px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx1);font:400 16px var(--body);text-align:left}
 #aq-f button{flex:none;height:42px;padding:0 16px;border:1px solid var(--mtd);border-radius:10px;background:var(--mtg);color:var(--mt);font:700 14px var(--body);cursor:pointer}
 .aq-d{flex:none;margin:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));font-size:11.5px;line-height:1.5;color:var(--tx2)}
 #aqb:focus-visible,#aq button:focus-visible,#aq-i:focus-visible{outline:2px solid var(--mt);outline-offset:1px}
-@media (min-width:700px){#aq{left:auto;right:14px;bottom:14px;width:388px;height:min(680px,calc(100dvh - 28px));border-radius:16px}#aq.t #aq-c{flex-wrap:wrap;overflow:visible}#aqb{bottom:10px}#aq-i{font-size:14px}}
+/* 가로 700px부터는 가운데 칸 아래에 넓게 열린다 (소유자 12/29 그림) → 양옆 나스닥·유가 차트를 가리지 않는다. 제목줄을 잡아 원하는 자리로 옮긴다 */
+@media (min-width:700px){#aq{left:50%;right:auto;bottom:10px;width:min(872px,calc(100vw - 28px));margin-left:calc(min(872px,100vw - 28px)/-2);height:clamp(300px,44vh,460px);border-radius:14px}#aqb{right:max(14px,calc(50% - 436px));bottom:12px}#aq-i{font-size:14px}.aq-h{padding:5px 4px 5px 12px}.aq-h img{width:30px;height:30px}#aq-l{padding:10px 14px}.aq-a{width:auto;min-width:min(420px,94%);max-width:min(680px,94%)}.aq-r{padding:8px 14px 0}#aq-c button{height:32px;font-size:12.5px;padding:0 10px}#aq-m{height:32px}#aq-f{padding:8px 14px 0}#aq-i,#aq-f button{height:38px}.aq-d{padding:6px 14px 8px;font-size:11px}}
+@media (min-width:900px){#aq.t #aq-m{display:none}#aq.t:not(.m) #aq-c{flex-wrap:wrap}#aq-c{gap:5px}#aq-c button{font-size:12px;padding:0 8.5px}.aq-a{max-width:min(760px,94%)}}
 /* 새 버전 안내 */
 /* 새 수렴 모양 알림 + 봉 버튼 점 */
 [data-tf]{position:relative}[data-tf].trd:after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#FF9F43}[data-tf].trd.x:after{background:var(--tr2)}
@@ -1177,9 +1180,9 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
 
 <button type="button" id="aqb" hidden aria-haspopup="dialog" aria-controls="aq"><img src="icon-192.png" width="32" height="32" alt="">차트 질문</button>
 <div id="aq" hidden role="dialog" aria-labelledby="aq-t">
-  <div class="aq-h"><img src="icon-192.png" width="36" height="36" alt=""><div><b id="aq-t">차트에게 물어보기</b><span>지금 차트 상황과 용어를 알려 드립니다</span></div><button type="button" id="aq-x" aria-label="닫기">&times;</button></div>
+  <div class="aq-h" title="잡아서 옮기기 · 두 번 누르면 처음 자리"><img src="icon-192.png" width="36" height="36" alt=""><div><b id="aq-t">차트에게 물어보기</b><span>지금 차트 상황과 용어를 알려 드립니다</span></div><button type="button" id="aq-x" aria-label="닫기">&times;</button></div>
   <div id="aq-l" role="log" aria-live="polite"></div>
-  <div id="aq-c"></div>
+  <div class="aq-r"><div id="aq-c"></div><button type="button" id="aq-m" aria-expanded="false">더보기</button></div>
   <form id="aq-f"><input id="aq-i" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="질문 적기" placeholder="예: 약익절이 뭐야?"><button type="submit">묻기</button></form>
   <p class="aq-d">참고용 차트 설명이며 개인 투자 상담이 아닙니다. 모든 투자의 판단과 책임은 본인에게 있습니다.</p>
 </div>
@@ -4139,14 +4142,34 @@ function aqPut(q,id){
   (a.gs||(a.g&&a.g.length?[['함께 보면 좋은 것',a.g]]:[])).forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); d=mkEl('div','aq-g'); g[1].forEach(function(k){ var b=mkEl('button','',AQG[k][0]); b.type='button'; b.dataset.g=k; d.appendChild(b); }); e.appendChild(d); });
   if(!a.n&&last!==null){ e.dataset.k=aqKey(); e.appendChild(mkEl('small','',fmtT(new Date(Date.now()-RLSKEW))+' 기준 · '+COINS[COIN].ko+' '+usd(last))); e.appendChild(mkEl('small','od','이 답 뒤로 추천이나 종목이 바뀌었습니다. 다시 물어봐 주세요.')); }
   L.appendChild(e); while(L.children.length>60) L.removeChild(L.firstChild);
-  $('aq').classList.add('t'); L.scrollTop=u.offsetTop-L.offsetTop-10;
+  $('aq').classList.add('t'); aqMore(false); L.scrollTop=u.offsetTop-L.offsetTop-10;
 }
 function aqTick(){ if($('aq').hidden) return; aqChips(); var k=aqKey(); document.querySelectorAll('.aq-a[data-k]').forEach(function(e){ if(e.dataset.k!==k) e.classList.add('old'); }); }
 function aqOpen(on){
-  $('aq').hidden=!on; $('aqb').hidden=on; if(!on){ $('aqb').focus({preventScroll:true}); return; }
+  $('aq').hidden=!on; $('aqb').hidden=on; if(!on){ document.body.style.paddingBottom=''; $('aqb').focus({preventScroll:true}); return; }
   if(!$('aq-l').firstChild){ var e=mkEl('div','aq-a'); e.appendChild(mkEl('b','','지금 차트가 궁금하면 눌러서 물어보세요.')); e.appendChild(mkEl('p','','킹의 추천·박스·흐름·뉴스를 화면에 나온 값 그대로 읽어 드립니다. "약익절이 뭐야?"처럼 앱에 나오는 말의 뜻을 적어서 물어보셔도 됩니다.')); $('aq-l').appendChild(e); }
-  aqTick(); $('aq-x').focus({preventScroll:true});
+  aqTick(); aqFit(); $('aq-x').focus({preventScroll:true});
 }
+/* 창 자리: PC는 제목줄을 잡아 옮기고(이 기기에 기억, 두 번 누르면 처음 자리), 휴대폰은 제목줄을 위아래로 끌어 높이를 바꾼다 */
+var AQPOS=null; try{ AQPOS=JSON.parse(localStorage.getItem('bx_aqp')||'null'); }catch(e){}
+function aqPlace(){ var e=$('aq'), st=e.style, w=innerWidth>=700&&AQPOS;
+  if(!w){ st.left=st.top=st.right=st.bottom=st.marginLeft=''; return; }
+  st.right=st.bottom='auto'; st.marginLeft=0; st.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,AQPOS.x))+'px'; st.top=Math.max(4,Math.min(innerHeight-e.offsetHeight-4,AQPOS.y))+'px'; }
+/* 보고 있던 차트(메인 또는 나스닥·유가)를 창 위쪽 빈 곳으로 올려 같이 보이게 한다. PC에서 창을 옮겨 둔 회원은 그대로 둔다 */
+function aqFit(){ aqPlace(); document.body.style.paddingBottom=innerWidth<700||!AQPOS?$('aq').offsetHeight+'px':''; if(innerWidth>=700&&AQPOS) return;
+  var top=$('aq').getBoundingClientRect().top, best=null; ['cvw','tv-main'].forEach(function(i){ var r=$(i).getBoundingClientRect(), v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0); if(v>60&&(!best||v>best.v)) best={v:v,r:r}; });
+  if(best&&(best.r.bottom>top||best.r.top<0)) scrollBy({top:best.r.height<=top-8?best.r.bottom-top+8:best.r.top-8,behavior:'smooth'}); }
+(function(){ var h=document.querySelector('.aq-h'), D=null, e=$('aq');
+  h.addEventListener('pointerdown',function(ev){ if(ev.target.closest('button')) return; var r=e.getBoundingClientRect(); D={x:ev.clientX,y:ev.clientY,l:r.left,t:r.top,h:r.height}; h.setPointerCapture(ev.pointerId); });
+  h.addEventListener('pointermove',function(ev){ if(!D) return; var dx=ev.clientX-D.x, dy=ev.clientY-D.y; if(!D.on&&Math.abs(dx)+Math.abs(dy)<5) return; D.on=1;
+    if(innerWidth>=700){ AQPOS={x:D.l+dx,y:D.t+dy}; aqPlace(); } else e.style.setProperty('--ah',Math.round(Math.max(innerHeight*.38,Math.min(innerHeight*.9,D.h-dy)))+'px'); });
+  function up(){ if(D&&D.on&&innerWidth>=700) try{ localStorage.setItem('bx_aqp',JSON.stringify(AQPOS)); }catch(x){} if(D&&D.on&&innerWidth<700) document.body.style.paddingBottom=e.offsetHeight+'px'; D=null; }
+  h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up);
+  h.addEventListener('dblclick',function(){ AQPOS=null; try{ localStorage.removeItem('bx_aqp'); }catch(x){} aqPlace(); });
+  addEventListener('resize',function(){ if(!e.hidden) aqPlace(); });
+})();
+function aqMore(on){ $('aq').classList.toggle('m',on); $('aq-m').textContent=on?'접기':'더보기'; $('aq-m').setAttribute('aria-expanded',on?'true':'false'); }
+$('aq-m').addEventListener('click',function(){ aqMore(!$('aq').classList.contains('m')); });
 $('aqb').hidden=false; $('aqb').addEventListener('click',function(){ aqOpen(true); }); $('aq-x').addEventListener('click',function(){ aqOpen(false); });
 $('aq').addEventListener('keydown',function(e){ if(e.key==='Escape') aqOpen(false); });
 $('aq-c').addEventListener('click',function(e){ var b=e.target.closest('[data-q]'); if(b) aqPut(b.textContent,b.dataset.q); });
