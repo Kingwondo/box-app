@@ -828,7 +828,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.29 02:00</span>
+      <span class="ver">v12.29 02:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -2327,26 +2327,34 @@ function nowbar(p,o,now,isLong){
   if(MODE==='break'){
     ck.hidden=false;
     var edge;
-    if(st==='data'||!B){ put('봉 데이터를 기다리는 중입니다','b'); mark('봉 마감 확인 대기',''); return; }
+    if(st==='data'||!B){ put('봉 데이터를 기다리는 중입니다','b'); mark('돌파했는지 아직 확인 전입니다',''); return; }
     var hit=(st!=='nobreak');
-    mark(hit?'봉 마감 돌파 ✓':'봉 마감 돌파 ✗', hit?'y':'n');
-    if(hit&&!sc) mark('거래량 '+B.vr.toFixed(1)+'배 '+(B.volOk?'✓':'('+B.vmin+'배 미만)'), B.volOk?'y':'n');
+    /* 소유자 12/29: '봉 마감 돌파 ✗'가 애매하다 → 직전 봉이 어디서 끝났는지 문장으로 */
+    var en=isLong?'상단':'하단', TB=TFN[TF]+'봉';
+    mark(hit?'직전 '+TB+'이 '+en+(isLong?' 위':' 아래')+'에서 끝났습니다 ✓'
+            :'아직 대기 — 직전 '+TB+'이 '+en+(isLong?' 아래':' 위')+'에서 끝났습니다', hit?'y':'n');
+    if(hit&&!sc) mark('거래량이 평소의 '+B.vr.toFixed(1)+'배'+(!B.vmin?'입니다 (이 봉은 거래량을 따지지 않습니다)':B.volOk?'입니다 ✓':' — '+B.vmin+'배 이상이어야 합니다 ✗'), !B.vmin?'':B.volOk?'y':'n');
     if(!hit){
       edge=isLong?o.bh:o.bl;
-      put('현재가 '+usd(now)+' — '+(isLong?'상단':'하단')+'을 아직 깨지 않았습니다','b');
+      if(isLong?now>edge:now<edge){   /* 가격은 넘었는데 봉이 아직 안 끝난 때: '남았습니다'라고 하면 틀린 말 */
+        put('현재가 '+usd(now)+' — '+en+'을 넘었지만 봉이 아직 안 끝났습니다','b');
+        put('지금 '+TB+'이 '+en+' '+usd(edge)+(isLong?' 위':' 아래')+'에서 끝나야 '+side+' 자리를 봅니다. 도로 들어올 수 있으니 기다리세요');
+        return;
+      }
+      put('현재가 '+usd(now)+' — '+en+'을 아직 깨지 않았습니다','b');
       var gap=Math.abs(now-edge), gp=gap/now*100;
-      put((isLong?'상단 ':'하단 ')+usd(edge)+'까지 '+usd(gap).replace('$','')+'달러('+gp.toFixed(2)+'%) 남았습니다. '
-        +'거기서 봉이 '+(isLong?'위로':'아래로')+' 마감돼야 이 자리가 살아납니다');
+      put(en+' '+usd(edge)+'까지 '+usd(gap).replace('$','')+'달러('+gp.toFixed(2)+'%) 남았습니다. '
+        +TB+'이 '+en+(isLong?' 위':' 아래')+'에서 끝나야 '+side+' 자리를 봅니다');
       return;
     }
     if(st==='back'){
-      e.className='nb no'; mark('박스 안으로 되돌아옴','n');
+      e.className='nb no'; mark('가격이 박스 안으로 되돌아왔습니다 ✗','n');
       put('박스 안으로 되돌아왔습니다 — 속임수 돌파일 수 있습니다','b');
       put('현재가 '+usd(now)+' · 다시 나갈 때까지 기다리세요');
       return;
     }
     if(st==='against'){
-      e.className='nb no'; mark(isLong?'데드크로스 중 (50·200 이평)':'골든크로스 중 (50·200 이평)','n');
+      e.className='nb no'; mark(isLong?'평균선 흐름이 아래쪽입니다 (데드크로스) ✗':'평균선 흐름이 위쪽입니다 (골든크로스) ✗','n');
       put((isLong?'데드크로스 중 위쪽 돌파':'골든크로스 중 아래쪽 돌파')+'입니다 — 이 돌파로는 진입하지 마세요','b');
       put('현재가 '+usd(now)+' · 과거 측정은 이평 방향과 같은 쪽 돌파만 잰 값입니다');
       return;
@@ -2364,11 +2372,11 @@ function nowbar(p,o,now,isLong){
       return;
     }
     if(st==='go'){
-      e.className='nb go'; o.goNow=true; mark('되돌림 구간 ✓','y');
+      e.className='nb go'; o.goNow=true; mark('가격이 진입 구간 안에 있습니다 ✓','y');
       put('지금 시장가로 '+side+' 오픈','b');
       put('현재가 '+usd(now)+' · 체결되면 손절 '+usd(D.sl)+' 먼저 거세요');
     } else {
-      mark('되돌림 대기','');
+      mark('가격이 진입 구간으로 되돌아오길 기다리는 중입니다','');
       var dd=Math.abs(now-(isLong?D.zHi:D.zLo));
       put('현재가 '+usd(now),'b');
       put('너무 멀리 갔습니다 — '+usd(isLong?D.zHi:D.zLo)+'까지 되돌아오면 들어가세요 ('+usd(dd).replace('$','')+'달러)');
