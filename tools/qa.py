@@ -163,6 +163,14 @@ async def main():
                                 if r['st']!=('추천new' if new else '추천run')+('' if only=='1' else '·직접'): incons.append(f'{vw}px 추천 진행 중인데 고정 화면이 아님')
                                 for x in r['bad']: incons.append(f'{vw}px 진행 중({"롱" if L else "숏"}) 상자{ci} {tf} {mode} {lset} 보기{only}: {x}')
                                 if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                # 직접 보기 스윙·단타: 다른 배율·격리에서도 %가 가격과 맞고, 자리가 없으면 숫자도 없는지
+                for lev,mm in ((20,'cross'),(100,'iso')):
+                    await pg.click(f'[data-lev="{lev}"]'); await pg.click(f'[data-mm="{mm}"]')
+                    for tf,mode,lset in (('15m','range','swing'),('1h','break','swing'),('30m','range','scalp')):
+                        await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(420); await pg.click(f'[data-mode="{mode}"]'); await pg.click(f'[data-lset="{lset}"]'); await pg.wait_for_timeout(110)
+                        combos+=1; overlaps+=await pg.evaluate(OVER); r=await pg.evaluate('window.__CONS()')
+                        for x in r['bad']: incons.append(f'{vw}px 직접 보기 {lev}배{mm} 상자{ci} {tf} {mode} {lset}: {x}')
+                await pg.click('[data-lev="50"]'); await pg.click('[data-mm="cross"]')
                 # 포지션 종료: 누른 회원만 대기로 → 되돌리기 → 다시 종료 → 진행 중에 나온 새 자리(alts)로 별개 진행 → 앞 추천 결과 배너는 안 뜸
                 async def xs(want,where):
                     r=await pg.evaluate('window.__CONS()'); got=await pg.evaluate("(()=>{var x=document.getElementById('hl-x');return x?x.className:''})()")
