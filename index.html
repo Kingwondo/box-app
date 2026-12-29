@@ -829,7 +829,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.29 06:00</span>
+      <span class="ver">v12.29 18:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -966,6 +966,8 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div id="k-wait" hidden>
       <div class="r"><dt>가까운 자리</dt><dd class="mono" id="k-near">—</dd></div>
       <div class="r"><dt>직전 추천</dt><dd class="mono" id="k-last">—</dd></div>
+      <div class="r" id="k-ltr" hidden><dt>직전 추천 시작</dt><dd class="mono" id="k-lt">—</dd></div>
+      <div class="r" id="k-ler" hidden><dt>직전 추천 종료</dt><dd class="mono" id="k-le">—</dd></div>
       <div class="r"><dt>직전 결과</dt><dd class="mono" id="k-lr">—</dd></div>
       <div class="r" id="k-lrr" hidden><dt>1차만 결과</dt><dd><b id="k-lr1">—</b> <span class="k-wl" id="k-ln1"></span></dd></div>
       <div class="r" id="k-lr2w" hidden><dt>2차까지 결과</dt><dd><b id="k-lr2">—</b> <span class="k-wl" id="k-ln2"></span></dd></div>
@@ -1758,6 +1760,10 @@ function lkPlan(k){
   if(k.ls==='scalp') return k.bs?lkUp(XR.be)+'를 지나 손절가를 '+u+p+' 자리로 옮겼습니다. 닿으면 약익절로 모두 정리합니다':lkUp(XR.be)+'를 지나면 손절가를 '+u+p+' 자리로 옮기고, 30분 뒤부터는 '+u+'에 오면 약익절로 모두 정리합니다';
   return (k.un?'1시간이 지나 ':'1시간 뒤부터는 ')+'원금 '+u+p+'에 오면 약익절, 물렸다 진입가 부근에서 다시 밀리면 약손절로 모두 정리합니다';
 }
+/* 추천 시작·종료 시각(보는 기기 시간)과 걸린 시간. 진행 중 카드·직전 추천·결과 배너·차트 질문이 같은 말을 쓴다 */
+function lkWhen(ms){ var t=new Date(ms), p=function(v){ return ('0'+v).slice(-2); }; return (t.getMonth()+1)+'/'+t.getDate()+' '+p(t.getHours())+':'+p(t.getMinutes()); }
+function lkDur(z){ var m=Math.max(1,Math.round((z.end-z.at)/6e4)); return [m>=60?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '); }
+function lkEndAt(z){ return lkWhen(z.end)+' · '+lkDur(z)+' 만에'; }
 function lkTx(z){ return z.r==='time'?lkHr(z)+'이 지나 종료':LKTX[z.r]; }
 function mkEl(tag,cls,txt){ var x=document.createElement(tag); if(cls) x.className=cls; if(txt!==undefined) x.textContent=txt; return x; }
 /* 추천 칸 맨 아래 종료 줄: 진행 중 = 포지션 종료(한 번 더 확인), 종료한 뒤 = 되돌리기 */
@@ -1846,6 +1852,7 @@ function lockView(now){
     $('k-run').hidden=true; $('k-wait').hidden=false; $('k-liq').hidden=true;
     $('k-near').textContent=nearTxt();
     $('k-last').textContent=z?z.name+' '+lkSide(z):'아직 없음';
+    $('k-ltr').hidden=!(z&&z.at); $('k-ler').hidden=!(z&&z.end); if(z){ $('k-lt').textContent=lkWhen(z.at); $('k-le').textContent=lkEndAt(z); }
     $('k-lr').textContent=z?lkTx(z):'—';
     $('k-lrr').hidden=$('k-lr2w').hidden=!z; if(z){ var ro=lkEndRoi(z); pctCol($('k-lr1'),lkRaw(ro.one)); $('k-ln1').textContent=netTx(ro.one);
       $('k-lr2w').hidden=ro.two===null; if(ro.two!==null){ pctCol($('k-lr2'),lkRaw(ro.two)); $('k-ln2').textContent=netTx(ro.two); } }
@@ -1863,8 +1870,7 @@ function lockView(now){
   $('k-ttl').textContent='킹의 추천 '+n+(nw?' 오픈':' 진행 중'); $('k-sub').textContent=k.name;
   $('k-nb').className='nb'+(nw?' go':''); $('k-nb1').textContent=nw?'지금 시장가로 '+n+' 오픈':k.xr?'익절·손절·약익절'+(k.ls==='scalp'?'':'·약손절')+' 중 먼저 오는 것으로 끝납니다':'익절이나 손절에 닿으면 끝납니다';
   $('k-nb2').textContent=nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
-  var t=new Date(k.at), hm=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
-  $('k-at').textContent=(t.getMonth()+1)+'/'+t.getDate()+' '+hm+' · '+lkAgo(k);
+  $('k-at').textContent=lkWhen(k.at)+' · '+lkAgo(k);
   var pv=prevTx(k), wy=whyTx(k); $('k-pv').hidden=!pv; $('k-pv').textContent=pv; $('k-why').hidden=!wy; $('k-wch').hidden=$('k-wc').hidden=!(wy&&wy.c.length);
   if(wy) [['k-wa',wy.a],['k-wc',wy.c],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
@@ -1916,7 +1922,7 @@ function rbPlace(){
 }
 /* 중간 정리 설명 (소유자 12/23 승인): 이미 일어난 일만 적는다. 방향 예측은 적지 않고, 정리 조건이 아닌 차트 모양도 적지 않는다 */
 function endTx(z){
-  var m=Math.max(1,Math.round((z.end-z.at)/6e4)), T=[m>=60?Math.floor(m/60)+'시간':'',m%60?m%60+'분':''].filter(Boolean).join(' '), u=usdn(xrPx(z)), t;
+  var T=lkDur(z), u=usdn(xrPx(z)), t;
   if(z.ls==='scalp'&&(z.r==='cut'||z.bs||z.x!==xrPx(z))) t=lkUp(XR.be)+'를 지났지만 익절가 '+usdn(z.tp)+'까지 가지 못했고, '+(z.bs?'옮겨 둔 손절가 '+u+'로 ':'')+'되돌아와 모두 정리했습니다';
   else if(z.r==='small') t=T+' 동안 익절가 '+usdn(z.tp)+'에 닿지 못했고, 정해 둔 약익절 자리 '+u+'에 와서 모두 정리했습니다';
   else t='한때 '+(isFinite(z.pw)?usdn(z.pw)+'까지':'원금 대비 −'+Math.round(XR.dd*LEV)+'% 넘게')+' 물렸다가 진입가 부근으로 돌아왔고, 15분봉이 다시 '+(z.L?'아래로':'위로')+' 마감해 모두 정리했습니다';
@@ -4400,7 +4406,7 @@ function aqAns(id){
   } else if(id==='again'){
     a.h='손실을 바로 되찾으려고 다시 들어가는 것은 피하세요.'; a.p.push('3번 연속 손절이거나 하루에 계좌의 6%를 잃었다면 그날은 쉬는 편이 낫습니다. 다시 들어간다면 새 자리인지부터 확인하세요.'); a.p.push(aqKing()+'.'); a.r=k?aqRows(k):aqTabR(TF);
   } else if(id==='last'){ z=MY().last;
-    a.h=z?'직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다.':'기록된 직전 추천이 아직 없습니다.'; if(z){ a.r=[['진입가',usd(z.e)],['끝난 가격',usd(z.x)]]; } a.p.push(aqKing()+'.');
+    a.h=z?'직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다.':'기록된 직전 추천이 아직 없습니다.'; if(z){ a.r=[['시작',lkWhen(z.at)],['종료',lkEndAt(z)],['진입가',usd(z.e)],['끝난 가격',usd(z.x)]]; } a.p.push(aqKing()+'.');
   } else if(id==='swsc'){
     x=KPC[COIN]; a.h='차트를 자주 볼 수 있으면 단타, 여유 있게 기다릴 수 있으면 스윙이 맞습니다.'; a.r=[['스윙','길어야 '+aqH(KPW.sw.mx)+' · 승률 '+x.sw.wr+'%, 1회 평균 '+sgn(x.sw.roi,1)+'%'],['단타','길어야 '+aqH(KPW.sc.mx)+' · 승률 '+x.sc.wr+'%, 1회 평균 '+sgn(x.sc.roi,1)+'%']]; a.p.push(C+' 킹의 추천을 '+KPFROM+' 기록으로 잰 값입니다. 수수료를 빼기 전이고, 앞으로도 같다는 보장은 없습니다.'); a.n=1; a.g=['sw','wr'];
   } else if(id==='sl'){
