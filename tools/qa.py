@@ -200,6 +200,8 @@ async def main():
                     if shown!={'time':'','small':'lose even small','cut':'lose cut'}.get(res,res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                     if await pg.is_visible('#k-run') or await pg.is_visible('#hl-k'): incons.append(f'{vw}px 끝났는데 진행 중 칸이 남음')
+                    d=await pg.inner_text('#k-le') if await pg.is_visible('#k-ltr') and await pg.is_visible('#k-ler') else ''   # 직전 추천 시작·종료 시각
+                    if not d.endswith('· %s 만에'%{'win':'1시간','lose':'2시간','time':'3시간','small':'4시간','cut':'5시간'}[res]): incons.append(f'{vw}px 직전 추천 시각 {res}: "{d}"')
                     if await pg.query_selector('#rb'): await pg.click('#rb button')
                     for tab in ('[data-mode="range"]','[data-mode="break"]','#kvbtn'):   # 추천 대기 중 탭 셋
                         await pg.click(tab); await pg.wait_for_timeout(110); combos+=1; overlaps+=await pg.evaluate(OVER); r=await pg.evaluate('window.__CONS()')
