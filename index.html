@@ -354,6 +354,8 @@ body:not(.unlocked) .wrap{display:none}
 .kt .ta .sn b{display:block;font-family:var(--mono);font-size:13px;margin-bottom:1px}
 .kt .ta .sn.u b{color:var(--mt)} .kt .ta .sn.d b{color:var(--co)}
 .kt .ta .src{font-size:10.5px;color:var(--tx3)}
+.kt .ta.h1 .sn b em{font-style:normal;font-family:var(--body);font-size:11.5px;font-weight:700;margin-right:7px}
+.kt .ta.h1 .lv{color:var(--tx1)} .kt .ta.h1 .kg{margin:0;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--tx3)}
 .kt li{display:flex;gap:9px;font-size:13px;line-height:1.55;color:#D7E2DE;padding:8px 0;border-bottom:1px solid var(--line2)}
 .kt li:last-child{border-bottom:0}
 .kt li em{font-style:normal;flex:none;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;
@@ -830,7 +832,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.30 17:40</span>
+      <span class="ver">v12.30 18:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -3956,22 +3958,23 @@ function ktFill(el,d){
   el.textContent='';
   var ta=d&&d.ta4h;
   if(ta && (!ta.updated || Date.now()-new Date(ta.updated).getTime()>9*3600*1000)) ta=null; // 9시간 넘은 분석은 숨김
-  if(!tips.length && !ta){ el.hidden=true; return; }
+  if(!tips.length && !ta && !h1Of()){ el.hidden=true; return; }
   el.hidden=false;
   function E(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;(par||el).appendChild(e);return e;}
   var h=E('div','kh'); E('b',null,'💡 오늘의 꿀팁',h); E('span',null,brTime(d.updated)+' 갱신',h);
   var led=E('div','led'), mq=E('div',null,undefined,led);
   var lt=tips.map(function(x){return x.t;}); if(ta&&ta.tip) lt.unshift(ta.tip);
+  var hl=E('span','h1l',undefined,mq); /* 1시간봉 한 줄 (h1Paint 가 채움) */
   lt.forEach(function(t,i){ if(i) E('i',null,'◆',mq); mq.appendChild(document.createTextNode(t)); });
   mq.style.animationDuration=Math.max(16,Math.round(mq.textContent.length*0.32))+'s';
   // 화면에 보일 때만 흐르게 (휴대폰 배터리·차트 그리기 부담을 줄입니다)
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ es.forEach(function(e){ led.classList.toggle('on',e.isIntersecting); }); }).observe(led);
   } else led.classList.add('on');
-  var sc=E('div','sc');
+  var sc=E('div','sc'), hb=E('div','ta h1',undefined,sc); hb.hidden=true;
   if(ta){
     var tb=E('div','ta',undefined,sc), th=E('div','tah',undefined,tb);
-    E('b',null,'📊 비트코인 4시간봉',th); E('span',null,brTime(ta.updated),th);
+    E('b',null,'📊 비트코인 4시간봉',th); E('span',null,brTime(ta.updated)+' 기준',th);
     (ta.lines||[]).slice(0,2).forEach(function(t){ E('p',null,t,tb); });
     [['up','u','🟢 '],['down','d','🔴 ']].forEach(function(k){
       var o=ta[k[0]]; if(!o||!o.range) return;
@@ -3985,6 +3988,88 @@ function ktFill(el,d){
     if(x.when){ E('em',x.when==='실시간'?'rt':null,x.when,li); }
     E('span',null,x.t,li);
   });
+  h1Paint(true);
+}
+/* ── 1시간봉 코멘트 (소유자 12/30 "이런 코멘트가 꿀팁에 시간별로 나왔으면"): 1시간봉이 마감될 때마다 앱이 받아 둔 봉으로 글을 새로 만든다.
+   외부 요청·AI·비용 없음. 흐름은 trendOf, 고점·저점은 pivOf·atrOf 를 그대로 쓴다. 진입 판정을 만들지 않고, 끝줄에 킹의 추천 상태를 그대로 옮긴다.
+   구간 = 최근 240봉(10일)에서 고점·저점이 평균 봉 길이(ATR14) 절반 안에 두 번 이상 모인 곳. 없으면 그 기간의 맨 위·맨 아래 */
+var H1C={k:'',r:null}, H1K='', H1D=1; /* H1D 소수 자리: 위·아래 구간이 붙어 같은 숫자로 보이면 2 */
+function h1K(v){ return v>=10000?(v/1000).toFixed(H1D)+'K':usd(v); }
+function h1R(z){ var a=h1K(z.lo), b=h1K(z.hi); return a===b?a:a+' ~ '+b; }
+function h1Of(){
+  var cs=PK['1h']; if(!cs||cs.length<120) return null; cs=cs.slice(0,-1);
+  var n=cs.length, z=cs[n-1], key=[COIN,EX,z.t,z.c].join('|'); if(H1C.k===key) return H1C.r;
+  var w=cs.slice(-240), A=atrOf(cs), px=z.c, L=[], c=null, i, s=0, nm=(COINS[COIN]||COINS.BTC).ko, days=Math.round(w.length/24);
+  pivOf(w,3).map(function(p){return p.p;}).sort(function(a,b){return a-b;}).forEach(function(p){ if(c&&p-c.lo<=A*.5){ c.hi=p; c.n++; } else L.push(c={lo:p,hi:p,n:1}); });
+  L=L.filter(function(x){return x.n>=2;});
+  var top=Math.max.apply(null,w.map(function(x){return x.h;})), bot=Math.min.apply(null,w.map(function(x){return x.l;}));
+  /* 종가가 구간 안이면 그 구간은 가까운 쪽 하나로만 쓴다 */
+  function pick(g){
+    var o=L.filter(function(x){ var m=(x.lo+x.hi)/2; return g*(m-px)>0; }).sort(function(a,b){return g*(a.lo-b.lo);}), e=g>0?top:bot, a, b;
+    if(g*(e-px)>0&&!o.some(function(x){return e>=x.lo-A*.3&&e<=x.hi+A*.3;})) o.push({lo:e,hi:e,n:1,ext:true});
+    a=o[0]||null; b=a&&o.filter(function(x){return g*((x.lo+x.hi)/2-(a.lo+a.hi)/2)>=A;})[0]||null;
+    return [a,b];
+  }
+  var U=pick(1), D=pick(-1); H1D=1; if(U[0]&&D[0]&&h1K(U[0].lo)===h1K(D[0].hi)) H1D=2;
+  for(i=n-21;i<n-1;i++) s+=cs[i].v||0; var vr=s>0?(z.v||0)/(s/20):NaN;
+  /* 1) 방금까지 무슨 일이 있었나 */
+  var d=cs.slice(-24), hi=-Infinity, lo=Infinity, ih=0, il=0, t1, big=null, k, q, m=0, bv;
+  d.forEach(function(x,j){ if(x.h>=hi){hi=x.h;ih=j;} if(x.l<=lo){lo=x.l;il=j;} });
+  for(k=n-1;k>=n-3;k--){ q=cs[k]; if(Math.abs(q.c-q.o)>=1.5*atrOf(cs.slice(0,k))){ big=q; break; } }
+  if(big){ for(i=k-20,s=0;i<k;i++) s+=cs[i].v||0; bv=s>0?(big.v||0)/(s/20):0; }
+  function hr(t){ return new Date(t+9*36e5).getUTCHours()+'시'; }
+  if(big){ var up=big.c>big.o;
+    t1=(up&&il<=k-(n-24)&&big.o-lo<=2*A?h1K(lo)+' 부근에서 받쳐진 뒤, ':!up&&ih<=k-(n-24)&&hi-big.o<=2*A?h1K(hi)+' 부근에서 막힌 뒤, ':'')+hr(big.t)+' 봉에서 '
+      +(bv>=1.5?'거래량이 평소의 '+bv.toFixed(1)+'배로 늘면서 ':'')+'큰 '+(up?'양봉':'음봉')+'이 나와 '+h1K(big.o)+'에서 '+h1K(big.c)+(up?'까지 올라왔습니다.':'까지 내려왔습니다.');
+    if(k<n-1) t1+=' 그 뒤로는 '+h1K(px)+' 부근에서 '+(Math.abs(px-big.c)<=A*.6?'숨을 고르고 있습니다.':(px>big.c)===up?'움직임을 이어가고 있습니다.':'일부를 되돌렸습니다.');
+  } else if(hi-lo<=4*A) t1='최근 하루 동안 '+h1K(lo)+' ~ '+h1K(hi)+' 사이에서만 움직였습니다. 폭이 '+((hi/lo-1)*100).toFixed(1)+'%로 좁아 방향을 고르는 중으로 읽힙니다.';
+  else if(il>ih) t1=px-lo<=A?'하루 고점 '+h1K(hi)+'에서 내려와 저점 근처인 '+h1K(px)+'에 있습니다. 아직 뚜렷한 반등은 보이지 않습니다.':h1K(hi)+'에서 '+h1K(lo)+'까지 내려간 뒤 '+h1K(px)+'까지 되돌리고 있습니다.';
+  else t1=hi-px<=A?'하루 저점 '+h1K(lo)+'에서 올라와 고점 근처인 '+h1K(px)+'에 있습니다.':h1K(lo)+'에서 '+h1K(hi)+'까지 오른 뒤 '+h1K(px)+'까지 밀려 있습니다.';
+  if(!big&&vr<=.6) t1+=' 거래량은 평소의 '+Math.round(vr*100)+'%로 적습니다.'; else if(!big&&vr>=1.5) t1+=' 직전 봉 거래량은 평소의 '+vr.toFixed(1)+'배입니다.';
+  /* 2) 단기 힘(20봉 평균)과 큰 흐름(50·200봉, 차트 질문과 같은 trendOf) */
+  for(i=n-20;i<n;i++) m+=cs[i].c/20; var su=px>m, tr=trendOf(cs,n-1), t2;
+  if(tr===null) t2='';
+  else if(su&&!tr) t2='단기로는 위쪽 힘이 붙었지만 긴 평균선(50·200봉)은 아직 아래쪽 흐름입니다. 위쪽 구간에서 다시 눌릴 수 있어, 넘어서 마감하는지 지켜봐야 합니다.';
+  else if(!su&&tr) t2='단기로는 눌리고 있지만 긴 평균선(50·200봉)은 아직 위쪽 흐름입니다. 아래쪽 구간에서 다시 받쳐지는지가 중요해 보입니다.';
+  else if(su) t2='단기 힘과 긴 평균선(50·200봉)이 모두 위쪽을 향하고 있습니다. 다만 위쪽 구간에 닿으면 따라 들어가기보다 넘는지 먼저 확인할 자리로 읽힙니다.';
+  else t2='단기 힘과 긴 평균선(50·200봉)이 모두 아래쪽을 향하고 있습니다. 반등이 나와도 위쪽 구간에서 막힐 수 있고, 아래쪽 구간이 지켜지는지 봐야 합니다.';
+  function why(x,g){ return x.ext?'최근 '+days+'일 중 가장 '+(g>0?'높았던':'낮았던')+' 자리입니다.':'최근 '+days+'일 동안 고점·저점이 '+x.n+'번 나온 자리입니다.'; }
+  var r={t:z.t+36e5,px:px,nm:nm,p:[t1,t2].filter(Boolean),U:U,D:D,
+    u:U[0]?why(U[0],1)+(U[1]?' 넘어서 마감하면 '+h1R(U[1])+'까지 열어둘 수 있습니다.':' 그 위로는 최근 '+days+'일 안에 참고할 고점이 없습니다.'):'최근 '+days+'일 중 가장 높은 곳이라 위쪽에 참고할 고점이 없습니다.',
+    d:D[0]?why(D[0],-1)+(D[1]?' 아래로 마감하면 '+h1R(D[1])+'까지 더 밀릴 수 있습니다.':' 그 아래로는 최근 '+days+'일 안에 참고할 저점이 없습니다.'):'최근 '+days+'일 중 가장 낮은 곳이라 아래쪽에 참고할 저점이 없습니다.'};
+  r.tip=nm+' 1시간봉: '+[U[0]?'위 '+h1R(U[0]):'',D[0]?'아래 '+h1R(D[0]):''].filter(Boolean).join(' / ')+' 확인';
+  H1C={k:key,r:r}; return r;
+}
+/* 봉이 마감되기 전에 가격이 구간에 닿거나 벗어나면 그 사실만 한 줄로 */
+function h1Now(r){
+  var u=r.U[0], d=r.D[0], p=last; if(!isFinite(p)) return '';
+  if(u&&p>u.hi) return '지금은 위쪽 구간을 넘어서 있습니다. 1시간봉이 그 위에서 마감하는지 지켜봐야 합니다.';
+  if(d&&p<d.lo) return '지금은 아래쪽 구간 밑으로 내려와 있습니다. 1시간봉이 그 아래에서 마감하는지 지켜봐야 합니다.';
+  if(u&&p>=u.lo) return '지금 위쪽 구간 안에 들어와 있습니다.';
+  if(d&&p<=d.hi) return '지금 아래쪽 구간 안에 들어와 있습니다.';
+  return '';
+}
+function h1Paint(force){
+  var r=h1Of(), nw=r?h1Now(r):'', kg=r?aqKing()+'. 이 글은 흐름 설명이며 진입 신호가 아닙니다.':'', k=r?[r.nm,r.t,r.px,nw,kg].join('|'):'';
+  if(!force&&k===H1K) return; H1K=k;
+  ['kt-s','tipsc'].forEach(function(id){
+    var el=$(id), b=el&&el.querySelector('.h1'), l=el&&el.querySelector('.h1l'); if(!b){ if(el&&r&&el.hidden&&!force) ktFill(el,BRD||{}); return; }
+    b.textContent=''; b.hidden=!r; var tip=r?r.tip+(el.querySelector('.led').textContent.length>l.textContent.length?'  ◆  ':''):''; if(l.textContent!==tip) l.textContent=tip; if(!r) return;
+    function E(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;(par||b).appendChild(e);return e;}
+    var h=E('div','tah'); E('b',null,'📊 '+r.nm+' 1시간봉',h); E('span',null,brTime(r.t).split(' ')[1]+' 마감 기준',h);
+    r.p.forEach(function(t){ E('p',null,t); });
+    [['u','▲ 위쪽 저항',r.U[0],r.u],['d','▼ 아래쪽 지지',r.D[0],r.d]].forEach(function(x){ var s=E('div','sn '+x[0]), t=E('b',null,undefined,s); E('em',null,x[1],t); t.appendChild(document.createTextNode(x[2]?h1R(x[2]):'없음')); E('span',null,x[3],s); });
+    if(nw) E('p','lv',nw); E('p','kg',kg);
+  });
+}
+setInterval(function(){ h1Paint(); },5000);
+function h1Bad(){ /* __CONS 가 부른다 */
+  var r=h1Of(), bad=[], t; if(!r) return bad; t=[r.p.join(' '),r.u,r.d,r.tip,h1Now(r)].join(' ');
+  if(/NaN|undefined|null|Infinity|—/.test(t)) bad.push('1시간봉 코멘트에 빈 값');
+  if(/매수|매도|롱|숏/.test(t)) bad.push('1시간봉 코멘트에 금지어나 방향 지시');
+  if((r.U[0]&&(r.U[0].lo+r.U[0].hi)/2<=r.px)||(r.D[0]&&(r.D[0].lo+r.D[0].hi)/2>=r.px)) bad.push('1시간봉 코멘트의 위·아래 구간이 뒤바뀜');
+  h1Paint(); var b=document.querySelector('#tipsc .kg'); if(b&&b.textContent.indexOf(aqKing())!==0) bad.push('1시간봉 코멘트의 추천 상태가 다름');
+  return bad;
 }
 var BRD=null; /* 차트 질문의 '뉴스' 답이 같은 글을 읽는다 */
 function brLoad(){
@@ -4283,7 +4368,7 @@ var AQG={
  oi:['미결제약정',/미결제(약정)?|미결|^oi/,'아직 닫히지 않고 남아 있는 포지션의 총량입니다.',['늘면 새로 들어온 포지션이 많고, 줄면 정리한 사람이 많다는 뜻입니다. 앱에는 24시간 동안의 변화를 적습니다.'],['fund','lsr'],function(){return aqEl('mk-oi');}],
  lsr:['롱/숏 계좌 비율',/롱숏(계좌)?비율|계좌비율|롱숏비/,'롱을 든 계좌와 숏을 든 계좌가 몇 %씩인지입니다.',['사람 수 기준이라 금액과는 다릅니다. 한쪽으로 몰리면 반대로 움직일 때 청산이 이어질 수 있습니다.'],['fund','fr'],function(){return aqEl('mk-ls');}],
  brief:['지금 시장 읽기',/(지금)?시장읽기|시황|뉴스|속보/,'뉴스와 시장 분위기를 쉽게 정리한 글입니다. 하루 다섯 번 새로 올라옵니다.',['중요한 지표가 발표되면 속보로 먼저 올라올 때도 있습니다. 킹의 추천을 고르는 조건은 아니라서, 글의 분위기와 추천 방향이 다를 수 있습니다.'],['tips','sched']],
- tips:['오늘의 꿀팁·4시간봉',/꿀팁|전광판|4시간봉(분석|글)/,'그날 조심할 점을 짧게 적은 칸이고, 비트코인 4시간봉 분석이 같이 나옵니다.',['초록은 위로 넘었을 때, 빨강은 아래로 깨졌을 때 볼 가격대입니다. 어느 쪽이 될지 정해 놓은 것은 아닙니다.'],['brief','flow']],
+ tips:['오늘의 꿀팁·1시간봉·4시간봉',/꿀팁|전광판|[14]시간봉(분석|글|코멘트)/,'1시간봉이 마감될 때마다 새로 바뀌는 차트 설명과, 그날 조심할 점, 비트코인 4시간봉 분석이 나옵니다.',['초록은 위로 넘었을 때, 빨강은 아래로 깨졌을 때 볼 가격대입니다. 어느 쪽이 될지 정해 놓은 것은 아닙니다.'],['brief','flow']],
  sched:['지표 일정·쉬는 시간',/쉬는시간|지표(일정)?|경제일정|일정|fomc|cpi|ppi|고용지표/,'금리나 물가처럼 시장을 크게 흔드는 발표 시각과, 그 앞뒤로 새로 들어가지 않는 시간입니다.',['발표 직후에는 위아래로 크게 튀는 일이 잦아 새 진입을 쉬도록 안내합니다. 시각은 모두 한국시간입니다.','CPI는 미국 물가, FOMC는 미국 금리를 정하는 회의입니다.'],['brief','spk']],
  ls:['롱·숏',/롱(과|이랑|하고)?숏|롱|숏/,'롱은 가격이 오르면, 숏은 내리면 이익이 나는 포지션입니다.',['둘 다 들어간 뒤에 반대로 움직이면 손실입니다. 앱에서 초록은 롱, 분홍빛 빨강은 숏입니다.'],['tp','sl','lev']],
  lev:['레버리지(배율)',/레버리지|레버|배율|[0-9]+배|몇배|x[0-9]+/,'넣은 증거금보다 큰 금액을 움직이게 하는 배수입니다.',['50배에 $100를 넣으면 $5,000어치가 움직입니다. 이익도 손실도 같은 배수로 커집니다.','위쪽 x20 / x30 / x50 / x100 버튼은 앱의 % 계산만 바꿉니다. 거래소 배율은 거래소에서 따로 맞춰야 합니다.'],['mm','liq','seed']],
@@ -4626,7 +4711,7 @@ function aqBad(){
 window.__CONS=function(){
   var bad=[], now=last;
   if(!SETUP||!isFinite(now)||!SETUP.L.D) return {bad:[],st:'none',go:false};
-  bad=aqBad();
+  bad=aqBad().concat(h1Bad());
   /* 시드를 안 넣었으면 어느 금액 칸에도 숫자가 나오면 안 된다 */
   if(!(seedV('f-seed')>0)) ['l','s'].forEach(function(p){ ['m1','m2','qty','not','loss'].forEach(function(i){ var t=$(p+'-'+i).textContent; if(/[$]|NaN|\d\.\d/.test(t)) bad.push('시드 미입력인데 금액이 보임('+p+'-'+i+' '+t+')'); }); });
   if(/NaN/.test($('su-l').textContent+$('su-s').textContent+$('setb').textContent+$('verdict').textContent)) bad.push('화면에 NaN');
