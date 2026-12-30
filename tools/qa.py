@@ -134,7 +134,7 @@ async def main():
             # y = 추천 사유 값 (종류별 문장, 흐름 반대·같은 방향, 값이 없는 옛 추천)
             WHY=dict(lo=44876.46,hi=47332.62,p=90,vr=None,h1=1,h4=None,d=3.3,wr=59)
             for ci,L,new,km,kl,y in ((3,True,False,'range','swing',WHY),(4,False,False,'ev','ev',dict(WHY,p=-13,vr=4.4,h1=-1,d=-7.7,wr=82)),
-                                     (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None),(4,False,True,'pb','ev',dict(WHY,lo=None,hi=None,p=None,h1=-1,vq=1,wr=65))):
+                                     (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None),(4,False,True,'pb','ev',dict(WHY,lo=None,hi=None,p=None,h1=-1,vq=1,wr=65)),(3,True,True,'ev','ev',dict(WHY,p=104,vr=2.6,bl=2.6))):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
                 e=PX-g*(20 if new else 100)   # 단타·스윙은 지금 추천 규칙, 역추세는 바꾸기 전에 시작한 옛 추천(제한 시간·승률 칸 없음)
                 cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=1.3,wr=69,n=1468,mx=7200000,xr=2),
@@ -143,7 +143,7 @@ async def main():
                              'range':dict(t='1h',ls=kl,name='1시간 스윙 역추세',tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183)}[km]),
                     m=km,y=y,L=L,e=e,e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 if not new and km!='range': cur['un']=1          # 1시간 뒤 약익절 대기 중
-                if km=='ev': cur.update(hs=1,sl=round(e*(1-g*.003),2))   # 흐름이 같은 쪽이라 손절가를 −15%로 줄이고 더 가는 중
+                if km=='ev' and not L: cur.update(hs=1,sl=round(e*(1-g*.003),2))   # 흐름이 같은 쪽이라 손절가를 −15%로 줄이고 더 가는 중
                 if km=='break' and ci==5: cur.update(bs=1,sl=round(e*(1+g*.0012),2))   # 단타: 손절가를 +6% 자리로 옮긴 뒤
                 await pg.wait_for_timeout(3200)
                 prev=dict(cur,L=(not L) if ci!=5 else L,r='cut' if ci==3 else 'small',x=e,at=ms-9*3600000,end=ms-8*3600000)   # 앞 추천: 반대 방향이면 이어 주는 한 줄, 같은 방향이면 없음
