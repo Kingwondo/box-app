@@ -10,6 +10,9 @@ KING'S BOX 회원앱·관리자앱 자동 점검.
 필요한 것:  pip install playwright && playwright install chromium
 사용법:     python3 tools/qa.py        (저장소 루트에서)
             QA_FAST=1 python3 tools/qa.py   (PC 폭 하나·배율 둘만, 빠른 확인)
+            QA_W=390 QA_PORT=8792     (폭 하나만, 여러 개를 나눠 동시에 돌릴 때)
+            QA_PART=0/2, 1/2          (상자를 몇 조각으로 나눠 동시에)
+            QA_VW=wv,pat,fib,ob,fvg,vp,vw,ma   (차트 보기 목록을 켠 채로)
             QA_CHROME=/경로/chromium        (playwright 기본 브라우저가 없을 때)
 
 라벨 겹침은 index.html 의 flushLab() 이 window.__LBL 에 남기는 좌표로 센다.
@@ -23,7 +26,8 @@ KING'S BOX 회원앱·관리자앱 자동 점검.
 
 import os, asyncio, json, random, time, http.server, socketserver, threading, functools, urllib.request
 from playwright.async_api import async_playwright
-PORT=8791  # 쓰는 포트가 겹치면 바꾸세요
+QK,QN=map(int,os.environ.get('QA_PART','0/1').split('/'))  # 상자를 나눠 동시에 돌리기
+PORT=int(os.environ.get('QA_PORT','8791'))
 h=functools.partial(http.server.SimpleHTTPRequestHandler, directory='.')
 class Q(socketserver.TCPServer): allow_reuse_address=True
 srv=Q(("127.0.0.1",PORT),h); threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -60,6 +64,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(**({'executable_path':os.environ['QA_CHROME']} if os.environ.get('QA_CHROME') else {}))
         VWS=((1700,1100),) if os.environ.get('QA_FAST') else ((390,900),(820,1200),(1700,1100))
+        if os.environ.get('QA_W'): VWS=tuple(v for v in ((390,900),(820,1200),(1700,1100)) if str(v[0]) in os.environ['QA_W'].split(','))
         for vw,vh in VWS:
             ctx=await b.new_context(viewport={'width':vw,'height':vh})
             pg=await ctx.new_page()
@@ -81,7 +86,8 @@ async def main():
             await pg.route('**tradingview.com/**',lambda rt: asyncio.ensure_future(
                 rt.fulfill(status=200,content_type='application/javascript',body='/*x*/')))
             await pg.add_init_script("window.WebSocket=function(u){this.url=u;};"
-                                     "window.WebSocket.prototype.close=function(){};")
+                                     "window.WebSocket.prototype.close=function(){};"
+                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_VW','')}')}}catch(e){{}}")
             await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(600)
             assert await pg.is_visible('#gate'), '게이트가 안 보임'
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
@@ -94,6 +100,7 @@ async def main():
             for lev,mm in levs:
               await pg.click(f'[data-lev="{lev}"]'); await pg.click(f'[data-mm="{mm}"]'); await pg.wait_for_timeout(120)
               for ci in range(len(BOXES)):
+                if ci%QN!=QK: continue
                 st['i']=ci; LO,HI,PX,FC,FV=BOXES[ci]
                 for tf in ('1m','3m','5m','15m','30m','1h','4h','1d'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(380)
@@ -133,7 +140,7 @@ async def main():
                 await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(500)
             # y = 추천 사유 값 (종류별 문장, 흐름 반대·같은 방향, 값이 없는 옛 추천)
             WHY=dict(lo=44876.46,hi=47332.62,p=90,vr=None,h1=1,h4=None,d=3.3,wr=59)
-            for ci,L,new,km,kl,y in ((3,True,False,'range','swing',WHY),(4,False,False,'ev','ev',dict(WHY,p=-13,vr=4.4,h1=-1,d=-7.7,wr=82)),
+            for ci,L,new,km,kl,y in ((3,True,False,'range','swing',WHY),(4,False,False,'ev','ev',dict(WHY,p=-13,vr=4.4,h1=-1,d=-7.7,wr=82,**{'in':dict(wv=-1,ob=-1,vw=-1,ma=1)})),
                                      (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None),(4,False,True,'pb','ev',dict(WHY,lo=None,hi=None,p=None,h1=-1,vq=1,wr=65)),(3,True,True,'ev','ev',dict(WHY,p=104,vr=2.6,bl=2.6)),(3,True,False,'dp','ev',dict(WHY,lo=None,hi=None,p=None,lv=47348.2,lc=3)),(4,False,True,'tp','ev',dict(WHY,lo=None,hi=None,p=None,h1=-1,lv=1552.1,lc=4))):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
                 e=PX-g*(20 if new else 100)   # 단타·스윙은 지금 추천 규칙, 역추세는 바꾸기 전에 시작한 옛 추천(제한 시간·승률 칸 없음)

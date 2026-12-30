@@ -742,7 +742,14 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 .why h4{margin:0 0 6px;font:700 13px var(--body);color:var(--mt)}.why h4.c{margin-top:12px;color:var(--sd)}
 .why ul{margin:0;padding:0;list-style:none}.why li{position:relative;padding-left:14px;font-size:13px;line-height:1.6;color:var(--tx1);word-break:keep-all}.why li+li{margin-top:4px}
 .why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}.why h4.t{margin-top:12px;color:#FF9F43}.why ul.t li:before{background:#FF9F43}
-.why h4[hidden],.why ul[hidden]{display:none}
+#k-in{margin-top:10px;min-height:38px;padding:0 13px;border:1px solid var(--mtd);border-radius:8px;background:var(--mtg);color:var(--mt);font:700 13px var(--body);cursor:pointer}#k-in[hidden]{display:none}.why h4[hidden],.why ul[hidden]{display:none}
+/* 차트 보기 목록 */
+#vwb em{font-style:normal;color:var(--mt)}#vwp{padding:12px 16px 14px;border-bottom:1px solid var(--line);background:#0E1614}#vwp[hidden]{display:none}
+.vwh{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;color:var(--tx3)}.vwh b{color:var(--tx1);font-size:13.5px}.vwh span{flex:1;word-break:keep-all}.vwh button{flex:none;min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx2);font:700 12px var(--body);cursor:pointer}
+.vwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:7px}.vwg button{display:flex;align-items:center;gap:8px;min-height:50px;padding:7px 10px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#101816;color:var(--tx1);font-family:var(--body);cursor:pointer}
+.vwg i{flex:none;width:4px;height:26px;border-radius:2px;opacity:.45}.vwg span{flex:1;min-width:0}.vwg b{display:block;font-size:13px;line-height:1.3;word-break:keep-all}.vwg small{display:block;font-size:11px;line-height:1.35;color:var(--tx2);word-break:keep-all}
+.vwg u{flex:none;position:relative;width:28px;height:16px;border-radius:8px;background:var(--line)}.vwg u:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--tx2)}.vwg [aria-pressed="true"]{border-color:var(--mtd);background:var(--mtg)}.vwg [aria-pressed="true"] i{opacity:1}.vwg [aria-pressed="true"] u{background:var(--mtd)}.vwg [aria-pressed="true"] u:after{left:14px;background:var(--mt)}
+.trin.ivs{border-left-color:var(--tx2)}.ivs div{display:flex;gap:9px}.ivs div+div{margin-top:7px;padding-top:7px;border-top:1px solid var(--line2)}.ivs i{flex:none;width:4px;border-radius:2px}.ivs p.n{margin-top:8px;font-size:12px;color:var(--tx3)}
 /* 삼각수렴 설명 */
 .trin{margin-top:12px;padding:11px 14px;border:1px solid var(--line);border-left:3px solid #FF9F43;border-radius:8px;background:#101816;font-size:13px;line-height:1.6;color:var(--tx2);word-break:keep-all}.trin.x{border-left-color:var(--tr2)}.trin.x summary{color:var(--tr2)}.trin[hidden]{display:none}
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
@@ -841,7 +848,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 02:40</span>
+      <span class="ver">v12.31 04:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -920,7 +927,8 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   <div class="warn" id="neterr" hidden></div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="tbtn" aria-pressed="true" title="삼각수렴·쐐기 모양을 자동으로 찾아 그리기 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">수렴</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="vwb" aria-expanded="false" aria-controls="vwp" title="차트에 그릴 것 고르기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">보기 <em id="vwn"></em> ▾</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div id="vwp" hidden><div class="vwh"><b>차트에 그릴 것</b><span>누르면 켜지고, 다시 누르면 꺼집니다</span><button type="button" id="vwx">모두 끄기</button></div><div class="vwg"><button type="button" id="v-wv" data-vw="wv" aria-pressed="false"><i style="background:#EAF0EE"></i><span><b>엘리엇 파동</b><small>지금 몇 파인지 추측</small></span><u></u></button><button type="button" id="tbtn" data-vw="tri" aria-pressed="false"><i style="background:#FF9F43"></i><span><b>삼각수렴</b><small>폭이 좁아지는 모양</small></span><u></u></button><button type="button" id="v-pat" data-vw="pat" aria-pressed="false"><i style="background:#FF9F43"></i><span><b>바닥·천장 모양</b><small>쌍바닥·헤드앤숄더</small></span><u></u></button><button type="button" id="v-fib" data-vw="fib" aria-pressed="false"><i style="background:#F2C879"></i><span><b>피보나치</b><small>얼마나 되돌렸는지</small></span><u></u></button><button type="button" id="v-ob" data-vw="ob" aria-pressed="false"><i style="background:#C9A66B"></i><span><b>오더블록</b><small>급등락 직전 봉</small></span><u></u></button><button type="button" id="v-fvg" data-vw="fvg" aria-pressed="false"><i style="background:#8FB8B0"></i><span><b>FVG</b><small>비어 있는 가격대</small></span><u></u></button><button type="button" id="v-vp" data-vw="vp" aria-pressed="false"><i style="background:#7C8F8A"></i><span><b>매물대</b><small>많이 거래된 가격대</small></span><u></u></button><button type="button" id="v-vw" data-vw="vw" aria-pressed="false"><i style="background:#E8B4A0"></i><span><b>VWAP</b><small>오늘 평균 가격</small></span><u></u></button><button type="button" id="v-ma" data-vw="ma" aria-pressed="false"><i style="background:#C6E86B"></i><span><b>이평선</b><small>20·50·200봉 평균</small></span><u></u></button><button type="button" id="bbtn" data-vw="bb" aria-pressed="false"><i style="background:#9AA6A3"></i><span><b>볼린저밴드</b><small>평소 움직이는 폭</small></span><u></u></button></div></div>
     <div class="pad">
       <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직이고, 마우스를 올리면 그 자리 가격이 보입니다"></canvas><canvas id="cvx" aria-hidden="true"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
       <div class="leg">
@@ -939,6 +947,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span style="color:var(--tx3)" id="legonly"></span>
         <span style="color:var(--tx3)" id="levnote">%는 50배 기준 · 위에서 스윙/단타 전환</span>
       </div>
+      <div class="trin ivs" id="ivs" hidden></div>
       <div class="trin" id="trin" hidden><b id="tr-b"></b><p id="tr-s"></p><p id="tr-x" hidden></p><div id="tr-o" hidden></div><details id="tr-d"><summary>이 모양 배우기</summary><p id="tr-1"></p><p id="tr-2"></p><p id="tr-3"></p></details></div>
     </div>
     <div class="verdict v-wait" id="verdict">
@@ -987,7 +996,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <div class="r" id="k-lr2w" hidden><dt>2차까지 결과</dt><dd><b id="k-lr2">—</b> <span class="k-wl" id="k-ln2"></span></dd></div>
       </div>
       <div id="k-run">
-      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><p id="k-pv" hidden></p><ul id="k-wa"></ul><h4 class="t" id="k-wch" hidden>함께 보인 차트 모양</h4><ul class="t" id="k-wc" hidden></ul><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
+      <div class="why" id="k-why" hidden><h4>이 추천이 나온 이유</h4><p id="k-pv" hidden></p><ul id="k-wa"></ul><h4 class="t" id="k-wch" hidden>함께 보인 차트 그림</h4><ul class="t" id="k-wc" hidden></ul><button type="button" id="k-in" hidden>이 그림들 차트에서 보기</button><h4 class="c">조심할 점</h4><ul class="c" id="k-wb"></ul></div>
       <div class="r"><dt>시작</dt><dd class="mono" id="k-at">—</dd></div>
       <div class="r"><dt>추천 진입가</dt><dd id="k-e" style="color:#FFE600">—</dd></div>
       <div class="r"><dt>현재가</dt><dd class="mono" id="k-now">—</dd></div>
@@ -1593,6 +1602,176 @@ var LONGM={'5m|break|swing|S':[1315,47,0.8],'15m|break|swing|S':[608,67,3.2],'30
 '30m|range|swing|S':[2259,41,-0.2],'1h|range|swing|S':[1738,46,-0.3],'1d|range|swing|S':[2470,26,-0.8],'4h|range|swing|S':[1042,60,-1.2],
 '5m|range|swing|L':[2594,48,-1.1],'30m|range|swing|L':[2335,43,-0.8],'1h|range|swing|L':[1806,51,0.2],'4h|range|swing|L':[1092,69,-1.6],
 '1d|range|swing|L':[2156,35,0.7]};
+/* 엘리엇 파동 자동 세기 (소유자 12/31 "앱 차트에도 엘리엇 파동 그을 수 있어?"). 마감된 봉만 쓴다.
+   규칙: 2파는 1파 시작을 넘지 않는다, 3파는 1파 끝을 넘고 1·3·5파 중 가장 짧지 않다, 4파는 1파 구간에 들어오지 않는다. 여러 셈 중 되돌림 비율이 교과서에 가장 가까운 것 하나.
+   s = 끝난 파동 수(5 = 5파까지, 6 = A, 7 = B), p·t = 꼭짓점 가격·봉 번호, f = 교과서 비율로 이은 예상 길, x = 이 가격을 넘으면 틀린 셈 */
+var WVK={win:240, th:2.5, min1:4, tail:0.45};
+function wvPiv(cs,from,th){
+  var P=[], d=0, h=from, l=from, i;
+  for(i=from+1;i<cs.length;i++){
+    if(d>=0&&cs[i].h>cs[h].h) h=i;
+    if(d<=0&&cs[i].l<cs[l].l) l=i;
+    if(d>=0&&i>h&&cs[h].h-cs[i].l>=th){ P.push({i:h,p:cs[h].h,k:1}); d=-1; l=i; }
+    else if(d<=0&&i>l&&cs[i].h-cs[l].l>=th){ P.push({i:l,p:cs[l].l,k:-1}); d=1; h=i; }
+  }
+  return P;
+}
+function wvOf(cs){
+  if(!cs||cs.length<60) return null;
+  var N=cs.length, F=Math.max(1,N-WVK.win), a=[], i;
+  for(i=F;i<N;i++) a.push(Math.max(cs[i].h,cs[i-1].c)-Math.min(cs[i].l,cs[i-1].c));
+  a.sort(function(x,y){return x-y;}); var atr=a[a.length>>1]; if(!(atr>0)) return null;
+  var P=wvPiv(cs,F,atr*WVK.th), n=P.length, best=null; if(n<3) return null;
+  P=P.slice(-26); n=P.length;
+  /* leg[i][j]: i에서 j까지 사이의 꼭짓점이 두 끝을 넘지 않는다 */
+  function leg(i,j){ var a=P[i], b=P[j], k; for(k=i+1;k<j;k++) if(a.k*(P[k].p-a.p)>0||b.k*(P[k].p-b.p)>0) return false; return true; }
+  function near(v,a,b,s){ return v<a?Math.max(0,1-(a-v)/s):v>b?Math.max(0,1-(v-b)/s):1; }
+  var px=cs[N-1].c;
+  function live(q,e){ /* 마지막 꼭짓점 뒤의 봉이 그 꼭짓점을 넘지 않았는지 + 지금 다리의 끝 */
+    var k, x=P[q], v=null; for(k=x.i+1;k<N;k++){ if(x.k>0?cs[k].h>x.p:cs[k].l<x.p) return null; var y=x.k>0?cs[k].l:cs[k].h; if(v===null||x.k*(v-y)>0) v=y; } return v; }
+  function test(S){
+    var s=S.length-1, p=S.map(function(q){return P[q].p;}), t=S.map(function(q){return P[q].i;}), d=P[S[0]].k<0?1:-1, W=[], T=[], k;
+    for(k=1;k<=s;k++){ W[k]=Math.abs(p[k]-p[k-1]); T[k]=t[k]-t[k-1]; }
+    var at=function(k){return d*p[k];}, q=0;
+    if(s>=1&&W[1]<atr*WVK.min1) return null;
+    if(s>=2&&(at(2)<=at(0)||W[2]<W[1]*.236)) return null;
+    if(s>=3&&(at(3)<=at(1)||W[3]<W[1]*.8)) return null;
+    if(s>=4&&(at(4)<=at(1)||W[4]<W[3]*.146)) return null;
+    if(s>=5&&(at(5)<=at(3)||(W[3]<W[1]&&W[3]<W[5]))) return null;
+    if(s>=6&&(W[6]>=Math.abs(p[5]-p[0]))) return null;
+    if(s>=7&&(at(7)>=at(5)||W[7]<W[6]*.236)) return null;
+    /* 같은 크기의 파동끼리: 걸린 시간이 너무 다르면 뺀다 */
+    if(s>=3&&(T[3]>T[1]*8||T[1]>T[3]*8)) return null;
+    if(s>=4&&(T[4]>T[2]*8||T[2]>T[4]*8)) return null;
+    if(s>=5&&(T[5]>T[3]*6||T[5]*8<T[3])) return null;
+    q=near(W[2]/W[1],.382,.786,.3);
+    if(s>=3) q+=1.5*near(W[3]/W[1],1.3,2.8,1);
+    if(s>=4) q+=near(W[4]/W[3],.236,.5,.25)+.5;
+    if(s>=5) q+=near(W[5]/W[1],.6,1.7,.6);
+    if(s===2) q-=1.2;
+    if(s>=6) q-=.4;
+    return {s:s,d:d,p:p,t:t,W:W,T:T,q:q};
+  }
+  function go(S){
+    var s=S.length-1, l=S[s], r, v, k;
+    if(s>=2){ r=test(S); if(!r) return;
+      v=live(l);
+      if(v!==null&&s<=7){ var ok=true, g=function(x){return r.d*x;};
+        if(s===2&&g(v)>g(r.p[1])+r.W[1]*1.2) ok=true;
+        if(s===3&&g(v)<=g(r.p[1])) ok=false;
+        if(s===5&&g(v)<=g(r.p[0])) ok=false;
+        if(s===6&&(g(v)-g(r.p[6]))>r.W[6]) ok=false;
+        if(s===7&&g(v)<g(r.p[0])) ok=false;
+        /* 다음 꼭짓점이 이미 지나간 자리까지 갔으면(지금 다리가 앞 파동보다 너무 길면) 낡은 셈 */
+        if(N-1-r.t[s]>3*(r.t[s]-r.t[0])/s+10) ok=false;
+        r.q+=Math.min(1.2,(N-1-r.t[0])/100)+Math.min(1,Math.abs(r.p[Math.min(s,5)]-r.p[0])/atr/30);
+        if(ok&&(!best||r.q>best.q)){ r.v=v; best=r; } }
+    }
+    if(s>=7) return;
+    for(k=l+1;k<n;k+=2) if(leg(l,k)) go(S.concat(k));
+  }
+  for(i=0;i<n-2;i++) go([i]);
+  if(!best) return null;
+  /* 예상 길: 교과서 비율. 이미 더 갔으면 간 자리까지 */
+  var r=best, d=r.d, f=[], b=r.p[r.s], t=N-1, far=function(x,k){ return k>0?Math.max(d*x,d*r.v)*d:Math.min(d*x,d*r.v)*d; },
+      add=function(k,p){ f.push([k,p]); b=p; };
+  var W1=r.W[1], p=r.p, first=function(x,sg){ return f.length?x:far(x,sg); };
+  var p3=p[3], p4=p[4], p5=p[5], W3=r.W[3];
+  if(r.s<3) add(3,first(p[2]+d*W1,1)); /* 2파까지만 나온 셈은 그다음 3파만 (길이는 1파만큼) */
+  if(r.s===3){ p4=p3-d*W3*.382; if(d*(p4-p[1])<=0) p4=p[1]+(p3-p[1])*.15; p4=first(p4,-1); add(4,p4); }
+  if(r.s===3||r.s===4){ p5=p4+d*W1; if(d*(p5-p3)<=0) p5=p3+d*W1*.146; p5=first(p5,1); add(5,p5); }
+  if(r.s===5){ var A=first(p5-d*Math.abs(p5-p[0])*.382,-1), B=A+(p5-A)*.5; add('A',A); add('B',B); add('C',B-d*Math.abs(p5-A)); }
+  if(r.s===6){ var B2=first(p[6]+(p[5]-p[6])*.5,1); add('B',B2); add('C',B2-d*r.W[6]); }
+  if(r.s===7) add('C',first(p[7]-d*r.W[6],-1));
+  r.f=f; r.atr=atr;
+  /* 이 셈이 틀렸다고 보는 가격 */
+  r.x=r.s===2?p[0]:r.s===3||r.s===4?p[1]:p[5];
+  return r;
+}
+/* 켜고 끄는 차트 그림들 (소유자 12/31 "좋은 거 같은 건 다 내보내보자, 보기 싫은 건 껐다 켰다"). 참고 표시이고 추천을 고르는 조건이 아니다 */
+function indAtr(cs,n){ var a=[], i; for(i=Math.max(1,cs.length-(n||110));i<cs.length;i++) a.push(Math.max(cs[i].h,cs[i-1].c)-Math.min(cs[i].l,cs[i-1].c)); a.sort(function(x,y){return x-y;}); return a[a.length>>1]||0; }
+/* 피보나치: 최근 120봉의 최고·최저. 나중에 나온 쪽이 끝점(b)이고 거기서 얼마나 되돌렸는지 본다 */
+function fibOf(cs){
+  var N=cs.length, s=Math.max(0,N-120), h=s, l=s, i; if(N<40) return null;
+  for(i=s;i<N;i++){ if(cs[i].h>=cs[h].h) h=i; if(cs[i].l<=cs[l].l) l=i; }
+  if(h===l||cs[h].h-cs[l].l<indAtr(cs)*6) return null;
+  var up=h>l, a=up?cs[l].l:cs[h].h, b=up?cs[h].h:cs[l].l;
+  return {up:up,ia:up?l:h,ib:up?h:l,a:a,b:b,lv:[.382,.5,.618].map(function(k){return [k,b-(b-a)*k];}),now:(cs[N-1].c-b)/(a-b)};
+}
+/* FVG(가격 빈틈): 세 봉 가운데 첫 봉 고가와 셋째 봉 저가 사이가 비어 있고, 그 뒤 반대쪽 끝까지 메워지지 않은 자리. 위·아래 가장 가까운 것 하나씩 */
+function fvgOf(cs){
+  var N=cs.length, s=Math.max(2,N-120), A=indAtr(cs), px=cs[N-1].c, up=null, dn=null, i, j, z;
+  for(i=N-1;i>=s;i--){
+    z=cs[i].l-cs[i-2].h>=A*.35?{d:1,lo:cs[i-2].h,hi:cs[i].l}:cs[i-2].l-cs[i].h>=A*.35?{d:-1,lo:cs[i].h,hi:cs[i-2].l}:null; if(!z) continue; z.i=i-1;
+    for(j=i+1;j<N;j++){ if(z.d>0) z.hi=Math.min(z.hi,cs[j].l); else z.lo=Math.max(z.lo,cs[j].h); if(z.hi-z.lo<A*.1) break; }
+    if(j<N) continue;
+    if(z.d>0&&z.hi<=px&&(!dn||z.hi>dn.hi)) dn=z; if(z.d<0&&z.lo>=px&&(!up||z.lo<up.lo)) up=z;
+  }
+  return {up:up,dn:dn};
+}
+/* 오더블록: 최근 고점(저점)을 넘어선 강한 움직임(ATR 2배) 바로 앞의 마지막 반대 색 봉. 종가가 그 봉을 뚫고 지나가면 없어진다 */
+function obOf(cs){
+  var N=cs.length, s=Math.max(12,N-150), A=indAtr(cs), px=cs[N-1].c, up=null, dn=null, i, j, g, x, z;
+  for(i=N-2;i>=s;i--) for(g=-1;g<=1;g+=2){
+    if(g*(cs[i].c-cs[i].o)>=0||g*(cs[i+1].c-cs[i+1].o)<=0) continue;
+    x=null; for(j=i-10;j<=i;j++){ var v=g>0?cs[j].h:cs[j].l; if(x===null||g*(v-x)>0) x=v; }
+    var ok=false; for(j=i+1;j<=Math.min(N-1,i+4);j++) if(g*(cs[j].c-x)>0&&g*(cs[j].c-cs[i].c)>=A*2) ok=true; if(!ok) continue;
+    z={d:g,i:i,lo:cs[i].l,hi:cs[i].h}; if(z.hi-z.lo>A*2.5) continue;
+    for(j=i+1;j<N;j++) if(g>0?cs[j].c<z.lo:cs[j].c>z.hi) break; if(j<N) continue;
+    if(g>0&&z.lo<=px&&(!dn||z.hi>dn.hi)) dn=z; if(g<0&&z.hi>=px&&(!up||z.lo<up.lo)) up=z;
+  }
+  return {up:up,dn:dn};
+}
+/* 매물대: 봉마다 거래량을 저가~고가에 고르게 나눠 가격대별로 쌓은 것. poc = 가장 많이 거래된 가격 */
+function vpOf(cs,n){
+  var N=cs.length, s=Math.max(0,N-(n||300)), lo=Infinity, hi=-Infinity, i, k, K=36, b=[], t=0; for(i=s;i<N;i++){ lo=Math.min(lo,cs[i].l); hi=Math.max(hi,cs[i].h); }
+  if(!(hi>lo)) return null; for(k=0;k<K;k++) b.push(0); var w=(hi-lo)/K;
+  for(i=s;i<N;i++){ var v=+cs[i].v||0, a=Math.floor((cs[i].l-lo)/w), z=Math.min(K-1,Math.floor((cs[i].h-lo)/w)); a=Math.min(a,K-1); for(k=a;k<=z;k++) b[k]+=v/(z-a+1); t+=v; }
+  if(!(t>0)) return null; var m=0; for(k=1;k<K;k++) if(b[k]>b[m]) m=k;
+  return {lo:lo,w:w,b:b,max:b[m],poc:lo+w*(m+.5)};
+}
+/* VWAP: 한국시간 아침 9시(거래소 하루 시작)부터 거래량으로 무게를 준 평균 가격 */
+function vwapOf(cs){
+  var N=cs.length, d=Math.floor(cs[N-1].t/864e5), i=N-1, p=0, v=0, o=[]; while(i>0&&Math.floor(cs[i-1].t/864e5)===d) i--;
+  if(i===0&&cs[0].t%864e5) return null;
+  for(;i<N;i++){ var q=+cs[i].v||0; p+=(cs[i].h+cs[i].l+cs[i].c)/3*q; v+=q; if(v>0) o.push([cs[i].t,p/v]); } return o.length?o:null;
+}
+function smaAt(cs,n,e){ if(e<n-1) return null; var s=0, i; for(i=e-n+1;i<=e;i++) s+=cs[i].c; return s/n; }
+/* 더블바텀·더블탑·헤드앤숄더: 목선을 넘어 마감한 지 15봉 안이고 아직 목선 쪽으로 무너지지 않은 것만 */
+function patOf(cs){
+  var N=cs.length, F=Math.max(1,N-150), A=indAtr(cs), P=wvPiv(cs,F,A*2.5), n=P.length, px=cs[N-1].c, i, r=null;
+  function brk(g,nk,from){ var j; for(j=from;j<N;j++) if(g*(cs[j].c-nk(j))>0) break; if(j>=N||N-1-j>15||g*(px-nk(N-1))<-A) return null; return j; }
+  for(i=n-1;i>=2&&!r;i--){
+    var c=P[i], b=P[i-1], a=P[i-2], g=-c.k, z, j;
+    if(i>=4){ var s1=P[i-4], n1=P[i-3], hd=P[i-2], n2=P[i-1], s2=P[i], H=Math.abs(hd.p-(n1.p+n2.p)/2);
+      if(g*(s1.p-hd.p)>H*.2&&g*(s2.p-hd.p)>H*.2&&Math.abs(s1.p-s2.p)<H*.35&&Math.abs(n1.p-n2.p)<H*.35&&H>A*4){
+        var m=(n2.p-n1.p)/(n2.i-n1.i); j=brk(g,function(x){return n1.p+m*(x-n1.i);},s2.i+1); if(j!==null){ r={ty:g>0?'ihs':'hs',g:g,z:[s1,n1,hd,n2,s2],nk:[n1.i,n1.p,m],b:j}; continue; } } }
+    var h=Math.abs(b.p-(a.p+c.p)/2); if(h<A*4||Math.abs(a.p-c.p)>h*.2||c.i-a.i<8) continue;
+    if(i>=3&&Math.abs(P[i-3].p-a.p)<h) continue; /* 앞에 내려온(올라온) 길이 있어야 바닥(천장) */
+    j=brk(g,function(){return b.p;},c.i+1); if(j!==null) r={ty:g>0?'db':'dt',g:g,z:[a,b,c],nk:[b.i,b.p,0],b:j};
+  }
+  return r;
+}
+/* 1시간봉 그림들이 지금 어느 쪽을 가리키나 (1 위, −1 아래). 그림마다 정해 둔 읽는 법 하나씩 */
+function indSide(cs){
+  var N=cs.length, px=cs[N-1].c, A=indAtr(cs), o={}, w=wvOf(cs), f=fibOf(cs), b=obOf(cs), v=fvgOf(cs), p=vpOf(cs), q=patOf(cs), W=vwapOf(cs), a=smaAt(cs,20,N-1), c=smaAt(cs,50,N-1), nr=function(z){ var d=z.dn&&px-z.dn.hi<=A, u=z.up&&z.up.lo-px<=A; return d&&!u?1:u&&!d?-1:0; };
+  if(w) o.wv=w.f[0][1]>px?1:-1; if(f) o.fib=f.now>=.35&&f.now<=.65?(f.up?1:-1):0; o.ob=nr(b); o.fvg=nr(v);
+  if(p) o.vp=px>p.poc+A*.5?1:px<p.poc-A*.5?-1:0; if(q) o.pat=q.g; if(W){ var u=W[W.length-1][1]; o.vw=px>u+A*.2?1:px<u-A*.2?-1:0; }
+  if(a&&c) o.ma=px>c&&a>c?1:px<c&&a<c?-1:0;
+  return o;
+}
+/* 파동 예상 방향으로 1시간봉 ATR 2배를 먼저 간 비율 [건수, %] — 2022-01~2026-12 비트·이더 1시간봉, wvOf 그대로 */
+var WVM=[7303,51];
+/* 그림이 추천과 같은 쪽으로 겹친 수별 추천 승률 [전체 건수, 승률, 5개 이상 건수, 승률] — 2022-01~2026-12 비트·이더 추천(12/30 오전까지의 규칙) */
+var INM={sw:[21193,62,2751,60], sc:[5366,65,952,64]}, INN={
+  wv:['엘리엇 파동','다음 움직임이 위쪽 차례(추측)','다음 움직임이 아래쪽 차례(추측)'], tri:['삼각수렴','좁아지던 모양을 위로 벗어남','좁아지던 모양을 아래로 벗어남'], pat:['바닥·천장 모양','더블바텀이나 역헤드앤숄더의 목선을 위로 넘음','더블탑이나 헤드앤숄더의 목선을 아래로 깸'],
+  fib:['피보나치','올라온 뒤 38~62% 되돌린 자리','내려온 뒤 38~62% 되돌린 자리'], ob:['오더블록','급하게 올랐던 출발 봉이 바로 아래에 있음','급하게 내렸던 출발 봉이 바로 위에 있음'], fvg:['FVG','비어 있는 가격대가 바로 아래에 있음','비어 있는 가격대가 바로 위에 있음'],
+  vp:['매물대','거래가 가장 많았던 가격대보다 위','거래가 가장 많았던 가격대보다 아래'], vw:['VWAP','오늘 평균 거래 가격보다 위','오늘 평균 거래 가격보다 아래'], ma:['이평선','가격이 50봉 평균 위, 20봉 평균도 그 위','가격이 50봉 평균 아래, 20봉 평균도 그 아래']};
+function inIds(k,v){ var o=k&&k.y&&k.y.in, g=k&&k.L?v:-v; return o?Object.keys(INN).filter(function(i){return o[i]===g;}):[]; } /* v = 1 추천과 같은 쪽, −1 반대쪽 */
+function inWhy(H){
+  if(!H||H.length<62) return null; var a=H.slice(0,-1), o=indSide(a), t=triOf(a), r={}, k; if(t&&t.dir) o.tri=t.dir;
+  for(k in INN) if(o[k]) r[k]=o[k]; return r;
+}
 function triWhy(a){ var x=a&&a.length>41?triOf(a.slice(0,-1)):null; return x?{ty:x.ty,dir:x.dir,n:x.n}:null; }
 /* 시장이 조용한지 출렁이는지: 마감된 1시간봉 ATR(14)/종가가 최근 284개(약 12일) 가운데 몇 번째인지. 아래 1/3 = 1(조용), 위 1/3 = −1(출렁), 가운데 0.
    스윙 추천을 이걸로 나눈 측정 VQM [조용 건수, 승률, 출렁 건수, 승률]: 2024-01~2026-12, 카드 승률과 같은 기간·같은 방식.
@@ -1626,7 +1805,7 @@ function whyOf(c,now){
     var r=function(v,d){ return (typeof v==='number'&&isFinite(v))?+v.toFixed(d):null; }, H=PK['1h'], Q=PK['4h'], lo=c.ev?c.ev.lo:c.lo, hi=c.ev?c.ev.hi:c.hi, M=c.ev?c.ev.R.meas:c.m==='vs'?null:measOf(c.t,c.m,c.ls),
         tr=function(a){ var x=a?trendOf(a,a.length-2):null; return x===null?null:x?1:-1; };
     return {lo:r(lo,2), hi:r(hi,2), p:hi>lo?r((now-lo)/(hi-lo)*100,0):null, vr:r(c.ev?c.ev.vr:c.vr,1), h1:tr(H), h4:tr(Q),
-            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null, tr:triWhy(PK[c.t]), vq:c.m==='ev'||isSolo(c.m)?volQ(H):null, lv:r(c.lv,2), lc:c.lc||null, bl:c.m==='ev'&&c.L?blOf(H):null};
+            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null, tr:triWhy(PK[c.t]), vq:c.m==='ev'||isSolo(c.m)?volQ(H):null, lv:r(c.lv,2), lc:c.lc||null, bl:c.m==='ev'&&c.L?blOf(H):null, in:inWhy(H)};
   }catch(e){ return null; }
 }
 /* 이더리움 추천인데 측정값은 비트코인 것인가 (코인별로 나누기 전에 시작한 추천·자리별 표) */
@@ -1693,6 +1872,13 @@ function whyTx(k){
     else { c.push('같은 '+T+'에 '+nt[0]+' 모양이 있었고, '+(q.dir?'추천과 같은 '+w(q.dir)+'으로 벗어난 상태였습니다':'아직 두 선 안이라 방향은 나오지 않은 상태였습니다'));
       c.push(nt[1]);
       c.push('추천을 고른 조건은 아닙니다.'+(q.dir&&COIN==='BTC'?' 3년을 재 보니 이런 모양이 함께 있던 추천의 승률은 65%, 없던 추천은 62%로 차이가 작았습니다':' 차트를 볼 때 참고하세요')); }
+  }
+  /* 차트 그림: 같은 쪽·반대쪽을 나눠 적는다 (소유자 12/31) */
+  if(y.in){
+    var iw=inIds(k,1), io=inIds(k,-1), im=INM[k.ls==='scalp'?'sc':'sw'], ii=function(d){ return function(i){ return INN[i][0]+': '+INN[i][d>0?1:2]; }; };
+    if(iw.length){ iw.map(ii(g)).forEach(function(t){ c.push(t); });
+      c.push('위 그림은 추천이 나온 순간의 1시간봉에서 '+n+'과 같은 쪽을 가리킨 것들입니다. 추천을 고른 조건은 아니고, 많이 겹친다고 더 잘 맞지도 않았습니다. 5년치 '+(k.ls==='scalp'?'단타':'스윙')+' 추천의 승률은 5개 이상 겹칠 때 '+im[3]+'%, 전체 '+im[1]+'%였습니다'); }
+    if(io.length) b.push('반대쪽을 가리킨 그림도 있습니다. '+io.map(ii(-g)).join(', '));
   }
   return {a:a, b:b, c:c, s:s+(hs.length?' · '+nm(ag.length?ag:wi)+' 흐름은 '+(ag.length?'반대':'같은 방향'):''),
           end:end, ag:ag.length?nm(ag)+' 흐름을 거스르는 자리였습니다':''};
@@ -3132,6 +3318,44 @@ function render(){
 
 function usdn(v){return Math.round(v).toLocaleString('en-US');}
 /* 지금 보는 봉의 삼각수렴. 새 봉이 마감될 때만 다시 찾는다 */
+/* 차트 보기 목록: 삼각수렴(TRON)·밴드(BB)는 예전 값을 그대로 쓰고, 나머지는 bx_vw 에 켠 것만 적는다. 처음에는 꺼짐 */
+var VWS={}; try{ (localStorage.getItem('bx_vw')||'').split(',').forEach(function(k){ if(k) VWS[k]=true; }); }catch(e){}
+var WVF=!!VWS.wv, IVC={k:'',r:null}, WVC={k:'',r:null};
+/* 파동은 봉마다 다르게 세면 말이 엇갈리므로 언제나 1시간봉 하나로 세고, 다른 봉에는 같은 시간·가격으로 옮겨 그린다. 1일봉은 너무 좁아 그리지 않는다 */
+function wvNow(){
+  var a=PK['1h']; if(!VWS.wv||!a||a.length<62) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|'), i, r;
+  if(WVC.k!==k){ r=wvOf(a.slice(0,-1)); if(r) r.tm=r.t.map(function(i){return a[i].t+18e5;}); WVC={k:k,r:r}; }
+  /* 봉이 마감되기 전에라도 틀린 가격을 넘으면 바로 지운다 */
+  r=WVC.r; if(r&&isFinite(last)&&(r.s===5||r.s===6?r.d*(last-r.x)>=0:r.s===7?r.d*(last-r.x)>=0:r.d*(last-r.x)<=0)) return null; return r;
+}
+function ivNow(){
+  if(candles.length<62||CTF!==TF) return null; var z=candles[candles.length-2], k=[COIN,EX,TF,candles.length,z.t,z.c].join('|');
+  if(IVC.k!==k){ var a=candles.slice(0,-1), q=CDMS[TF]<5&&PK['5m']&&PK['5m'].length>290?PK['5m'].slice(0,-1):a; IVC={k:k,r:{fib:fibOf(a),ob:obOf(a),fvg:fvgOf(a),vp:vpOf(a),pat:patOf(a),vw:CDMS[TF]<=60?vwapOf(q):null}}; }
+  return IVC.r;
+}
+var PTN={db:'더블바텀',dt:'더블탑',hs:'헤드앤숄더',ihs:'역헤드앤숄더'}, WVN=['','','3파','4파','5파','A파','B파','C파'];
+function ivPaint(){
+  var o=[], b=$('ivs'), I=ivNow(), W=wvNow(), K=RLON?LK():null, T=TFN[TF]+'봉', c={wv:'#EAF0EE',pat:'#FF9F43',fib:'#F2C879',ob:'#C9A66B',fvg:'#8FB8B0',vp:'#7C8F8A',vw:'#E8B4A0',ma:'#C6E86B'}, z=function(q){return usdn(q.lo)+'~'+usdn(q.hi);},
+      two=function(q,n){ return !q||(!q.up&&!q.dn)?'지금 가까운 '+n+'이 없습니다.':[q.up?'위쪽 '+z(q.up):'',q.dn?'아래쪽 '+z(q.dn):''].filter(Boolean).join(', ')+'에 있습니다. 가격이 돌아왔을 때 멈칫하는지 봅니다.'; };
+  $('k-in').hidden=!inIds(K,1).length; if(CTF!==TF) return;
+  if(VWS.wv){
+    if(!W) o.push(['wv','엘리엇 파동','지금은 1시간봉에서 파동 규칙에 맞게 세어지는 모양이 없습니다.']);
+    else { var nx=W.f[0], up=nx[1]>last, g=up?1:-1, w=W.s<5?'5파 중 '+WVN[W.s]:'5파가 끝난 뒤 조정 '+WVN[W.s];
+      o.push(['wv','엘리엇 파동 (1시간봉 기준, 추측)','지금은 '+(W.d>0?'오르는 ':'내리는 ')+w+'를 지나는 것으로 셀 수 있습니다. 교과서 비율이면 ('+nx[0]+')는 '+usdn(nx[1])+' 부근입니다. '+usdn(W.x)+(W.s>=5?(W.d>0?' 위로':' 아래로'):(W.d>0?' 아래로':' 위로'))+' 가면 틀린 셈이라 다시 셉니다. 세는 사람마다 답이 다를 수 있고, 5년을 재 보니 다음 방향이 맞은 경우는 '+WVM[1]+'%로 반반이었습니다.'+(K&&(K.L?1:-1)!==g?' 지금 추천('+lkSide(K)+')과는 반대쪽 그림이고, 추천은 이 그림으로 고르지 않습니다.':'')+(TF==='1d'?' 1일봉에서는 너무 좁아 그리지 않습니다.':CDMS[TF]<60?' 번호는 1시간봉이나 4시간봉에서 다 보입니다.':'')]); }
+  }
+  if(I){
+    if(VWS.pat) o.push(['pat','바닥·천장 모양',I.pat?T+'에 '+PTN[I.pat.ty]+' 모양이 있고 목선 '+usdn(I.pat.nk[1]+I.pat.nk[2]*(candles.length-2-I.pat.nk[0]))+(I.pat.g>0?' 위로':' 아래로')+' 마감했습니다. 목선을 지키는지 지켜봐야 합니다.':T+'에는 지금 완성된 모양이 없습니다.']);
+    if(VWS.fib) o.push(['fib','피보나치',I.fib?(I.fib.up?'올라온':'내려온')+' 구간 '+usdn(I.fib.a)+'~'+usdn(I.fib.b)+' 중 '+(I.fib.now<=0?'거의 되돌리지 않았습니다.':'지금 '+Math.round(I.fib.now*100)+'%쯤 되돌렸습니다. 38~62% 사이에서 멈추는지 봅니다.'):T+'에는 잴 만큼 큰 움직임이 없습니다.']);
+    if(VWS.ob) o.push(['ob','오더블록',two(I.ob,'오더블록')]);
+    if(VWS.fvg) o.push(['fvg','FVG',two(I.fvg,'빈 구간')]);
+    if(VWS.vp) o.push(['vp','매물대',I.vp?'최근 '+(candles.length-1)+'봉에서 '+usdn(I.vp.poc)+' 부근에 거래가 가장 많았습니다. 이 가격대에서 움직임이 느려지는지 봅니다.':'거래량을 받지 못했습니다.']);
+    if(VWS.vw){ var u=I.vw&&I.vw[I.vw.length-1][1]; o.push(['vw','VWAP',u?'오늘 아침 9시부터의 평균 거래 가격은 '+usdn(u)+'이고, 지금은 그 '+(last>=u?'위':'아래')+'입니다.':CDMS[TF]>60?'1시간봉 이하에서만 그립니다.':'오늘 자료를 받는 중입니다.']); }
+    if(VWS.ma){ var e=candles.length-1, M=[20,50,200].map(function(n){return smaAt(candles,n,e);}); o.push(['ma','이평선',[20,50,200].map(function(n,i){return M[i]?n+'봉 '+usdn(M[i]):'';}).filter(Boolean).join(' · ')+'. '+(function(u,t){return !u?'지금 가격은 모두 아래에 있습니다.':u===t?'지금 가격은 모두 위에 있습니다.':'지금 가격은 '+t+'개 중 '+u+'개 위에 있습니다.';})(M.filter(function(v){return v&&last>=v;}).length,M.filter(Boolean).length)]); }
+  }
+  var j=JSON.stringify(o); b.hidden=!o.length; if(b.dataset.j===j) return; b.dataset.j=j; b.textContent='';
+  o.forEach(function(q){ var d=mkEl('div'), i=mkEl('i'), s=mkEl('span'); i.style.background=c[q[0]]; s.appendChild(mkEl('b','',q[1])); s.appendChild(document.createTextNode(q[2])); d.appendChild(i); d.appendChild(s); b.appendChild(d); });
+  if(o.length) b.appendChild(mkEl('p','n','모두 차트를 읽는 참고 그림이고, 킹의 추천을 고르는 조건이 아닙니다.'));
+}
 var TRC={k:'',r:null};
 function triNow(){
   if(!TRON||candles.length<42||CTF!==TF) return null;
@@ -3235,7 +3459,7 @@ function chKey(t){ return [COIN,EX,t].join('|'); }
 function chSet(k,cs){
   if(!cs.length) return;
   var z=CH[CH.length-1];
-  if(CHK!==k||!CH.length||z.t<cs[0].t||CH[0].t>cs[0].t){ if(CHK!==k){ VP=null; YM=null; YZ=1; } CH=cs.slice(); CHK=k; CHEND=false; return; }
+  if(CHK!==k||!CH.length||z.t<cs[0].t||CH[0].t>cs[0].t){ if(CHK!==k){ VP=null; YM=null; YZ=1; WVF=!!VWS.wv; } CH=cs.slice(); CHK=k; CHEND=false; return; }
   /* 지난 봉을 보는 중이면 새 봉이 생겨도 화면이 밀리지 않게 한다 */
   if(VP!==null&&VP>VG) VP+=cs.filter(function(c){return c.t>z.t;}).length;
   CH=CH.filter(function(c){return c.t<cs[0].t;}).concat(cs);
@@ -3262,15 +3486,18 @@ function vpNow(){ if(VP===null&&YM===null){ YZ=1; ZN=null; zBtn(); } VP=null; YM
 function zBtn(){ $('zin').disabled=zn()<=ZOOMS[0]; $('zout').disabled=zn()>=ZOOMS[ZOOMS.length-1]; }
 function vpDraw(){ if(!DRAF) DRAF=requestAnimationFrame(function(){ DRAF=0; vpFix(); draw(); meta(); chMore(); }); }
 function draw(){
-  var cv=$('cv'); if(!cv) return; paintTri();
+  var cv=$('cv'); if(!cv) return; paintTri(); ivPaint();
   var dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   if(!W||!H) return;
   cv.width=W*dpr; cv.height=H*dpr;
   var x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  /* 파동을 켜거나 봉을 바꾼 직후 한 번: 파동 시작부터 보이게 넓힌다 (다 들어올 때만) */
+  if(WVF&&candles.length&&CTF===TF&&PK['1h']){ WVF=false; var wf=TF!=='1d'&&wvNow(), wn=wf?Math.ceil((candles[candles.length-1].t-wf.tm[0])/(CDMS[TF]*60000))+6:0; if(wn>zn()&&wn<=candles.length&&VP===null){ ZN=wn; zBtn(); setTimeout(meta,0); } }
   if(!candles.length){x.fillStyle='#64756F';x.font='14px "Noto Sans KR",sans-serif';x.fillText('차트 불러오는 중…',10,22);return;}
-  var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), TX=triX(TR), tf0=TOT-candles.length;
+  var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), TX=triX(TR), tf0=TOT-candles.length, IV=ivNow(), WV=CTF===TF&&TF!=='1d'?wvNow():null, WF=WV?(CDMS[TF]<15?WV.f.slice(0,1):WV.f):[]; /* 5분봉 아래에서는 다음 한 자리만 */
   /* 오른쪽 빈칸: 삼각수렴이 있으면 두 선이 만나는 꼭짓점까지 보이게 넓힌다 */
   if(VP===null) VG=Math.round(Math.min(n*0.4,Math.max(n*0.04,TR?TR.ap-candles.length+4:TX?Math.min(n*0.15,TX.ap-candles.length+4):0)));
+  if(VP===null&&WV) VG=Math.max(VG,Math.round(n*(W<560?.3:.24))); /* 파동 예상 길 자리 */
   var end=TOT+VG-(VP||0), st0=end-n-VG, i0=Math.max(0,Math.floor(st0)), i1=Math.min(TOT,Math.ceil(end)), view=CH.slice(i0,i1), live=end>=TOT;
   var mvd=VP!==null||YM!==null, dt=VP!==null||ZN!==null, nb=$('cvnow'), nt=mvd?'지금으로 ▸':'원래 크기로';
   nb.hidden=!mvd&&YZ===1&&ZN===null; if(nb.textContent!==nt) nb.textContent=nt;
@@ -3284,6 +3511,8 @@ function draw(){
     if(LSET==='swing'&&noSpot(o.D)) return; if(LSET==='swing') extra.push(o.base,o.t1,o.t2,o.sl); else extra.push(o.avg,o.q12,o.qsl);});}
   /* 지난 봉만 보일 때는 그 봉들에 맞춘다 (지금 선까지 넣으면 봉이 납작해진다) */
   if(live) extra.forEach(function(v){if(isFinite(v)&&v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});
+  /* 파동 예상 길이 보이게 넓히되, 캔들이 화면 높이의 6할 아래로 납작해지지는 않게 */
+  if(live&&WV){ var wr=(hi-lo)*.65, w0=lo, w1=hi; WF.forEach(function(q){ w0=Math.min(w0,q[1]); w1=Math.max(w1,q[1]); }); var wd=Math.min(1,wr/((lo-w0)+(w1-hi)||1)); w0=lo-(lo-w0)*wd; hi+=(w1-hi)*wd; lo=w0; }
   var pad=(hi-lo)*0.05||1; lo-=pad; hi+=pad;
   /* 세로 크기: 지금 가격이 보이면 그 자리를 붙잡고, 아니면 가운데를 붙잡고 늘고 준다 */
   var ar=hi-lo, am=(hi+lo)/2;
@@ -3344,6 +3573,25 @@ function draw(){
     });
     x.restore();
   }
+  /* 켠 그림들 (참고). 이름표는 뒤에서 lab() 으로 */
+  var IL=[], ix=function(i){return X(tf0+i);}, xEnd=X(TOT-1), xt=function(t){ return ix((t-candles[0].t)/(CDMS[TF]*60000)-.5); };
+  if(IV){ clip();
+    if(VWS.vp&&IV.vp) IV.vp.b.forEach(function(v,k){ var y=Y(IV.vp.lo+IV.vp.w*(k+1)), bw=v/IV.vp.max*pw*.2, pc=v===IV.vp.max; x.globalAlpha=pc?.42:.2; x.fillStyle='#9FB3AD'; x.fillRect(PL+pw-bw,y+.5,bw,Math.max(1,Y(IV.vp.lo+IV.vp.w*k)-y-1)); if(pc) IL.push(['매물대'+(pw<420?'':' 최다 '+usdn(IV.vp.poc)),'#A9BBB6',Y(IV.vp.poc)+4,.62]); });
+    [['ob','오더블록','#C9A66B',[]],['fvg','FVG','#8FB8B0',[4,3]]].forEach(function(q){ if(!VWS[q[0]]) return; [IV[q[0]].up,IV[q[0]].dn].forEach(function(z){ if(!z) return; var a=Math.max(PL,ix(z.i-.5)), y=Y(z.hi), hh=Math.max(2,Y(z.lo)-y);
+      x.globalAlpha=.17; x.fillStyle=q[2]; x.fillRect(a,y,PL+pw-a,hh); x.globalAlpha=.85; x.strokeStyle=q[2]; x.lineWidth=1.2; x.setLineDash(q[3]); x.strokeRect(a,y,PL+pw-a+4,hh); x.setLineDash([]); if(y>PT-hh&&y<PT+ph) IL.push([q[1]+(z.d>0?' (아래)':' (위)'),q[2],Math.max(PT+14,y+hh/2+9),Math.max(.02,(a-PL)/pw+.01)]); }); });
+    if(VWS.fib&&IV.fib){ var F=IV.fib, fa=ix(F.ia); x.strokeStyle='#F2C879'; x.lineWidth=1.2; x.globalAlpha=.6; x.setLineDash([2,4]); x.beginPath(); x.moveTo(fa,Y(F.a)); x.lineTo(ix(F.ib),Y(F.b)); x.stroke(); x.setLineDash([]);
+      F.lv.forEach(function(q){ var y=Y(q[1]), a=Math.max(PL,ix(Math.min(F.ia,F.ib))); x.globalAlpha=.85; x.beginPath(); x.moveTo(a,y); x.lineTo(PL+pw,y); x.stroke(); IL.push([pw<420?'피보 '+q[0]:'피보 '+q[0]+' '+usdn(q[1]),'#F2C879',y,pw<420?.36:.44]); }); }
+    if(VWS.vw&&IV.vw){ x.globalAlpha=.95; x.strokeStyle='#E8B4A0'; x.lineWidth=1.7; x.setLineDash([8,3,2,3]); x.beginPath(); IV.vw.forEach(function(q,k){ var a=xt(q[0])+cw*.5, y=Y(q[1]); if(k) x.lineTo(a,y); else x.moveTo(a,y); }); x.stroke(); x.setLineDash([]); var vl=IV.vw[IV.vw.length-1]; IL.push(['VWAP'+(pw<420?'':' '+usdn(vl[1])),'#E8B4A0',Y(vl[1]),pw<420?.5:.66]); }
+    if(VWS.pat&&IV.pat){ var Q=IV.pat; x.globalAlpha=1; x.strokeStyle='#FF9F43'; x.lineWidth=2; x.beginPath(); Q.z.forEach(function(q,k){ if(k) x.lineTo(ix(q.i),Y(q.p)); else x.moveTo(ix(q.i),Y(q.p)); }); x.stroke(); x.setLineDash([5,4]); x.lineWidth=1.5; x.beginPath(); x.moveTo(ix(Q.z[0].i),Y(Q.nk[1]+Q.nk[2]*(Q.z[0].i-Q.nk[0]))); x.lineTo(xEnd,Y(Q.nk[1]+Q.nk[2]*(candles.length-1-Q.nk[0]))); x.stroke(); x.setLineDash([]);
+      IL.push([PTN[Q.ty],'#FF9F43',Y(Q.z[Q.z.length>3?2:0].p)+(Q.g>0?22:-6),Math.max(.02,(ix(Q.z[Q.z.length>3?2:0].i)-PL)/pw-.05)]); }
+    x.restore(); }
+  if(VWS.ma){ clip(); [[20,'#C6E86B'],[50,'#D0A070'],[200,'#7F9BB3']].forEach(function(q){ if(TOT<q[0]+2) return; var sm=0, k, on=false, y; x.strokeStyle=q[1]; x.lineWidth=1.4; x.globalAlpha=.9; x.beginPath();
+      for(k=0;k<i1;k++){ sm+=CH[k].c; if(k>=q[0]) sm-=CH[k-q[0]].c; if(k<q[0]-1||k<i0-1) continue; y=Y(sm/q[0]); if(on) x.lineTo(X(k),y); else { x.moveTo(X(k),y); on=true; } } x.stroke(); if(on&&y>PT+8&&y<PT+ph) IL.push([q[0]+'봉',q[1],y,Math.min(.92,(X(i1-1)-PL)/pw+.01)]); }); x.restore(); }
+  if(WV){ clip(); x.strokeStyle=x.fillStyle='#EAF0EE'; x.lineWidth=2; x.lineJoin='round'; x.beginPath(); WV.tm.forEach(function(t,k){ if(k) x.lineTo(xt(t),Y(WV.p[k])); else x.moveTo(xt(t),Y(WV.p[k])); });
+    var lx=xEnd, ly=Y(last), fw=Math.max(18,(PL+pw-lx-16)/WF.length), wt=function(n,px,py,top){ x.font='bold 13px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; x.textAlign='center'; py=Math.max(PT+13,Math.min(PT+ph-5,py+(top?-8:18))); x.lineWidth=3.5; x.strokeStyle='#0B1211'; x.setLineDash([]); x.strokeText('('+n+')',px,py); x.fillText('('+n+')',px,py); };
+    x.lineTo(lx,ly); x.stroke(); x.setLineDash([2,5]); x.lineCap='round'; x.lineWidth=2.2; x.beginPath(); x.moveTo(lx,ly); WF.forEach(function(q,k){ x.lineTo(lx+fw*(k+1),Y(q[1])); }); x.stroke();
+    WV.tm.forEach(function(t,k){ var px=xt(t); if(k&&px>PL+10) wt(k>5?'AB'[k-6]:k,px,Y(WV.p[k]),WV.p[k]>WV.p[k-1]); }); x.globalAlpha=.75; WF.forEach(function(q,k){ if(q[1]<=hi&&q[1]>=lo) wt(q[0],lx+fw*(k+1),Y(q[1]),q[1]>(k?WF[k-1][1]:last)); });
+    x.restore(); }
   /* 삼각수렴: 주황 두 선 + 옅은 면. 화면 범위는 넓히지 않는다 */
   var tx0=function(i){return X(tf0+i);}, ty0=function(l,i){return Y(l.p+l.m*(i-l.i));};
   /* T: 그릴 모양, zp: 닿은 점의 가격, sub: 지금 봉의 모양 뒤에 조금 가늘게 함께 그리는 다른 봉의 모양 */
@@ -3527,6 +3775,7 @@ function draw(){
     var ly=on(T.u)?ty0(T.u,li)-25:on(T.d)?ty0(T.d,li)+22:null;
     if(ly===null||li>=T.ap||tx0(li)>=PL+pw-20) return;
     var lx=(tx0(li)+(on(T.u)?14:40)-PL)/pw; lab(q[1]+TRN[T.ty][0]+(T.dir?(T.dir>0?' · 위로 벗어남':' · 아래로 벗어남'):''),T.tf?TRC2:'#FF9F43',ly,VP===null&&T===TR?Math.min(.6,lx):lx); });
+  IL.forEach(function(q){ if(q[2]>PT+6&&q[2]<PT+ph-2) lab(q[0],q[1],q[2],q[3]); });
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
   flushAx();
@@ -3721,11 +3970,21 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
 });
 $('trt-x').addEventListener('click',function(){ $('trt').hidden=true; });
 $('trt-g').addEventListener('click',function(){ var b=$('trt'); b.hidden=true; VSFOCUS=false; EVFOCUS=null; if(COIN===b.dataset.c&&TF!==b.dataset.t) document.querySelector('[data-tf="'+b.dataset.t+'"]').click(); $('cv').scrollIntoView({behavior:'smooth',block:'center'}); });
+/* 차트 보기 목록: 삼각수렴·밴드 단추는 아래 원래 동작을 그대로 쓰고, 나머지는 여기서 */
+function vwCount(){ var n=0; document.querySelectorAll('[data-vw]').forEach(function(b){ if(b.getAttribute('aria-pressed')==='true') n++; }); $('vwn').textContent=n||''; $('vwx').disabled=!n; }
+$('vwb').addEventListener('click',function(){ var p=$('vwp'); p.hidden=!p.hidden; this.setAttribute('aria-expanded',p.hidden?'false':'true'); });
+document.querySelectorAll('[data-vw]').forEach(function(b){ var k=b.dataset.vw; if(k==='tri'||k==='bb') return; b.setAttribute('aria-pressed',VWS[k]?'true':'false');
+  b.addEventListener('click',function(){ if(VWS[k]) delete VWS[k]; else VWS[k]=true; if(k==='wv') WVF=!!VWS.wv; try{localStorage.setItem('bx_vw',Object.keys(VWS).join(','));}catch(e){} b.setAttribute('aria-pressed',VWS[k]?'true':'false'); vwCount(); draw(); meta(); }); });
+/* 추천 사유의 그림을 1시간봉 차트에 한꺼번에 켠다 (소유자 12/31 "근거를 표현할 수 있기 때문에") */
+$('k-in').addEventListener('click',function(){ var L=inIds(LK(),1); if(!L.length) return; document.querySelectorAll('[data-vw]').forEach(function(b){ if((L.indexOf(b.dataset.vw)>=0)!==(b.getAttribute('aria-pressed')==='true')) b.click(); });
+  VSFOCUS=false; EVFOCUS=null; if(TF!=='1h') document.querySelector('[data-tf="1h"]').click(); $('cv').scrollIntoView({behavior:'smooth',block:'center'}); });
+$('vwx').addEventListener('click',function(){ document.querySelectorAll('[data-vw][aria-pressed="true"]').forEach(function(b){ b.click(); }); });
 (function(){var b=$('tbtn'); function p(){b.setAttribute('aria-pressed',TRON?'true':'false'); triDots(); if(!TRON) $('trt').hidden=true;} p();
-  b.addEventListener('click',function(){TRON=!TRON; try{localStorage.setItem('bx_tr',TRON?'1':'0');}catch(e){} p(); draw();}); })();
+  b.addEventListener('click',function(){TRON=!TRON; try{localStorage.setItem('bx_tr',TRON?'1':'0');}catch(e){} p(); vwCount(); draw();}); })();
 (function(){var b=$('bbtn'), lg=$('legbb');
   function paint(){b.setAttribute('aria-pressed',BB?'true':'false'); if(lg) lg.hidden=!BB;}
-  paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); render(); tvRender();});
+  paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); vwCount(); render(); tvRender();});
+  vwCount();
 })();
 $('zin').addEventListener('click',function(){zoom(-1);});
 $('zout').addEventListener('click',function(){zoom(1);});
@@ -4576,7 +4835,7 @@ var AQG={
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
  box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','직접 보기 스윙에서는 크게 깨진 박스를 회색 전 박스로 남기고, 그 뒤 봉 20개가 쌓이면 새 봉들만으로 현 박스를 그립니다. 킹의 추천과 단타는 최근 120봉 박스를 씁니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
  tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',['삼각형은 폭이 좁아지는 모양, 쐐기는 두 선이 같은 쪽으로 기울면서 좁아지는 모양입니다.','비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 차트를 읽는 참고입니다. 차트 위 수렴 버튼으로 끄고 켭니다.'],['line','box']],
- bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 밴드 버튼으로 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
+ bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 보기 목록에서 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
  flow:['흐름',/흐름/,'최근 가격이 큰 그림에서 위쪽인지 아래쪽인지입니다.',['봉 50개의 평균이 200개의 평균보다 높으면 위쪽, 낮으면 아래쪽으로 봅니다. 1시간봉이면 최근 50시간과 200시간의 평균이라, 날짜로 세는 50일선·200일선과는 다릅니다.','킹의 추천 단타는 1시간봉 흐름과 같은 방향만 고릅니다.'],['ma','king','sw']],
  bar:['봉(캔들)·분봉',/분봉|캔들|봉차트|봉이|몇분|봉$|시간봉|꼬리/,'봉 하나가 그 시간 동안의 가격 움직임입니다.',['초록은 올라서 끝난 봉, 빨강은 내려서 끝난 봉입니다. 위아래 가는 꼬리는 그 사이 닿은 가장 높은 가격과 낮은 가격입니다.','1분·3분봉은 짧은 움직임, 4시간·1일봉은 큰 그림을 볼 때 씁니다. 현재가 아래 시간은 지금 봉이 끝날 때까지 남은 시간입니다.'],['box','zoom']],
  zoom:['차트 움직이기',/확대|축소|차트(움직|이동|끌)|지난봉|끌어/,'차트를 눌러서 끌면 지난 봉을 볼 수 있습니다.',['− / + 버튼이나 아래쪽 시간 줄, 오른쪽 가격 줄을 끌면 크기가 바뀝니다. 지금으로 버튼을 누르면 돌아옵니다. 화면만 바뀌고 박스와 추천 계산은 그대로입니다.'],['bar','line']],
@@ -4647,7 +4906,7 @@ var AQT=[
  pull:['눌림목·되돌림',/눌림목?|되돌림|풀백|리트레이스/,'한쪽으로 크게 간 뒤 잠깐 반대로 돌아오는 움직임입니다.',['오르던 중에 잠시 내려오면 눌림, 내리던 중에 잠시 올라오면 되돌림 반등이라고 합니다. 잠깐 쉬는 것인지 방향이 바뀐 것인지는 지나 봐야 압니다.'],['king','fib','corr']],
  fake:['가짜 돌파·휩쏘',/휩쏘|휩소|휘프쏘|whipsaw|가짜돌파|속임수|페이크|불트랩|베어트랩|(불|베어)트랩/,'선을 뚫는 듯하다가 바로 되돌아오는 움직임입니다.',['위아래로 번갈아 흔들어 손절만 나가게 하는 장을 휩쏘라고 합니다. 위로 속이면 불트랩, 아래로 속이면 베어트랩입니다.','봉이 마감되는 것을 보고 판단하면 조금은 줄일 수 있습니다.'],['fin','ev','sl']],
  retest:['리테스트',/리테스트|재확인|retest/,'뚫은 선으로 다시 돌아와 그 선이 버텨 주는지 확인하는 움직임입니다.',['위로 뚫은 저항선이 이번에는 받쳐 주는 지지선이 되는지 봅니다. 돌아오지 않고 그대로 가는 경우도 있습니다.'],['box','mode']],
- ell:['엘리어트 파동',/엘리(어트|엇|오트)(파동)?|파동|[1-5]파/,'가격이 큰 흐름으로 다섯 번, 되돌림으로 세 번 물결친다고 보는 이론입니다.',['세는 사람마다 지금이 몇 번째 물결인지 다르게 보는 일이 많습니다. '+AQNO],['fib','pull']],
+ ell:['엘리어트 파동',/엘리(어트|엇|오트)(파동)?|파동|[1-5]파/,'가격이 큰 흐름으로 다섯 번, 되돌림으로 세 번 물결친다고 보는 이론입니다.',['세는 사람마다 지금이 몇 번째 물결인지 다르게 보는 일이 많습니다. '+AQNO,"차트 위 '보기' 목록에서 켜면 앱이 센 번호와 예상 길(점선)이 그려집니다. 5년을 재 보니 다음 방향이 맞은 경우는 "+WVM[1]+'%로 반반이었습니다.'],['fib','pull']],
  ob:['오더블록·FVG(SMC)',/오더블(록|럭|락)|fvg|smc|스마트머니|(bos|choch)/,'큰돈이 움직였을 것으로 보이는 가격대를 찾는 방법입니다.',['오더블록은 크게 움직이기 직전의 반대 색 봉 구간, FVG는 빠르게 지나가면서 거래가 비어 있는 구간입니다. 나중에 돌아왔을 때 반응하는지 봅니다.',AQNO],['liqd','box']],
  liqd:['유동성·유동성 스윕',/유동성/,'사고팔려는 주문이 얼마나 두텁게 있는지를 말합니다.',['유동성이 얇으면 작은 주문에도 가격이 크게 튑니다. 스윕은 손절 주문이 몰린 고점·저점을 살짝 넘겼다가 되돌아오는 움직임입니다.'],['fake','slip','obook']]
 }],
@@ -5056,6 +5315,7 @@ window.__CONS=function(){
   /* 시드를 안 넣었으면 어느 금액 칸에도 숫자가 나오면 안 된다 */
   if(!(seedV('f-seed')>0)) ['l','s'].forEach(function(p){ ['m1','m2','qty','not','loss'].forEach(function(i){ var t=$(p+'-'+i).textContent; if(/[$]|NaN|\d\.\d/.test(t)) bad.push('시드 미입력인데 금액이 보임('+p+'-'+i+' '+t+')'); }); });
   if(/NaN/.test($('su-l').textContent+$('su-s').textContent+$('setb').textContent+$('verdict').textContent)) bad.push('화면에 NaN');
+  if(/NaN|undefined|null|Infinity/.test($('ivs').textContent)) bad.push('차트 그림 설명에 깨진 값');
   if(($('bw').offsetParent!==null)!==!!bwNow()||/NaN|undefined/.test($('bw').textContent)) bad.push('빅웨이브 칸이 계산과 다름');
   if(RLON){ /* 추천 고정 화면: 탭·추천 칸·판정·카드·차트가 같은 말을 하는지 */
     var K=LK(), T0=window.__LBLT||[], tx=function(i){return $(i).textContent;}, vis=function(i){return $(i).offsetParent!==null;}, n=K?lkSide(K):'', nw=K?lkNew(K,now):false,
