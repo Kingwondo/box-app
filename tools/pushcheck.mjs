@@ -20,6 +20,11 @@ function mk(seed, tf, LO, HI, PX) {
     const E = g > 0 ? HI : LO, on = S.only === 'all' || (S.only === '15m' ? tf === '15m' : tf === '30m');
     if (on) { out[298] = [out[298][0], (E - g * 40).toFixed(1), (Math.max(PX, E) + 20).toFixed(1), (Math.min(PX, E) - 60).toFixed(1), (PX - g * 5).toFixed(1), '2500.0']; out[299][1] = PX.toFixed(1); }
   }
+  if (S.pb && tf === '15m') { // 15분 반등 꺾임: 내리는 흐름 → 20봉 평균까지 반등 → 앞 봉 저가 아래로 마감
+    const f = (k, o, h, l, c) => { [o, h, l, c].forEach((x, j) => { out[k][j + 1] = (PX * x).toFixed(1); }); };
+    for (let i = 0; i < 297; i++) { const d = 1 + (299 - i) * 0.0002; f(i, d + 0.0002, d + 0.0006, i === 290 ? 0.997 : d - 0.0004, d); }
+    f(297, 1.0005, 1.0040, 1.0004, 1.0030); f(298, 1.0030, 1.0032, 1.0001, 1.0002); out[299][1] = PX.toFixed(1);
+  }
   out[299][4] = PX.toFixed(1); out[299][2] = (Math.max(+out[299][1], PX) * 1.0005).toFixed(1); out[299][3] = (Math.min(+out[299][1], PX) * 0.9995).toFixed(1);
   return out;
 }
@@ -45,6 +50,7 @@ for (let i = 0; i < N; i++) {
   const LO = 46000 + (i % 5) * 300, HI = LO * (1.02 + (i % 4) * 0.01), pos = [0.01, 0.06, 0.94, 0.99, 0.5, 1.01, -0.01][i % 7];
   S = { seed: i + 1, LO, HI, PX: LO + (HI - LO) * pos };
   if (i % 2) { const g = i % 4 === 1 ? 1 : -1; S = { ...S, brk: g, only: ['all', '15m', '30m'][(i >> 2) % 3], PX: g > 0 ? HI - 130 : LO + 130 }; }
+  if (i % 10 === 4) S = { ...S, brk: 0, pb: 1, PX: LO + (HI - LO) * 0.5 };
   await pg.goto('http://127.0.0.1:8793/index.html');
   await pg.evaluate(() => localStorage.setItem('bx_code', 'TESTTEST'));
   await pg.goto('http://127.0.0.1:8793/index.html'); await pg.waitForTimeout(2500);
