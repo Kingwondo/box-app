@@ -98,7 +98,8 @@ async def main():
                 for tf in ('1m','3m','5m','15m','30m','1h','4h','1d'):
                     await pg.click(f'[data-tf="{tf}"]'); await pg.wait_for_timeout(380)
                     await pg.fill('#f-hi',str(HI)); await pg.fill('#f-lo',str(LO))
-                    await pg.fill('#f-acc','3000'); await pg.fill('#f-seed','100' if ci%3 else '20')
+                    sd=('','') if ci%4==2 else ('3000','100' if ci%3 else '20')   # ci%4==2: 시드를 안 넣은 회원(Free 기본)
+                    await pg.fill('#f-acc',sd[0]); await pg.fill('#f-seed',sd[1])
                     await pg.wait_for_timeout(3100 if tf=='1m' else 0)  # 현재가(3초마다)가 새 상자 값으로 들어오게
                     for mode in ('range','break'):
                         await pg.click(f'[data-mode="{mode}"]'); await pg.wait_for_timeout(170)

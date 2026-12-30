@@ -505,6 +505,7 @@ body:not(.unlocked) .wrap{display:none}
 .setb .bf{padding:10px 12px}
 .setb .bf label{margin-bottom:5px;line-height:20px;white-space:nowrap}
 .setb .bf input{height:36px;padding-top:0;padding-bottom:0}
+.setb .bf input::placeholder{font:400 13px var(--body);letter-spacing:-.03em;color:var(--sd);opacity:1}
 .setb .bf .touch{font:400 11px/1.45 var(--body);letter-spacing:-.02em;margin-top:4px;word-break:keep-all}
 .setb .bl{display:flex;justify-content:space-between;align-items:center;gap:6px;height:20px;margin-bottom:5px}
 .setb .bl label{margin:0}.setb .sdm{margin:0}.setb .sdm button{font:600 11px/1.2 var(--body);padding:3px 6px;white-space:nowrap}
@@ -860,9 +861,9 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <span class="touch" id="t-hi">—</span></div>
       <div class="bf"><label for="f-lo">박스 하단</label><input id="f-lo" type="number" inputmode="decimal" step="1" disabled>
         <span class="touch" id="t-lo">—</span></div>
-      <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" value="3000">
+      <div class="bf"><label for="f-acc">총 시드 (USDT)</label><input id="f-acc" type="number" inputmode="decimal" step="100" placeholder="시드를 입력하세요">
         <span class="touch none" id="t-acc">—</span></div>
-      <div class="bf"><div class="bl"><label for="f-seed">진입 시드</label><span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="true">권장 10%</button><button type="button" data-sm="free" aria-pressed="false">Free</button></span></div><input id="f-seed" type="number" inputmode="decimal" step="10" value="100">
+      <div class="bf"><div class="bl"><label for="f-seed">진입 시드</label><span class="sdm" role="group" aria-label="진입 시드 방식"><button type="button" data-sm="rec" aria-pressed="false">권장 10%</button><button type="button" data-sm="free" aria-pressed="true">Free</button></span></div><input id="f-seed" type="number" inputmode="decimal" step="10" placeholder="시드를 입력하세요">
         <span class="touch none" id="t-seed">—</span></div>
     </div>
   </div>
@@ -1147,7 +1148,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
         <li>총 시드의 <b>10% ($300, 권장 1차)</b> → 계좌 기준 <b>5배</b> · 20% 빠지면 청산. 2차까지 같은 금액이면 20% → <b>10배</b></li>
         <li>총 시드의 20% ($600) → 계좌 기준 <b>10배</b> · 10% 빠지면 청산</li>
       </ul>
-      <p>그래서 세어야 할 건 배율이 아니라 <b>총 시드의 몇 %를 넣었느냐</b>입니다. 권장은 <b>1차 10%, 2차도 같은 금액</b>이고, 진입 시드 칸의 '권장 10%'가 1차 금액입니다.</p>
+      <p>그래서 세어야 할 건 배율이 아니라 <b>총 시드의 몇 %를 넣었느냐</b>입니다. 권장은 <b>1차 10%, 2차도 같은 금액</b>이고, 총 시드를 넣고 진입 시드 칸의 '권장 10%'를 누르면 1차 금액이 채워집니다.</p>
     </div>
   </details>
 
@@ -2410,7 +2411,8 @@ function decide(t,cs,lo,hi,now,m,ls,Lf){
   var g=L?1:-1, o=side(L,lo,hi,mar,0,m,cf);
   D.L=L; D.o=o; D.sl=(ls==='scalp')?now*(1-g*scpOf(t,m)/100):o.sl;
   if(W/lo*100<1.5&&!CHON){ D.st='narrow'; return D; }
-  if(!(mar>0&&mar<=acc*ACCMULT/LEV)){ D.st='size'; return D; }
+  /* 시드를 안 넣은 회원(Free)은 금액을 모르니 시드로 막지 않는다. 둘 다 넣었을 때만 한도를 본다 (소유자 12/30) */
+  if(mar>0&&acc>0&&mar>acc*ACCMULT/LEV){ D.st='size'; return D; }
   if(!D.ok&&!CHON){ D.st='nomeas'; return D; }
   if(isRS(t,m,ls)){ var RG=regimeOf(cs,t); D.RG=RG; if(!RG){ D.st='data'; return D; } if(!RG.on){ D.st='regime'; return D; } }
   if(m==='break'){
@@ -2522,7 +2524,7 @@ function chApply(o,isL,m,lo,hi,now,mar,risk,t,cs,bx){ /* t 봉, cs 그 봉 데�
 /* 직접 보기 탭에서 보이는 스윙 판정을 아무 봉이나 (차트 질문 칸이 쓴다). 카드와 같은 chApply 를 거친다 */
 function chDec(t,m,b,now,isL){
   CHON=true; var D=decide(t,b.cs,b.lo,b.hi,now,m,'swing',isL); CHON=false;
-  if(D.o&&b.cs.length>=60){ D.o.D=D; chApply(D.o,isL,m,b.lo,b.hi,now,num('f-seed'),num('f-acc')*.03,t,b.cs,b.bx); }
+  if(D.o&&b.cs.length>=60){ D.o.D=D; chApply(D.o,isL,m,b.lo,b.hi,now,seedV('f-seed'),seedV('f-acc')*.03,t,b.cs,b.bx); }
   return D;
 }
 /* 가까운 자리가 없는 까닭 한 줄 */
@@ -2749,7 +2751,7 @@ function fill(p,o,ok,now,isLong){
     setv(p+'-e1',V.ep,now,RLON?'현재가':'지금 시장가');
     /* 수량·명목·손실도 실제로 들어가는 1차 가격과 남은 2차로 다시 계산한다 */
     var b0=o.base; if(pass2) o.pass=o.e2!==null; o.base=V.ep; o.avg=pass2?V.ep:(V.ep+o.e2)/2;
-    if(pass2) o.e2=null; planNums(o,num('f-seed'),ACCNOW*.03); capLoss(o); o.base=b0; V=o.V=atEntry(o,g);
+    if(pass2) o.e2=null; planNums(o,seedV('f-seed'),ACCNOW*.03); capLoss(o); o.base=b0; V=o.V=atEntry(o,g);
     if(pass2){ $(p+'-e2').textContent=o.pass?'이미 지남 — 1차만':'없음 — 1차만'; $(p+'-avg').textContent=usd(V.ep)+' (1차만)'; }
     else { setv(p+'-e2',o.e2,now); $(p+'-avg').textContent=usd((V.ep+o.e2)/2)+' (2차까지 들어가면)'; }
   } else {
@@ -2787,12 +2789,12 @@ function fill(p,o,ok,now,isLong){
   else { lq.hidden=true; lq.textContent=''; }
   setv(p+'-t1',o.t1,now,V.t1b);
   if(isFinite(o.t2)) setv(p+'-t2',o.t2,now,V.t2b); else $(p+'-t2').textContent='없음 — 1차에서 모두 정리';
-  $(p+'-qty').textContent=o.qty.toFixed(4)+' '+COIN;
-  $(p+'-not').textContent=ok?usdt(o.notional):'—';
+  $(p+'-qty').textContent=isFinite(o.qty)?o.qty.toFixed(4)+' '+COIN:SEEDX;
+  $(p+'-not').textContent=!ok?'—':isFinite(o.notional)?usdt(o.notional):SEEDX;
   /* 1차·2차 같은 증거금을 거래소 '가용 잔고의 몇 %'로: 교차는 1차 평가손실이 가용 잔고를 깎아서 2차 %가 더 커진다 */
   (function(){
-    var M=num('f-seed'), A=ACCNOW, m1=$(p+'-m1'), m2=$(p+'-m2');
-    if(!(M>0&&A>0)){ m1.textContent='—'; m2.textContent='—'; return; }
+    var M=seedV('f-seed'), A=ACCNOW, m1=$(p+'-m1'), m2=$(p+'-m2');
+    if(!(M>0&&A>0)){ $(p+'-m2t').textContent=''; m1.textContent=M>0?usdt(M).replace(' USDT',''):SEEDX; m2.textContent=o.e2===null?'없음 — 1차만':m1.textContent; return; }
     if(o.e2===null){ m1.textContent=usdt(M).replace(' USDT','')+' · 가용 잔고의 '+(M/A*100).toFixed(1)+'%'; m2.textContent='없음 — 1차만'; $(p+'-m2t').textContent=''; return; }
     var fee1=M*LEV*FEE/2/100, ul=(MM==='cross')?M*LEV*Math.abs(o.e2-(V.now?V.ep:o.e1))/(V.now?V.ep:o.e1):0, av2=A-M-fee1-ul;
     m1.textContent=usdt(M).replace(' USDT','')+' · 가용 잔고의 '+(M/A*100).toFixed(1)+'%';
@@ -2801,13 +2803,14 @@ function fill(p,o,ok,now,isLong){
   })();
   var e=$(p+'-loss'); e.textContent='';
   if(!ok){ e.textContent='사용 불가'; }
+  else if(!isFinite(o.loss)){ e.textContent=SEEDX; }
   else{
     e.appendChild(document.createTextNode(usdt(o.loss).replace(' USDT','')));
-    var i=document.createElement('i'); i.className='gap'+(o.lossPct>o.riskPct?'':' at');
+    if(isFinite(o.lossPct)){ var i=document.createElement('i'); i.className='gap'+(o.lossPct>o.riskPct?'':' at');
     i.textContent='총 시드의 '+o.lossPct.toFixed(1)+'%';
-    e.appendChild(i);
+    e.appendChild(i); }
   }
-  $(p+'-rec').textContent=ok?('진입 시드 '+usdt(o.rec).replace(' USDT','')):'—';
+  $(p+'-rec').textContent=!ok?'—':isFinite(o.rec)?'진입 시드 '+usdt(o.rec).replace(' USDT',''):'총 시드 입력 후';
   setv(p+'-q12',V.q12,now,'('+netTx(scW()-FEE*LEV)+')');
   setv(p+'-qsl',V.qsl,now,'('+netTx(-scW()-FEE*LEV)+')');
   $(p+'-qbe').textContent=scBe();
@@ -2829,7 +2832,7 @@ function fill(p,o,ok,now,isLong){
   var hs=SELF()&&!sw; ['t1','t2','sl','be','loss','rec'].forEach(function(i){ $(p+'-'+i).parentNode.style.display=hs?'none':''; }); $(p+'-sec').style.display=hs?'none':''; if(hs) $(p+'-liq').hidden=true;
 }
 /* 손실은 가진 돈보다 클 수 없다: 격리는 증거금, 교차는 총 시드까지 */
-function capLoss(o){ if(MM==='iso'&&o.hard) o.loss=Math.min(o.loss,o.notional/LEV); if(MM==='cross') o.loss=Math.min(o.loss,ACCNOW); o.lossPct=o.loss/ACCNOW*100; o.riskPct=3; }
+function capLoss(o){ if(MM==='iso'&&o.hard) o.loss=Math.min(o.loss,o.notional/LEV); if(MM==='cross'&&ACCNOW>0) o.loss=Math.min(o.loss,ACCNOW); o.lossPct=o.loss/ACCNOW*100; o.riskPct=3; }
 function touchLabel(id,n){
   var e=$(id);
   if(!n){e.textContent=(id==='t-hi'?'터치 자리 없음 — 최근 최고가로 대신 잡음':'터치 자리 없음 — 최근 최저가로 대신 잡음');e.className='touch none';return;}
@@ -2838,16 +2841,24 @@ function touchLabel(id,n){
   if(n<3) e.textContent='터치 '+n+'회 · 3회 미만, 믿지 마세요';
 }
 
-/* 진입 시드: 권장(총 시드의 10%, 회원 운용 방식) / Free(직접 입력) */
-var SEEDM='rec'; try{ if(localStorage.getItem('bx_sm')==='free') SEEDM='free'; }catch(e){}
-/* 총 시드·직접 넣은 진입 시드는 이 기기에 기억해 다시 열어도 그대로 둔다 */
-try{ var _a=+localStorage.getItem('bx_acc'), _s=+localStorage.getItem('bx_seed');
-  if(_a>0&&isFinite(_a)) $('f-acc').value=_a; if(SEEDM==='free'&&_s>0&&isFinite(_s)) $('f-seed').value=_s; }catch(e){}
-function keepSeed(){ try{ var a=num('f-acc'), m=num('f-seed'); if(a>0&&isFinite(a)) localStorage.setItem('bx_acc',a); if(SEEDM==='free'&&m>0&&isFinite(m)) localStorage.setItem('bx_seed',m); }catch(e){} }
+/* 진입 시드: Free(직접 입력, 기본) / 권장(총 시드의 10%).
+   소유자 12/30: 시드는 회원마다 다르니 회원이 넣기 전에는 빈칸으로 두고 금액을 계산해 보여주지 않는다. 진입·익절·손절 가격과 %는 시드와 상관없이 그대로 나온다 */
+var SEEDM='free', SEEDX='시드 입력 후';
+function seedV(id){ var v=num(id); return v>0?v:NaN; }
+function seedTx(id){ var v=seedV(id); return v>0?usdt(v):'미입력'; }
+/* 총 시드·직접 넣은 진입 시드는 이 기기에 기억해 다시 열어도 그대로 둔다.
+   예전 기본값 3000은 회원이 넣은 값이 아니므로 한 번만 지운다. 다른 총 시드를 넣어 둔 회원은 쓰던 권장 10%를 그대로 둔다 */
+try{ var _L=localStorage;
+  if(!_L.getItem('bx_sfree')){ if(+_L.getItem('bx_acc')===3000) _L.removeItem('bx_acc'); if(_L.getItem('bx_acc')&&!_L.getItem('bx_sm')) _L.setItem('bx_sm','rec'); _L.setItem('bx_sfree','1'); }
+  if(_L.getItem('bx_sm')==='rec') SEEDM='rec';
+  var _a=+_L.getItem('bx_acc'), _s=+_L.getItem('bx_seed');
+  $('f-acc').value=_a>0&&isFinite(_a)?_a:''; $('f-seed').value=SEEDM==='free'&&_s>0&&isFinite(_s)?_s:''; }catch(e){}
+function keepSeed(){ try{ var p=function(k,v){ if(v>0) localStorage.setItem(k,v); else localStorage.removeItem(k); }; p('bx_acc',num('f-acc')); if(SEEDM==='free') p('bx_seed',num('f-seed')); }catch(e){} }
 /* 휴대폰에서 접힌 설정 칸의 한 줄 요약 */
 function setbLine(){
   var f=function(x){return isFinite(x)?x.toLocaleString('en-US'):'—';}, hi=num('f-hi'), lo=num('f-lo'), s=$('setb-s');
-  $('setb-b').textContent='총 시드 '+f(num('f-acc'))+' · 진입 '+f(num('f-seed'))+' USDT';
+  var a=seedV('f-acc'), m=seedV('f-seed');
+  $('setb-b').textContent=a>0||m>0?(a>0?'총 시드 '+f(a):'총 시드 미입력')+' · '+(m>0?'진입 '+f(m)+' USDT':'진입 미입력'):'시드를 입력하세요 (지금은 Free)';
   s.textContent='박스 '+f(lo)+' ~ '+f(hi)+' · '+(AUTO?'자동':'직접 입력');
   if(AUTO&&box&&(box.nhi<3||box.nlo<3)){ var e=document.createElement('em'); e.textContent=' · 터치 3회 미만'; s.appendChild(e); }
 }
@@ -2855,7 +2866,7 @@ function syncSeed(){
   var f=$('f-seed'); if(!f) return;
   f.classList.toggle('rec',SEEDM==='rec');
   document.querySelectorAll('[data-sm]').forEach(function(o){o.setAttribute('aria-pressed',o.dataset.sm===SEEDM?'true':'false');});
-  if(SEEDM==='rec'){ var a=num('f-acc'); if(isFinite(a)&&a>0) f.value=Math.round(a*0.1*100)/100; }
+  if(SEEDM==='rec'){ var a=num('f-acc'); f.value=a>0?Math.round(a*0.1*100)/100:''; }
 }
 /* 설명 칸 '진입·손절·목표는 어떻게 나오나요'의 봉 목록: 지금 측정값(okMeas)에서 바로 만든다. 고정 문구로 두면 매주 재측정과 엇갈린다 */
 function paintOkList(){
@@ -2900,21 +2911,21 @@ function render(){
     if(box.left) ['t-hi','t-lo'].forEach(function(i){ $(i).textContent='전 박스 값 · 새 박스 만드는 중 ('+(BXK-box.left)+'/'+BXK+'봉)'; $(i).className='touch weak'; }); }
 
   setbLine();
-  var hi=num('f-hi'), lo=num('f-lo'), acc=num('f-acc'), now=last;
+  var hi=num('f-hi'), lo=num('f-lo'), acc=seedV('f-acc'), now=last;
   var v=$('verdict'), vb=$('vb'), vd=$('vd'), bw=$('boxwarn');
   v.className='verdict v-wait'; bw.hidden=true;
   ['su-l','su-s'].forEach(function(i){$(i).classList.remove('on');});
 
-  if(!isFinite(hi)||!isFinite(lo)||!isFinite(acc)||hi<=lo||acc<=0||now===null){
+  if(!isFinite(hi)||!isFinite(lo)||hi<=lo||now===null){
     vb.textContent='숫자를 확인해 주세요';
     vd.textContent='박스 상단이 하단보다 커야 하고, 시세가 들어와야 계산됩니다.';
     draw(); return;
   }
-  var rp=0.03, mar=num('f-seed');
+  var rp=0.03, mar=seedV('f-seed');
   ACCNOW=acc; levLabels();
   var risk=acc*rp, maxN=acc*ACCMULT, maxMar=maxN/LEV;
-  $('t-acc').textContent='거래소에 들어 있는 전체 금액';
-  $('t-seed').textContent='2차도 같은 금액 · 합쳐 명목 '+usdt(2*mar*LEV).replace(' USDT','');
+  $('t-acc').textContent=acc>0?'거래소에 들어 있는 전체 금액':'넣으면 금액까지 계산합니다';
+  $('t-seed').textContent=mar>0?'2차도 같은 금액 · 합쳐 명목 '+usdt(2*mar*LEV).replace(' USDT',''):SEEDM==='rec'?'총 시드를 먼저 넣어 주세요':'한 번 들어갈 때 넣는 금액';
   var W=hi-lo, wpct=W/lo*100;
   BRK=brk(lo,hi);
   var L=side(true,lo,hi,mar,risk,MODE), S=side(false,lo,hi,mar,risk,MODE);
@@ -2931,7 +2942,7 @@ function render(){
   $('l-sub').textContent=brkMode?'상단 뚫고 올라갈 때':'박스 하단에서 진입';
   $('s-sub').textContent=brkMode?'하단 깨고 내려갈 때':'박스 상단에서 진입';
   ACT=NSIDE||activeSide(lo,hi,now); var DA=(ACT==='L'?L:S).D;
-  var boxOk=(wpct>=1.5||CHP()) /* 직접 보기 스윙은 박스 폭 대신 익절까지의 거리(CHMIN)로 거른다 */, sizeOk=(mar>0&&mar<=maxMar);
+  var boxOk=(wpct>=1.5||CHP()) /* 직접 보기 스윙은 박스 폭 대신 익절까지의 거리(CHMIN)로 거른다 */, sizeOk=!(mar>maxMar); /* 시드를 안 넣었으면 막지 않는다 (decide 와 같은 기준) */
   var ok=boxOk&&sizeOk;
   fill('l',L,ok,now,true); fill('s',S,ok,now,false);
   var pos=(now-lo)/W*100;
@@ -3574,12 +3585,12 @@ function paintV(){
   sub.textContent='1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배 · '+side+' 쪽 · 다음 1시간봉 마감 전까지 · 눌러서 보기';
   p.hidden=!VSOPEN; b.setAttribute('aria-expanded',VSOPEN?'true':'false');
   if(!VSOPEN) return;
-  var acc=num('f-acc'), m=isFinite(acc)?acc*0.02:NaN;
+  var acc=seedV('f-acc'), m=acc*0.02;
   $('vs-h').textContent='지금 시장가로 '+side+' 진입';
   $('vs-e').textContent=usd(now)+' (현재가)';
   $('vs-t').textContent=usd(now*(1+g*0.02))+' · 가격 '+(L?'+':'−')+'2%';
   $('vs-s').textContent=usd(now*(1-g*0.05))+' · 가격 '+(L?'−':'+')+'5%';
-  $('vs-m').textContent=isFinite(m)?(usdt(m)+' (총 시드의 2%)'):'—';
+  $('vs-m').textContent=isFinite(m)?(usdt(m)+' (총 시드의 2%)'):'총 시드의 2%';
   var lose=isFinite(m)?m*LEV*(0.05+FEE/100):NaN, win=isFinite(m)?m*LEV*(0.02-FEE/100):NaN;
   if(MM==='iso'){ $('vs-w').textContent='격리로는 이 자리를 쓰지 마세요. 손절까지 가격 5%라 격리 '+LEV+'배는 손절 전에 강제청산됩니다. 위에서 교차를 고르면 계산이 나옵니다.'; }
   else $('vs-w').textContent='교차 '+LEV+'배 기준입니다. 격리로는 손절 전에 강제청산됩니다. '
@@ -3748,7 +3759,7 @@ $('selfn-go').addEventListener('click',function(){ setKV('king'); });
 rlLoad(); setInterval(rlLoad,20000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) rlLoad(); });
 document.querySelectorAll('[data-sm]').forEach(function(b){ b.addEventListener('click',function(){
   SEEDM=b.dataset.sm; try{localStorage.setItem('bx_sm',SEEDM);}catch(e){}
-  render(); paintV(); if(SEEDM==='free'){ var f=$('f-seed'); f.focus(); f.select(); } }); });
+  render(); paintV(); var f=$(SEEDM==='free'?'f-seed':'f-acc'); if(SEEDM==='free'||!(seedV('f-acc')>0)){ f.focus(); f.select(); } }); });
 syncSeed();
 /* 사람이 직접 봉·탭·코인을 바꾸면 추천 모드에서 빠진다 (goPick 의 자동 클릭은 isTrusted=false) */
 document.addEventListener('click',function(e){ if(e.isTrusted&&e.target.closest&&e.target.closest('[data-tf],[data-mode],[data-lset],[data-coin],[data-lev],[data-mm]')) { VSFOCUS=false; EVFOCUS=null; } },true);
@@ -4488,7 +4499,7 @@ var AQG={
  ls:['롱·숏',/롱(과|이랑|하고)?숏|롱|숏/,'롱은 가격이 오르면, 숏은 내리면 이익이 나는 포지션입니다.',['둘 다 들어간 뒤에 반대로 움직이면 손실입니다. 앱에서 초록은 롱, 분홍빛 빨강은 숏입니다.'],['tp','sl','lev']],
  lev:['레버리지(배율)',/레버리지|레버|배율|[0-9]+배|몇배|x[0-9]+/,'넣은 증거금보다 큰 금액을 움직이게 하는 배수입니다.',['50배에 $100를 넣으면 $5,000어치가 움직입니다. 이익도 손실도 같은 배수로 커집니다.','위쪽 x20 / x30 / x50 / x100 버튼은 앱의 % 계산만 바꿉니다. 거래소 배율은 거래소에서 따로 맞춰야 합니다.'],['mm','liq','seed']],
  mm:['교차·격리',/교차|격리|크로스|마진/,'손실을 어디까지 담보로 버티는지의 차이입니다.',['교차는 계좌 전체가 담보라 청산이 멀지만, 손절을 안 지키면 계좌 전체가 위험합니다.','격리는 그 포지션에 넣은 증거금까지만 잃지만 청산이 가깝습니다.'],['liq','lev','seed']],
- seed:['시드·진입 시드',/시드|증거금|권장10%?|free|프리/,'총 시드는 거래소에 있는 전체 금액, 진입 시드는 한 번 들어갈 때 넣는 증거금입니다.',['권장 10%를 누르면 총 시드의 10%로 자동 계산하고, Free는 직접 적습니다. 2차도 같은 금액으로 계산합니다.','적은 금액은 이 기기에서 계산에만 쓰입니다.'],['e2','lev','liq']],
+ seed:['시드·진입 시드',/시드|증거금|권장10%?|free|프리/,'총 시드는 거래소에 있는 전체 금액, 진입 시드는 한 번 들어갈 때 넣는 증거금입니다.',['권장 10%를 누르면 총 시드의 10%로 자동 계산하고, Free는 직접 적습니다. 안 넣으면 금액만 비워 두고 가격과 %는 그대로 보여 드립니다. 2차도 같은 금액으로 계산합니다.','적은 금액은 이 기기에서 계산에만 쓰입니다.'],['e2','lev','liq']],
  src:['시세·거래소 선택',/시세(출처)?|binance|바이낸스|bybit|바이비트|okx|liveon|live|라이브/,'어느 거래소 가격으로 차트를 그릴지 고르는 칸입니다.',['가격은 3초마다 새로 가져옵니다. 거래소마다 몇 달러씩 다를 수 있으니 주문은 본인 거래소 가격으로 하세요. LIVE를 끄면 새로 가져오기를 멈춥니다.'],['bar','king']],
  inst:['앱 설치·업데이트',/설치|아이폰|안드로이드|갤럭시|컴퓨터|피씨|노트북|홈화면|업데이트|새버전|새로고침|다운로드/,'홈 화면에 추가하면 앱처럼 쓸 수 있습니다.',['아이폰은 사파리에서 공유 버튼, 홈 화면에 추가를 누릅니다. 안드로이드는 크롬 메뉴에서 앱 설치나 홈 화면에 추가를 누릅니다.','새 버전 안내가 뜨면 새로고침만 누르면 됩니다.'],['push','code']],
  code:['회원 코드·기기',/회원코드|코드|기기|로그인|잠(김|겼)/,'앱을 여는 회원 전용 번호입니다. 한 번 넣으면 다음부터는 바로 열립니다.',['코드마다 쓸 수 있는 기기 수가 정해져 있어, 넘으면 먼저 쓰던 기기에서 다시 넣어야 할 수 있습니다. 안 되면 코드를 받은 담당자에게 문의해 주세요.'],['inst']],
@@ -4652,7 +4663,7 @@ function aqAns(id){
   } else if(id==='nosl'){
     a.h='손절은 꼭 걸어 두세요.'; a.p.push('손절 없이 버티면 자주 살아나는 것처럼 보여도, 한 번 크게 밀릴 때 청산까지 갈 수 있습니다. 들어가자마자 손절 주문부터 거는 것이 기본입니다.'); if(k){ a.p.push(aqKing()+'.'); a.r=[['추천 손절가',usd(k.sl)]]; } a.g=['sl','liq','cut'];
   } else if(id==='big'){
-    a.h='한 번에 많이 넣거나 배율을 더 올리는 것은 권하지 않습니다.'; a.p.push('앱은 총 시드의 10%를 넣는 것을 기준으로 잡습니다. 금액이나 배율이 커질수록 손절 한 번에 잃는 돈이 커지고 청산도 가까워집니다.'); a.p.push('잃어도 생활에 지장이 없는 돈으로만 하세요.'); a.r=[['지금 설정',mmName()+' · 진입 시드 '+usdt(num('f-seed'))+' / 총 시드 '+usdt(num('f-acc'))]]; a.g=['lev','seed','liq'];
+    a.h='한 번에 많이 넣거나 배율을 더 올리는 것은 권하지 않습니다.'; a.p.push('앱은 총 시드의 10%를 넣는 것을 기준으로 잡습니다. 금액이나 배율이 커질수록 손절 한 번에 잃는 돈이 커지고 청산도 가까워집니다.'); a.p.push('잃어도 생활에 지장이 없는 돈으로만 하세요.'); a.r=[['지금 설정',mmName()+' · 진입 시드 '+seedTx('f-seed')+' / 총 시드 '+seedTx('f-acc')]]; a.g=['lev','seed','liq'];
   } else if(id==='differ'){
     a.h='보는 기준이 달라서 다르게 나올 수 있습니다.'; a.r=[['킹의 추천','정해 둔 조건이 맞는 순간의 자리'],['역추세·추세 탭','지금 고른 봉 하나의 자리'],['시장 읽기·꿀팁','뉴스와 큰 분위기'],['흐름','50·200봉 평균선의 방향']]; a.p.push('서로 엇갈릴 때는 무리하지 않는 편이 낫습니다. 이미 들어갔다면 처음에 정한 익절·손절가를 따르세요.'); a.p.push(aqKing()+'.');
   } else if(id==='trust'){
@@ -4696,7 +4707,7 @@ function aqAns(id){
     a.h=mine; a.p.push('앱은 회원님의 진입가와 금액을 볼 수 없습니다. 처음 정해 둔 손절가를 먼저 확인해 주세요.');
     if(k){ a.p.push('참고로 '+aqKing()+'.'); a.r=aqRows(k); } else a.r=[[T+' 상단',usd(B.hi)],[T+' 하단',usd(B.lo)]];
   } else if(id==='seed'){
-    a.h='지금 설정은 '+mmName()+', 진입 시드 '+usdt(num('f-seed'))+'입니다.'; a.p.push('앱의 권장은 총 시드의 10%이고, 2차도 같은 금액으로 계산합니다. 시드·박스 설정 칸에서 바꿀 수 있습니다.'); a.r=[['총 시드',usdt(num('f-acc'))]];
+    a.h='지금 설정은 '+mmName()+', 진입 시드 '+seedTx('f-seed')+'입니다.'; a.p.push('앱의 권장은 총 시드의 10%이고, 2차도 같은 금액으로 계산합니다. 시드·박스 설정 칸에서 바꿀 수 있습니다.'); a.r=[['총 시드',seedTx('f-acc')]];
   } else if(id==='coin'){ a.h='지금 화면은 '+C+'입니다.'; a.p.push('이 앱은 비트코인과 이더리움만 계산합니다. 위쪽 종목 버튼으로 바꾼 뒤 다시 물어봐 주세요.');
   } else if(id==='help'){ a.h='많이 힘드시다면 차트는 잠시 닫아 두셔도 됩니다.'; a.p.push('혼자 견디지 마시고 자살예방상담전화 109에 전화해 주세요. 24시간 무료로 이야기할 수 있습니다.'); a.n=1;
   } else if(id==='hi'){ a.h='안녕하세요. 지금 차트나 앱에 나오는 말이 궁금하면 물어보세요.'; a.n=1; a.g=['app','king','box'];
@@ -4827,6 +4838,9 @@ window.__CONS=function(){
   var bad=[], now=last;
   if(!SETUP||!isFinite(now)||!SETUP.L.D) return {bad:[],st:'none',go:false};
   bad=aqBad().concat(h1Bad());
+  /* 시드를 안 넣었으면 어느 금액 칸에도 숫자가 나오면 안 된다 */
+  if(!(seedV('f-seed')>0)) ['l','s'].forEach(function(p){ ['m1','m2','qty','not','loss'].forEach(function(i){ var t=$(p+'-'+i).textContent; if(/[$]|NaN|\d\.\d/.test(t)) bad.push('시드 미입력인데 금액이 보임('+p+'-'+i+' '+t+')'); }); });
+  if(/NaN/.test($('su-l').textContent+$('su-s').textContent+$('setb').textContent+$('verdict').textContent)) bad.push('화면에 NaN');
   if(($('bw').offsetParent!==null)!==!!bwNow()||/NaN|undefined/.test($('bw').textContent)) bad.push('빅웨이브 칸이 계산과 다름');
   if(RLON){ /* 추천 고정 화면: 탭·추천 칸·판정·카드·차트가 같은 말을 하는지 */
     var K=LK(), T0=window.__LBLT||[], tx=function(i){return $(i).textContent;}, vis=function(i){return $(i).offsetParent!==null;}, n=K?lkSide(K):'', nw=K?lkNew(K,now):false,
