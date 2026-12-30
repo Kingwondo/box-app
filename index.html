@@ -727,6 +727,12 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 }
 #rb.even{--c:#F2C879;--g:242,200,121}.even .rb-ring{background:linear-gradient(#7A6235,#F2C879,#7A6235)}.even .rb-in{background:radial-gradient(ellipse at 50% 40%,#2C2515 0,#17140C 50%,#0B0F0E 100%)}.even .rb-tx small{color:#F6DFAE}.even .rb-tx h2{-webkit-text-fill-color:#F2C879}
 #rbc{z-index:61;pointer-events:none}
+/* 빅롱 이름표 · 빅웨이브 주의 (소유자 12/30 승인) */
+.big{display:inline-block;margin-left:9px;padding:2px 10px 3px;border-radius:7px;background:var(--mt);color:#0B1211;font:800 15px/1.35 var(--body);letter-spacing:.02em;vertical-align:2px;white-space:nowrap}.big[hidden],#lk-big[hidden],#bw[hidden]{display:none!important}
+.suh .big{font-size:12.5px;padding:1px 8px 2px;vertical-align:1px}.price .hl.lk.bl #hl-k>b{justify-content:flex-start}
+.price .hl p#lk-big{margin:9px 0 0;padding:8px 11px;border:1px solid var(--mtd);border-radius:8px;background:var(--mtg);color:var(--tx1);font-size:12.5px;line-height:1.55;text-align:left}
+#bw{display:flex;gap:11px;align-items:flex-start;margin:0 0 14px;padding:10px 13px;border:1px solid var(--sdd);border-radius:10px;background:var(--sdg);word-break:keep-all}
+#bw i{flex:none;font-style:normal;color:var(--sd);font-size:17px;line-height:1.35}#bw b{display:block;color:var(--sd);font-size:14.5px;margin-bottom:2px}#bw span{display:block;color:var(--tx1);font-size:12.5px;line-height:1.55}#bw small{display:block;color:var(--tx2);font-size:11.5px;line-height:1.5;margin-top:3px}
 /* 추천 사유 */
 .why{padding:13px 16px 14px;border-bottom:1px solid var(--line2);background:#0E1614}.why[hidden],#lk-y[hidden],#lk-pv[hidden],#k-pv[hidden]{display:none!important}
 .why h4{margin:0 0 6px;font:700 13px var(--body);color:var(--mt)}.why h4.c{margin-top:12px;color:var(--sd)}
@@ -831,7 +837,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.30 17:40</span>
+      <span class="ver">v12.30 18:10</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -870,6 +876,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <span id="tstamp">—</span>
     </div>
   </div>
+  <div id="bw" role="status" hidden><i aria-hidden="true">⚠</i><div><b>빅웨이브 주의</b><span id="bw-t"></span><small id="bw-s"></small></div></div>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="종목">
@@ -963,7 +970,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   </div>
   <div class="setups">
     <div class="su on" id="su-k" hidden>
-      <div class="suh"><strong id="k-ttl"></strong><em id="k-sub"></em></div>
+      <div class="suh"><strong id="k-ttl"></strong><i class="big" id="k-big" style="font-style:normal" hidden>빅롱</i><em id="k-sub"></em></div>
       <div class="nb" id="k-nb"><b id="k-nb1"></b><span id="k-nb2" style="display:block"></span></div>
       <div id="k-wait" hidden>
       <div class="r"><dt>가까운 자리</dt><dd class="mono" id="k-near">—</dd></div>
@@ -1558,16 +1565,36 @@ function volQ(H){
   v=v.slice(-VQN); var z=v[v.length-1], k=v.filter(function(x){return x<=z;}).length/v.length;
   return k<1/3?1:k>=2/3?-1:0;
 }
+/* 빅롱 이름표 (소유자 12/28 아이디어, 12/30 승인): 직전에 마감된 1시간봉이 볼린저밴드(20봉, 2배) 위로 처음 마감했고 거래량이 앞 20봉 평균의 2배 이상이면 그 배수, 아니면 null.
+   '처음' = 위로 벗어난 뒤 가운데 선 아래로 마감하기 전까지는 다시 치지 않는다. 스윙 롱에 이름만 붙이고 추천을 고르는 조건이 아니다.
+   BLM [건수, 승률, 1회 평균] = 이름표 붙은 스윙 롱, 안 붙은 스윙 롱. 2022-01~2026-12 비트·이더 추천을 순서까지 다시 돌린 값(xr=2 규칙, 약익절 포함, 수수료 별도). 차이 +1.0±3.0 이라 오차 안.
+   같은 모양의 숏(빅숏)은 해마다 뒤집혀 넣지 않는다 */
+var BLM=[[423,60,2.8],[3654,58,1.8]];
+function blOf(H){
+  if(!H||H.length<60) return null;
+  var e=H.length-2, w=0, i, j, m, d, s, v=0;
+  for(i=20;i<=e;i++){
+    m=0; d=0; for(j=i-19;j<=i;j++) m+=H[j].c; m/=20; for(j=i-19;j<=i;j++) d+=(H[j].c-m)*(H[j].c-m); d=2*Math.sqrt(d/20);
+    if(w&&(w>0?H[i].c<m:H[i].c>m)) w=0;
+    s=H[i].c>m+d?1:H[i].c<m-d?-1:0;
+    if(s&&s!==w){ w=s; if(i===e&&s>0){ for(j=i-20;j<i;j++) v+=H[j].v; v=v>0?H[i].v/(v/20):0; return v>=2?Math.floor(v*10)/10:null; } }
+  }
+  return null;
+}
 function whyOf(c,now){
   try{
     var r=function(v,d){ return (typeof v==='number'&&isFinite(v))?+v.toFixed(d):null; }, H=PK['1h'], Q=PK['4h'], lo=c.ev?c.ev.lo:c.lo, hi=c.ev?c.ev.hi:c.hi, M=c.ev?c.ev.R.meas:c.m==='vs'?null:measOf(c.t,c.m,c.ls),
         tr=function(a){ var x=a?trendOf(a,a.length-2):null; return x===null?null:x?1:-1; };
     return {lo:r(lo,2), hi:r(hi,2), p:hi>lo?r((now-lo)/(hi-lo)*100,0):null, vr:r(c.ev?c.ev.vr:c.vr,1), h1:tr(H), h4:tr(Q),
-            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null, tr:triWhy(PK[c.t]), vq:c.m==='ev'||c.m==='pb'?volQ(H):null};
+            d:H&&H.length>25?r((now/H[H.length-25].c-1)*100,1):null, wr:c.wr?c.wr:M?r(M.wr,0):null, tr:triWhy(PK[c.t]), vq:c.m==='ev'||c.m==='pb'?volQ(H):null, bl:c.m==='ev'&&c.L?blOf(H):null};
   }catch(e){ return null; }
 }
 /* 이더리움 추천인데 측정값은 비트코인 것인가 (코인별로 나누기 전에 시작한 추천·자리별 표) */
 function btcMs(k){ return COIN!=='BTC'&&!(k.mx&&!k.xr&&(k.n===3936||k.n===1725))&&!(k.mx&&(k.n===4024||k.n===2079||k.n===4907||k.n===1935||k.n===7219||k.n===1866||k.n===kpOf(NaN)[k.ls==='scalp'?'sc':'sw'].n)); }
+function blTx(k){
+  var x=k&&k.L&&k.y&&k.y.bl, z=function(q){ return '승률 '+q[1]+'%, 1회 평균 '+(lv(q[2])<0?'−':'+')+Math.abs(lv(q[2])).toFixed(1)+'%'; }; if(!(x>=2)) return '';
+  return '1시간봉이 볼린저밴드 위로 처음 마감했고 거래량은 평소의 '+x.toFixed(1)+'배였습니다. 2022~2026년 비트·이더에서 빅롱이 붙는 스윙 롱 '+BLM[0][0].toLocaleString('en-US')+'건은 '+z(BLM[0])+', 안 붙는 스윙 롱은 '+z(BLM[1])+'로 차이가 크지 않았습니다 (원금 대비, 수수료 별도, 참고)';
+}
 function whyTx(k){
   var y=k&&k.y; if(!y) return null;
   var a=[], b=[], n=k.L?'롱':'숏', T=TFN[k.t]+'봉', up=k.L, f=function(v){return Math.round(v).toLocaleString('en-US');}, g=k.L?1:-1,
@@ -1594,6 +1621,7 @@ function whyTx(k){
     end=['거래량이 몰린 방향이 익절가까지 이어졌습니다','거래량이 몰린 방향이 이어지지 않았습니다'];
   } else return null;
   if(y.vr>=1.2&&k.m!=='vs') a.push('직전 '+T+' 거래량이 평소의 '+y.vr.toFixed(1)+'배였습니다');
+  if(blTx(k)) a.push('1시간봉이 볼린저밴드 위로 처음 마감했고 거래량이 평소의 '+y.bl.toFixed(1)+'배라 빅롱으로 표시했습니다. 추천을 고른 조건은 아닙니다');
   var hs=[[y.h1,'1시간'],[y.h4,'4시간']].filter(function(x){return x[0];}), wi=hs.filter(function(x){return x[0]===g;}), ag=hs.filter(function(x){return x[0]===-g;}),
       nm=function(z){return z.map(function(x){return x[1];}).join('·');};
   if(wi.length) a.push(nm(wi)+' 흐름도 '+w(g)+'이라 '+n+'과 방향이 같습니다');
@@ -1674,7 +1702,26 @@ function lockEnd(k,bars,now,ms){
   return ms-k.at>=(k.mx||LKMAX)?{r:'time',x:now}:null;
 }
 /*@/core*/
+/* 빅웨이브 주의 (소유자 12/29 이름, 12/30 승인): 15분봉이 4시간 전 마감보다 2% 넘게 움직인 뒤, 앞 봉의 고점(내리던 때)·저점(오르던 때)을 되넘어 마감하면 1시간 동안 띄운다.
+   한 번 뜨면 4시간 안의 다음 것은 세지 않는다. 방향 신호가 아니고 추천을 고르는 조건도 아니다.
+   BWM [건수, 그 뒤 4시간 안에 어느 쪽이든 1.5% 이상 움직인 %, 아무 때나 잰 %]: 바이낸스 선물 2024-01~2026-12. 되돌린 쪽이 더 크게 움직인 경우 비트 48%·이더 51%.
+   고를 때 안 쓴 2022~23년에도 같은 쪽 (비트 52 대 29, 이더 62 대 40) */
+var BWM={BTC:[794,45,23], ETH:[1393,57,39]}, BWSHOW=3600e3;
+function bwOf(cs,ms){
+  var n=cs?cs.length:0, i, x, p, b, z=null, t=-1/0, dn, up; if(n<40||ms-cs[n-1].t>20*6e4) return null;
+  for(i=17;i<n-1;i++){ x=cs[i]; p=cs[i-1]; b=cs[i-16].c; dn=(p.l/b-1)*100; up=(p.h/b-1)*100;
+    if(!((dn<-2&&x.c>x.o&&x.c>p.h)||(up>2&&x.c<x.o&&x.c<p.l))||x.t-t<4*3600e3) continue;
+    t=x.t; z={at:x.t+9e5, mv:dn<-2&&x.c>x.o?dn:up}; }
+  return z&&ms-z.at<BWSHOW?z:null;
+}
+function bwNow(){ return bwOf(PK['15m'],Date.now()-RLSKEW); }
+function paintBw(){
+  var z=bwNow(), M=BWM[COIN]; $('bw').hidden=!z; if(!z) return;
+  $('bw-t').textContent='4시간 동안 '+sgn(z.mv,1)+'% 움직인 뒤 '+lkWhen(z.at).split(' ')[1]+'에 되돌림이 나왔습니다. 이런 때 4시간 안에 1.5% 이상 움직인 비율이 '+M[1]+'%였습니다 (평소 '+M[2]+'%).';
+  $('bw-s').textContent='빅웨이브는 위아래로 크게 출렁일 수 있는 때라는 뜻입니다. 어느 쪽으로 갈지는 반반이라 롱·숏 신호가 아닙니다. 손절 자리를 먼저 확인하세요. '+COINS[COIN].ko+' 2024~2026년 '+M[0].toLocaleString('en-US')+'건 기준';
+}
 function paintPick(){
+  paintBw();
   var e=$('hl'), b=$('hl-b'), s=$('hl-s'), now=last;
   if(!e||!isFinite(now)||now<=0) return;
   var list=pickList(now), go=list.filter(function(c){return c.go;});
@@ -1837,17 +1884,18 @@ function paintLock(e,b,s,now,list,go){
   if(!old){
     old=mkEl('div'); old.id='hl-k';
     old.innerHTML='<div class="lk-t"><i class="lk-p"><u></u><s id="lk-st"></s></i><span id="lk-nm"></span><span class="lk-c" id="lk-ag"></span></div>'
-      +'<b><span id="lk-h"></span></b>'
+      +'<b><span id="lk-h"></span><i class="big" id="lk-bl" style="font-style:normal" hidden>빅롱</i></b>'
       +'<div class="lk-w" id="lk-w"><h5>지금 손익 <small>원금 대비</small></h5><div><span>1차만 들어갔다면</span><b id="lk-w1"></b><em id="lk-n1"></em></div><div id="lk-w2c"><span>2차까지 물탔다면</span><b id="lk-w2"></b><em id="lk-n2"></em></div></div>'
       +'<div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b><i id="lk-slp"></i><em id="lk-slpn"></em></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b><i id="lk-tpp"></i><em id="lk-tppn"></em></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-asv"></b><i id="lk-as"></i><em id="lk-asn"></em></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-atv"></b><i id="lk-at"></i><em id="lk-atn"></em></span></div></div>'
-      +'<p id="lk-mv"></p><p id="lk-pv"></p><p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
+      +'<p id="lk-mv"></p><p id="lk-pv"></p><p id="lk-big"></p><p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
     e.appendChild(old);
     $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
   }
   var two2=function(id,v){ $(id).textContent=rawTx(v); $(id+'n').textContent=netTx(v); };
   var P=function(v){ return Math.max(1,Math.min(99,(v-k.sl)/(k.tp-k.sl)*100)); };
   var pv=prevTx(k), wy=whyTx(k); $('lk-pv').hidden=!pv; $('lk-pv').textContent=pv; $('lk-y').hidden=!wy; if(wy) $('lk-y').querySelector('span').textContent=wy.s;
+  var bl=blTx(k); $('lk-bl').hidden=$('lk-big').hidden=!bl; $('lk-big').textContent=bl; if(bl) e.className+=' bl';
   var mv=lkMove(k); $('lk-mv').hidden=!mv; $('lk-mv').textContent=mv;
   $('lk-nm').textContent=k.name; $('lk-ag').textContent=lkAgo(k);
   var nw=lkNew(k,now); $('lk-st').textContent=nw?'새 추천':'진행 중';
@@ -1887,7 +1935,7 @@ function lockView(now){
     nl.appendChild(mkEl('b','','추천이 나오면 차트에 진입·익절·손절 선이 그려집니다. '));
     nl.appendChild(document.createTextNode('기다리는 동안 직접 보시려면 위에서 역추세나 추세를 누르세요.'));
     $('legonly').textContent='';
-    c.className='su on w'; $('k-ttl').textContent='다음 추천 대기'; $('k-sub').textContent=COINS[COIN].ko;
+    c.className='su on w'; $('k-ttl').textContent='다음 추천 대기'; $('k-big').hidden=true; $('k-sub').textContent=COINS[COIN].ko;
     $('k-nb').className='nb'; $('k-nb1').textContent=chk?'새 자리를 확인하고 있습니다':'아직 자리가 오지 않았습니다'; $('k-nb2').textContent='급하게 들어가지 말고 기다리세요';
     $('k-run').hidden=true; $('k-wait').hidden=false; $('k-liq').hidden=true;
     $('k-near').textContent=nearTxt();
@@ -1907,7 +1955,7 @@ function lockView(now){
   nl.appendChild(document.createTextNode('어느 봉으로 바꿔도 같은 가격에 그대로 있습니다. 봉마다 롱·숏 자리를 직접 보시려면 위에서 역추세나 추세를 누르세요.'));
   $('legonly').textContent='킹의 추천만 표시 중';
   c.className='su on '+(k.L?'l':'s'); $('k-run').hidden=false; $('k-wait').hidden=true;
-  $('k-ttl').textContent='킹의 추천 '+n+(nw?' 오픈':' 진행 중'); $('k-sub').textContent=k.name;
+  $('k-ttl').textContent='킹의 추천 '+n+(nw?' 오픈':' 진행 중'); $('k-big').hidden=!blTx(k); $('k-sub').textContent=k.name;
   $('k-nb').className='nb'+(nw?' go':''); $('k-nb1').textContent=nw?'지금 시장가로 '+n+' 오픈':k.xr?'익절·손절·약익절'+(k.ls==='scalp'?'':'·약손절')+' 중 먼저 오는 것으로 끝납니다':'익절이나 손절에 닿으면 끝납니다';
   $('k-nb2').textContent=!nw&&lkMove(k)?lkMove(k):nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
   $('k-at').textContent=lkWhen(k.at)+' · '+lkAgo(k);
@@ -4313,7 +4361,7 @@ var AQC=[['now','지금 어때?'],['side','롱이야 숏이야?'],['sl','손절�
    숫자는 앱이 실제로 쓰는 상수(KPW·KPC·XR·FEE·EVSLIP·SPK…)에서 읽는다 → 규칙을 바꾸면 설명도 같이 바뀐다.
    칸을 새로 만들면 여기에 한 줄 추가할 것. 아직 앱에 없는 기능은 AQOFF 에 두고, 그 기능을 올릴 때 지운다.
    한 줄 = 열쇠:[이름, 찾을 말(띄어쓰기 없이), 첫 줄, [문단](함수도 됨), [함께 볼 것], 지금 화면 값 함수] */
-var AQOFF={bw:1,bl:1};
+var AQOFF={};
 function aqP(x){ return Math.round(Math.abs(x)*50)+'%'; }
 function aqH(ms){ return ms>=3600e3?ms/3600e3+'시간':ms/6e4+'분'; }
 function aqEl(i){ var e=$(i), t=e?[].map.call(e.childNodes,function(n){return n.textContent.trim();}).filter(Boolean).join(' · '):''; return !t||/^—|못 불러/.test(t)?null:t; }
@@ -4371,8 +4419,8 @@ var AQG={
  stuck:['화면이 안 바뀔 때',/(안|않)(움직|바뀌|바껴|바꿔|떠|뜨|열|보여|돼요?$|되요$)|멈[췄춰]|먹통|느려|오류|에러|렉/,'먼저 새로고침을 한 번 해 주세요.',['위쪽 LIVE가 켜져 있는지, 인터넷이 연결돼 있는지도 확인해 주세요. 나스닥·유가 칸만 비었다면 그 옆 새로고침 버튼을 누르면 됩니다.','그래도 그대로면 담당자에게 알려 주세요.'],['src','inst','code']],
  app:['이 앱 사용법',/주문.{0,3}(어디|어떻게)|자동매매|앱에서(바로)?(주문|매수|매도|거래)|이앱|앱|킹스박스|사용법|쓰는법|처음|어떻게(써|쓰|사용|보는|봐)/,'박스 구간과 추천 자리를 숫자로 보여 주는 참고용 계산기입니다.',['1. 설정 칸에 총 시드를 적습니다. 2. 맨 위 킹의 추천을 봅니다. 3. 지금 진입이면 진입가·익절·손절을 확인하고, 대기면 기다립니다.','주문은 거래소에서 직접 합니다. 앱이 대신 주문하지 않습니다.'],['king','box','seed','push']],
  aq:['차트 질문',/차트질문|질문|챗봇|상담|정해진답|엉뚱|딴소리|동문서답|(똑같|같은(말|답|소리))|너(는|누구|이름)|ai|인공지능/,'앱에 있는 값과 미리 써 둔 설명으로 답하는 칸입니다.',['AI가 새로 지어내는 답이 아니고, 적으신 질문은 어디에도 보내거나 저장하지 않습니다.'],['app','king']],
- bw:['빅웨이브 주의',/빅웨이브|빅웨|큰움직임/,'곧 크게 움직일 수 있으니 조심하라는 안내입니다.',['최근 4시간에 크게 움직인 뒤 되돌림이 나왔을 때 뜹니다. 이럴 때는 이후 4시간 안에 다시 크게 움직인 적이 평소보다 많았습니다.','위로 갈지 아래로 갈지는 반반이라 방향 신호는 아닙니다.'],['spk','bl']],
- bl:['빅롱',/빅롱|빅숏/,'롱 추천 중에서 힘이 실린 돌파일 때 붙는 이름표입니다.',['1시간봉이 볼린저밴드 위로 처음 마감하고 거래량이 평소의 2배 이상일 때 붙습니다. 익절·손절 기준은 다른 추천과 같습니다.'],['bb','king','bw']]
+ bw:['빅웨이브 주의',/빅웨이브|빅웨|큰움직임/,'곧 크게 움직일 수 있으니 조심하라는 안내입니다.',function(){var m=BWM[COIN];return ['최근 4시간에 2% 넘게 움직인 뒤 15분봉이 되돌아 마감하면 1시간 동안 뜹니다. '+COINS[COIN].ko+'은 이럴 때 4시간 안에 1.5% 이상 움직인 적이 '+m[1]+'%로, 평소 '+m[2]+'%보다 많았습니다.','위로 갈지 아래로 갈지는 반반이라 방향 신호는 아닙니다.'];},['spk','bl'],function(){return bwNow()?'지금 떠 있음':'지금은 안 떠 있음';}],
+ bl:['빅롱',/빅롱|빅숏/,'스윙 롱 추천 중에서 힘이 실린 돌파일 때 붙는 이름표입니다.',function(){return ['1시간봉이 볼린저밴드 위로 처음 마감하고 거래량이 평소의 2배 이상일 때 붙습니다. 익절·손절 기준은 다른 스윙 추천과 같습니다.','2022~2026년 비트·이더에서 붙은 추천은 승률 '+BLM[0][1]+'%, 안 붙은 스윙 롱은 '+BLM[1][1]+'%로 차이가 크지 않았습니다. 더 많이 넣으라는 뜻이 아닙니다.','빅숏은 재 보니 해마다 결과가 뒤집혀서 표시하지 않습니다.'];},['bb','king','bw']]
 };
 var AQGS=[['추천',['king','state','sw','small','cut','e2','avg','tp','sl','be','roi','fee','wr','whyt','rslt','close','push']],['차트',['box','weak','line','tri','bb','flow','bar','mode','ev','vs','vol','bl','zoom','cp','lqm']],['시장',['brief','tips','sched','nq','spk','bw','fund','oi','lsr','fr']],['기본·설정',['app','ls','lev','mm','seed','liq','ord','rule','src','stuck','inst','code','aq']]];
 /* 찾는 순서: 긴 이름이 짧은 이름보다 먼저 (약익절 > 익절, 역추세·추세 > …, 청산맵·강제청산 > 청산) */
@@ -4701,6 +4749,7 @@ window.__CONS=function(){
   var bad=[], now=last;
   if(!SETUP||!isFinite(now)||!SETUP.L.D) return {bad:[],st:'none',go:false};
   bad=aqBad().concat(h1Bad());
+  if(($('bw').offsetParent!==null)!==!!bwNow()||/NaN|undefined/.test($('bw').textContent)) bad.push('빅웨이브 칸이 계산과 다름');
   if(RLON){ /* 추천 고정 화면: 탭·추천 칸·판정·카드·차트가 같은 말을 하는지 */
     var K=LK(), T0=window.__LBLT||[], tx=function(i){return $(i).textContent;}, vis=function(i){return $(i).offsetParent!==null;}, n=K?lkSide(K):'', nw=K?lkNew(K,now):false,
         say=K?(nw?'지금 '+n+' 진입':n+' 진행 중'):'';
@@ -4709,6 +4758,7 @@ window.__CONS=function(){
       if(KING()&&(vis('k-why')!==!!WY||(WY&&(tx('k-wa')!==WY.a.join('')||tx('k-wb')!==WY.b.join('')||!WY.a.length||!WY.b.length)))) bad.push('카드 사유가 추천과 다름');
       if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
       if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
+    if(K){ var BL=blTx(K); if(vis('lk-bl')!==!!BL||vis('lk-big')!==!!BL||(BL&&(!K.L||K.ls!=='ev'))||(KING()&&vis('k-big')!==!!BL)||/NaN|undefined/.test(BL)) bad.push('빅롱 이름표가 추천과 다름'); } else if(vis('k-big')) bad.push('추천이 없는데 빅롱 이름표');
     if(K&&(!vis('lk-d')||tx('lk-d')!=='모든 투자의 판단과 책임은 본인에게 있습니다.')) bad.push('추천 바에 책임 문구 없음');
     if(K&&(vis('lk-mv')!==!!(K.bs||K.hs)||(vis('lk-mv')&&tx('lk-mv').indexOf(usdn(K.sl))<0))) bad.push('손절 옮기기 안내가 추천과 다름');
     var RB=$('rb'), ZL=RLON&&MY().last; if(RB&&ZL&&ZL.r!=='self'){ /* 결과 배너: 1차·2차 %가 계산과 같고, 가격 변동 %(소수점)는 안 나오게 */
