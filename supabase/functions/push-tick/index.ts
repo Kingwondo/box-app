@@ -4,7 +4,7 @@
 //     → 앱 화면의 킹의 추천과 글자 하나 다르지 않은 같은 코드로 판정 (서로 엇갈리지 않게)
 //  2) 바이낸스 선물 시세(앱과 같은 주소)로 BTC·ETH 킹의 추천을 계산
 //  3) 추천 하나를 익절·손절에 닿을 때까지 고정해 DB(kb_push_state 의 'reco')에 둠 (소유자 12/23). 앱은 kb_reco() 로 이것을 읽어 모두 같은 추천을 봄
-//  4) 추천이 새로 시작할 때와 익절·손절로 끝날 때만, 알림 켠 회원 폰으로 웹 푸시 발송
+//  4) 추천이 새로 시작할 때, 손절가를 옮길 때, 익절·손절로 끝날 때만, 알림 켠 회원 폰으로 웹 푸시 발송
 //     (사이트가 고정 기능 없는 옛 버전이면 예전처럼 새로 뜬 자리마다 발송, 같은 자리는 20분 안에 다시 안 보냄)
 // 비밀값: Supabase 가 함수에 자동으로 넣어주는 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 만 씁니다.
 // 웹 푸시 서명 키(VAPID)는 첫 실행 때 함수가 스스로 만들어 DB(kb_push_state, 회원 접근 불가)에 둡니다.
@@ -55,7 +55,7 @@ export function judge(src: string, calib: any, ks: Record<string, any[]>, now: n
 }
 // ── 추천 고정: 앞 상태 + 지금 시세 → 다음 상태. 규칙(lockPick·lockEnd)은 앱 core 의 것을 그대로 씀
 // deno-lint-ignore no-explicit-any
-export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number; xr?: number };
+export type Lock = { t: string; m: string; ls: string; L: boolean; name: string; e: number; e2: number | null; tp: number; sl: number; roi: number; n: number; at: number; b: number; h: number; l: number; chk: number; xr?: number; mv?: number; nx2?: number };
 export type Done = Lock & { r: 'win' | 'lose' | 'small' | 'cut' | 'time'; x: number; end: number };
 // alts = 진행 중에 따로 나온 다른 자리, done = 최근 12시간 안에 끝난 것. 포지션 종료를 누른 회원만 본다 (소유자 12/23)
 export type Reco = { cur: Lock | null; last: Done | null; alts?: Lock[]; done?: Done[] };
@@ -91,12 +91,15 @@ export function lockStep(src: string, calib: any, ks: Record<string, any[]>, m1:
   const cur = C.lockPick(go, now, m1[m1.length - 1], ms);
   return { ...pack({ cur, last: st.last }), ev: cur ? 'start' : null };
 }
+// 진행 중에 손절가가 옮겨졌나 (단타 +10%, 스윙 +6%에서 더 가기·+25%). 거래소 주문은 회원이 직접 옮겨야 해서 알린다 (소유자 12/30)
+export const moved = (a: Lock | null | undefined, b: Lock | null | undefined) => !!a && !!b && a.at === b.at && a.sl !== b.sl;
 // 종료를 누른 회원(o = 구독 설정의 out[코인])에게 이번 분에 알릴 것: 따라가던 추천이 끝났거나 새로 시작한 것
 // deno-lint-ignore no-explicit-any
 export function mineEvent(C: any, prev: Reco | null, next: Reco, o: { t: number; at: number }, ms: number): Lock | Done | null {
   const a = C.lkMine(prev, o, ms), b = C.lkMine(next, o, ms);
   if (b.cur && b.cur.at !== a.cur?.at) return b.cur;
   if (a.cur && !b.cur && b.last?.at === a.cur.at) return b.last.r === 'time' ? null : b.last;
+  if (moved(a.cur, b.cur)) return { ...b.cur, mv: 1 };
   return null;
 }
 // 결과 알림의 원금 대비 % (교차 50배, 왕복 수수료 0.08%). 앱의 lkRoi·lkEndRoi 와 같은 계산: 2차 자리에 닿은 적이 있을 때만 '2차까지'를 붙인다
@@ -114,9 +117,12 @@ export function lockMsg(coin: string, k: Lock | Done, at: Date) {
     title: '킹의 추천 ' + (({ win: '수익 도달', small: '약익절로 정리', cut: '약손절로 정리' } as Record<string, string>)[z.r] || '손절가 도달') + ' · ' + k.name + ' ' + side,
     body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + '\n' + endOf(z) + (z.r === 'small' || z.r === 'cut' ? '\n이 추천은 여기서 모두 정리합니다' : '') +
       '\n' + hm + ' 기준 · 추천가 기준 결과라 실제 체결과 다를 수 있습니다' };
+  if (k.mv) return { ...base, title: '손절가를 옮길 때입니다 · ' + k.name + ' ' + side,
+    body: COINS[coin].ko + ' 거래소 손절(SL) 주문을 ' + usd(k.sl) + '로 옮겨 주세요\n이 자리에서 끝나면 50배 원금 대비 ' + roiOf(k, k.sl, k.e) +
+      (k.nx2 ? '\n아직 안 닿은 2차 주문은 취소해 주세요' : '') + '\n익절가 ' + usd(k.tp) + '는 그대로입니다\n' + hm + ' 기준 · 이미 그 가격을 지났다면 앱에서 진행 상태를 먼저 확인해 주세요' };
   return { ...base,
     title: '킹의 추천 · ' + k.name + ' · ' + side + ' 자리',
-    body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) + (k.xr ? '\n중간에 약익절' + (k.ls === 'scalp' ? '로' : '·약손절로') + ' 먼저 끝날 수 있습니다' : '') +
+    body: COINS[coin].ko + ' ' + usd(k.e) + ' · 익절 ' + usd(k.tp) + ' · 손절 ' + usd(k.sl) + (k.xr ? '\n중간에 약익절' + (k.ls === 'scalp' ? '로' : '·약손절로') + ' 먼저 끝날 수 있습니다. 손절가를 옮길 때도 알려 드립니다' : '') +
       '\n과거 측정 1회 평균 원금 대비 ' + (k.roi < 0 ? '−' + Math.abs(k.roi) : '+' + k.roi) + '% (' + k.n.toLocaleString('en-US') + '건)' +
       '\n' + hm + ' 기준 · 참고용\n모든 투자의 판단과 책임은 본인에게 있습니다.' };
 }
@@ -255,7 +261,7 @@ let m1 = ks[0];
         }
         const S = lockStep(src, calib, K as any, m1, now, nowMs, prev);
         const { ev: _ev, ...nx } = S; reco[coin] = nx; step[coin] = [was, nx];
-        const k = S.ev === 'start' ? S.cur : S.ev === 'end' && S.last!.r !== 'time' ? S.last : null;
+        const k = S.ev === 'start' ? S.cur : S.ev === 'end' && S.last!.r !== 'time' ? S.last : moved(was?.cur, S.cur) ? { ...S.cur!, mv: 1 } : null;
         if (k) fresh.push({ coin, c: k as any, msg: lockMsg(coin, k, at) });
         out[coin] = S.cur ? '진행 중 ' + S.cur.name + (S.cur.L ? ' 롱' : ' 숏') : S.ev === 'end' ? '끝 ' + S.last!.r : '대기';
         continue;
@@ -290,7 +296,7 @@ let m1 = ks[0];
   if (locked) await setState('reco', reco);
   let sent = 0, gone = 0;
   // 종료한 회원만 받는 새 자리·결과가 있을 수 있으면 구독 목록을 읽는다
-  const side = Object.values(step).some(([a, b]) => JSON.stringify([a?.alts, a?.done, a?.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at))) !== JSON.stringify([b.alts, b.done, b.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at))));
+  const side = Object.values(step).some(([a, b]) => JSON.stringify([a?.alts, a?.done, a?.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))) !== JSON.stringify([b.alts, b.done, b.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))));
   if (fresh.length || spk.length || side) {
     const subs = await db('rpc/kb_push_targets', { method: 'POST', body: '{}' });
     const h = new Date(nowMs + 9 * 3600e3).getUTCHours();

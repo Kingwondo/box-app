@@ -736,7 +736,7 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 .trin b{display:block;color:var(--tx1);font-size:13.5px}.trin p{margin:2px 0 0}.trin details{margin:0;padding:0;border:0;background:none;border-radius:0}.trin summary{display:inline-block;margin:0;padding:6px 0 0;color:#FF9F43;font-weight:700;font-size:12.5px;cursor:pointer;background:none;border:0}.trin summary:before{margin-right:6px}.trin details p{padding:0}.trin details p+p{margin-top:5px}
 .trin.no{border-left-color:var(--line)}.trin [hidden]{display:none}.trin #tr-o:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .trin #tr-o button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx1);font:700 13px var(--body);cursor:pointer}.trin #tr-o i{font-style:normal;font-weight:400;font-size:12px;color:var(--tr2);margin-left:6px}
-#k-pv{margin:0 0 9px;padding:8px 11px;border-left:3px solid var(--sd);background:#17211F;border-radius:0 6px 6px 0;font-size:13px;line-height:1.5;color:var(--tx1);word-break:keep-all}.hl #lk-pv{color:var(--sd);font-size:12.5px;word-break:keep-all}
+#k-pv{margin:0 0 9px;padding:8px 11px;border-left:3px solid var(--sd);background:#17211F;border-radius:0 6px 6px 0;font-size:13px;line-height:1.5;color:var(--tx1);word-break:keep-all}#lk-mv[hidden]{display:none!important}.hl #lk-mv{margin:9px 0 8px;padding:8px 11px;border:1px solid var(--sdd);border-radius:8px;background:var(--sdg);color:var(--sd);font-weight:700;font-size:13px;line-height:1.5;word-break:keep-all}.hl #lk-pv{color:var(--sd);font-size:12.5px;word-break:keep-all}
 .hl #lk-y{display:flex;gap:8px;align-items:center;text-align:left;color:var(--tx1);cursor:pointer}.hl #lk-y b{flex:none;font:700 11.5px var(--body);color:var(--sd);border:1px solid var(--sdd);border-radius:5px;padding:1px 6px;margin:0}
 .hl #lk-y span{flex:1;min-width:0;font-size:12.5px;color:var(--tx1);word-break:keep-all}.hl #lk-y u{flex:none;color:var(--tx2);font-size:12px;text-underline-offset:3px}
 .rb-y{margin:9px auto 0;max-width:520px;font-size:13px;line-height:1.5;color:#F3EBD0;word-break:keep-all}.rb-y:empty{display:none}
@@ -829,7 +829,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.30 12:00</span>
+      <span class="ver">v12.30 17:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1344,8 +1344,8 @@ function pickAll(now){
    승률은 원금 +5% 이상으로 끝난 비율(약익절 포함, 중간 정리 규칙은 lockEnd 위 설명). 2차 비교는 중간 정리를 넣기 전 값 */
 /* 측정값은 코인마다 따로 잰 것 (12/30, 숏 폭 0.8% + 15분 반등 꺾임 기준. 2024-01-01~2026-12-28). 이더리움은 단타 1회 평균이 수수료 전부터 마이너스지만 구성을 그대로 두고 값만 적는다 (소유자 12/23 선택) */
 var KPW={sw:{tp:0.7,sl:0.7,e2:0.35,mx:12*3600e3}, sc:{tp:0.3,sl:0.5,mx:2*3600e3}}, KPFROM='2024-01~2026-12', KPC={
-  BTC:{sw:{roi:1.1,wr:65,n:5552}, sc:{roi:1.2,wr:69,n:1428}},
-  ETH:{sw:{roi:1.1,wr:60,n:7219}, sc:{roi:-0.7,wr:63,n:1866}}};
+  BTC:{sw:{roi:1.2,wr:57,n:5360}, sc:{roi:1.3,wr:69,n:1468}},
+  ETH:{sw:{roi:1.1,wr:58,n:7436}, sc:{roi:-0.6,wr:63,n:1906}}};
 Object.keys(KPC).forEach(function(c){ ['sw','sc'].forEach(function(k){ for(var x in KPW[k]) KPC[c][k][x]=KPW[k][x]; }); });
 /* 알림 서버(TF='__srv')는 코인 이름을 넘겨주지 않아 가격으로 가린다 (이더리움은 1만 달러 아래, 비트코인은 위) */
 function kpOf(now){ return KPC[TF==='__srv'?(now<10000?'ETH':'BTC'):COIN]||KPC.BTC; }
@@ -1404,8 +1404,9 @@ function lockPick(go,now,bar,ms){
   var c=pickTop(go).first, r=function(v){return Math.round(v*100)/100;};
   /* 2차(물타기) 자리는 아직 앞에 남아 있을 때만 */
   var e2=(c.e2&&(c.L?(c.e2<now&&c.e2>c.sl):(c.e2>now&&c.e2<c.sl)))?r(c.e2):null;
-  return {t:c.t,m:c.m,ls:c.ls,L:c.L,name:pickName(c),e:r(now),e2:e2,tp:r(c.tp),sl:r(c.sl),roi:c.roi,n:c.n,wr:c.wr,mx:c.mx,xr:1,at:ms,
-          b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t,y:whyOf(c,now)};
+  var y=whyOf(c,now);
+  return {t:c.t,m:c.m,ls:c.ls,L:c.L,name:pickName(c),e:r(now),e2:e2,tp:r(c.tp),sl:r(c.sl),roi:c.roi,n:c.n,wr:c.wr,mx:c.mx,xr:2,hd:c.ls!=='scalp'&&y&&y.d*(c.L?1:-1)>0?1:0,at:ms,
+          b:bar.t,h:Math.max(bar.h,now),l:Math.min(bar.l,now),chk:bar.t,y:y};
 }
 /* 포지션 종료 (소유자 12/23 "먼저 끝난 사람은 별개로 진행"):
    추천이 진행 중일 때 나온 다른 자리는 서버가 alts 에 따로 두고 같은 규칙(lockEnd)으로 끝까지 관리한다. 종료를 누른 회원만 이것을 받는다.
@@ -1547,7 +1548,7 @@ function triWhy(a){ var x=a&&a.length>41?triOf(a.slice(0,-1)):null; return x?{ty
 /* 시장이 조용한지 출렁이는지: 마감된 1시간봉 ATR(14)/종가가 최근 284개(약 12일) 가운데 몇 번째인지. 아래 1/3 = 1(조용), 위 1/3 = −1(출렁), 가운데 0.
    스윙 추천을 이걸로 나눈 측정 VQM [조용 건수, 승률, 출렁 건수, 승률]: 2024-01~2026-12, 카드 승률과 같은 기간·같은 방식.
    고를 때 안 쓴 2022~23년에도 두 코인 모두 같은 쪽(비트 68 대 61%, 이더 64 대 58%). 단타는 기간마다 달라 적지 않는다. 추천을 고르는 조건이 아니다 */
-var VQM={BTC:[1508,68,2307,62], ETH:[2040,65,3105,57]}, VQN=284;
+var VQM={BTC:[1333,58,2358,58], ETH:[1969,58,3305,59]}, VQN=284;
 function volQ(H){
   if(!H||H.length<VQN+15) return null;
   var n=H.length-1, a=null, v=[], i, q;
@@ -1564,7 +1565,7 @@ function whyOf(c,now){
   }catch(e){ return null; }
 }
 /* 이더리움 추천인데 측정값은 비트코인 것인가 (코인별로 나누기 전에 시작한 추천·자리별 표) */
-function btcMs(k){ return COIN!=='BTC'&&!(k.mx&&!k.xr&&(k.n===3936||k.n===1725))&&!(k.mx&&(k.n===4024||k.n===2079||k.n===4907||k.n===1935||k.n===kpOf(NaN)[k.ls==='scalp'?'sc':'sw'].n)); }
+function btcMs(k){ return COIN!=='BTC'&&!(k.mx&&!k.xr&&(k.n===3936||k.n===1725))&&!(k.mx&&(k.n===4024||k.n===2079||k.n===4907||k.n===1935||k.n===7219||k.n===1866||k.n===kpOf(NaN)[k.ls==='scalp'?'sc':'sw'].n)); }
 function whyTx(k){
   var y=k&&k.y; if(!y) return null;
   var a=[], b=[], n=k.L?'롱':'숏', T=TFN[k.t]+'봉', up=k.L, f=function(v){return Math.round(v).toLocaleString('en-US');}, g=k.L?1:-1,
@@ -1603,10 +1604,11 @@ function whyTx(k){
     if(lm[2]>=2) a.push(s0+lt+'였습니다 (원금 대비, 수수료 별도)'); else b.push(s0+(lm[2]>-2?'본전 부근('+lt+')이었습니다':lt+'였습니다')+' (원금 대비, 수수료 별도)'); }
   else if(wr) a.push('같은 자리의 최근 측정은 '+k.n.toLocaleString('en-US')+'건, 승률 '+wr+'%입니다');
   if(wr) b.push('열 번 중 '+['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'][Math.max(1,Math.min(9,Math.round((100-wr)/10)))]+(k.xr?' 번쯤은 수익으로 끝나지 못한':' 번쯤은 익절까지 가지 못한')+' 자리입니다');
+  /* 12/30 '흐름 보고 더 가기' 규칙으로 다시 재니 승률 차이가 없어져(±1%p) 3%p 넘게 벌어질 때만 적는다 */
   /* 가격 변동폭이 작은 편·큰 편 (스윙만, 가운데는 적지 않는다). 소유자 12/29: 비유 말고 바로 이해되는 말로 */
   var vm=VQM[COIN];
-  if((k.m==='ev'||k.m==='pb')&&k.mx&&vm&&y.vq===1) a.push('최근 12일 중 가격 변동폭이 작은 편이었습니다. 이럴 때 스윙 승률은 '+vm[1]+'%, 클 때는 '+vm[3]+'%였습니다');
-  if((k.m==='ev'||k.m==='pb')&&k.mx&&vm&&y.vq===-1) b.push('최근 12일 중 가격 변동폭이 큰 편이었습니다. 이럴 때 스윙 승률은 '+vm[3]+'%로, 작을 때('+vm[1]+'%)보다 낮았습니다');
+  if((k.m==='ev'||k.m==='pb')&&k.mx&&vm&&vm[1]-vm[3]>=3&&y.vq===1) a.push('최근 12일 중 가격 변동폭이 작은 편이었습니다. 이럴 때 스윙 승률은 '+vm[1]+'%, 클 때는 '+vm[3]+'%였습니다');
+  if((k.m==='ev'||k.m==='pb')&&k.mx&&vm&&vm[1]-vm[3]>=3&&y.vq===-1) b.push('최근 12일 중 가격 변동폭이 큰 편이었습니다. 이럴 때 스윙 승률은 '+vm[3]+'%로, 작을 때('+vm[1]+'%)보다 낮았습니다');
   /* 함께 보인 모양: 추천을 고른 조건이 아니라서 이유와 따로 적는다. 측정은 비트코인 추천 4,284건(2024-01~2026-12): 같은 쪽 이탈 1,093건 65%, 모양 없음 2,698건 62% */
   var c=[], q=y.tr, nt=q&&TRN[q.ty];
   if(nt){
@@ -1625,9 +1627,12 @@ function whyTx(k){
                  단타는 0.2%(원금 +10%)를 지나면 손절가도 +0.12% 자리로 한 번 옮긴다(bs).
    약손절(cut)   스윙만. 원금 −10%까지 물린 적이 있고(dd) 1시간이 지난 뒤, 원금 +3~−5% 구간에서 15분봉이 앞 15분봉의 고점(숏)·저점(롱)을 추천 반대쪽으로 넘어 마감하면 끝.
    측정(2024-01~2026-12, 107가지 + 조합을 앞·뒤 구간으로 나눠 고름): 비트 승률 56 → 64%, 1회 평균 +2.0 → +1.5%(오차 ±0.4).
-   k 에 적은 un·bs·dd·sl·pw 는 알림 서버가 그대로 이어서 저장한다. un·bs 는 마감된 1분봉에서만 바꾼다 */
-var XR={up:0.12, be:0.2, wait:{sw:3600e3, sc:1800e3}, dd:0.2, lo:-0.1, hi:0.06};
-function xrPx(k){ return Math.round(k.e*(1+(k.L?1:-1)*XR.up/100)*100)/100; }
+   흐름 보고 더 가기 + 손절가 올리기 (소유자 12/30 "무조건 약익절만 하는 세팅은 안 됨, 스윙도 챙겨야". 스윙만, xr=2 인 새 추천부터):
+     시작할 때 24시간 흐름(y.d)이 추천과 같은 쪽이면(hd) 위 약익절 자리에서 끝내지 않고 손절가를 원금 −15%로 줄여 더 간다(hs). 반대쪽이면 약익절 그대로.
+     원금 +25%를 찍으면 손절가를 +10% 자리로 올린다(bs). 거기에 닿아 끝나면 small.
+   k 에 적은 un·bs·hs·dd·sl·pw 는 알림 서버가 그대로 이어서 저장한다. un·bs·hs 는 마감된 1분봉에서만 바꾼다 */
+var XR={up:0.12, be:0.2, wait:{sw:3600e3, sc:1800e3}, dd:0.2, lo:-0.1, hi:0.06, hs:-0.3, sb:0.5, sl:0.2};
+function xrPx(k,v){ return Math.round(k.e*(1+(k.L?1:-1)*(v===undefined?XR.up:v)/100)*100)/100; }
 /* i 번째 1분봉에서 마감한 15분봉이 앞 15분봉을 추천 반대쪽으로 넘었나. 앞 1분봉이 모자라면 판단하지 않는다 */
 function flip15(bars,i,L){
   var end=bars[i].t+6e4, Q=9e5; if(end%Q) return false;
@@ -1642,12 +1647,13 @@ function lockEnd(k,bars,now,ms){
   if(!k.xr) k.xr=1; /* 중간 정리가 생기기 전에 시작해 아직 진행 중인 추천도 지금부터 같은 규칙 (소유자 12/23). chk 이후 봉만 보므로 지난 가격으로 소급하지 않는다 */
   if(k.pw===undefined&&k.chk===k.b) k.pw=k.e; /* 결과 설명용: 시작부터 본 추천만 가장 물렸던 가격을 적는다 */
   function bad(p){ if(k.pw!==undefined&&isFinite(p)&&(k.L?p<k.pw:p>k.pw)) k.pw=p; }
-  var sc=k.ls==='scalp', up=xrPx(k), r, i, c, hi, lo, q, el;
+  function no2(){ if(k.e2&&!k.h2){ k.e2=null; k.nx2=1; } } /* 옮긴 손절가가 2차 자리보다 앞이라 안 닿은 2차는 더 못 들어간다 → 화면·알림에서 뺀다 */
+  var sc=k.ls==='scalp', up=xrPx(k), r, i, c, hi, lo, q, el, on;
   for(i=0;i<bars.length;i++){ c=bars[i]; if(c.t<k.chk) continue;
     hi=c.h; lo=c.l; if(c.t===k.b){ if(!(hi>k.h)) hi=-Infinity; if(!(lo<k.l)) lo=Infinity; }
     bad(k.L?lo:hi);
     if(r=hit(hi,lo)) return end(r);
-    if(k.un&&(k.L?hi>=up:lo<=up)) return end('small',up);
+    on=k.un&&!k.hs&&!k.bs&&(k.L?hi>=up:lo<=up); if(on&&!k.hd) return end('small',up);
     if(k.e2&&!k.h2&&(k.L?lo<=k.e2:hi>=k.e2)) k.h2=1; /* 2차(물타기) 자리에 닿은 적 있음 → 화면이 '2차까지' 손익을 보여준다. 끝나는 판정에는 쓰지 않는다 */
     if(!sc&&!k.dd&&pc(k.L?lo:hi)<=-XR.dd) k.dd=1;
     if(c.t+6e4>ms) continue; /* 아직 진행 중인 1분봉 */
@@ -1655,12 +1661,14 @@ function lockEnd(k,bars,now,ms){
     if(sc&&!k.bs&&pc(k.L?hi:lo)>=XR.be){
       if(q<=XR.up) return end(q>=0.1?'small':'cut',c.c); /* 옮길 자리보다 이미 더 되돌아왔으면 그 가격에 끝 */
       k.bs=1; k.sl=up; }
+    if(on){ k.hs=1; k.sl=xrPx(k,XR.hs); no2(); if(q<=XR.hs) return end('lose',c.c); }
+    if(!sc&&k.xr>1&&!k.bs&&pc(k.L?hi:lo)>=XR.sb){ k.bs=1; k.sl=xrPx(k,XR.sl); no2(); if(q<=XR.sl) return end(q>0?'small':'lose',c.c); }
     if(el>=XR.wait[sc?'sc':'sw']){
-      if(k.dd&&q>=XR.lo&&q<=XR.hi&&flip15(bars,i,k.L)) return end('cut',c.c);
+      if(k.dd&&!k.hs&&!k.bs&&q>=XR.lo&&q<=XR.hi&&flip15(bars,i,k.L)) return end('cut',c.c);
       if(q<XR.up) k.un=1; }
   }
   if(r=hit(now,now)) return end(r);
-  if(k.un&&pc(now)>=XR.up) return end('small',up);
+  if(k.un&&!k.hd&&!k.bs&&pc(now)>=XR.up) return end('small',up);
   return ms-k.at>=(k.mx||LKMAX)?{r:'time',x:now}:null;
 }
 /*@/core*/
@@ -1775,10 +1783,18 @@ function lkHr(k){ return Math.round((k.mx||LKMAX)/3600e3)+'시간'; }
 /* 이 추천이 중간에 어떻게 끝날 수 있는지 한 줄. 바·판정·카드가 같은 말을 쓴다. 중간 정리 전에 시작한 추천(xr 없음)은 예전 말 */
 /* v = 가격 %. 익절·손절·지금 손익 %는 수수료를 뺀 값이라, 빼기 전 기준인 이 숫자에는 뺀 값을 같이 적는다 */
 function lkUp(v){ return '원금 +'+Math.round(v*LEV)+'%(수수료 빼면 '+sgn((v-FEE)*LEV,0)+'%)'; }
+/* 손절가를 옮긴 추천: 거래소에 건 손절 주문은 회원이 직접 옮겨야 해서 눈에 띄게 따로 적는다. 바·카드·폰 알림이 같은 가격을 쓴다 */
+function lkMove(k){ return k.bs||k.hs?'거래소 손절(SL) 주문도 '+usdn(k.sl)+'로 옮겨 주세요'+(k.nx2?'. 아직 안 닿은 2차 주문은 취소해 주세요':''):''; }
 function lkPlan(k){
   if(!k.xr) return '';
   var u='+'+Math.round(XR.up*LEV)+'%', p='('+usdn(xrPx(k))+', 수수료 빼면 '+sgn(lkRoi(k,xrPx(k)),0)+'%)';
   if(k.ls==='scalp') return k.bs?lkUp(XR.be)+'를 지나 손절가를 '+u+p+' 자리로 옮겼습니다. 닿으면 약익절로 모두 정리합니다':lkUp(XR.be)+'를 지나면 손절가를 '+u+p+' 자리로 옮기고, 30분 뒤부터는 '+u+'에 오면 약익절로 모두 정리합니다';
+  if(k.xr>1){
+    var at=function(v){ return '원금 '+sgn(v*LEV,0)+'%('+usdn(xrPx(k,v))+', '+netTx(lkRoi(k,xrPx(k,v)))+')'; }, more=at(XR.sb)+'를 지나면 손절가를 이익 쪽으로 올립니다';
+    if(k.bs) return at(XR.sb)+'를 지나 손절가를 '+at(XR.sl)+' 자리로 올렸습니다. 닿으면 모두 정리합니다';
+    if(k.hs) return '24시간 흐름이 추천과 같은 쪽이라 약익절하지 않고 더 갑니다. 손절가는 '+at(XR.hs)+' 자리로 줄였습니다. '+more+'. 익절가나 손절가에 닿으면 모두 정리합니다';
+    return (k.un?'1시간이 지나 ':'1시간 뒤부터는 ')+at(XR.up)+'에 오면 '+(k.hd?'24시간 흐름이 추천과 같은 쪽이라 손절가만 줄이고 더 갑니다':'약익절로 모두 정리합니다')+'. '+more+'. 물렸다 진입가 부근에서 다시 밀리면 약손절로 모두 정리합니다';
+  }
   return (k.un?'1시간이 지나 ':'1시간 뒤부터는 ')+'원금 '+u+p+'에 오면 약익절, 물렸다 진입가 부근에서 다시 밀리면 약손절로 모두 정리합니다';
 }
 /* 추천 시작·종료 시각(보는 기기 시간)과 걸린 시간. 진행 중 카드·직전 추천·결과 배너·차트 질문이 같은 말을 쓴다 */
@@ -1823,13 +1839,14 @@ function paintLock(e,b,s,now,list,go){
       +'<div class="lk-w" id="lk-w"><h5>지금 손익 <small>원금 대비</small></h5><div><span>1차만 들어갔다면</span><b id="lk-w1"></b><em id="lk-n1"></em></div><div id="lk-w2c"><span>2차까지 물탔다면</span><b id="lk-w2"></b><em id="lk-n2"></em></div></div>'
       +'<div class="lk-r"><div class="lk-b"></div><i class="lk-e lk-e2"></i><i class="lk-e"></i><i class="lk-n"></i></div>'
       +'<div class="lk-l"><span class="s">손절<b id="lk-sl"></b><i id="lk-slp"></i><em id="lk-slpn"></em></span><span class="e">추천 진입가<b id="lk-e"></b></span><span class="t">익절<b id="lk-tp"></b><i id="lk-tpp"></i><em id="lk-tppn"></em></span></div><div class="lk-2" id="lk-2"><div>2차 진입 (물타기)<b id="lk-e2v"></b></div><div class="lk-l lk-a"><span class="s">물타고 손절<b id="lk-asv"></b><i id="lk-as"></i><em id="lk-asn"></em></span><span class="e">물탄 평단<b id="lk-av"></b></span><span class="t">물타고 익절<b id="lk-atv"></b><i id="lk-at"></i><em id="lk-atn"></em></span></div></div>'
-      +'<p id="lk-pv"></p><p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
+      +'<p id="lk-mv"></p><p id="lk-pv"></p><p id="lk-y"><b>사유</b><span></span><u>자세히</u></p><p id="lk-p"></p><p id="lk-d">모든 투자의 판단과 책임은 본인에게 있습니다.</p>';
     e.appendChild(old);
     $('lk-y').addEventListener('click',function(ev){ ev.stopPropagation(); setKV('king'); $('su-k').scrollIntoView({behavior:'smooth',block:'start'}); });
   }
   var two2=function(id,v){ $(id).textContent=rawTx(v); $(id+'n').textContent=netTx(v); };
   var P=function(v){ return Math.max(1,Math.min(99,(v-k.sl)/(k.tp-k.sl)*100)); };
   var pv=prevTx(k), wy=whyTx(k); $('lk-pv').hidden=!pv; $('lk-pv').textContent=pv; $('lk-y').hidden=!wy; if(wy) $('lk-y').querySelector('span').textContent=wy.s;
+  var mv=lkMove(k); $('lk-mv').hidden=!mv; $('lk-mv').textContent=mv;
   $('lk-nm').textContent=k.name; $('lk-ag').textContent=lkAgo(k);
   var nw=lkNew(k,now); $('lk-st').textContent=nw?'새 추천':'진행 중';
   $('lk-h').textContent='킹의 추천 · '+(nw?'지금 '+lkSide(k)+' 진입!':lkSide(k)+' 진행 중');
@@ -1842,7 +1859,7 @@ function paintLock(e,b,s,now,list,go){
   var t2=old.querySelector('.lk-e2'); $('lk-2').hidden=t2.hidden=!k.e2; if(k.e2){ t2.style.left=P(k.e2)+'%'; $('lk-e2v').textContent=usdn(k.e2); var av=lkAvg(k); $('lk-av').textContent=usdn(av); two2('lk-as',lkRoi(k,k.sl,av)); two2('lk-at',lkRoi(k,k.tp,av)); }
   old.querySelector('.lk-n').style.left=P(now)+'%';
   old.querySelector('.lk-l').style.setProperty('--p',Math.max(28,Math.min(72,P(k.e)))+'%');
-  two2('lk-slp',lkRoi(k,k.sl)); two2('lk-tpp',lkRoi(k,k.tp)); /* 가격과 원금 대비 %를 두 줄 모두 같이 (소유자 12/23) */
+  two2('lk-slp',lkRoi(k,k.sl)); $('lk-slp').style.color=k.bs?'var(--mt)':''; two2('lk-tpp',lkRoi(k,k.tp)); /* 가격과 원금 대비 %를 두 줄 모두 같이 (소유자 12/23) */
   if(k.e2){ $('lk-asv').textContent=usdn(k.sl); $('lk-atv').textContent=usdn(k.tp); }
   $('lk-sl').textContent=usdn(k.sl); $('lk-e').textContent=usdn(k.e); $('lk-tp').textContent=usdn(k.tp);
 }
@@ -1890,14 +1907,14 @@ function lockView(now){
   c.className='su on '+(k.L?'l':'s'); $('k-run').hidden=false; $('k-wait').hidden=true;
   $('k-ttl').textContent='킹의 추천 '+n+(nw?' 오픈':' 진행 중'); $('k-sub').textContent=k.name;
   $('k-nb').className='nb'+(nw?' go':''); $('k-nb1').textContent=nw?'지금 시장가로 '+n+' 오픈':k.xr?'익절·손절·약익절'+(k.ls==='scalp'?'':'·약손절')+' 중 먼저 오는 것으로 끝납니다':'익절이나 손절에 닿으면 끝납니다';
-  $('k-nb2').textContent=nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
+  $('k-nb2').textContent=!nw&&lkMove(k)?lkMove(k):nw?'체결되면 손절 '+usd(k.sl)+' 먼저 거세요':'새로 들어가는 자리는 아닙니다. 시작 뒤 '+lkHr(k)+'이 지나면 추천만 종료됩니다';
   $('k-at').textContent=lkWhen(k.at)+' · '+lkAgo(k);
   var pv=prevTx(k), wy=whyTx(k); $('k-pv').hidden=!pv; $('k-pv').textContent=pv; $('k-why').hidden=!wy; $('k-wch').hidden=$('k-wc').hidden=!(wy&&wy.c.length);
   if(wy) [['k-wa',wy.a],['k-wc',wy.c],['k-wb',wy.b]].forEach(function(x){ var u=$(x[0]), j=x[1].join('|'); if(u.dataset.j===j) return; u.dataset.j=j; u.textContent=''; x[1].forEach(function(z){ u.appendChild(mkEl('li','',z)); }); });
   $('k-e').textContent=usd(k.e); var av=lkAvg(k); $('k-avg').hidden=!av;
   if(av){ $('k-e2').textContent=usd(k.e2); $('k-av').textContent=usd(av);
     $('k-at2').textContent=usd(k.tp)+' · '+bothTx(lkRoi(k,k.tp,av)); $('k-as').textContent=usd(k.sl)+' · '+bothTx(lkRoi(k,k.sl,av));
-    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비입니다. 왕복 수수료는 원금의 약 '+Math.round(FEE*LEV)+'%입니다. 물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.'+(k.wr?' 아래 3년 측정은 1차만 들어갔을 때의 결과입니다.':''); }
+    $('k-an').textContent='익절가와 손절가는 그대로이고 평단만 바뀝니다. %는 1차와 2차 증거금을 합친 금액 대비입니다. 왕복 수수료는 원금의 약 '+Math.round(FEE*LEV)+'%입니다. '+(k.hs||k.bs?'':'물탄 뒤 손절되면 잃는 금액은 1차만 들어갔을 때의 약 '+(2*lkRoi(k,k.sl,av)/lkRoi(k,k.sl)).toFixed(1)+'배입니다.')+(k.wr?' 아래 3년 측정은 1차만 들어갔을 때의 결과입니다.':''); }
   var pl=lkNowRoi(k,now); $('k-w1r').hidden=$('k-w2r').hidden=nw; pctCol($('k-w1'),lkRaw(pl.one)); $('k-n1').textContent='('+netTx(pl.one)+')';
   $('k-n2').textContent=pl.two===null?'':'('+netTx(pl.two)+')'; if(pl.two!==null) pctCol($('k-w2'),lkRaw(pl.two)); else { $('k-w2').className='no'; $('k-w2').textContent='아직 2차 자리에 안 닿음'; }
   $('k-now').textContent=usd(now);
@@ -1945,6 +1962,8 @@ function rbPlace(){
 function endTx(z){
   var T=lkDur(z), u=usdn(xrPx(z)), t;
   if(z.ls==='scalp'&&(z.r==='cut'||z.bs||z.x!==xrPx(z))) t=lkUp(XR.be)+'를 지났지만 익절가 '+usdn(z.tp)+'까지 가지 못했고, '+(z.bs?'옮겨 둔 손절가 '+u+'로 ':'')+'되돌아와 모두 정리했습니다';
+  else if(z.bs) t='원금 '+sgn(XR.sb*LEV,0)+'%를 지났지만 익절가 '+usdn(z.tp)+'까지 가지 못했고, 올려 둔 손절가 '+usdn(z.sl)+' 부근으로 되돌아와 모두 정리했습니다';
+  else if(z.hs) t='원금 '+sgn(XR.up*LEV,0)+'% 자리에서 흐름을 보고 더 갔지만 되돌아왔고, 줄여 둔 손절가 '+usdn(z.sl)+' 부근에서 끝났습니다';
   else if(z.r==='small') t=T+' 동안 익절가 '+usdn(z.tp)+'에 닿지 못했고, 정해 둔 약익절 자리 '+u+'에 와서 모두 정리했습니다';
   else t='한때 '+(isFinite(z.pw)?usdn(z.pw)+'까지':'원금 대비 −'+Math.round(XR.dd*LEV)+'% 넘게')+' 물렸다가 진입가 부근으로 돌아왔고, 15분봉이 다시 '+(z.L?'아래로':'위로')+' 마감해 모두 정리했습니다';
   return t+'. 규칙에 닿아 끝난 것이고, 다음 방향을 뜻하지는 않습니다.';
@@ -1972,7 +1991,7 @@ function rbShow(z){
   else { bs[1].className='no'; bs[1].textContent='해당 없음'; ns[1].textContent='물탄 사람 없음'; is[1].textContent='2차 자리 '+usdn(z.e2)+'에 안 닿음'; }
   q('p').textContent=LEV+'배 원금 대비'+(ro.two!==null?'(2차까지는 합친 원금)':'')+' · 추천가 기준이라 실제 체결과 다를 수 있습니다';
   var wy=whyTx(z); q('.rb-y').textContent=wy&&wy.end?wy.end[win?0:1]+(!win&&wy.ag?'. '+wy.ag:''):'';
-  if(sm||ct) q('.rb-y').textContent=endTx(z);
+  if(sm||ct||(!win&&(z.bs||z.hs))) q('.rb-y').textContent=endTx(z);
   q('button').onclick=rbClose;
   var W=document.querySelector('.wrap'), calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   W.appendChild(d);
@@ -2733,6 +2752,7 @@ function paintKingRule(){
    ['단타','15분·30분봉 추세 자리 중 1시간봉 큰 흐름과 같은 방향만 고릅니다. '+rule(KPW.sc)+'. 2차는 없습니다.'],
    ['한 번에 하나','추천이 나오면 끝날 때까지 바꾸지 않고, 끝난 뒤에 다음 자리를 찾습니다.'],
    ['약익절','스윙 '+hr(XR.wait.sw)+'·단타 '+hr(XR.wait.sc)+' 뒤부터 가격이 원금 +'+pc(XR.up)+' 자리에 오면 모두 정리합니다. 단타는 +'+pc(XR.be)+'를 지나면 손절가를 그 자리로 옮깁니다.'],
+   ['더 가는 스윙','시작할 때 24시간 흐름이 추천과 같은 쪽이면 약익절 자리에서 끝내지 않고, 손절가를 원금 −'+pc(XR.hs)+'로 줄여 익절가까지 더 갑니다. 스윙은 원금 +'+pc(XR.sb)+'를 지나면 손절가를 +'+pc(XR.sl)+' 자리로 올립니다. 거래소 손절 주문은 직접 옮기셔야 합니다.'],
    ['약손절','스윙이 원금 −'+pc(XR.dd)+'까지 물렸다가 진입가 부근으로 돌아온 뒤 다시 밀리면, 손절가까지 기다리지 않고 모두 정리합니다.'],
    ['과거 측정','바이낸스 1분봉 '+KPFROM+', 1차만 들어간 결과입니다. 승률(약익절 포함)은 '+rec('BTC','비트코인')+', '+rec('ETH','이더리움')+'입니다. 1회 평균은 원금 대비 '+avg('BTC','비트코인')+', '+avg('ETH','이더리움')+'입니다. 원금의 약 '+Math.round(FEE*50)+'%인 왕복 수수료를 빼기 전 값이라 실제 결과는 이보다 낮습니다.'],
    ['추천이 없을 때','조건에 맞는 자리가 없으면 비워 둡니다. 몇 시간씩 비어 있을 수도 있습니다.']
@@ -3352,7 +3372,7 @@ function pullP(){
     var p=a.pp(j); if(!isFinite(p))throw new Error('형식 오류');
     prev=last;last=p;neterr(null);
     /* 추천 익절·손절에 닿은 것 같으면 기다리지 않고 서버 결과를 바로 확인한다 (판정은 서버만 한다) */
-    var kk=LK(); if(kk&&((kk.L?(p>=kk.tp||p<=kk.sl):(p<=kk.tp||p>=kk.sl))||(kk.un&&(kk.L?p>=xrPx(kk):p<=xrPx(kk))))&&Date.now()-RLAT>5000) rlLoad();$('dot').className='dot';
+    var kk=LK(); if(kk&&((kk.L?(p>=kk.tp||p<=kk.sl):(p<=kk.tp||p>=kk.sl))||(kk.un&&!kk.hs&&!kk.bs&&(kk.L?p>=xrPx(kk):p<=xrPx(kk))))&&Date.now()-RLAT>5000) rlLoad();$('dot').className='dot';
     $('srctxt').textContent=a.L();
     var d=new Date();
     $('tstamp').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+' · 3초마다';
@@ -4216,7 +4236,7 @@ var AQG={
  king:['킹의 추천',/킹의?추천|킹추|추천(이|은|기준|조건)?/,'정해 둔 조건에 맞는 자리가 나오면 진입가·익절·손절을 한 번에 보여주는 칸입니다.',function(){return ['스윙은 박스를 막 벗어난 자리나 내리는 흐름에서 반등이 꺾인 자리, 단타는 15분·30분봉 추세 자리 중 1시간봉 흐름과 같은 방향만 고릅니다.','한 번 나오면 끝날 때까지 바뀌지 않고, 끝난 뒤에 다음 자리를 찾습니다. 조건이 안 맞으면 몇 시간씩 비어 있을 수도 있습니다.'];},['sw','state','tp','sl','wr']],
  state:['진입·진행 중·대기',/진행중|지금진입|다음자리|대기|새추천/,'추천이 지금 어느 단계인지 알려 주는 말입니다.',function(){return ['지금 진입: 나온 지 10분 안이고 가격이 추천 진입가에서 스윙 '+EVSLIP*100+'%, 단타 '+EVSLIP*50+'% 안쪽일 때입니다.','진행 중: 이미 시작된 추천이라 새로 들어가는 자리는 아닙니다.','다음 자리 대기: 지금은 조건에 맞는 자리가 없다는 뜻입니다.'];},['king','close']],
  sw:['스윙·단타',/스윙|단타|스캘/,'얼마나 짧게 보고 나오는 자리인지의 차이입니다.',function(){return ['킹의 추천 스윙은 익절·손절이 가격 '+KPW.sw.tp+'%(50배에서 원금 약 '+aqP(KPW.sw.tp)+')이고 길어야 '+aqH(KPW.sw.mx)+'입니다.','단타는 익절 '+KPW.sc.tp+'%(약 '+aqP(KPW.sc.tp)+')·손절 '+KPW.sc.sl+'%(약 '+aqP(KPW.sc.sl)+')이고 길어야 '+aqH(KPW.sc.mx)+'입니다. 2차는 스윙에만 있습니다.','역추세·추세 탭의 스윙·단타는 고른 봉에서 따로 계산한 참고용이라 폭이 다릅니다.'];},['king','e2','mode']],
- small:['약익절',/약익절?|작은익절/,'목표까지 못 가도 작은 이익에서 한 번에 모두 정리하는 것입니다.',function(){return ['스윙은 '+aqH(XR.wait.sw)+', 단타는 '+aqH(XR.wait.sc)+' 뒤부터 가격이 원금 +'+aqP(XR.up)+' 자리에 오면 정리합니다. 수수료 약 '+Math.round(FEE*50)+'%를 빼면 본전에 가까운 정리입니다.','단타는 원금 +'+aqP(XR.be)+'를 지나면 손절가를 그 자리로 옮깁니다. (%는 50배 기준)'];},['cut','be','tp']],
+ small:['약익절',/약익절?|작은익절/,'목표까지 못 가도 작은 이익에서 한 번에 모두 정리하는 것입니다.',function(){return ['스윙은 '+aqH(XR.wait.sw)+', 단타는 '+aqH(XR.wait.sc)+' 뒤부터 가격이 원금 +'+aqP(XR.up)+' 자리에 오면 정리합니다. 수수료 약 '+Math.round(FEE*50)+'%를 빼면 본전에 가까운 정리입니다.','스윙은 시작할 때 24시간 흐름이 추천과 같은 쪽이면 여기서 끝내지 않고 손절가를 −'+aqP(Math.abs(XR.hs))+'로 줄여 더 갑니다. +'+aqP(XR.sb)+'를 지나면 손절가를 +'+aqP(XR.sl)+'로 올립니다.','단타는 원금 +'+aqP(XR.be)+'를 지나면 손절가를 그 자리로 옮깁니다. (%는 50배 기준)'];},['cut','be','tp']],
  cut:['약손절',/약손절?|작은손절/,'손절가까지 기다리지 않고 진입가 부근에서 작게 정리하는 것입니다.',function(){return ['스윙이 원금 −'+aqP(XR.dd)+'까지 물렸다가 진입가 부근으로 돌아온 뒤 다시 밀리면 모두 정리합니다. 단타에는 없습니다.'];},['small','sl']],
  be:['본전',/본전|본절/,'들어간 돈이 늘지도 줄지도 않는 자리입니다.',function(){return ['들어갔다 나오는 수수료가 50배에서 원금의 약 '+Math.round(FEE*50)+'%라, 가격이 진입가 그대로면 그만큼 모자랍니다. 그래서 원금 +'+Math.round(FEE*50)+'~5%쯤은 돼야 실제로 본전입니다.'];},['fee','small']],
  e2:['1차·2차(물타기)',/물타기|물타|물탄|물탔|추매|[12]차(진입)?|일차|이차|분할진입/,'1차는 처음 들어가는 자리, 2차는 가격이 반대로 갔을 때 같은 금액을 더 넣어 평균 단가를 낮추는 자리입니다.',function(){return ['킹의 추천에서는 스윙에만 있고, 진입가에서 가격 '+KPW.sw.e2+'% 떨어진 자리입니다. 익절·손절가는 그대로입니다.','2차까지 들어가면 금액이 두 배라 손절 때 손실 금액도 커집니다. 정해진 2차 자리 말고 더 넣지는 마세요.'];},['avg','seed','sl']],
@@ -4229,10 +4249,10 @@ var AQG={
  whyt:['추천 사유',/추천사유|사유|조심할점/,'그 추천이 왜 나왔는지와 조심할 점을 추천이 나온 순간의 값으로 적어 둔 것입니다.',['추천 칸의 사유를 누르면 아래 카드에서 자세히 볼 수 있습니다. 나중에 차트가 바뀌어도 사유는 그대로 둡니다.'],['king','wr']],
  rslt:['결과 배너',/결과배너|배너|수익도달|시간(이)?지나종료/,'추천이 끝났을 때 결과를 크게 알려 주는 창입니다.',function(){return ['익절, 손절, 약익절, 약손절 중 무엇으로 끝났는지 나옵니다. 스윙 '+aqH(KPW.sw.mx)+', 단타 '+aqH(KPW.sc.mx)+'이 지나도 안 끝나면 시간이 지나 종료됩니다.'];},['small','cut','king']],
  close:['포지션 종료',/포지션종료|종료버튼|종료하기|되돌리기/,'먼저 정리한 분이 그 추천을 내 화면에서만 끝내는 버튼입니다.',['누르면 그 추천은 사라지고 다음 자리부터 새로 진행됩니다. 거래소 주문은 나가지 않으니 남은 포지션은 거래소에서 직접 정리해 주세요.','잘못 눌렀다면 그 추천이 아직 진행 중일 때 되돌릴 수 있습니다. 누른 기기에서만 적용됩니다.'],['king','state']],
- push:['추천 알림',/추천알림|알림|푸시|알람/,'앱을 꺼 둬도 킹의 추천이 나올 때와 끝날 때 폰으로 알려 주는 기능입니다.',['위쪽 추천 알림 버튼에서 켜고, 코인·스윙·단타·밤 시간 끄기를 고를 수 있습니다. 1~2분 늦을 수 있어 기준 시각을 같이 적습니다.','아이폰은 홈 화면에 추가한 앱에서만 됩니다.'],['king','inst']],
+ push:['추천 알림',/추천알림|알림|푸시|알람/,'앱을 꺼 둬도 킹의 추천이 나올 때, 손절가를 옮길 때, 끝날 때 폰으로 알려 주는 기능입니다.',['위쪽 추천 알림 버튼에서 켜고, 코인·스윙·단타·밤 시간 끄기를 고를 수 있습니다. 1~2분 늦을 수 있어 기준 시각을 같이 적습니다.','아이폰은 홈 화면에 추가한 앱에서만 됩니다.'],['king','inst']],
  mode:['역추세·추세 탭',/역추세|추세(탭|매매)?|돌파/,'고른 봉에서 직접 자리를 볼 때 쓰는 탭입니다. 킹의 추천과는 따로 계산한 참고용입니다.',['역추세는 박스 안에서 되돌아오는 움직임을 봅니다. 바닥 부근이면 롱, 천장 부근이면 숏입니다.','추세는 봉이 박스 밖으로 마감했을 때 깨진 방향을 봅니다.'],['box','king','ev']],
  ev:['이탈 경보',/이탈경보|이탈/,'봉이 박스 위나 아래로 막 벗어나 마감했다는 신호입니다.',['킹의 추천 스윙은 주로 이 자리에서 나옵니다. 상단 이탈이면 롱, 하단 이탈이면 숏 쪽입니다.','벗어났다가 다시 돌아오는 경우도 많아 손절이 꼭 필요합니다.'],['box','king','mode']],
- vol:['가격 변동폭',/변동(폭|성)/,'최근 가격이 평소보다 크게 오르내리는지를 말합니다.',function(){var v=VQM[COIN];return ['최근 12일과 견줘 작은 편인지 큰 편인지 보고, 스윙 추천 사유에 적습니다. '+COINS[COIN].ko+' 스윙 승률은 작을 때 '+v[1]+'%, 클 때 '+v[3]+'%였습니다.','추천을 고르는 조건은 아니고, 지나간 기록이라 앞으로도 같다는 보장은 없습니다.'];},['whyt','wr','sw']],
+ vol:['가격 변동폭',/변동(폭|성)/,'최근 가격이 평소보다 크게 오르내리는지를 말합니다.',function(){var v=VQM[COIN];return ['최근 12일과 견줘 작은 편인지 큰 편인지 봅니다. '+COINS[COIN].ko+' 스윙 승률은 작을 때 '+v[1]+'%, 클 때 '+v[3]+'%'+(v[1]-v[3]>=3?'였습니다.':'로 큰 차이가 없었습니다.'),'추천을 고르는 조건은 아니고, 지나간 기록이라 앞으로도 같다는 보장은 없습니다.'];},['whyt','wr','sw']],
  vs:['거래량 급등',/거래량급등|거래량/,'1시간봉 거래량이 평소보다 크게 늘었는지 보는 칸입니다.',function(){return ['거래량은 그 봉에서 거래된 양입니다. 평소의 몇 배인지로 적습니다.'].concat(VSOFF?['지금은 최근 측정이 좋지 않아 이 칸의 진입 신호를 쉬고 있습니다.']:['평소의 '+VSMIN+'배를 넘으면 불이 켜집니다.']);},['king','ev'],function(){return VS&&isFinite(VS.vr)?'1시간봉 거래량이 평소의 '+VS.vr.toFixed(1)+'배':null;}],
  weak:['흐린 점선·터치 횟수',/(흐린|하늘색|파란)?점선|터치(횟수)?|[0-9]회|몇회/,'박스 선에 가격이 몇 번 닿았는지로 선이 얼마나 믿을 만한지 봅니다.',['3회 미만이면 아직 약한 선이라 흐린 점선으로, 3회 이상이면 실선으로 그립니다.','초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.'],['box','line']],
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
@@ -4605,6 +4625,7 @@ window.__CONS=function(){
       if(WY&&/NaN|undefined|null|Infinity/.test(JSON.stringify(WY))) bad.push('사유에 깨진 값');
       if(K.y&&!WY) bad.push('사유 값이 있는데 문장이 없음'); }
     if(K&&(!vis('lk-d')||tx('lk-d')!=='모든 투자의 판단과 책임은 본인에게 있습니다.')) bad.push('추천 바에 책임 문구 없음');
+    if(K&&(vis('lk-mv')!==!!(K.bs||K.hs)||(vis('lk-mv')&&tx('lk-mv').indexOf(usdn(K.sl))<0))) bad.push('손절 옮기기 안내가 추천과 다름');
     var RB=$('rb'), ZL=RLON&&MY().last; if(RB&&ZL&&ZL.r!=='self'){ /* 결과 배너: 1차·2차 %가 계산과 같고, 가격 변동 %(소수점)는 안 나오게 */
       var RO=lkEndRoi(ZL), WB=[RO.one].concat(ZL.e2?[RO.two]:[]).map(function(v){ return v===null?'해당 없음물탄 사람 없음':sgn(lkRaw(v),0)+'%'+netTx(v); });
       var GB=[].map.call(RB.querySelectorAll('.rb-r>div'),function(o){ return o.querySelector('b').textContent+o.querySelector('em').textContent; });

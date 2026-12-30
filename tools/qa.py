@@ -136,12 +136,13 @@ async def main():
                                      (3,False,True,'break','scalp',dict(WHY,vr=1.3,h4=-1,d=0.2)),(5,True,True,'break','scalp',dict(WHY,p=108,vr=2.1,h1=None,d=None,wr=34)),(3,True,False,'range','swing',None),(4,False,True,'pb','ev',dict(WHY,lo=None,hi=None,p=None,h1=-1,vq=1,wr=65))):
                 st['i']=ci; PX=BOXES[ci][2]; g=1 if L else -1; ms=int(time.time()*1000)
                 e=PX-g*(20 if new else 100)   # 단타·스윙은 지금 추천 규칙, 역추세는 바꾸기 전에 시작한 옛 추천(제한 시간·승률 칸 없음)
-                cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=1.2,wr=69,n=1428,mx=7200000,xr=1),
-                             'ev':dict(t='1h',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),tp=e*(1+g*.007),sl=e*(1-g*.007),roi=1.1,wr=65,n=5552,mx=43200000,xr=1),
-                             'pb':dict(t='15m',ls='ev',name='15분 반등 꺾임 · 스윙',tp=e*(1+g*.007),sl=e*(1-g*.007),roi=1.1,wr=65,n=5552,mx=43200000,xr=1),
+                cur=dict(**({'break':dict(t='15m',ls='scalp',name='15분 단타 추세',tp=e*(1+g*.003),sl=e*(1-g*.005),roi=1.3,wr=69,n=1468,mx=7200000,xr=2),
+                             'ev':dict(t='1h',ls='ev',name='1시간 %s 이탈 경보 · 스윙'%('상단' if L else '하단'),tp=e*(1+g*.007),sl=e*(1-g*.007),roi=1.2,wr=57,n=5360,mx=43200000,xr=2,hd=1),
+                             'pb':dict(t='15m',ls='ev',name='15분 반등 꺾임 · 스윙',tp=e*(1+g*.007),sl=e*(1-g*.007),roi=1.2,wr=57,n=5360,mx=43200000,xr=2,hd=1),
                              'range':dict(t='1h',ls=kl,name='1시간 스윙 역추세',tp=PX+g*400,sl=PX-g*600,roi=4.4,n=183)}[km]),
                     m=km,y=y,L=L,e=e,e2=round(PX-g*230,2) if ci==3 else None,at=ms-(60000 if new else 3720000),b=0,h=0,l=0,chk=0)
                 if not new and km!='range': cur['un']=1          # 1시간 뒤 약익절 대기 중
+                if km=='ev': cur.update(hs=1,sl=round(e*(1-g*.003),2))   # 흐름이 같은 쪽이라 손절가를 −15%로 줄이고 더 가는 중
                 if km=='break' and ci==5: cur.update(bs=1,sl=round(e*(1+g*.0012),2))   # 단타: 손절가를 +6% 자리로 옮긴 뒤
                 await pg.wait_for_timeout(3200)
                 prev=dict(cur,L=(not L) if ci!=5 else L,r='cut' if ci==3 else 'small',x=e,at=ms-9*3600000,end=ms-8*3600000)   # 앞 추천: 반대 방향이면 이어 주는 한 줄, 같은 방향이면 없음
@@ -184,7 +185,7 @@ async def main():
                 await pg.click('#hl-x [data-x=back]'); await pg.wait_for_timeout(150); await xs('run','되돌린 뒤')
                 await pg.click('#hl-x [data-x=ask]'); await pg.click('#hl-x [data-x=yes]')
                 ms=int(time.time()*1000); alt=dict(cur,L=not L,t='30m',name='30분 다른 자리',e=PX,e2=None,tp=PX*(1-g*.007),sl=PX*(1+g*.007),at=ms+500)
-                for k in ('un','bs'): alt.pop(k,None)
+                for k in ('un','bs','hs'): alt.pop(k,None)
                 await reco(cur,prev,[alt]); await xs('run','새 자리')
                 if '30분 다른 자리' not in await pg.inner_text('#hl-k') or '직접 종료' not in await pg.inner_text('#lk-pv'): incons.append(f'{vw}px 종료 뒤 새 자리가 안 뜸')
                 z=dict(cur,r='lose',x=cur['sl'],end=int(time.time()*1000)); await reco(None,z,[alt],[z])
@@ -194,9 +195,15 @@ async def main():
                 if not await pg.query_selector('#rb.win'): incons.append(f'{vw}px 새 자리의 결과 배너가 안 뜸')
                 else: await pg.click('#rb button')
                 await xs('','새 자리도 끝난 뒤'); await pg.evaluate("localStorage.removeItem('bx_out')"); await pg.evaluate('window.__outReset()'); await reco(cur,prev)
+                if km=='ev':   # 손절가 옮기기: 옮기기 전(흐름 같은 쪽·반대쪽)과 +25% 뒤 +10%로 올린 상태
+                    for ex in (dict(hs=0,hd=1,sl=e*(1-g*.007)),dict(hs=0,hd=0,un=0,sl=e*(1-g*.007)),dict(hs=0,bs=1,sl=round(e*(1+g*.002),2)),dict(hs=1,bs=1,sl=round(e*(1+g*.002),2)),dict(hs=1,e2=None,nx2=1),dict(hs=1,bs=1,e2=None,nx2=1,sl=round(e*(1+g*.002),2))):
+                        await reco(dict(cur,**ex),prev); await pg.click('#kvbtn'); await pg.wait_for_timeout(120); combos+=1
+                        for x in (await pg.evaluate('window.__CONS()'))['bad']: incons.append(f'{vw}px 손절가 옮기기 {ex}: {x}')
+                        if ('정리' not in await pg.inner_text('#lk-p')) or await pg.evaluate('/NaN|undefined/.test(document.getElementById("hl-k").textContent)'): incons.append(f'{vw}px 손절가 옮기기 안내 문장 {ex}')
+                        if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                 for res in ('win','lose','time','small','cut'):
                     ms=int(time.time()*1000)
-                    await reco(None,dict(cur,r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
+                    await reco(None,dict(cur,**({'small':dict(bs=1,hs=0),'cut':dict(hs=0)}.get(res,{}) if km=='ev' else {}),r=res,x={'win':cur['tp'],'small':e*(1+g*.0012),'cut':e*(1-g*.0006)}.get(res,cur['sl']),end=ms-5000,at=ms-{'win':1,'lose':2,'time':3,'small':4,'cut':5}[res]*3600000))
                     shown=await pg.evaluate("(()=>{var r=document.getElementById('rb');if(!r)return '';var b=r.getBoundingClientRect(),t=r.querySelector('.rb-tx').getBoundingClientRect();return r.className+(/small|cut/.test(r.className)&&!/정리했습니다\\. 규칙에/.test(r.querySelector('.rb-y').textContent)?'!설명':'')+(/NaN|undefined/.test(r.textContent)?'!값':'')+(window.__CONS().bad.some(x=>/배너/.test(x))?'!결과%':'')+(b.left<0||b.right>innerWidth||t.top<b.top-1||t.bottom>b.bottom+1?'!넘침':'')})()")
                     if shown!={'time':'','small':'lose even small','cut':'lose cut'}.get(res,res): incons.append(f'{vw}px 결과 배너 {res}: "{shown}"')
                     if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
