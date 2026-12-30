@@ -5,6 +5,7 @@
 //  2) 바이낸스 선물 시세(앱과 같은 주소)로 BTC·ETH 킹의 추천을 계산
 //  3) 추천 하나를 익절·손절에 닿을 때까지 고정해 DB(kb_push_state 의 'reco')에 둠 (소유자 12/23). 앱은 kb_reco() 로 이것을 읽어 모두 같은 추천을 봄
 //  4) 추천이 새로 시작할 때, 손절가를 옮길 때, 익절·손절로 끝날 때만, 알림 켠 회원 폰으로 웹 푸시 발송
+//  5) 앱 소식(시장 읽기·발표 속보·빅웨이브·삼각수렴 등): 앱 core 의 alertsOf 가 돌려준 것을 그대로 발송. 새 종류는 index.html 만 고치면 됨 (이 함수는 다시 붙여 넣지 않음)
 //     (사이트가 고정 기능 없는 옛 버전이면 예전처럼 새로 뜬 자리마다 발송, 같은 자리는 20분 안에 다시 안 보냄)
 // 비밀값: Supabase 가 함수에 자동으로 넣어주는 SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 만 씁니다.
 // 웹 푸시 서명 키(VAPID)는 첫 실행 때 함수가 스스로 만들어 DB(kb_push_state, 회원 접근 불가)에 둡니다.
@@ -36,6 +37,8 @@ return {applyCalib:applyCalib,pickList:pickList,pickTop:pickTop,pickName:pickNam
   setPK:function(t,c){PK[t]=c;}, setVS:function(v){VS=v;}, TFS:TFS, PICKX:PICKX, CFG:CFG,
   SPK:(typeof SPK!=='undefined'?SPK:{}), SPKW:(typeof SPKW!=='undefined'?SPKW:5),
   lockFree:(typeof lockFree!=='undefined'?lockFree:null), lkMine:(typeof lkMine!=='undefined'?lkMine:null),
+  alertsOf:(typeof alertsOf!=='undefined'?alertsOf:null), alWant:(typeof alWant!=='undefined'?alWant:null), recoMsg:(typeof recoMsg!=='undefined'?recoMsg:null),
+  AL_SRC:(typeof AL_SRC!=='undefined'?AL_SRC:{}), AL_K:(typeof AL_K!=='undefined'?AL_K:[]),
   spkOf:(typeof spkOf!=='undefined'?spkOf:null), spkTitle:(typeof spkTitle!=='undefined'?spkTitle:null), spkBody:(typeof spkBody!=='undefined'?spkBody:null)};`;
 // deno-lint-ignore no-explicit-any
 export function makeCore(src: string): any { return new Function(PRE + src + POST)(); }
@@ -98,7 +101,7 @@ export const moved = (a: Lock | null | undefined, b: Lock | null | undefined) =>
 export function mineEvent(C: any, prev: Reco | null, next: Reco, o: { t: number; at: number }, ms: number): Lock | Done | null {
   const a = C.lkMine(prev, o, ms), b = C.lkMine(next, o, ms);
   if (b.cur && b.cur.at !== a.cur?.at) return b.cur;
-  if (a.cur && !b.cur && b.last?.at === a.cur.at) return b.last.r === 'time' ? null : b.last;
+  if (a.cur && !b.cur && b.last?.at === a.cur.at) return b.last;
   if (moved(a.cur, b.cur)) return { ...b.cur, mv: 1 };
   return null;
 }
@@ -114,8 +117,9 @@ export function lockMsg(coin: string, k: Lock | Done, at: Date) {
   const hm = new Date(at.getTime() + 9 * 3600e3).toISOString().slice(11, 16), side = k.L ? '롱' : '숏', z = k as Done;
   const base = { tag: 'reco|' + coin, url: './?pick=' + encodeURIComponent([coin, k.t, k.m, k.ls, k.L ? 'L' : 'S'].join('|')) };
   if (z.r) return { ...base, url: './',
-    title: '킹의 추천 ' + (({ win: '수익 도달', small: '약익절로 정리', cut: '약손절로 정리' } as Record<string, string>)[z.r] || '손절가 도달') + ' · ' + k.name + ' ' + side,
+    title: '킹의 추천 ' + (({ win: '수익 도달', small: '약익절로 정리', cut: '약손절로 정리', time: '시간이 지나 종료' } as Record<string, string>)[z.r] || '손절가 도달') + ' · ' + k.name + ' ' + side,
     body: COINS[coin].ko + ' 추천 진입 ' + usd(k.e) + ' → ' + usd(z.x) + '\n' + endOf(z) + (z.r === 'small' || z.r === 'cut' ? '\n이 추천은 여기서 모두 정리합니다' : '') +
+      (z.r === 'time' ? '\n이미 들어간 분은 정해 둔 익절·손절가 그대로입니다' : '') +
       '\n' + hm + ' 기준 · 추천가 기준 결과라 실제 체결과 다를 수 있습니다' };
   if (k.mv) return { ...base, title: '손절가를 옮길 때입니다 · ' + k.name + ' ' + side,
     body: COINS[coin].ko + ' 거래소 손절(SL) 주문을 ' + usd(k.sl) + '로 옮겨 주세요\n이 자리에서 끝나면 50배 원금 대비 ' + roiOf(k, k.sl, k.e) +
@@ -184,11 +188,21 @@ async function sendPush(sub: { endpoint: string; p256dh: string; auth: string },
   const body = await encrypt(sub.p256dh, sub.auth, te.encode(JSON.stringify(msg)));
   const r = await fetch(sub.endpoint, {
     method: 'POST',
-    headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(TTL), Urgency: 'high', Topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32), Authorization: await vapidAuth(sub.endpoint, V) },
-    body,
+    headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(msg.ttl || TTL), Urgency: 'high', Topic: msg.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32), Authorization: await vapidAuth(sub.endpoint, V) },
+    body, signal: AbortSignal.timeout(8000),
   });
   await r.body?.cancel();
   return r.status;
+}
+// 잠깐의 오류(혼잡·끊김)는 한 번 더 보냄
+// deno-lint-ignore no-explicit-any
+async function sendTry(s: any, m: any, V: any) {
+  for (let i = 0; ; i++) {
+    let st = 0;
+    try { st = await sendPush(s, m, V); } catch (_) { /* 아래에서 다시 */ }
+    if (i || (st && st !== 429 && st < 500)) return st;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
 }
 
 // ── DB (PostgREST, 서비스 키는 Supabase 가 함수에 자동으로 넣어 줌) ─────────
@@ -238,13 +252,16 @@ export async function tick() {
   // deno-lint-ignore no-explicit-any
   const fresh: { coin: string; c: Cand; msg: any }[] = [];
   const out: Record<string, string> = {};
-  const reco: Record<string, Reco> = (await getState('reco')) || {}, CM = makeCore(src), locked = !!CM.lockPick, step: Record<string, [Reco | null, Reco]> = {};
+  const reco: Record<string, Reco> = (await getState('reco')) || {}, CM = makeCore(src), locked = !!CM.lockPick, step: Record<string, [Reco | null, Reco]> = {}, KS: Record<string, any> = {};
+  // 끝난 결과·손절가 옮기기는 늦게라도 받아야 하므로 1시간까지 배달을 기다림
+  const msgOf = (coin: string, k: Lock | Done) => { let m: any = lockMsg(coin, k, at); try { if (CM.recoMsg) m = CM.recoMsg(k, m); } catch (_) { /* 원래 문구로 */ } return (k as Done).r || k.mv ? { ...m, ttl: 3600 } : m; };
   for (const coin of Object.keys(COINS)) {
     try {
       const sym = COINS[coin].sym, tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '1d'];
       const [px, ...ks] = await Promise.all([getJ(FAPI + 'ticker/price?symbol=' + sym), ...tfs.map((t) => klines(sym, t))]);
       const now = parseFloat(px.price), K: Record<string, unknown[]> = {};
       tfs.forEach((t, i) => (K[t] = ks[i]));
+      KS[coin] = K;
       if (locked) {
         const prev = reco[coin] || null, was: Reco | null = prev && JSON.parse(JSON.stringify(prev));   // lockEnd 가 진행 기록을 고치므로 앞 상태는 따로 둔다
         // 서버가 오래 쉬었으면(1분봉 300개 넘게) 못 본 구간부터 다시 받아 놓친 익절·손절이 없게
@@ -261,8 +278,8 @@ let m1 = ks[0];
         }
         const S = lockStep(src, calib, K as any, m1, now, nowMs, prev);
         const { ev: _ev, ...nx } = S; reco[coin] = nx; step[coin] = [was, nx];
-        const k = S.ev === 'start' ? S.cur : S.ev === 'end' && S.last!.r !== 'time' ? S.last : moved(was?.cur, S.cur) ? { ...S.cur!, mv: 1 } : null;
-        if (k) fresh.push({ coin, c: k as any, msg: lockMsg(coin, k, at) });
+        const k = S.ev === 'start' ? S.cur : S.ev === 'end' ? S.last : moved(was?.cur, S.cur) ? { ...S.cur!, mv: 1 } : null;
+        if (k) fresh.push({ coin, c: k as any, msg: msgOf(coin, k) });
         out[coin] = S.cur ? '진행 중 ' + S.cur.name + (S.cur.L ? ' 롱' : ' 숏') : S.ev === 'end' ? '끝 ' + S.last!.r : '대기';
         continue;
       }
@@ -291,41 +308,55 @@ let m1 = ks[0];
       spk.push({ title: C.spkTitle(x), body: C.spkBody(x) + '\n' + hm + ' 기준 · 참고용', tag: k, url: './' });
     }
   } catch (e) { out.spk = '오류: ' + (e as Error).message; }
+  // 앱 소식: 규칙·문구·받을 사람 기준이 모두 앱 core 에 있다. 여기 오류는 추천 알림에 영향을 주지 않는다
+  let news: any[] = [];
+  try {
+    if (CM.alertsOf) {
+      const S: Record<string, any> = {}, X: Record<string, any> = {};
+      await Promise.all([
+        ...Object.keys(CM.AL_SRC).map(async (k) => { S[k] = await getJ(SITE + CM.AL_SRC[k] + '?t=' + nowMs).catch(() => null); }),
+        ...CM.AL_K.map(async (a: string[]) => { X[a.join('|')] = await klines(a[0], a[1]).catch(() => null); }),
+      ]);
+      const r = CM.alertsOf({ ms: nowMs, src: S, K: KS, X, reco, seen, mem: await getState('news') });
+      await setState('news', r.mem);
+      news = r.msgs.slice(0, 8);   // 한 번에 너무 많이 나가지 않게
+      if (r.mem.err) out.news = JSON.stringify(r.mem.err);
+    }
+  } catch (e) { out.news = '오류: ' + (e as Error).message; }
   for (const k of Object.keys(seen)) if (nowMs - seen[k] > 6 * 3600e3) delete seen[k];
   await setState('seen', seen);
-  if (locked) await setState('reco', reco);
+  // 앱이 읽는 값에 서버 판과 마지막 발송 결과(종류·시각·성공 비율, 회원 수는 안 적음)를 같이 둔다. 앱은 코인 칸만 읽는다
+  const log = (await getState('log')) || {};
+  if (locked) await setState('reco', { ...reco, _al: { v: 2, news: out.news || 'ok', log } });
   let sent = 0, gone = 0;
   // 종료한 회원만 받는 새 자리·결과가 있을 수 있으면 구독 목록을 읽는다
   const side = Object.values(step).some(([a, b]) => JSON.stringify([a?.alts, a?.done, a?.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))) !== JSON.stringify([b.alts, b.done, b.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))));
-  if (fresh.length || spk.length || side) {
+  if (fresh.length || spk.length || news.length || side) {
     const subs = await db('rpc/kb_push_targets', { method: 'POST', body: '{}' });
-    const h = new Date(nowMs + 9 * 3600e3).getUTCHours();
-    for (const s of subs) {
-      const p = s.prefs || {}, coins: string[] = p.coins || ['BTC'];
-      if (p.quiet && h < 8) continue;
-      let dead = false;
-      for (const m of spk) {
-        try {
-          const st = await sendPush(s, m, V);
-          if (st === 404 || st === 410) { await db('kb_push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); gone++; dead = true; break; }
-          else if (st < 300) sent++;
-        } catch (_) { /* 한 명 실패해도 나머지는 보냄 */ }
-      }
-      if (dead) continue;
+    const h = new Date(nowMs + 9 * 3600e3).getUTCHours(), cnt: Record<string, [number, number]> = {};
+    // deno-lint-ignore no-explicit-any
+    const one = async (s: any) => {
+      const p = s.prefs || {}, coins: string[] = p.coins || ['BTC'], box: [string, any][] = [];
+      if (p.quiet && h < 8) return;
+      if (p.k?.spk !== false) for (const m of spk) box.push(['spk', m]);
       for (const coin of coins) {   // 코인마다 최대 1건 (배너 윗줄 우선)
         const o = p.out?.[coin], sp = step[coin], own = CM.lkMine && sp && o && nowMs - o.t < KEEP;
         const k = own ? mineEvent(CM, sp[0], sp[1], o, nowMs) : null;
-        const f = (own ? (k ? [{ coin, c: k as any, msg: lockMsg(coin, k, at) }] : []) : fresh).find((x) => x.coin === coin && (x.c.ls === 'scalp' ? p.sc !== false : p.sw !== false));
-        if (!f) continue;
-        try {
-          const st = await sendPush(s, f.msg, V);
-          if (st === 404 || st === 410) { await db('kb_push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }); gone++; break; }
-          else if (st < 300) sent++;
-        } catch (_) { /* 한 명 실패해도 나머지는 보냄 */ }
+        const f = (own ? (k ? [{ coin, c: k as any, msg: msgOf(coin, k) }] : []) : fresh).find((x) => x.coin === coin && (x.c.ls === 'scalp' ? p.sc !== false : p.sw !== false));
+        if (f) box.push(['reco', f.msg]);
       }
-    }
+      for (const m of news) if (CM.alWant(p, m, h)) box.push([m.k, m]);
+      for (const [kind, m] of box) {
+        const st = await sendTry(s, m, V), n = cnt[kind] || (cnt[kind] = [0, 0]);
+        if (st === 404 || st === 410) { await db('kb_push_subs?endpoint=eq.' + encodeURIComponent(s.endpoint), { method: 'DELETE' }).catch(() => null); gone++; return; }
+        n[1]++; if (st >= 200 && st < 300) { n[0]++; sent++; }
+      }
+    };
+    for (let i = 0; i < subs.length; i += 25) await Promise.all(subs.slice(i, i + 25).map((s: any) => one(s).catch(() => null)));   // 한 명 실패해도 나머지는 보냄
+    for (const k of Object.keys(cnt)) if (cnt[k][1]) log[k] = { at: nowMs, ok: Math.round(cnt[k][0] / cnt[k][1] * 100) };
+    if (Object.keys(cnt).length) await setState('log', log);
   }
-  return { region: (globalThis as any).Deno?.env.get('SB_REGION') || '', out, fresh: fresh.map((f) => f.msg.tag), spk: spk.map((m) => m.tag), sent, gone };
+  return { region: (globalThis as any).Deno?.env.get('SB_REGION') || '', out, fresh: fresh.map((f) => f.msg.tag), spk: spk.map((m) => m.tag), news: news.map((m) => m.tag), sent, gone };
 }
 
 if ((globalThis as any).Deno?.serve) {
