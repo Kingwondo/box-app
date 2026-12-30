@@ -91,7 +91,7 @@ export function lockStep(src: string, calib: any, ks: Record<string, any[]>, m1:
     if (k) alts.push(k);
     return { ...pack(st), ev: null };
   }
-  const cur = C.lockPick(go, now, m1[m1.length - 1], ms);
+  const cur = C.lockPick(go, now, m1[m1.length - 1], ms, st.last);   // 직전 추천을 넘겨 끝난 지 2시간 안의 반대 방향을 막는다 (소유자 12/30, 앱 core 의 lkCool)
   return { ...pack({ cur, last: st.last }), ev: cur ? 'start' : null };
 }
 // 진행 중에 손절가가 옮겨졌나 (단타 +10%, 스윙 +6%에서 더 가기·+25%). 거래소 주문은 회원이 직접 옮겨야 해서 알린다 (소유자 12/30)
@@ -327,7 +327,7 @@ let m1 = ks[0];
   await setState('seen', seen);
   // 앱이 읽는 값에 서버 판과 마지막 발송 결과(종류·시각·성공 비율, 회원 수는 안 적음)를 같이 둔다. 앱은 코인 칸만 읽는다
   const log = (await getState('log')) || {};
-  if (locked) await setState('reco', { ...reco, _al: { v: 2, news: out.news || 'ok', log } });
+  if (locked) await setState('reco', { ...reco, _al: { v: 3, news: out.news || 'ok', log } });
   let sent = 0, gone = 0;
   // 종료한 회원만 받는 새 자리·결과가 있을 수 있으면 구독 목록을 읽는다
   const side = Object.values(step).some(([a, b]) => JSON.stringify([a?.alts, a?.done, a?.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))) !== JSON.stringify([b.alts, b.done, b.cur].map((x: any) => [].concat(x || []).map((k: any) => k.at + '|' + k.sl))));

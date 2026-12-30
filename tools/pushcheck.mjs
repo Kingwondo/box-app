@@ -25,6 +25,14 @@ function mk(seed, tf, LO, HI, PX) {
     for (let i = 0; i < 297; i++) { const d = 1 + (299 - i) * 0.0002; f(i, d + 0.0002, d + 0.0006, i === 290 ? 0.997 : d - 0.0004, d); }
     f(297, 1.0005, 1.0040, 1.0004, 1.0030); f(298, 1.0030, 1.0032, 1.0001, 1.0002); out[299][1] = PX.toFixed(1);
   }
+  if (S.tap && (tf === '15m' || tf === '1d')) { // 저항(숏은 지지) 두드림·눌림: 일봉은 20일 평균 위(아래), 15분봉은 같은 선을 세 번 건드리고 못 넘음
+    const g = S.tap, f = (k, o, h, l, c) => { [o, h, l, c].forEach((x, j) => { out[k][j + 1] = (PX * x).toFixed(1); }); };
+    for (let i = 0; i < 299; i++) {
+      if (tf === '1d') { const c = 1 - g * (299 - i) * 0.001; f(i, c, c + 0.002, c - 0.002, c); continue; }
+      const t = i === 265 || i === 280 || i === 298, c = i === 298 && S.dip ? 1 + g * 0.0015 : 1; f(i, 1, g > 0 && t ? 1.003 : 1.001, g < 0 && t ? 0.997 : 0.999, c);
+    }
+    out[299][1] = PX.toFixed(1);
+  }
   out[299][4] = PX.toFixed(1); out[299][2] = (Math.max(+out[299][1], PX) * 1.0005).toFixed(1); out[299][3] = (Math.min(+out[299][1], PX) * 0.9995).toFixed(1);
   return out;
 }
@@ -51,6 +59,7 @@ for (let i = 0; i < N; i++) {
   S = { seed: i + 1, LO, HI, PX: LO + (HI - LO) * pos };
   if (i % 2) { const g = i % 4 === 1 ? 1 : -1; S = { ...S, brk: g, only: ['all', '15m', '30m'][(i >> 2) % 3], PX: g > 0 ? HI - 130 : LO + 130 }; }
   if (i % 10 === 4) S = { ...S, brk: 0, pb: 1, PX: LO + (HI - LO) * 0.5 };
+  if (i % 10 === 6 || i % 10 === 8) S = { ...S, brk: 0, tap: i % 20 < 10 ? 1 : -1, dip: i % 10 === 8, PX: LO + (HI - LO) * 0.5 };
   await pg.goto('http://127.0.0.1:8793/index.html');
   await pg.evaluate(() => localStorage.setItem('bx_code', 'TESTTEST'));
   await pg.goto('http://127.0.0.1:8793/index.html'); await pg.waitForTimeout(2500);
