@@ -3735,9 +3735,9 @@ $('cvw').addEventListener('wheel',function(e){e.preventDefault();
 /* 눌러서 끌기: 마우스는 상하좌우, 손가락은 좌우만 (위아래는 페이지 넘기기, touch-action:pan-y). 두 번 누르면 지금 화면으로 */
 (function(){
   var cv=$('cv'), D=null, ids={}, LT=null, LP=false; /* LT: 길게 누름 재는 중, LP: 손가락 십자선 */
-  function xh(e){ var b=cv.getBoundingClientRect(); XH=e?{x:e.clientX-b.left,y:e.clientY-b.top}:null; xhPaint(); }
+  function xh(e){ var b=cv.getBoundingClientRect(); XH=e?{x:e.clientX-b.left,y:e.clientY-b.top,f:e.pointerType==='touch'}:null; xhPaint(); }
   function lpEnd(){ clearTimeout(LT); LT=null; LP=false; }
-  cv.addEventListener('pointerleave',function(e){ if(e.pointerType!=='touch') xh(null); });
+  cv.addEventListener('pointerleave',function(e){ if(XH&&!XH.f) xh(null); }); /* 손가락으로 띄운 것은 다시 누를 때만 지운다 */
   cv.addEventListener('contextmenu',function(e){ if(LP||LT) e.preventDefault(); });
   cv.addEventListener('touchmove',function(e){ if(LP&&e.cancelable) e.preventDefault(); },{passive:false}); /* 십자선을 움직이는 동안 페이지가 넘어가지 않게 */
   document.addEventListener('pointerdown',function(e){ if(XH&&e.pointerType==='touch'&&e.target!==cv) xh(null); });
