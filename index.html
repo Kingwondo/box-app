@@ -840,7 +840,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.30 22:30</span>
+      <span class="ver">v12.31 01:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -4241,11 +4241,15 @@ function h1Bad(){ /* __CONS 가 부른다 */
   return bad;
 }
 var BRD=null; /* 차트 질문의 '뉴스' 답이 같은 글을 읽는다 */
-function brLoad(){
-  fetch('brief.json?t='+Date.now(),{cache:'no-store'})
+var brKey='', brAt=0;
+function brLoad(){ /* 켜 둔 채로도 새 글이 저절로 뜨게: 1분마다·다시 볼 때·폰 알림이 올 때 부른다. 바뀐 게 없으면 화면을 다시 그리지 않는다(읽던 자리 유지) */
+  brAt=Date.now();
+  fetch('brief.json',{cache:'no-cache'})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       if(d && d.hidden===true) d=null;
+      var ta=d&&d.ta4h, k=JSON.stringify(d)+(ta&&Date.now()-new Date(ta.updated).getTime()>9*3600*1000?'|old':'');
+      if(k===brKey) return; brKey=k;
       BRD=d;
       ktFill($('kt-s'),d); ktFill($('tipsc'),d);
       brFill($('br-body'),d,true); brFill($('br-body-s'),d);
@@ -4253,10 +4257,11 @@ function brLoad(){
       if($('br-at')) $('br-at').textContent=at;
       if($('br-at-s')) $('br-at-s').textContent=at;
     })
-    .catch(function(){ brFill($('br-body'),null); brFill($('br-body-s'),null); });
+    .catch(function(){ if(brKey) return; /* 잠깐 끊긴 것: 보던 글을 그대로 둔다 */ brFill($('br-body'),null); brFill($('br-body-s'),null); });
 }
 brLoad();
-setInterval(brLoad, 10*60*1000);
+setInterval(function(){ if(!document.hidden) brLoad(); }, 60*1000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-brAt>5000){ brLoad(); loadSch(); } });
 
 // ── 커플링 표시: 최근 1시간 나스닥(QQQ)·유가(WTI)·코인 방향이 같이 가는지 (바이낸스 선물 시세)
 // 측정(2024-12~2026-12, 1시간봉): 신호 때 같은 시간 동행 약 75%, 다음 1시간 방향은 48%.
@@ -5042,7 +5047,7 @@ function goSec(g){
   if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:a[0]==='brief'?'start':'center'}); },300);
 }
 try{ var _go=new URLSearchParams(location.search).get('go'); if(_go){ setTimeout(function(){ goSec(_go); },1500); history.replaceState(null,'',location.pathname); } }catch(e){}
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(!e.data) return; if(e.data.pick) goTo(e.data.pick); if(e.data.go){ brLoad(); goSec(e.data.go); } });
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(!e.data) return; if(e.data.fresh){ brLoad(); loadSch(); } if(e.data.pick) goTo(e.data.pick); if(e.data.go){ brLoad(); goSec(e.data.go); } });
 
 };
 </script>
