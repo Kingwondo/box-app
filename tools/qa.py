@@ -10,9 +10,9 @@ KING'S BOX 회원앱·관리자앱 자동 점검.
 필요한 것:  pip install playwright && playwright install chromium
 사용법:     python3 tools/qa.py        (저장소 루트에서)
             QA_FAST=1 python3 tools/qa.py   (PC 폭 하나·배율 둘만, 빠른 확인)
-            QA_W=390 QA_PORT=8792     (폭 하나만, 여러 개를 나눠 동시에 돌릴 때)
+            QA_VW=390, QA_PORT=8792     (폭 하나만 · 나란히 돌릴 때 포트를 다르게)
             QA_PART=0/2, 1/2          (상자를 몇 조각으로 나눠 동시에)
-            QA_VW=wv,pat,fib,ob,fvg,vp,vw,ma   (차트 보기 목록을 켠 채로)
+            QA_SHOW=wv,pat,fib,ob,fvg,vp,vw,ma   (차트 보기 목록을 켠 채로)
             QA_CHROME=/경로/chromium        (playwright 기본 브라우저가 없을 때)
 
 라벨 겹침은 index.html 의 flushLab() 이 window.__LBL 에 남기는 좌표로 센다.
@@ -64,7 +64,7 @@ async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(**({'executable_path':os.environ['QA_CHROME']} if os.environ.get('QA_CHROME') else {}))
         VWS=((1700,1100),) if os.environ.get('QA_FAST') else ((390,900),(820,1200),(1700,1100))
-        if os.environ.get('QA_W'): VWS=tuple(v for v in ((390,900),(820,1200),(1700,1100)) if str(v[0]) in os.environ['QA_W'].split(','))
+        if os.environ.get('QA_VW'): VWS=[v for v in VWS if str(v[0])==os.environ['QA_VW']]   # 폭 하나만 (QA_PORT 를 다르게 주면 나란히 돌릴 수 있다)
         for vw,vh in VWS:
             ctx=await b.new_context(viewport={'width':vw,'height':vh})
             pg=await ctx.new_page()
@@ -87,7 +87,7 @@ async def main():
                 rt.fulfill(status=200,content_type='application/javascript',body='/*x*/')))
             await pg.add_init_script("window.WebSocket=function(u){this.url=u;};"
                                      "window.WebSocket.prototype.close=function(){};"
-                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_VW','')}')}}catch(e){{}}")
+                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_SHOW','')}')}}catch(e){{}}")
             await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(600)
             assert await pg.is_visible('#gate'), '게이트가 안 보임'
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
