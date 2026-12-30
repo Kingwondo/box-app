@@ -131,9 +131,9 @@ async def main():
                         for x in r['bad']: incons.append(f'{vw}px 자동박스 {tf} {mode} {lset}: {x}')
             await pg.click('#auto'); await pg.wait_for_timeout(200)
             # 추천 고정(진행 중·끝) — 서버 kb_reco 응답을 흉내 내고, 어느 봉·방식에서도 화면이 그 추천 하나만 말하는지
-            async def reco(cur,last,alts=(),done=()):
+            async def reco(cur,last,alts=(),done=(),eth=(None,None)):
                 now=int(time.time()*1000)
-                v={'BTC':{'cur':cur,'last':last,'alts':list(alts),'done':list(done)},'ETH':{'cur':None,'last':None}}
+                v={'BTC':{'cur':cur,'last':last,'alts':list(alts),'done':list(done)},'ETH':{'cur':eth[0],'last':eth[1]}}
                 await pg.unroute('**supabase.co/**')
                 await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',
                     body=json.dumps({'v':v,'age':5,'now':now}) if 'kb_reco' in rt.request.url else '{"ok":true}')))
@@ -227,6 +227,26 @@ async def main():
                         for x in r['bad']: incons.append(f'{vw}px 대기({res}) {tab}: {x}')
                     if await pg.query_selector('#rb'): await pg.click('#rb button')
                     if await pg.query_selector('#rb'): incons.append(f'{vw}px 배너가 안 닫힘')
+            # 다른 코인 소식: 비트를 보는 동안 이더의 결과·새 자리. 비트 추천이 진행 중이면 새 자리는 안 띄운다
+            async def oth(want,name):
+                await pg.wait_for_timeout(300)
+                got=await pg.evaluate("(()=>{var e=document.getElementById('oth');return e.hidden?'':document.getElementById('oth-b').textContent})()")
+                if got!=want: incons.append(f'{vw}px 다른 코인 소식 {name}: "{got}"')
+                for x in (await pg.evaluate('window.__CONS()'))['bad']: incons.append(f'{vw}px 다른 코인 소식 {name}: {x}')
+                if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): incons.append(f'{vw}px 다른 코인 소식 {name}: 가로 넘침')
+                if got: await pg.click('#oth-x')
+            idle=dict(cur,r='time',x=e,end=int(time.time()*1000)-9*3600000)
+            for i,res in enumerate(('win','small','cut','lose','time')):
+                ms=int(time.time()*1000)
+                z=dict(cur,e2=None if i%2 else round(PX*(1-g*.003),2),h2=1,r=res,x={'win':cur['tp'],'lose':cur['sl']}.get(res,e),at=ms-3600000,end=ms-60000+i*5000)
+                await reco(None if i%2 else cur,idle,eth=(None,z))
+                await oth({'win':'이더리움은 수익 도달!','small':'이더리움 추천은 약익절로 정리','cut':'이더리움 추천은 약손절로 정리','lose':'이더리움 추천은 손절가 도달','time':''}[res],res)
+                await reco(None if i%2 else cur,idle,eth=(None,z)); await oth('',res+' 두 번째')
+            ms=int(time.time()*1000); n=dict(cur,e=PX,at=ms-60000)
+            await reco(dict(cur,at=ms-3600000),idle,eth=(n,None)); await oth('','새 자리(비트 진행 중)')
+            await reco(None,idle,eth=(dict(n,e=PX*1.01),None)); await oth('','새 자리(이미 벗어남)')
+            n=dict(n,at=ms-50000); await reco(None,idle,eth=(n,None)); await oth('이더리움은 현재 자리 발생!','새 자리')
+            await reco(None,idle,eth=(n,None)); await oth('','새 자리 두 번째')
             # 서버가 멈추면(응답 없음) 예전 방식으로 돌아오는지
             await pg.unroute('**supabase.co/**')
             await pg.route('**supabase.co/**',lambda rt: asyncio.ensure_future(rt.fulfill(status=200,content_type='application/json',body='{"ok":true}')))

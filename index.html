@@ -611,6 +611,17 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 #trt-g{flex:none;height:38px;padding:0 14px;border:1px solid #FF9F43;border-radius:9px;background:none;color:#FF9F43;font:700 13.5px var(--body);cursor:pointer}#trt-x{flex:none;background:none;border:0;color:var(--tx3);font-size:20px;line-height:1;padding:8px 4px;cursor:pointer}
 @media (min-width:700px){#trt{left:50%;right:auto;width:500px;margin-left:-250px;bottom:24px}}
 #upd[hidden]{display:none!important}
+/* 다른 코인 소식 (소유자 12/31): 보고 있지 않은 코인의 새 자리·결과를 위쪽에 띄운다 */
+#oth{--c:#33E1FF;--g:51,225,255;position:fixed;z-index:1390;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:14px 14px 13px;border:2px solid var(--c);border-radius:16px;background:linear-gradient(160deg,#18231F 0,#0E1614 70%);box-shadow:0 0 34px rgba(var(--g),.35),0 18px 50px rgba(0,0,0,.7);word-break:keep-all;animation:othIn .45s cubic-bezier(.2,1.3,.4,1) both}
+#oth[hidden]{display:none}#oth.L{--c:#4ADE9E;--g:74,222,158}#oth.S,#oth.lose,#oth.cut{--c:#FF7A85;--g:255,122,133}#oth.small{--c:#F2C879;--g:242,200,121}
+#oth.win{--c:#FFE600;--g:255,214,0;background:radial-gradient(ellipse at 50% 0,#5A3D00 0,#2A1C02 55%,#0D0A04 100%)}
+#oth small{display:block;padding-right:34px;font-size:12px;line-height:1.4;color:var(--tx2)}#oth b{display:block;margin-top:3px;font:900 23px/1.25 var(--body);letter-spacing:-.02em;color:var(--c)}
+#oth p{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--tx1)}#oth p.d{margin-top:4px;font-size:11.5px;color:var(--tx2)}#oth p:empty{display:none}
+#oth-g{display:block;width:100%;height:42px;margin-top:11px;border:0;border-radius:10px;background:var(--c);color:#0B1211;font:700 14.5px var(--body);cursor:pointer}
+#oth-x{position:absolute;right:8px;top:8px;width:34px;height:34px;border:0;background:none;color:var(--tx2);font-size:21px;line-height:1;cursor:pointer}
+@keyframes othIn{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@media (min-width:700px){#oth{left:50%;right:auto;width:480px;margin-left:-240px;top:20px}}
+@media (prefers-reduced-motion:reduce){#oth{animation:none}}
 #upd{position:fixed;z-index:1500;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
   display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:14px;
   background:linear-gradient(100deg,#0F3326,#101816 75%);border:1px solid var(--mt);
@@ -1217,6 +1228,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   <form id="aq-f"><input id="aq-i" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" aria-label="질문 적기" placeholder="예: 약익절이 뭐야?"><button type="submit">묻기</button></form>
   <p class="aq-d">참고용 차트 설명이며 개인 투자 상담이 아닙니다. 모든 투자의 판단과 책임은 본인에게 있습니다.</p>
 </div>
+<div id="oth" role="alert" hidden><small id="oth-e"></small><b id="oth-b"></b><p id="oth-s"></p><p class="d" id="oth-d"></p><button type="button" id="oth-g"></button><button type="button" id="oth-x" aria-label="닫기">×</button></div>
 <div id="trt" role="status" hidden><div><b id="trt-b"></b><span>가격 폭이 좁아지는 모양입니다. 진입 신호가 아니라 차트 참고입니다</span></div><button type="button" id="trt-g">보기</button><button type="button" id="trt-x" aria-label="닫기">×</button></div>
 <script>
 window.__startApp=function(){
@@ -1951,13 +1963,24 @@ function bwOf(cs,ms){
 /* ── 앱 소식 폰 알림 (소유자 12/30 "앱내의 업데이트 사항 모두"). 알림 서버(push-tick)가 1분마다 alertsOf 를 부르고, 돌려준 것을 그대로 보낸다.
    새 종류의 알림은 여기만 고치면 된다 (서버 코드를 다시 붙여 넣지 않음).
    ALK [종류, 알림 창 이름, 처음 값]. AL_SRC = 서버가 같이 읽어 줄 사이트 파일, AL_K = 더 받아 줄 봉 [심볼, 봉] */
-var ALK=[['brief','시장 읽기 새 글',1],['rel','발표 속보 · 발표 전 안내',1],['bw','빅웨이브 주의',1],['spk','나스닥·유가 급등락',1],['tri','삼각수렴 출현',1],['ta','비트코인 4시간봉 분석',0]];
+var ALK=[['oth','안 켠 코인의 새 자리 · 결과',1],['brief','시장 읽기 새 글',1],['rel','발표 속보 · 발표 전 안내',1],['bw','빅웨이브 주의',1],['spk','나스닥·유가 급등락',1],['tri','삼각수렴 출현',1],['ta','비트코인 4시간봉 분석',0]];
 var AL_SRC={brief:'brief.json',sched:'schedule.json'}, AL_K=[['BTCUSDT','4h'],['ETHUSDT','4h']];
 var ALTRI={'15m':['15분',9e5],'30m':['30분',18e5],'1h':['1시간',36e5],'4h':['4시간',144e5]};
+/* 다른 코인 소식 (소유자 12/31 "비트만 보는 사람은 이더가 어떻게 되고 있는지 모른다", "비트 추천이 없는데 이더에 나오면 자리 발생이라고 알려 달라").
+   앱 안 안내(othCheck)와 폰 알림(alertsOf)이 같은 제목을 쓴다. 자리를 알린 뒤 손절된 것을 숨기면 들어간 회원이 모르므로 손절도 알린다. OTHT = 알리는 결과와 제목 */
+var OTHT={win:'수익 도달!',small:'약익절로 정리',cut:'약손절로 정리',lose:'손절가 도달'}, OTHMS=600e3;
+function othTi(c,z){ var ko=c==='ETH'?'이더리움':'비트코인'; return ko+(z.r?(z.r==='win'?'은 ':' 추천은 ')+OTHT[z.r]:'은 현재 자리 발생!'); }
+/* 폰 알림: 그 코인을 켠 회원은 원래 추천 알림이 가므로 뺀다. 새 자리는 켜 둔 코인에 진행 중인 추천이 없을 때만 (m.busy = 진행 중인 추천의 시작 시각) */
+function othWant(p,m){
+  var C=p.coins||['BTC'], O=p.out||{}, o=O[m.oth]; if(C.indexOf(m.oth)>=0||(m.ls==='scalp'?p.sc===false:p.sw===false)) return false;
+  if(m.busy) return !C.some(function(c){ return m.busy[c]&&!(O[c]&&O[c].at===m.busy[c]); });
+  return !(o&&m.end-o.t<OUTMAX);
+}
 /* 이 회원이 이 알림을 받는가. h = 한국시간 시 */
 function alWant(p,m,h){
   p=p||{}; if(p.quiet&&h<8) return false;
   if(m.coin&&(p.coins||['BTC']).indexOf(m.coin)<0) return false;
+  if(m.oth&&!othWant(p,m)) return false;
   var v=(p.k||{})[m.k], d=ALK.filter(function(a){return a[0]===m.k;})[0];
   return v===undefined||v===null?!d||!!d[2]:!!v;
 }
@@ -1995,6 +2018,21 @@ function alertsOf(x){
       N[k]=1;
     });
     if(S.sched) M.rel=N;
+  });
+  part(function oth(){
+    var usd=function(v){ return '$'+Math.round(v).toLocaleString('en-US'); }, R=x.reco||{}, O=M.oth||(M.oth={}), C=['BTC','ETH'], busy={}, D='\n'+hm(ms)+' 기준 · ';
+    C.forEach(function(c){ if(R[c]&&R[c].cur) busy[c]=R[c].cur.at; });
+    C.forEach(function(c){
+      if(!R[c]) return; var k=R[c].cur, z=R[c].last, q=O[c], sd=function(a){ return a.L?'롱':'숏'; }, url=function(a){ return './?pick='+encodeURIComponent([c,a.t,a.m,a.ls,a.L?'L':'S'].join('|')); }, my=c==='ETH'?'비트코인':'이더리움', ko=c==='ETH'?'이더리움':'비트코인';
+      if(q&&z&&z.end>q.e&&OTHT[z.r]&&ms-z.end<OTHMS){
+        var pc=function(b){ var v=(z.x-b)/b*100*(z.L?1:-1)*50, f=function(a){ return (a<0?'−':'+')+Math.abs(a).toFixed(0)+'%'; }; return f(v)+'(수수료 빼면 '+f(v-FEE*50)+')'; },
+            hit=z.e2&&(z.h2||[z.pw,z.x].some(function(p){ return isFinite(p)&&(z.L?p<=z.e2:p>=z.e2); }));
+        add('oth','oth-'+c,othTi(c,z)+' · '+sd(z),z.name+' '+sd(z)+' · 진입 '+usd(z.e)+' → '+usd(z.x)+'\n50배 원금 대비 '+(hit?'1차만 '+pc(z.e)+'\n2차까지 물탔다면 '+pc((z.e+z.e2)/2):pc(z.e))+D+'추천가 기준 결과라 실제 체결과 다를 수 있습니다',{oth:c,ls:z.ls,end:z.end,url:url(z)});
+      }
+      if(q&&k&&k.at>q.n&&ms-k.at<OTHMS)
+        add('oth','oth-'+c,othTi(c,k)+' · '+sd(k),k.name+' '+sd(k)+' · 추천 진입가 '+usd(k.e)+' · 익절 '+usd(k.tp)+' · 손절 '+usd(k.sl)+'\n'+my+'은 지금 진행 중인 추천이 없습니다. 이 자리를 따라가시면 알림 설정에서 '+ko+'도 켜 주세요. 손절가를 옮길 때도 알려 드립니다'+D+'참고용\n모든 투자의 판단과 책임은 본인에게 있습니다.',{oth:c,ls:k.ls,busy:busy,url:url(k),ttl:600});
+      O[c]={n:Math.max(q?q.n:0,k?k.at:0),e:Math.max(q?q.e:0,z&&z.end||0)};
+    });
   });
   Object.keys(x.K||{}).forEach(function(c){
     var K=x.K[c], ko=c==='ETH'?'이더리움':'비트코인';
@@ -2295,7 +2333,7 @@ function rlLoad(){
       if(RLON){ RLOK=Date.now(); outTidy(); }
       if(!RLON&&!was){ if(first&&last!==null) render(); return; }
       if(!RLON&&$('hl-x')) $('hl-x').remove(); if(!RLON&&$('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; }
-      if(last!==null) render(); rbCheck();
+      if(last!==null) render(); rbCheck(); othCheck();
     }).catch(function(){ if(!RLTRY){ RLTRY=true; if(last!==null) render(); } /* 잠깐 끊긴 것: 마지막 상태를 그대로 둔다. 10분 넘게 못 읽으면 예전 방식으로 */
       if(RLON&&Date.now()-RLOK>600e3){ RLON=false; RL=null; if($('hl-x')) $('hl-x').remove(); if($('hl-k')){ $('hl-k').remove(); $('hl-b').hidden=$('hl-s').hidden=false; } if(last!==null) render(); }
     });
@@ -2308,7 +2346,39 @@ function rbCheck(){
   rbCheck.id=id; try{ localStorage.setItem(key,id); }catch(e){}
   rbShow(z);
 }
-function rbClose(){ clearTimeout(rbTimer); cancelAnimationFrame(rbRaf); ['rb','rbc'].forEach(function(i){ var x=$(i); if(x) x.remove(); }); window.removeEventListener('resize',rbPlace); }
+/* ── 다른 코인 소식: 보고 있지 않은 코인의 결과(끝난 지 10분 안)와 새 자리(보고 있는 코인에 추천이 없고, 지금 들어가도 되는 자리일 때)를 기기마다 한 번만 */
+var OTHS={}, othT=0, OTHV=null, othBusy=false; try{ OTHS=JSON.parse(localStorage.getItem('bx_oth')||'{}')||{}; }catch(e){}
+function othSeen(c,n,e){ var o=OTHS[c]||(OTHS[c]={n:0,e:0}), j=o.n+'|'+o.e; o.n=Math.max(o.n,n||0); o.e=Math.max(o.e,e||0); if(o.n+'|'+o.e!==j) try{ localStorage.setItem('bx_oth',JSON.stringify(OTHS)); }catch(x){} return o; }
+function othHide(){ clearTimeout(othT); $('oth').hidden=true; OTHV=null; }
+function othCheck(){
+  if(!RLON||!RL||last===null) return;
+  var ms=Date.now()-RLSKEW, me=MY(), c=COIN==='BTC'?'ETH':'BTC', m=lkMine(RL[c]||null,OUTS[c]||null,ms), k=m.cur, z=m.last, s, a=API[EX], me0=COIN, u;
+  othSeen(COIN,me.cur&&me.cur.at,me.last&&me.last.end); /* 지금 화면에서 본 것은 코인을 바꾼 뒤 다시 띄우지 않는다 */
+  if(OTHV&&(OTHV.c!==c||(!OTHV.z.r&&(me.cur||!k||k.at!==OTHV.z.at)))) othHide(); /* 새 자리라고 띄웠는데 그새 끝났거나 이 코인에도 추천이 나옴 */
+  if(OTHV||othBusy||$('rb')) return;
+  s=othSeen(c);
+  if(z&&z.end>s.e){ othSeen(c,0,z.end); if(OTHT[z.r]&&ms-z.end<=OTHMS){ othShow(c,z); return; } }
+  if(me.cur||!k||k.at<=s.n) return;
+  if(ms-k.at>OTHMS){ othSeen(c,k.at); return; }
+  COIN=c; try{ u=a.p(); }finally{ COIN=me0; } othBusy=true;
+  get(u).then(function(j){ othBusy=false; var p=a.pp(j), v=RLON&&RL&&RL[c]; if(!isFinite(p)||COIN!==me0||OTHV||$('rb')||LK()||!v||!v.cur||v.cur.at!==k.at) return;
+    othSeen(c,k.at); if(Math.abs(p-k.e)/k.e<=(k.ls==='scalp'?EVSLIP/2:EVSLIP)) othShow(c,k); /* 이미 진입가에서 벗어났으면 띄우지 않는다 (lkNew 와 같은 폭) */
+  }).catch(function(){ othBusy=false; });
+}
+/* 배너에 적을 말. __CONS 도 이것으로 견준다 */
+function othTx(z){
+  if(!z.r) return {s:lkSide(z)+' · 추천 진입가 '+usdn(z.e)+' · 익절 '+usdn(z.tp)+' · 손절 '+usdn(z.sl),d:COINS[COIN].ko+'은 지금 진행 중인 추천이 없습니다 · 참고용이며 판단과 책임은 본인에게 있습니다'};
+  var o=lkEndRoi(z); return {s:o.two===null?'원금 대비 '+bothTx(o.one):'원금 대비 1차만 '+bothTx(o.one)+' · 2차까지 '+bothTx(o.two),d:LEV+'배 · 진입 '+usdn(z.e)+' → '+usdn(z.x)+' · 추천가 기준이라 실제 체결과 다를 수 있습니다'};
+}
+function othShow(c,z){
+  var e=$('oth'), t=othTx(z); OTHV={c:c,z:z}; e.className=z.r||(z.L?'L':'S');
+  $('oth-e').textContent='킹의 추천 · '+z.name+' · '+lkSide(z); $('oth-b').textContent=othTi(c,z); $('oth-s').textContent=t.s; $('oth-d').textContent=t.d;
+  $('oth-g').textContent=COINS[c].ko+' 보기'; e.hidden=false; try{ if(navigator.vibrate) navigator.vibrate([120,80,120]); }catch(x){}
+  clearTimeout(othT); othT=setTimeout(othHide,30000);
+}
+$('oth-x').addEventListener('click',othHide);
+$('oth-g').addEventListener('click',function(){ var v=OTHV; othHide(); if(!v) return; KV='king'; document.querySelector('[data-coin="'+v.c+'"]').click(); setTimeout(function(){ $('hl').scrollIntoView({behavior:'smooth',block:'center'}); },900); });
+function rbClose(){ clearTimeout(rbTimer); cancelAnimationFrame(rbRaf); ['rb','rbc'].forEach(function(i){ var x=$(i); if(x) x.remove(); }); window.removeEventListener('resize',rbPlace); if(OTHV) $('oth').hidden=false; }
 function rbPlace(){
   var d=$('rb'), cv=$('rbc'); if(!d) return;
   var w=document.querySelector('.wrap').getBoundingClientRect(), a=document.querySelector('.price').getBoundingClientRect(), c=$('cv').getBoundingClientRect(),
@@ -2354,7 +2424,7 @@ function rbShow(z){
   if(sm||ct||(!win&&(z.bs||z.hs))) q('.rb-y').textContent=endTx(z);
   q('button').onclick=rbClose;
   var W=document.querySelector('.wrap'), calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  W.appendChild(d);
+  W.appendChild(d); if(OTHV) $('oth').hidden=true; /* 이 코인의 결과 배너가 먼저, 닫히면 다시 */
   if(win&&!calm){ var cv=mkEl('canvas'); cv.id='rbc'; W.appendChild(cv); }
   rbPlace(); window.addEventListener('resize',rbPlace);
   if(win&&!calm){ var t0=null; (function f(ts){ if(t0===null) t0=ts; if(!$('rbc')) return; rbConf((ts-t0)/1000||0); rbRaf=requestAnimationFrame(f); })(performance.now()); }
@@ -4070,7 +4140,7 @@ document.querySelectorAll('[data-coin]').forEach(function(b){
     COIN=b.dataset.coin;
     $('chtitle').textContent=COINS[COIN].ko+' 무기한';
     mkReset();
-    last=null; prev=null; candles=[]; CH=[]; CHK=''; VP=null; YM=null; YZ=1; box=null; CTF=null; PK={}; PICK=null; rbClose(); $('trt').hidden=true; triDots(); setTimeout(rbCheck,1500);
+    last=null; prev=null; candles=[]; CH=[]; CHK=''; VP=null; YM=null; YZ=1; box=null; CTF=null; PK={}; PICK=null; rbClose(); othHide(); $('trt').hidden=true; triDots(); setTimeout(rbCheck,1500);
     $('lp').textContent='—'; $('cmeta').textContent='차트 불러오는 중…';
     pullP(); pullK(); pullV(); pullPick();});
 });
@@ -5328,6 +5398,8 @@ window.__CONS=function(){
     if(K){ var BL=blTx(K); if(vis('lk-bl')!==!!BL||vis('lk-big')!==!!BL||(BL&&(!K.L||K.ls!=='ev'))||(KING()&&vis('k-big')!==!!BL)||/NaN|undefined/.test(BL)) bad.push('빅롱 이름표가 추천과 다름'); } else if(vis('k-big')) bad.push('추천이 없는데 빅롱 이름표');
     if(K&&(!vis('lk-d')||tx('lk-d')!=='모든 투자의 판단과 책임은 본인에게 있습니다.')) bad.push('추천 바에 책임 문구 없음');
     if(K&&(vis('lk-mv')!==!!(K.bs||K.hs)||(vis('lk-mv')&&tx('lk-mv').indexOf(usdn(K.sl))<0))) bad.push('손절 옮기기 안내가 추천과 다름');
+    if(OTHV){ var OX=othTx(OTHV.z), OB=$('oth').getBoundingClientRect(); /* 다른 코인 소식: 다른 코인 것만, 값이 계산과 같고 화면 안에 */
+      if(OTHV.c===COIN||tx('oth-b')!==othTi(OTHV.c,OTHV.z)||tx('oth-s')!==OX.s||(!OTHV.z.r&&K)||/NaN|undefined|—/.test(tx('oth'))||OB.left<0||OB.right>innerWidth||OB.top<0) bad.push('다른 코인 소식이 추천과 다름'); }
     var RB=$('rb'), ZL=RLON&&MY().last; if(RB&&ZL&&ZL.r!=='self'){ /* 결과 배너: 1차·2차 %가 계산과 같고, 가격 변동 %(소수점)는 안 나오게 */
       var RO=lkEndRoi(ZL), WB=[RO.one].concat(ZL.e2?[RO.two]:[]).map(function(v){ return v===null?'해당 없음물탄 사람 없음':sgn(lkRaw(v),0)+'%'+netTx(v); });
       var GB=[].map.call(RB.querySelectorAll('.rb-r>div'),function(o){ return o.querySelector('b').textContent+o.querySelector('em').textContent; });
@@ -5495,6 +5567,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     </div>
     <b class="ps-h">앱 소식</b>
     <div id="ps-k">
+      <label class="ps-o">안 켠 코인의 새 자리 · 결과<input type="checkbox" data-k="oth" checked></label>
       <label class="ps-o">시장 읽기 새 글<input type="checkbox" data-k="brief" checked></label>
       <label class="ps-o">발표 속보 · 발표 전 안내<input type="checkbox" data-k="rel" checked></label>
       <label class="ps-o">빅웨이브 주의<input type="checkbox" data-k="bw" checked></label>
