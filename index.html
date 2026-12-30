@@ -209,6 +209,8 @@ body:not(.unlocked) .wrap{display:none}
 .ps-box{background:var(--panel);border:1px solid var(--mt);border-radius:14px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto}
 .ps-box h3{margin:0 0 4px;font-size:17px}.ps-sub{font-size:12.5px;color:var(--tx2);margin:0 0 10px;line-height:1.5}
 .ps-o{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line2);font-size:14px;cursor:pointer}
+.ps-h{display:block;margin:14px 0 6px;font-size:12px;color:var(--mt)}.ps-h small{margin-left:8px;font-weight:400;color:var(--tx3);font-size:11.5px}
+.ps-2{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.ps-t{margin-top:8px}#ps-k .ps-o,.ps-2 .ps-o,.ps-t{padding:7px 0}
 .ps-o input{width:20px;height:20px;accent-color:#3DDC97}
 .ps-msg{font-size:12.5px;color:var(--mt);min-height:1em;margin:8px 0 0;line-height:1.5}.ps-msg.err{color:#FF8A8A}
 .ps-ok{width:100%;margin-top:10px;background:#3DDC97;color:#0B1211;border:0;border-radius:9px;padding:11px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
@@ -837,7 +839,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.30 18:10</span>
+      <span class="ver">v12.30 19:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -909,7 +911,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
       <button type="button" data-mm="iso">격리</button>
     </div>
     <span class="sp"></span>
-    <button type="button" class="btn" id="pushbtn" hidden>🔔 추천 알림</button>
+    <button type="button" class="btn" id="pushbtn" hidden>🔔 폰 알림</button>
     <button type="button" class="btn on" id="live">LIVE ON</button>
   </div>
 
@@ -1706,6 +1708,7 @@ function lockEnd(k,bars,now,ms){
    한 번 뜨면 4시간 안의 다음 것은 세지 않는다. 방향 신호가 아니고 추천을 고르는 조건도 아니다.
    BWM [건수, 그 뒤 4시간 안에 어느 쪽이든 1.5% 이상 움직인 %, 아무 때나 잰 %]: 바이낸스 선물 2024-01~2026-12. 되돌린 쪽이 더 크게 움직인 경우 비트 48%·이더 51%.
    고를 때 안 쓴 2022~23년에도 같은 쪽 (비트 52 대 29, 이더 62 대 40) */
+/*@core*/
 var BWM={BTC:[794,45,23], ETH:[1393,57,39]}, BWSHOW=3600e3;
 function bwOf(cs,ms){
   var n=cs?cs.length:0, i, x, p, b, z=null, t=-1/0, dn, up; if(n<40||ms-cs[n-1].t>20*6e4) return null;
@@ -1714,6 +1717,81 @@ function bwOf(cs,ms){
     t=x.t; z={at:x.t+9e5, mv:dn<-2&&x.c>x.o?dn:up}; }
   return z&&ms-z.at<BWSHOW?z:null;
 }
+/* ── 앱 소식 폰 알림 (소유자 12/30 "앱내의 업데이트 사항 모두"). 알림 서버(push-tick)가 1분마다 alertsOf 를 부르고, 돌려준 것을 그대로 보낸다.
+   새 종류의 알림은 여기만 고치면 된다 (서버 코드를 다시 붙여 넣지 않음).
+   ALK [종류, 알림 창 이름, 처음 값]. AL_SRC = 서버가 같이 읽어 줄 사이트 파일, AL_K = 더 받아 줄 봉 [심볼, 봉] */
+var ALK=[['brief','시장 읽기 새 글',1],['rel','발표 속보 · 발표 전 안내',1],['bw','빅웨이브 주의',1],['spk','나스닥·유가 급등락',1],['tri','삼각수렴 출현',1],['ta','비트코인 4시간봉 분석',0]];
+var AL_SRC={brief:'brief.json',sched:'schedule.json'}, AL_K=[['BTCUSDT','4h'],['ETHUSDT','4h']];
+var ALTRI={'15m':['15분',9e5],'30m':['30분',18e5],'1h':['1시간',36e5],'4h':['4시간',144e5]};
+/* 이 회원이 이 알림을 받는가. h = 한국시간 시 */
+function alWant(p,m,h){
+  p=p||{}; if(p.quiet&&h<8) return false;
+  if(m.coin&&(p.coins||['BTC']).indexOf(m.coin)<0) return false;
+  var v=(p.k||{})[m.k], d=ALK.filter(function(a){return a[0]===m.k;})[0];
+  return v===undefined||v===null?!d||!!d[2]:!!v;
+}
+/* x = {ms, src:{brief,sched}, K:{BTC:{'15m':봉…}}, X:{'BTCUSDT|4h':봉}, mem:지난번에 돌려준 mem}. 처음 돌 때(mem 없음)는 이미 올라와 있던 글을 보내지 않고 기억만 한다 */
+function alertsOf(x){
+  var M=x.mem||{}, first=!x.mem, out=[], ms=x.ms, S=x.src||{};
+  delete M.err;
+  function hm(t){ return new Date(t+9*36e5).toISOString().slice(11,16); }
+  function cut(t,n){ t=String(t||'').trim(); return t.length>n?t.slice(0,n-1).trim()+'…':t; }
+  function add(k,tag,title,body,o){ var m={k:k,tag:tag,title:title,body:body,url:'./',ttl:3600}, q; for(q in o||{}) m[q]=o[q]; out.push(m); }
+  function part(f){ try{ f(); }catch(e){ (M.err=M.err||{})[f.name]=String(e&&e.message).slice(0,80); } }
+  part(function brief(){
+    var b=S.brief; if(!b||b.hidden===true||!b.headline) return;
+    var u=Date.parse(b.updated), L=b.lines||[], fl=/^\[속보\]/.test(b.headline), one='', h=new Date(ms+9*36e5).getUTCHours();
+    /* 파일이 퍼지는 동안 옛 글과 새 글이 번갈아 읽힐 수 있어, 더 새 글이면서 제목이 바뀐 것만 */
+    if(isFinite(u)&&u>(M.bu||0)){
+      if(!first&&b.headline!==M.bh&&ms-u<3*36e5){
+        L.join('\n').split('\n').some(function(t){ var z=t.match(/^\s*한 줄 정리\s*:?\s*(.+)/); if(z) one=z[1]; return !!z; });
+        if(fl) add('rel','news','📢 '+cut(b.headline,70),[cut(L[0],240),one&&'한 줄 정리: '+cut(one,120)].filter(Boolean).join('\n'),{url:'./?go=brief'});
+        else add('brief','news','시장 읽기 · '+cut(b.headline,60),cut(one||L[0],200)+'\n자세한 글은 앱의 지금 시장 읽기에 있습니다',{url:'./?go=brief',silent:h<8});
+      }
+      M.bu=u; M.bh=b.headline;
+    }
+    var t=b.ta4h, v=t&&Date.parse(t.updated);
+    if(t&&isFinite(v)&&v>(M.tu||0)){
+      if(!first&&ms-v<3*36e5) add('ta','ta4h','비트코인 4시간봉 분석',[t.tip&&cut(t.tip,140),t.up&&t.up.range&&'🟢 '+t.up.range,t.down&&t.down.range&&'🔴 '+t.down.range].filter(Boolean).join('\n')+'\n'+hm(v)+' 기준 · 참고용',{url:'./?go=brief',silent:new Date(ms+9*36e5).getUTCHours()<8});
+      M.tu=v;
+    }
+  });
+  part(function rel(){
+    var R=M.rel||{}, N={};
+    ((S.sched||{}).events||[]).forEach(function(e){
+      var t=Date.parse(e.at), a=t-(e.pre||0)*6e4, b=t+(e.post||0)*6e4, k=e.at+'|'+e.title; if(!(e.pre>0)||!(ms>=a&&ms<b)) return;
+      if(!R[k]&&ms<t) add('rel','sched','곧 '+hm(t)+' · '+cut(e.title,60),'지금부터 '+hm(b)+'까지는 쉬는 시간입니다. 새로 들어가지 말고 기다리시고, 들고 있는 건 절반으로 줄이세요.'+(e.note?'\n'+cut(String(e.note).split(/(?<=다\.)\s/)[0],120):''),{url:'./?go=sched',ttl:Math.max(60,Math.round((t-ms)/1000))});
+      N[k]=1;
+    });
+    if(S.sched) M.rel=N;
+  });
+  Object.keys(x.K||{}).forEach(function(c){
+    var K=x.K[c], ko=c==='ETH'?'이더리움':'비트코인';
+    part(function bw(){
+      var z=bwOf(K['15m'],ms), B=M.bw||(M.bw={}), q=BWM[c]; if(!z||!q||z.at<=(B[c]||0)) return;
+      if(ms-z.at<9e5) add('bw','bw-'+c,'⚠ 빅웨이브 주의 · '+ko,'4시간 동안 '+(z.mv<0?'−':'+')+Math.abs(z.mv).toFixed(1)+'% 움직인 뒤 '+hm(z.at)+'에 되돌림이 나왔습니다. 이런 때 4시간 안에 1.5% 이상 움직인 비율이 '+q[1]+'%였습니다 (평소 '+q[2]+'%).\n어느 쪽으로 갈지는 반반이라 롱·숏 신호가 아닙니다. 손절 자리를 먼저 확인하세요.',{coin:c,ttl:1800});
+      B[c]=z.at;
+    });
+    part(function tri(){
+      Object.keys(ALTRI).forEach(function(t){
+        var a=K[t]||(x.X||{})[c+'USDT|'+t], T=M.tri||(M.tri={}), id=c+t, q=T[id], w=ALTRI[t][1]; if(!a||a.length<42) return;
+        var z=a[a.length-2].t; if(q&&q.z>=z) return;
+        var r=triOf(a.slice(0,-1)), s=r?a[r.s].t:null, n=r&&TRN[r.ty][0];
+        /* 앱 안 안내(triWatch)와 같은 조건 */
+        if(q&&r&&!r.dir&&!q.on&&z-q.z<=2*w&&(q.s===null||z-q.at>10*w||Math.abs(s-q.s)>10*w))
+          add('tri','tri-'+c,ko+' '+ALTRI[t][0]+'봉에 '+n+(/쐐기$/.test(n)?'가':'이')+' 나타났습니다',TRN[r.ty][1]+'.\n모양 안내이며 진입 신호가 아닙니다 · '+hm(z+w)+' 기준',{coin:c,ttl:1800,url:'./?go=tri|'+c+'|'+t});
+        T[id]={z:z,on:!!r,s:r?s:q?q.s:null,at:r?z:q?q.at:0};
+      });
+    });
+  });
+  return {msgs:out,mem:M};
+}
+/* 킹의 추천 알림 문구를 앱에서 덧붙이는 자리. m = 서버가 만든 {title,body,…} */
+function recoMsg(k,m){
+  if(!k.r&&!k.mv&&k.L&&k.y&&k.y.bl>=2){ m.title=m.title.replace('킹의 추천 · ','킹의 추천 · 빅롱 · '); m.body=m.body.replace('\n','\n빅롱: 1시간봉이 볼린저밴드 위로 처음 마감, 거래량 평소의 '+k.y.bl.toFixed(1)+'배\n'); }
+  return m;
+}
+/*@/core*/
 function bwNow(){ return bwOf(PK['15m'],Date.now()-RLSKEW); }
 function paintBw(){
   var z=bwNow(), M=BWM[COIN]; $('bw').hidden=!z; if(!z) return;
@@ -4382,7 +4460,7 @@ var AQG={
  whyt:['추천 사유',/추천사유|사유|조심할점/,'그 추천이 왜 나왔는지와 조심할 점을 추천이 나온 순간의 값으로 적어 둔 것입니다.',['추천 칸의 사유를 누르면 아래 카드에서 자세히 볼 수 있습니다. 나중에 차트가 바뀌어도 사유는 그대로 둡니다.'],['king','wr']],
  rslt:['결과 배너',/결과배너|배너|수익도달|시간(이)?지나종료/,'추천이 끝났을 때 결과를 크게 알려 주는 창입니다.',function(){return ['익절, 손절, 약익절, 약손절 중 무엇으로 끝났는지 나옵니다. 스윙 '+aqH(KPW.sw.mx)+', 단타 '+aqH(KPW.sc.mx)+'이 지나도 안 끝나면 시간이 지나 종료됩니다.'];},['small','cut','king']],
  close:['포지션 종료',/포지션종료|종료버튼|종료하기|되돌리기/,'먼저 정리한 분이 그 추천을 내 화면에서만 끝내는 버튼입니다.',['누르면 그 추천은 사라지고 다음 자리부터 새로 진행됩니다. 거래소 주문은 나가지 않으니 남은 포지션은 거래소에서 직접 정리해 주세요.','잘못 눌렀다면 그 추천이 아직 진행 중일 때 되돌릴 수 있습니다. 누른 기기에서만 적용됩니다.'],['king','state']],
- push:['추천 알림',/추천알림|알림|푸시|알람/,'앱을 꺼 둬도 킹의 추천이 나올 때, 손절가를 옮길 때, 끝날 때 폰으로 알려 주는 기능입니다.',['위쪽 추천 알림 버튼에서 켜고, 코인·스윙·단타·밤 시간 끄기를 고를 수 있습니다. 1~2분 늦을 수 있어 기준 시각을 같이 적습니다.','아이폰은 홈 화면에 추가한 앱에서만 됩니다.'],['king','inst']],
+ push:['폰 알림',/추천알림|알림|푸시|알람/,'앱을 꺼 둬도 킹의 추천이 나올 때, 손절가를 옮길 때, 끝날 때, 그리고 시장 읽기·발표 속보·빅웨이브 같은 앱 소식을 폰으로 알려 주는 기능입니다.',['위쪽 폰 알림 버튼에서 켜고, 코인·스윙·단타·소식 종류·밤 시간 끄기를 고를 수 있습니다. 1~2분 늦을 수 있어 기준 시각을 같이 적습니다.','아이폰은 홈 화면에 추가한 앱에서만 됩니다.'],['king','inst']],
  mode:['역추세·추세 탭',/역추세|추세(탭|매매)?|돌파/,'고른 봉에서 직접 자리를 볼 때 쓰는 탭입니다. 킹의 추천과는 따로 계산한 참고용입니다.',['역추세는 박스 안에서 되돌아오는 움직임을 봅니다. 바닥 부근이면 롱, 천장 부근이면 숏입니다.','추세는 봉이 박스 밖으로 마감했을 때 깨진 방향을 봅니다.'],['box','king','ev']],
  ev:['이탈 경보',/이탈경보|이탈/,'봉이 박스 위나 아래로 막 벗어나 마감했다는 신호입니다.',['킹의 추천 스윙은 주로 이 자리에서 나옵니다. 상단 이탈이면 롱, 하단 이탈이면 숏 쪽입니다.','벗어났다가 다시 돌아오는 경우도 많아 손절이 꼭 필요합니다.'],['box','king','mode']],
  vol:['가격 변동폭',/변동(폭|성)/,'최근 가격이 평소보다 크게 오르내리는지를 말합니다.',function(){var v=VQM[COIN];return ['최근 12일과 견줘 작은 편인지 큰 편인지 봅니다. '+COINS[COIN].ko+' 스윙 승률은 작을 때 '+v[1]+'%, 클 때 '+v[3]+'%'+(v[1]-v[3]>=3?'였습니다.':'로 큰 차이가 없었습니다.'),'추천을 고르는 조건은 아니고, 지나간 기록이라 앞으로도 같다는 보장은 없습니다.'];},['whyt','wr','sw']],
@@ -4570,7 +4648,7 @@ function aqAns(id){
     else { z=MY().last; a.h='지금 진행 중인 추천은 없습니다.'+(z?' 직전 추천은 이미 끝났습니다.':''); if(z) a.p.push('직전 추천은 '+z.name+' '+lkSide(z)+'이고, '+lkTx(z)+'로 끝났습니다. 끝난 자리를 뒤늦게 따라가지는 마세요.'); a.r=aqTabR(TF).concat(aqNearR()); a.g=['push','state']; }
   } else if(id==='when'){
     a.h=k?'지금 '+lkSide(k)+' 추천이 진행 중이고, 이것이 끝난 뒤에 다음 추천이 나옵니다.':'정해진 시간은 없고, 조건이 맞는 순간 나옵니다.'; a.p.push(KPFROM+' 기록으로 보면 '+C+'은 하루 평균 '+aqDay()+'번쯤이었습니다. 몰려서 나오는 날도, 거의 없는 날도 있습니다.');
-    if(!k&&RLON){ a.p.push(near); a.r=aqNearR(); } a.p.push('추천 알림을 켜 두면 앱을 꺼 둬도 알려 드립니다.'); a.g=['push','king','mode'];
+    if(!k&&RLON){ a.p.push(near); a.r=aqNearR(); } a.p.push('폰 알림을 켜 두면 앱을 꺼 둬도 알려 드립니다.'); a.g=['push','king','mode'];
   } else if(id==='nosl'){
     a.h='손절은 꼭 걸어 두세요.'; a.p.push('손절 없이 버티면 자주 살아나는 것처럼 보여도, 한 번 크게 밀릴 때 청산까지 갈 수 있습니다. 들어가자마자 손절 주문부터 거는 것이 기본입니다.'); if(k){ a.p.push(aqKing()+'.'); a.r=[['추천 손절가',usd(k.sl)]]; } a.g=['sl','liq','cut'];
   } else if(id==='big'){
@@ -4878,6 +4956,7 @@ window.__CONS=function(){
   Object.keys(EVNOW).forEach(function(t){ var x=EVNOW[t];
     if(x&&evLive(x,last)&&list.some(function(c){return c.go&&c.t===t&&c.m==='range'&&c.L!==x.L;})) bad.push(TFN[t]+' 이탈 경보 중 반대 역추세 추천'); });
   var P2=kl.filter(function(c){return c.go;}); if(P2.length&&P2.some(function(c){return c.m==='ev';})){ var T2=pickTop(P2); if(T2.second&&T2.second.L!==T2.first.L) bad.push('경보 아래 줄 방향 엇갈림'); }
+  var kq=[].map.call(document.querySelectorAll('#ps-k input'),function(i){ return i.dataset.k+i.parentNode.textContent.trim()+(i.defaultChecked?1:0); }).join(); if(kq!==ALK.map(function(a){ return a.join(''); }).join()) bad.push('폰 알림 종류가 알림 서버 기준과 다름');
   return {bad:bad, st:D.st, go:cardGo};
 };
 
@@ -4898,26 +4977,49 @@ function goTo(p){
   },a[0]!==COIN?900:0);
 }
 try{ var _pk=new URLSearchParams(location.search).get('pick'); if(_pk){ setTimeout(function(){ goTo(_pk); },1200); history.replaceState(null,'',location.pathname); } }catch(e){}
-if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&e.data.pick) goTo(e.data.pick); });
+/* 소식 알림: ?go=brief·sched → 그 칸으로, ?go=tri|코인|봉 → 그 차트로 */
+function goSec(g){
+  var a=String(g||'').split('|'), el, cb;
+  if(a[0]==='tri'){ cb=document.querySelector('[data-coin="'+a[1]+'"]'); if(cb&&COIN!==a[1]) cb.click(); cb=document.querySelector('[data-tf="'+a[2]+'"]'); if(cb&&TF!==a[2]) cb.click(); el=$('cv'); }
+  else el=a[0]==='brief'?($('brief').offsetParent?$('brief'):$('br-body-s')):a[0]==='sched'?$('bo'):null;
+  if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:a[0]==='brief'?'start':'center'}); },300);
+}
+try{ var _go=new URLSearchParams(location.search).get('go'); if(_go){ setTimeout(function(){ goSec(_go); },1500); history.replaceState(null,'',location.pathname); } }catch(e){}
+if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',function(e){ if(!e.data) return; if(e.data.pick) goTo(e.data.pick); if(e.data.go){ brLoad(); goSec(e.data.go); } });
 
 };
 </script>
 
 <div id="pushsheet" hidden role="dialog" aria-modal="true" aria-labelledby="ps-t">
   <div class="ps-box">
-    <h3 id="ps-t">🔔 킹의 추천 알림</h3>
-    <p class="ps-sub">앱을 꺼둬도 킹의 추천이 새로 나올 때와 익절·손절로 끝날 때 폰으로 알려드립니다. 소리·진동은 폰 설정(벨/진동/무음)을 그대로 따릅니다.</p>
+    <h3 id="ps-t">🔔 폰 알림</h3>
+    <p class="ps-sub">앱을 꺼둬도 아래에서 켠 소식을 폰으로 알려드립니다. 소리·진동은 폰 설정(벨/진동/무음)을 그대로 따릅니다.</p>
+    <b class="ps-h">코인</b>
+    <div class="ps-2">
     <label class="ps-o">비트코인<input type="checkbox" id="ps-btc" checked></label>
     <label class="ps-o">이더리움<input type="checkbox" id="ps-eth"></label>
+    </div>
+    <b class="ps-h">킹의 추천<small>새 자리 · 손절가 옮길 때 · 끝날 때</small></b>
+    <div class="ps-2">
     <label class="ps-o">스윙 자리<input type="checkbox" id="ps-sw" checked></label>
     <label class="ps-o">단타 자리<input type="checkbox" id="ps-sc" checked></label>
-    <label class="ps-o">밤 12시~아침 8시 끄기<input type="checkbox" id="ps-q"></label>
+    </div>
+    <b class="ps-h">앱 소식</b>
+    <div id="ps-k">
+      <label class="ps-o">시장 읽기 새 글<input type="checkbox" data-k="brief" checked></label>
+      <label class="ps-o">발표 속보 · 발표 전 안내<input type="checkbox" data-k="rel" checked></label>
+      <label class="ps-o">빅웨이브 주의<input type="checkbox" data-k="bw" checked></label>
+      <label class="ps-o">나스닥·유가 급등락<input type="checkbox" data-k="spk" checked></label>
+      <label class="ps-o">삼각수렴 출현<input type="checkbox" data-k="tri" checked></label>
+      <label class="ps-o">비트코인 4시간봉 분석<input type="checkbox" data-k="ta"></label>
+    </div>
+    <label class="ps-o ps-t">밤 12시~아침 8시 끄기<input type="checkbox" id="ps-q"></label>
     <p class="ps-msg" id="ps-msg"></p>
     <a class="ps-ok ps-chrome" id="ps-chrome" hidden href="intent://dykingsbox.com/?push=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fdykingsbox.com%2F%3Fpush%3D1;end">크롬에서 열어 허용하기</a>
     <button type="button" class="ps-ok" id="ps-on">알림 켜기</button>
     <div class="ps-row"><button type="button" class="ps-ln" id="ps-off" hidden>알림 끄기</button><button type="button" class="ps-ln" id="ps-x">닫기</button></div>
     <p class="ps-diag" id="ps-diag"></p>
-    <p class="ps-note">추천 하나가 끝나야 다음 추천이 나옵니다. 서버 기준은 교차 50배이고, 1~2분 늦을 수 있어 알림에 기준 시각을 적습니다. 참고용 정보이며 진입 여부는 직접 판단하세요.</p>
+    <p class="ps-note">추천 하나가 끝나야 다음 추천이 나옵니다. 밤 12시~아침 8시의 시장 읽기는 소리 없이 옵니다. 서버 기준은 교차 50배이고, 1~2분 늦을 수 있어 알림에 기준 시각을 적습니다. 참고용 정보이며 진입 여부는 직접 판단하세요.</p>
   </div>
 </div>
 
@@ -5059,7 +5161,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     return fetch(a.SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':a.KEY,'Authorization':'Bearer '+a.KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); }); }
   function prefs(){ var c=[]; if($('ps-btc').checked) c.push('BTC'); if($('ps-eth').checked) c.push('ETH');
-    return {coins:c, sw:$('ps-sw').checked, sc:$('ps-sc').checked, quiet:$('ps-q').checked, out:outP()}; }
+    return {coins:c, sw:$('ps-sw').checked, sc:$('ps-sc').checked, quiet:$('ps-q').checked, k:kP(), out:outP()}; }
+  function kEls(){ return [].slice.call(document.querySelectorAll('#ps-k input')); } /* 종류·처음 값은 core 의 ALK 와 같아야 한다 (__CONS 가 견줌) */
+  function kP(){ var r={}; kEls().forEach(function(i){ r[i.dataset.k]=i.checked; }); return r; }
   function outP(){ var r={}; try{ var o=JSON.parse(localStorage.getItem('bx_out')||'{}')||{}; Object.keys(o).forEach(function(c){ r[c]={t:o[c].t,at:o[c].at}; }); }catch(e){} return r; }
   /* 포지션 종료·되돌리기를 누르면 알림 서버도 같은 추천을 따라가게 설정만 다시 저장 */
   window.__pushOut=function(){ var p=null; try{ p=JSON.parse(localStorage.getItem('bx_push')||'null'); }catch(e){} var c=A()&&A().code(); if(!p||!c) return;
@@ -5067,7 +5171,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     cur().then(function(s){ if(s) return rpc('kb_push_subscribe',{p_code:c,p_device:A().dev(),p_sub:s.toJSON(),p_prefs:p}); }).catch(function(){}); };
   function load(){ try{ var p=JSON.parse(localStorage.getItem('bx_push')||'null'); if(!p) return null;
     $('ps-btc').checked=p.coins.indexOf('BTC')>=0; $('ps-eth').checked=p.coins.indexOf('ETH')>=0;
-    $('ps-sw').checked=p.sw!==false; $('ps-sc').checked=p.sc!==false; $('ps-q').checked=!!p.quiet; return p; }catch(e){ return null; } }
+    $('ps-sw').checked=p.sw!==false; $('ps-sc').checked=p.sc!==false; $('ps-q').checked=!!p.quiet; kEls().forEach(function(i){ var v=(p.k||{})[i.dataset.k]; i.checked=v===undefined?i.defaultChecked:!!v; }); return p; }catch(e){ return null; } }
   function say(t,err){ msg.textContent=t||''; msg.className='ps-msg'+(err?' err':''); }
   /* 화면 진단 줄: 회원이 캡처 한 장만 보내면 어디서 막혔는지 알 수 있게. 창을 닫았다 열어도 마지막 기록이 남는다 */
   var VER=((document.querySelector('.ver')||{}).textContent||'').trim();
@@ -5081,7 +5185,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     var last=step; if(!last){ try{ last=localStorage.getItem('bx_pdiag'); }catch(e){} }
     $('ps-diag').textContent=t+(last?' · 마지막: '+last:'');
   }
-  function paint(on){ btn.classList.toggle('on',!!on); btn.textContent=on?'🔔 알림 켜짐':'🔔 추천 알림';
+  function paint(on){ btn.classList.toggle('on',!!on); btn.textContent=on?'🔔 알림 켜짐':'🔔 폰 알림';
     $('ps-on').textContent=on?'설정 저장':'알림 켜기'; $('ps-off').hidden=!on; }
   function cur(){ if(!ok) return Promise.resolve(null);
     return navigator.serviceWorker.getRegistration().then(function(r){ return r?r.pushManager.getSubscription():null; }).catch(function(){return null;}); }
@@ -5128,8 +5232,8 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
       return lim(rpc('kb_push_subscribe',{p_code:code, p_device:A().dev(), p_sub:s.toJSON(), p_prefs:p}),15000,'t_save');
     }).then(function(j){
       if(!j||!j.ok) throw new Error(j&&j.reason||'fail');
-      diag('완료'); localStorage.setItem('bx_push',JSON.stringify(p)); paint(true); say('알림을 켰습니다. 방금 온 시험 알림처럼 킹의 추천에 새 자리가 오면 알려드립니다.');
-      navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification('킹스박스 알림이 켜졌습니다',{body:'킹의 추천 자리가 오면 이렇게 알려드립니다. 소리·진동은 폰 설정을 따릅니다.',icon:'./icon-192.png',badge:'./icon-192.png',vibrate:[250,120,250],tag:'kb-test'}); }).catch(function(){});
+      diag('완료'); localStorage.setItem('bx_push',JSON.stringify(p)); paint(true); say('알림을 켰습니다. 방금 온 시험 알림처럼 켜 둔 소식을 알려드립니다.');
+      navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification('킹스박스 알림이 켜졌습니다',{body:'켜 둔 소식이 있으면 이렇게 알려드립니다. 소리·진동은 폰 설정을 따릅니다.',icon:'./icon-192.png',badge:'./icon-192.png',vibrate:[250,120,250],tag:'kb-test'}); }).catch(function(){});
     }).catch(function(e){
       var m=String(e&&e.message); diag('멈춤 '+m.slice(0,60));
       say(m==='perm_quiet'?'허용 창이 접혀 있습니다. 주소창 왼쪽·오른쪽의 종 아이콘(🔕)을 눌러 허용해 주세요. 안 보이면 크롬 ⋮ → 설정 → 사이트 설정 → 알림 → 요청 표시를 "모든 요청 펼치기"로 바꾸고 다시 눌러 주세요.'

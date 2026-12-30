@@ -1,4 +1,4 @@
-var CACHE='kings-box-1798616190';
+var CACHE='kings-box-1798619337';
 var SHELL=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./art.jpg','./art-sm.jpg'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL);}).then(function(){return self.skipWaiting();}));});
@@ -18,16 +18,16 @@ self.addEventListener('push',function(e){
   var d={}; try{ d=e.data?e.data.json():{}; }catch(x){ d={title:'킹스박스',body:e.data?e.data.text():''}; }
   e.waitUntil(self.registration.showNotification(d.title||'킹의 추천',{
     body:d.body||'', tag:d.tag||'kb', renotify:true, icon:'./icon-192.png', badge:'./icon-192.png',
-    vibrate:[250,120,250], requireInteraction:false, data:{url:d.url||'./'}
+    silent:!!d.silent, vibrate:d.silent?undefined:[250,120,250], requireInteraction:false, data:{url:d.url||'./'}
   }));
 });
 self.addEventListener('notificationclick',function(e){
   e.notification.close();
   var url=new URL((e.notification.data&&e.notification.data.url)||'./',self.registration.scope).href;
-  var pick=new URL(url).searchParams.get('pick');
+  var q=new URL(url).searchParams, pick=q.get('pick'), go=q.get('go');
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(ws){
     for(var i=0;i<ws.length;i++){ var w=ws[i]; if(w.url.indexOf(self.registration.scope)===0&&w.url.indexOf('/admin')<0&&'focus' in w){
-      if(pick) w.postMessage({pick:pick}); return w.focus(); } }
+      if(pick||go) w.postMessage({pick:pick,go:go}); return w.focus(); } }
     return clients.openWindow(url);
   }));
 });
