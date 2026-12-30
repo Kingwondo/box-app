@@ -95,7 +95,8 @@ input:disabled{color:var(--tx3);background:#0E1413}
 .ch b{font-size:14.5px;font-weight:700} .ch span{font-size:12px;color:var(--tx3)}
 .pad{padding:14px 16px}
 canvas{display:block;width:100%;height:380px;border-radius:8px}
-.cvw{position:relative} #cv{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none} #cv.mv{cursor:grabbing}
+#cvx{position:absolute;left:0;top:0;pointer-events:none}
+.cvw{position:relative} #cv{cursor:crosshair;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none} #cv.mv{cursor:grabbing}
 /* 가격 축·시간 축: 끌어서 캔들 크기 조절 */
 #axp,#axt{position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:6px}
 #axp{right:0;top:0;bottom:26px;width:70px;cursor:ns-resize} #axt{left:0;right:70px;bottom:0;height:26px;cursor:ew-resize}
@@ -840,7 +841,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 02:00</span>
+      <span class="ver">v12.31 02:40</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -921,9 +922,10 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   <div class="card">
     <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="bbtn" aria-pressed="false" title="볼린저밴드(20봉 평균 ±2표준편차) 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">밴드</button><button type="button" id="tbtn" aria-pressed="true" title="삼각수렴·쐐기 모양을 자동으로 찾아 그리기 켜고 끄기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">수렴</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div class="pad">
-      <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직입니다"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
+      <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직이고, 마우스를 올리면 그 자리 가격이 보입니다"></canvas><canvas id="cvx" aria-hidden="true"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
       <div class="leg">
         <span><i style="background:#FFFFFF"></i>현재가 (흰 점선) · 아래는 봉 마감까지 남은 시간</span>
+        <span><i style="background:#96A6A2"></i>마우스를 올리면 그 자리 가격 (휴대폰은 길게 누르기)</span>
         <span><i style="background:#33E1FF"></i>박스 상단·하단 (터치 3회 미만은 흐린 점선)</span>
         <span id="legob" hidden><i style="background:#B9C4CE"></i>전 박스 (이미 깨진 박스)</span>
         <span><i style="background:#FFE600"></i>진입 (굵은 실선)</span>
@@ -3292,7 +3294,7 @@ function draw(){
   var cw=pw/(n+VG), X=function(i){return PL+cw*(i-st0+0.5);}, bw2=Math.max(1,Math.min(40,cw*0.62));
 
   $('legob').hidden=!(AUTO&&box&&box.old);
-  VW={cw:cw,ph:ph,pw:pw,n:n,ym:((hi+lo)/2-am)/ar};
+  VW={cw:cw,ph:ph,pw:pw,n:n,ym:((hi+lo)/2-am)/ar,lo:lo,hi:hi,st0:st0,PL:PL,PT:PT};
   function clip(){ x.save(); x.beginPath(); x.rect(PL,PT,pw,ph); x.clip(); }
 
   /* 전 박스가 있으면 구역 색은 현 박스가 시작한 봉부터, 새 박스를 만드는 중이면 칠하지 않는다 */
@@ -3536,8 +3538,43 @@ function draw(){
     var d=new Date(c.t), hm=z2(d.getHours())+':'+z2(d.getMinutes());
     x.fillText(!dt?hm:(d.getMonth()+1)+'/'+d.getDate()+(TF==='1d'?'':' '+hm),Math.max(cx,!dt?0:PL+38),H-6);
   });
-  x.textAlign='left';
+  x.textAlign='left'; xhPaint();
 }
+/* 십자선: 마우스를 올린 자리(휴대폰은 길게 누른 자리)의 가격·시각과 그 봉의 시가·고가·저가·종가.
+   위에 겹친 #cvx 에만 그려서 차트는 다시 그리지 않는다. XH: 차트 안 좌표(null = 안 보임) */
+var XH=null;
+function xhPaint(){
+  var cv=$('cvx'), W=$('cv').clientWidth, H=$('cv').clientHeight, d=window.devicePixelRatio||1; window.__XH=null;
+  if(!W||!H) return;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); cv.style.width=W+'px'; cv.style.height=H+'px'; }
+  var x=cv.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H);
+  if(!XH||!VW||!candles.length||!CH.length) return;
+  var L=VW.PL, R=L+VW.pw, T=VW.PT, B=T+VW.ph, px=Math.max(L,Math.min(R-1,XH.x)), y=Math.max(T,Math.min(B,XH.y));
+  var i=Math.floor((px-L)/VW.cw+VW.st0), c=CH[i]||null, z=CH[CH.length-1], tf=CHK.split('|')[2], cx=Math.round(L+VW.cw*(i-VW.st0+0.5))+0.5;
+  /* 오른쪽 빈칸은 앞으로 올 봉의 시각만 */
+  var t=c?c.t:i>=CH.length?z.t+(i-CH.length+1)*(CDMS[tf]||0)*60000:null;
+  var v=VW.hi-(y-T)/VW.ph*(VW.hi-VW.lo), g=VW.hi-VW.lo, dg=g<4?2:g<20?1:0, F=function(p,k){return p.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});};
+  var FT='"JetBrains Mono","Noto Sans KR",ui-monospace,monospace', z2=function(q){return ('0'+q).slice(-2);}, O={p:F(v,dg)};
+  x.strokeStyle='rgba(234,240,238,.6)'; x.lineWidth=1; x.setLineDash([3,3]); x.beginPath();
+  if(cx>=L&&cx<=R){ x.moveTo(cx,T); x.lineTo(cx,B); } x.moveTo(L,Math.round(y)+0.5); x.lineTo(R,Math.round(y)+0.5); x.stroke(); x.setLineDash([]);
+  x.fillStyle='#4A5D58'; x.fillRect(R+2,y-9,66,18); x.fillStyle='#FFFFFF'; x.font='bold 11.5px '+FT; x.fillText(O.p,R+5,y+4);
+  if(t!==null){
+    var D=new Date(t); O.t=tf==='1d'?D.getFullYear()+'/'+(D.getMonth()+1)+'/'+D.getDate():(D.getMonth()+1)+'/'+D.getDate()+' '+z2(D.getHours())+':'+z2(D.getMinutes());
+    x.font='bold 11px '+FT; var tw=x.measureText(O.t).width+12, tx=Math.max(L,Math.min(R-tw,cx-tw/2));
+    x.fillStyle='#4A5D58'; x.fillRect(tx,H-20,tw,18); x.fillStyle='#FFFFFF'; x.fillText(O.t,tx+6,H-7);
+  }
+  if(c){
+    var k=z.c<10000?2:0, q=(c.c-c.o)/c.o*100, s=pw0(q), u=c.c>=c.o?'#19E88C':'#FF6B7A', sm=W<560, X=L+7;
+    var P=[['시가',F(c.o,k)],['고가',F(c.h,k)],['저가',F(c.l,k)],['종가',F(c.c,k)],['',s]]; if(sm) P.forEach(function(e){e[0]=e[0].slice(0,1);});
+    x.font=(sm?'10px ':'11.5px ')+FT; var g1=sm?1:4, g2=sm?4:11, wd=function(){return P.reduce(function(a,e){return a+(e[0]?x.measureText(e[0]).width+g1:0)+x.measureText(e[1]).width+g2;},14-g2);}, w=wd();
+    if(w>VW.pw){ P.shift(); w=wd(); } /* 아주 좁은 휴대폰은 시가를 뺀다 */
+    x.fillStyle='rgba(11,18,17,.9)'; x.fillRect(L,T,w,19);
+    P.forEach(function(e){ if(e[0]){ x.fillStyle='#96A6A2'; x.fillText(e[0],X,T+13.5); X+=x.measureText(e[0]).width+g1; } x.fillStyle=u; x.fillText(e[1],X,T+13.5); X+=x.measureText(e[1]).width+g2; });
+    O.o=P.map(function(e){return e.join('');}).join(' '); O.w=w;
+  }
+  window.__XH=O;
+}
+function pw0(q){ var t=Math.abs(q).toFixed(2); return (t==='0.00'?'':q>0?'+':'−')+t+'%'; }
 
 function neterr(msg){
   var e=$('neterr');
@@ -3697,19 +3734,28 @@ $('cvw').addEventListener('wheel',function(e){e.preventDefault();
   if(e.deltaY) zoom(e.deltaY>0?1:-1);},{passive:false});
 /* 눌러서 끌기: 마우스는 상하좌우, 손가락은 좌우만 (위아래는 페이지 넘기기, touch-action:pan-y). 두 번 누르면 지금 화면으로 */
 (function(){
-  var cv=$('cv'), D=null, ids={};
-  function off(e){ delete ids[e.pointerId]; if(D&&D.id===e.pointerId){ D=null; cv.classList.remove('mv'); } }
+  var cv=$('cv'), D=null, ids={}, LT=null, LP=false; /* LT: 길게 누름 재는 중, LP: 손가락 십자선 */
+  function xh(e){ var b=cv.getBoundingClientRect(); XH=e?{x:e.clientX-b.left,y:e.clientY-b.top}:null; xhPaint(); }
+  function lpEnd(){ clearTimeout(LT); LT=null; LP=false; }
+  cv.addEventListener('pointerleave',function(e){ if(e.pointerType!=='touch') xh(null); });
+  cv.addEventListener('contextmenu',function(e){ if(LP||LT) e.preventDefault(); });
+  cv.addEventListener('touchmove',function(e){ if(LP&&e.cancelable) e.preventDefault(); },{passive:false}); /* 십자선을 움직이는 동안 페이지가 넘어가지 않게 */
+  document.addEventListener('pointerdown',function(e){ if(XH&&e.pointerType==='touch'&&e.target!==cv) xh(null); });
+  function off(e){ lpEnd(); delete ids[e.pointerId]; if(D&&D.id===e.pointerId){ D=null; cv.classList.remove('mv'); } }
   cv.addEventListener('pointerdown',function(e){
-    ids[e.pointerId]=1;
+    ids[e.pointerId]=1; lpEnd();
+    if(e.pointerType==='touch'){ if(XH) xh(null);
+      if(Object.keys(ids).length===1) LT=setTimeout(function(){ LT=null; LP=true; D=null; cv.classList.remove('mv'); xh(e); },350); } /* 손을 떼도 남고, 다시 누르면 사라진다 */
     if(Object.keys(ids).length>1){ D=null; cv.classList.remove('mv'); return; } /* 두 손가락은 확대·축소 */
     if(e.button||!VW||!CH.length) return;
     D={id:e.pointerId,x:e.clientX,y:e.clientY,vp:VP||0,on:false,y0:null,ym:null,m:e.pointerType==='mouse'};
     try{ cv.setPointerCapture(e.pointerId); }catch(_){}
   });
   cv.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='touch'||LP) xh(e);
     if(!D||D.id!==e.pointerId) return;
     var dx=e.clientX-D.x, dy=e.clientY-D.y;
-    if(!D.on){ if(Math.abs(dx)<4&&!(D.m&&Math.abs(dy)>14)) return; D.on=true; cv.classList.add('mv'); }
+    if(!D.on){ if(Math.abs(dx)<4&&!(D.m&&Math.abs(dy)>14)) return; D.on=true; lpEnd(); cv.classList.add('mv'); }
     VP=D.vp+dx/VW.cw;
     if(D.m||YZ<1){ /* 세로로 키운 화면에서는 손가락도 옆으로 끌기 시작한 뒤 위아래로 움직인다 */
       if(D.y0===null&&(YM!==null||Math.abs(dy)>14)){ D.y0=e.clientY; D.ym=YM!==null?YM:VW.ym; }
