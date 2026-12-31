@@ -949,7 +949,8 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 18:30</span>
+      <span class="ver">v12.31 19:00</span>
+      <button type="button" id="gdb" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5.2C8.4 3.9 6 3.4 3 3.6v11.6c3-.2 5.4.3 7 1.6 1.6-1.3 4-1.8 7-1.6V3.6c-3-.2-5.4.3-7 1.6zM10 5.2v11.6"/></svg>사용법</button>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -5458,7 +5459,7 @@ var AQG={
  rule:['꼭 지킬 것',/주의(사항|할점)|규칙|원칙|꼭지킬|초보|조심/,'손절을 지키고 한 번에 많이 넣지 않는 것이 가장 중요합니다.',['들어가자마자 손절 주문을 걸고, 하루에 계좌의 6%를 잃었거나 3번 연속 손절이면 그날은 쉬세요.','중요한 발표 앞뒤로는 새로 들어가지 말고, 잃어도 생활에 지장이 없는 돈으로만 하세요.'],['sl','seed','sched']],
  ord:['시장가 진입',/시장가|지정가/,'지금 거래되는 가격으로 바로 들어가는 주문입니다. 앱의 계산은 시장가 기준입니다.',['지정가는 원하는 가격을 적고 기다리는 주문이라 안 들어가고 지나갈 수 있습니다. 시장가는 몇 달러 차이로 체결될 수 있는데 계산에는 큰 지장이 없습니다.'],['state','sl','fee']],
  stuck:['화면이 안 바뀔 때',/(안|않)(움직|바뀌|바껴|바꿔|떠|뜨|열|보여|돼요?$|되요$)|멈[췄춰]|먹통|느려|오류|에러|렉/,'먼저 새로고침을 한 번 해 주세요.',['위쪽 LIVE가 켜져 있는지, 인터넷이 연결돼 있는지도 확인해 주세요. 나스닥·유가 칸만 비었다면 그 옆 새로고침 버튼을 누르면 됩니다.','그래도 그대로면 담당자에게 알려 주세요.'],['src','inst','code']],
- app:['이 앱 사용법',/주문.{0,3}(어디|어떻게)|자동매매|앱에서(바로)?(주문|매수|매도|거래)|이앱|앱|킹스박스|사용법|쓰는법|처음|어떻게(써|쓰|사용|보는|봐)/,'박스 구간과 추천 자리를 숫자로 보여 주는 참고용 계산기입니다.',['1. 설정 칸에 총 시드를 적습니다. 2. 맨 위 킹의 추천을 봅니다. 3. 지금 진입이면 진입가·익절·손절을 확인하고, 대기면 기다립니다.','주문은 거래소에서 직접 합니다. 앱이 대신 주문하지 않습니다.'],['king','box','seed','push']],
+ app:['이 앱 사용법',/주문.{0,3}(어디|어떻게)|자동매매|앱에서(바로)?(주문|매수|매도|거래)|이앱|앱|킹스박스|사용법|쓰는법|처음|어떻게(써|쓰|사용|보는|봐)/,'박스 구간과 추천 자리를 숫자로 보여 주는 참고용 계산기입니다.',['처음이시면 맨 위 사용법 버튼을 눌러 보세요. 화면을 하나씩 짚어 드립니다.','1. 설정 칸에 총 시드를 적습니다. 2. 맨 위 킹의 추천을 봅니다. 3. 지금 진입이면 진입가·익절·손절을 확인하고, 대기면 기다립니다.','주문은 거래소에서 직접 합니다. 앱이 대신 주문하지 않습니다.'],['king','box','seed','push']],
  aq:['차트 질문',/차트질문|질문|챗봇|상담|정해진답|엉뚱|딴소리|동문서답|(똑같|같은(말|답|소리))|너(는|누구|이름)|ai|인공지능/,'앱에 있는 값과 미리 써 둔 설명으로 답하는 칸입니다.',['AI가 새로 지어내는 답이 아니고, 적으신 질문은 어디에도 보내거나 저장하지 않습니다.'],['app','king']],
  bw:['빅웨이브 주의',/빅웨이브|빅웨|큰움직임/,'곧 크게 움직일 수 있으니 조심하라는 안내입니다.',function(){var m=BWM[COIN];return ['최근 4시간에 2% 넘게 움직인 뒤 15분봉이 되돌아 마감하면 1시간 동안 뜹니다. '+COINS[COIN].ko+'은 이럴 때 4시간 안에 1.5% 이상 움직인 적이 '+m[1]+'%로, 평소 '+m[2]+'%보다 많았습니다.','위로 갈지 아래로 갈지는 반반이라 방향 신호는 아닙니다.'];},['spk','bl'],function(){return bwNow()?'지금 떠 있음':'지금은 안 떠 있음';}],
  bl:['빅롱',/빅롱|빅숏/,'스윙 롱 추천 중에서 힘이 실린 돌파일 때 붙는 이름표입니다.',function(){return ['1시간봉이 볼린저밴드 위로 처음 마감하고 거래량이 평소의 2배 이상일 때 붙습니다. 익절·손절 기준은 다른 스윙 추천과 같습니다.','2022~2026년 비트·이더에서 붙은 추천은 승률 '+BLM[0][1]+'%, 안 붙은 스윙 롱은 '+BLM[1][1]+'%로 차이가 크지 않았습니다. 더 많이 넣으라는 뜻이 아닙니다.','빅숏은 재 보니 해마다 결과가 뒤집혀서 표시하지 않습니다.'];},['bb','king','bw']]
@@ -6451,6 +6452,162 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     cur().then(function(s){ if(!s) return; var ep=s.endpoint; return s.unsubscribe().then(function(){ return rpc('kb_push_unsubscribe',{p_endpoint:ep}); }); })
       .catch(function(){}).then(function(){ localStorage.removeItem('bx_push'); paint(false); say('알림을 껐습니다.'); });
   });
+})();
+</script>
+
+<!-- ── 처음 둘러보기 + 사용 설명서 (소유자 12/31 "첫 이용자가 튜토리얼이나 사용방법 설명서가 없어 난감"). 화면 계산·판정은 건드리지 않고 있는 칸을 짚어 주기만 한다.
+     둘러보기는 새 회원·쓰던 회원 모두에게 기기마다 한 번 저절로 뜬다 (소유자 12/31 선택). 알림을 눌러 들어왔거나 지금 진입 추천이 떠 있으면 미룬다. 버튼·칸 이름을 바꾸면 아래 TR·GD 도 같이 고칠 것 (tools/qa.py 가 짚을 칸이 있는지 확인) -->
+<style>
+#gdb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 10px;border:1px solid var(--sdd);border-radius:18px;background:var(--sdg);color:var(--sd);font:700 13px var(--body);cursor:pointer;position:relative;white-space:nowrap}
+#gdb svg{width:17px;height:17px}#gdb.nw:after{content:"";position:absolute;right:2px;top:1px;width:8px;height:8px;border-radius:50%;background:var(--mt);box-shadow:0 0 0 2px var(--bg)}
+#tr,#gd{border:0;padding:0;color:var(--tx1);font-family:var(--body);word-break:keep-all;overflow-wrap:anywhere}
+#tr{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:none;overflow:hidden;touch-action:none}#tr::backdrop{background:none}
+#tr-r{position:absolute;left:0;top:0;border-radius:14px;box-shadow:0 0 0 2px var(--sd),0 0 0 6px rgba(242,200,121,.18),0 0 0 200vmax rgba(4,8,7,.8);pointer-events:none}
+#tr.hi #tr-r{box-shadow:0 0 0 200vmax rgba(4,8,7,.86)}
+#tr-c{position:absolute;left:12px;right:12px;max-width:420px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.7)}
+#tr-c.go>*{animation:trIn .34s cubic-bezier(.2,.8,.3,1) both}#tr-c.go>*:nth-child(3){animation-delay:.05s}#tr-c.go>*:nth-child(4){animation-delay:.1s}
+@keyframes trIn{from{opacity:0;transform:translateY(9px)}}
+.tr-p{display:flex;align-items:center;gap:4px;margin-bottom:12px}.tr-p i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background .3s}.tr-p i.on{background:var(--sd)}.tr-p button{flex:none;height:36px;margin:-10px -8px -10px 8px;padding:0 8px;border:0;background:none;color:var(--tx2);font:500 13px var(--body);cursor:pointer}
+#tr-c h3,#gd h3{margin:0;font-size:18px;font-weight:700;line-height:1.4}#tr-c p{margin:6px 0 0;font-size:14.5px;line-height:1.65;color:#C3CECA}#tr-c p b{color:var(--tx1)}
+.tr-f{display:flex;gap:8px;margin-top:15px}.tr-f button,.gd-go{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#101816;color:var(--tx1);font:700 14.5px var(--body);cursor:pointer}.tr-f .m,.gd-go{flex:1;border-color:var(--mt);background:var(--mt);color:#07231A}
+#tr-c.w{text-align:center;padding:26px 20px 18px}#tr-c.w img{display:block;margin:0 auto 14px;border-radius:18px;box-shadow:0 0 0 1px var(--sdd)}#tr-c.w .tr-f{flex-direction:column}#tr-c.w .tr-f button{flex:none;width:100%}#tr-c.w .tr-f button:not(.m){border-color:transparent;background:none;color:var(--tx2)}
+.gl-l{list-style:none;margin:11px 0 0;padding:0;border-top:1px solid var(--line)}.gl-l li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13.5px;line-height:1.55;color:#C3CECA}.gl-l li:last-child{border-bottom:0;padding-bottom:0}.gl-l li>b{color:var(--tx1);white-space:nowrap}.gl-l em{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:var(--mtg);color:var(--mt);font:700 11.5px/19px var(--body)}
+.gl-l u{display:inline-block;width:22px;height:0;margin-right:8px;vertical-align:4px;border-top:3px solid var(--c)}.gl-l u.d{border-top-style:dashed}.gl-l.s li{grid-template-columns:104px 1fr}
+#gd{position:fixed;inset:0;margin:auto;width:min(960px,calc(100vw - 48px));height:min(760px,calc(100dvh - 48px));max-width:none;max-height:none;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.8)}#gd::backdrop{background:rgba(4,8,7,.78)}
+#gd[open]{display:grid;grid-template:auto minmax(0,1fr)/212px minmax(0,1fr);animation:gdIn .32s cubic-bezier(.2,.8,.3,1)}@keyframes gdIn{from{opacity:0;transform:translateY(22px)}}
+.gd-h{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 8px 10px 18px;background:#101816;border-bottom:1px solid var(--line)}.gd-h h2{flex:1;margin:0;font-size:16.5px;font-weight:700}.gd-h .gd-go{flex:none;height:38px;font-size:13.5px}.gd-h .x{width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:23px;line-height:1;cursor:pointer}
+#gd-n{overflow:auto;padding:12px 10px;border-right:1px solid var(--line);scrollbar-width:none}#gd-n::-webkit-scrollbar{display:none}#gd-n button{display:block;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--tx2);font:500 14px var(--body);text-align:left;white-space:nowrap;cursor:pointer}#gd-n button.on{background:var(--mtg);color:var(--mt);font-weight:700}
+#gd-b{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:0 26px 40px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}#gd-b section{padding:24px 0 26px;border-bottom:1px solid var(--line2)}#gd-b section:last-child{border:0;min-height:calc(100% - 20px)}
+#gd-b p{margin:8px 0 0;max-width:80ch;font-size:14.5px;line-height:1.75;color:#C3CECA}#gd-b p b,#gd-b li b{color:var(--tx1)}#gd-b svg.fig{display:block;width:100%;max-width:560px;margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;background:#000}
+#gd-b ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:n;max-width:80ch}#gd-b ol li{position:relative;padding:0 0 15px 42px;font-size:14.5px;line-height:1.65;color:#C3CECA;counter-increment:n}#gd-b ol li:before{content:counter(n);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--sdg);border:1px solid var(--sdd);color:var(--sd);font:700 13px/26px var(--mono);text-align:center}#gd-b ol li:not(:last-child):after{content:"";position:absolute;left:14px;top:31px;bottom:4px;width:1px;background:var(--line)}#gd-b ol li:last-child{padding-bottom:0}
+#gd-b h4{margin:20px 0 0;font-size:14.5px;color:var(--sd)}.gd-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px}#gd-b .gd-2 svg.fig{margin-bottom:8px}.gd-2 div{font-size:13.5px;line-height:1.6;color:#C3CECA}.gd-2 b{display:block;color:var(--tx1)}
+.gd-s{height:38px;margin-top:14px;padding:0 14px;border:1px solid var(--mtd);border-radius:9px;background:var(--mtg);color:var(--mt);font:700 13.5px var(--body);cursor:pointer}
+.fig text{font:500 17px var(--body);fill:var(--tx1)}.fig .t{fill:#0B1211;font-weight:700}
+#gdb:focus-visible,#tr button:focus-visible,#gd button:focus-visible{outline:2px solid var(--mt);outline-offset:2px}#tr-c:focus,#gd h2:focus{outline:none}
+@media (max-width:699px){#gd{width:100%;height:100%;border:0;border-radius:0}#gd[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.gd-h{padding:calc(6px + env(safe-area-inset-top,0px)) 4px 6px 16px}#gd-n{display:flex;gap:6px;padding:9px 14px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}#gd-n button{flex:none;width:auto;border:1px solid var(--line);border-radius:20px;font-size:13.5px}#gd-n button.on{border-color:var(--mtd)}#gd-b{padding:0 16px calc(30px + env(safe-area-inset-bottom,0px))}.gd-2{gap:10px}}
+@media (max-width:360px){#gd .gd-h .gd-go{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){#tr-c.go>*,#gd[open]{animation:none}.tr-p i{transition:none}}
+</style>
+<dialog id="tr" aria-labelledby="tr-t"><div id="tr-r"></div><div id="tr-c" tabindex="-1"></div></dialog>
+<dialog id="gd" aria-labelledby="gd-t"><div class="gd-h"><h2 id="gd-t" tabindex="-1">사용법</h2><button type="button" class="gd-go" id="gd-r">화면 둘러보기</button><button type="button" class="x" id="gd-x" aria-label="닫기">×</button></div><nav id="gd-n" aria-label="차례"></nav><div id="gd-b"></div></dialog>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);}, tr=$('tr'), rg=$('tr-r'), cd=$('tr-c'), gd=$('gd'), bt=$('gdb');
+  if(!bt||!tr.showModal){ if(bt) bt.hidden=true; return; }
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); return v; }catch(e){ return null; } }
+  var OLD=!!ls('bx_dev')&&ls('bx_tour')===null, CALM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches, UA=navigator.userAgent,
+      IOS=/iPhone|iPad|iPod/.test(UA), AND=/Android/.test(UA), APP=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  function vis(e){ return !!e&&e.getClientRects().length>0; }
+  /* s 는 짚을 칸: 앞에서부터 보이는 것 하나. 배열 안의 배열은 여러 칸을 함께 */
+  function find(s){ for(var i=0;i<s.length;i++){ var a=[].concat(s[i]).map(function(q){ return document.querySelector(q); }).filter(vis); if(a.length) return a; } return null; }
+
+  /* 킹의 추천 세 단계. 지금 어느 단계인지는 가운데 탭의 글자를 그대로 읽는다(따로 판정하지 않음) */
+  function states(){ var t=($('kvsub')||{}).textContent||'', n=/^지금/.test(t)?0:/진행 중/.test(t)?1:/대기/.test(t)?2:-1;
+    return '<ul class="gl-l">'+[['지금 진입','방금 나온 자리입니다. 진입가·익절·손절을 확인하고 들어갈지 직접 판단하세요.'],['진행 중','이미 시작된 자리입니다. 새로 들어가는 자리는 아닙니다.'],['다음 자리 대기','조건에 맞는 자리가 없습니다. 급하게 들어가지 말고 기다리세요.']]
+      .map(function(r,i){ return '<li><b>'+r[0]+'</b><span>'+r[1]+(i===n?'<em>지금 이 상태</em>':'')+'</span></li>'; }).join('')+'</ul>'; }
+  var LINES='<ul class="gl-l"><li><b><u style="--c:#33E1FF"></u>하늘</b><span>박스 위아래 선</span></li><li><b><u style="--c:#FFE600"></u>노랑</b><span>진입</span></li><li><b><u class="d" style="--c:#00E57A"></u>초록</b><span>익절</span></li><li><b><u class="d" style="--c:#FF2D45"></u>빨강</b><span>손절</span></li></ul>';
+
+  var TR=[
+   {k:'seed',s:['#setb'],t:'시드부터 적어 주세요',h:function(){ return '<p>총 시드와 한 번에 넣을 진입 시드를 적으면 <b>금액과 수량까지</b> 계산됩니다. 비워 두면 가격과 %만 나옵니다.</p><p>적은 금액은 계산에만 쓰입니다.</p>'; }},
+   {k:'king',s:['#hl','.price'],t:'가장 먼저 볼 곳, 킹의 추천',h:states},
+   {k:'tf',s:[['[aria-label="종목"]','[aria-label="봉 주기"]']],t:'코인과 봉을 고르는 버튼',h:function(){ return '<p>봉은 캔들 하나에 담긴 시간입니다. 짧은 봉은 잔움직임, 긴 봉은 큰 흐름을 봅니다.</p><p>봉을 바꿔도 <b>킹의 추천은 그대로</b>입니다.</p>'; }},
+   {k:'chart',s:['#cvw'],t:'선 색마다 뜻이 다릅니다',h:function(){ return LINES+'<p>노랑·초록·빨강 선은 자리가 있을 때만 나옵니다.</p>'; }},
+   {k:'tabs',s:['.modes'],t:'가운데는 추천, 양옆은 참고용',h:function(){ return '<p>처음에는 가운데 <b>킹의 추천</b>만 보셔도 됩니다.</p><p>역추세와 추세는 고른 봉에서 자리를 직접 볼 때 쓰는 참고용입니다. 킹의 추천과 방향이 다를 수 있습니다.</p>'; }},
+   {k:'card',s:['#su-k','#su-l','#su-s'],b:function(){ var k=$('kvbtn'); if(vis(k)&&k.getAttribute('aria-pressed')!=='true') k.click(); },t:'들어갈 가격은 이 카드에',h:function(){ return '<p>추천이 나오면 여기에 <b>진입가·익절·손절</b>과 추천 이유가 적힙니다.</p><p>주문은 거래소에서 직접 합니다. 들어가자마자 <b>손절 주문부터</b> 걸어 두세요.</p>'; }},
+   {k:'ask',s:['#aqb'],t:'모르는 말은 차트에게 물어보세요',h:function(){ return '<p>"약익절이 뭐야?"처럼 적으면 바로 설명해 드립니다. 지금 차트 상황도 물어볼 수 있습니다.</p>'; }},
+   {k:'push',s:['#pushbtn'],t:'자리가 나오면 폰으로 알려 드립니다',h:function(){ return '<p>앱을 꺼 둬도 새 추천과 결과가 폰으로 옵니다.'+(IOS&&!APP?' 아이폰은 <b>홈 화면에 추가한 앱</b>에서만 됩니다.':'')+'</p><p>이 안내는 맨 위 <b>사용법</b> 버튼에서 언제든 다시 볼 수 있습니다.</p>'; }}
+  ];
+  var L=[], I=-1, cur=null, raf=0, box=null, one=false;
+  function btn(t,c,f){ var b=document.createElement('button'); b.type='button'; b.textContent=t; if(c) b.className=c; b.addEventListener('click',f); return b; }
+  function draw(){
+    var x=L[I], f=document.createElement('div'), p, n; f.className='tr-f'; cd.className=''; cd.textContent=''; tr.classList.toggle('hi',!x&&!one);
+    if(!x){ cd.className='w'; cd.innerHTML='<img src="icon-192.png" width="72" height="72" alt=""><h3 id="tr-t">'+(OLD?'킹스박스 사용법 안내가 생겼습니다':'킹스박스에 오신 것을 환영합니다')+'</h3><p>어디부터 보면 되는지 '+L.length+'곳만 짚어 드립니다. 1분 정도 걸립니다.</p>';
+      f.appendChild(btn('화면 둘러보기','m',function(){ go(0); })); f.appendChild(btn('건너뛰기','',function(){ end(); })); }
+    else {
+      p=document.createElement('div'); p.className='tr-p'; if(!one) L.forEach(function(_,i){ var d=document.createElement('i'); if(i<=I) d.className='on'; p.appendChild(d); });
+      if(!one) p.appendChild(btn('건너뛰기','',function(){ end(); })); if(!one) cd.appendChild(p);
+      n=document.createElement('h3'); n.id='tr-t'; n.textContent=x.t; cd.appendChild(n); n=document.createElement('div'); n.innerHTML=x.h(); cd.appendChild(n);
+      if(one){ f.appendChild(btn('닫기','',function(){ end(); })); f.appendChild(btn('설명서로 돌아가기','m',function(){ var k=one; end(); open(k); })); }
+      else { if(I) f.appendChild(btn('이전','',function(){ go(I-1); }));
+        if(I<L.length-1) f.appendChild(btn('다음','m',function(){ go(I+1); }));
+        else { f.appendChild(btn('마치기',x.k==='push'&&!pushOn()?'':'m',function(){ end(); })); if(x.k==='push'&&!pushOn()) f.appendChild(btn('알림 설정 열기','m',function(){ end(true); $('pushbtn').click(); })); } }
+    }
+    cd.appendChild(f); void cd.offsetWidth; cd.classList.add('go'); (f.querySelector('.m')||cd).focus({preventScroll:true});
+  }
+  function pushOn(){ return $('pushbtn').classList.contains('on'); }
+  function fixed(e){ for(;e&&e!==document.body;e=e.parentElement) if(getComputedStyle(e).position==='fixed') return true; return false; }
+  function rect(){ var a=(cur||[]).filter(vis), r=null; a.forEach(function(e){ var q=e.getBoundingClientRect(); r=r?{l:Math.min(r.l,q.left),t:Math.min(r.t,q.top),r:Math.max(r.r,q.right),b:Math.max(r.b,q.bottom)}:{l:q.left,t:q.top,r:q.right,b:q.bottom}; }); return r; }
+  function go(i){
+    I=i; var x=L[i]; if(x.b) x.b(); cur=find(x.s)||[]; draw(); aim();
+  }
+  /* 짚은 칸과 설명을 한 덩어리로 화면 가운데에 */
+  function aim(){ var r=rect(); if(!r||fixed(cur[0])) return; var h=r.b-r.t+20+cd.offsetHeight, H=innerHeight, top=Math.max(18,(H-h)/2); scrollTo({top:Math.max(0,scrollY+r.t-top),behavior:CALM?'auto':'smooth'}); }
+  function tick(){
+    raf=requestAnimationFrame(tick); var W=document.documentElement.clientWidth, H=innerHeight, ch=cd.offsetHeight, cw=cd.offsetWidth, r=I>=0?rect():null, P=8, to, y, x;
+    if(!r){ to={x:W/2,y:H/2,w:0,h:0}; y=(H-ch)/2; x=(W-cw)/2; }
+    else { to={x:Math.max(4,r.l-P),y:Math.max(4,r.t-P)}; to.w=Math.min(W-4,r.r+P)-to.x; to.h=Math.max(0,Math.min(H-4,r.b+P)-to.y);
+      y=r.b+P+12; if(y+ch>H-12) y=r.t-P-12-ch>=12?r.t-P-12-ch:H-12-ch; x=Math.max(12,Math.min(W-cw-12,(r.l+r.r-cw)/2)); }
+    if(!box||CALM) box=to; else { var q=.22; box={x:box.x+(to.x-box.x)*q,y:box.y+(to.y-box.y)*q,w:box.w+(to.w-box.w)*q,h:box.h+(to.h-box.h)*q}; }
+    rg.style.transform='translate('+box.x.toFixed(1)+'px,'+box.y.toFixed(1)+'px)'; rg.style.width=box.w.toFixed(1)+'px'; rg.style.height=box.h.toFixed(1)+'px';
+    cd.style.left=x+'px'; cd.style.right='auto'; cd.style.width=Math.min(420,W-24)+'px'; cd.style.top=Math.max(12,y)+'px';
+  }
+  function start(k){
+    one=k||false; L=TR.filter(function(x){ return find(x.s)&&(!k||x.k===k); }); if(!L.length) return; I=-1; cur=null; box=null; if(!tr.open) tr.showModal();
+    cancelAnimationFrame(raf); if(k) go(0); else draw(); tick();
+  }
+  function end(stay){ var was=one; cancelAnimationFrame(raf); if(tr.open) tr.close(); one=false; I=-1; if(!was) ls('bx_tour','1'); if(!was&&!stay) scrollTo({top:0,behavior:CALM?'auto':'smooth'}); }
+  tr.addEventListener('cancel',function(e){ e.preventDefault(); end(); });
+  tr.addEventListener('wheel',function(e){ if(!cd.contains(e.target)) e.preventDefault(); },{passive:false});
+  tr.addEventListener('keydown',function(e){ if(I<0||one) return; if(e.key==='ArrowRight'&&I<L.length-1) go(I+1); else if(e.key==='ArrowLeft'&&I>0) go(I-1); });
+  addEventListener('resize',function(){ if(tr.open&&I>=0) aim(); });
+
+  /* ── 사용 설명서. s = '화면에서 보기'로 짚을 TR 의 k */
+  function candles(a,w,x0){ return a.map(function(c,i){ var u=c[1]<c[0], x=x0+i*w; return '<path stroke="'+(u?'#0DFF92':'#FF3B4A')+'" d="M'+x+' '+c[2]+'V'+c[3]+'"/><path stroke="'+(u?'#0DFF92':'#FF3B4A')+'" stroke-width="'+(w*.58).toFixed(1)+'" d="M'+x+' '+c[0]+'V'+c[1]+'"/>'; }).join(''); }
+  function hl(y,c,t,d,w){ return '<path d="M14 '+y+'H446" stroke="'+c+'" stroke-width="'+(w||1.6)+'"'+(d?' stroke-dasharray="'+d+'"':'')+'/><rect x="450" y="'+(y-13)+'" width="102" height="26" rx="5" fill="'+c+'"/><text class="t" x="501" y="'+(y+6)+'" text-anchor="middle">'+t+'</text>'; }
+  var FIG='<svg class="fig" viewBox="0 0 560 248" role="img" aria-label="롱 자리 예시: 위에서부터 익절, 박스 상단, 진입, 박스 하단, 손절 순서">'+candles([[150,124,112,158],[124,98,90,132],[98,112,88,120],[112,140,104,150],[140,168,132,176],[168,152,146,178],[152,120,112,160],[120,94,84,128],[94,116,86,124],[116,146,108,154],[146,170,140,178],[170,148,140,176],[148,116,108,156],[116,92,82,124],[92,72,60,98],[72,66,56,84]],22,36)
+    +hl(28,'#00E57A','익절','3 4')+hl(70,'#FFE600','진입','',2.6)+hl(102,'#33E1FF','박스 상단')+hl(172,'#33E1FF','박스 하단')+hl(222,'#FF2D45','손절','11 6')+'</svg>';
+  function mini(l,p,d){ return '<svg class="fig" viewBox="0 0 240 120" aria-hidden="true"><path d="M12 34H228M12 90H228" stroke="#33E1FF" stroke-width="1.6"/><path d="'+p+'" fill="none" stroke="#EAF0EE" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+d[0]+'" cy="'+d[1]+'" r="5.5" fill="#FFE600"/><text x="'+d[2]+'" y="'+d[3]+'">'+l+'</text></svg>'; }
+  var INST={i:'<h4>아이폰</h4><ol><li><b>사파리</b>로 dykingsbox.com을 엽니다. 카카오톡 안에서 열렸다면 사파리로 먼저 옮겨 주세요.</li><li>공유 버튼(네모에서 화살표가 위로 나온 모양)을 누릅니다.</li><li>목록에서 <b>홈 화면에 추가</b>를 누르고 오른쪽 위 <b>추가</b>를 누릅니다.</li></ol>',
+            a:'<h4>안드로이드</h4><ol><li><b>크롬</b>으로 dykingsbox.com을 엽니다.</li><li>오른쪽 위 점 세 개를 누릅니다.</li><li><b>홈 화면에 추가</b>나 <b>앱 설치</b>를 누릅니다.</li></ol>'};
+  function ln(a){ return '<ul class="gl-l s">'+a.map(function(r){ return '<li><b>'+r[0]+'</b><span>'+r[1]+'</span></li>'; }).join('')+'</ul>'; }
+  var GD=[
+   ['start','처음 쓰는 순서',function(){ return '<ol><li><b>시드를 적습니다.</b> 맨 위 설정 칸에 총 시드와 진입 시드를 적으면 금액까지 계산됩니다.</li><li><b>킹의 추천을 봅니다.</b> 현재가 옆에 지금 진입할 자리인지, 기다릴 때인지 나옵니다.</li><li><b>거래소에서 직접 주문합니다.</b> 앱은 주문을 대신하지 않습니다. 체결되면 손절 주문부터 걸어 두세요.</li><li><b>폰 알림을 켭니다.</b> 화면을 계속 보고 있지 않아도 새 추천과 결과를 받을 수 있습니다.</li></ol><p>킹스박스는 참고용 계산기입니다. 모든 투자의 판단과 책임은 본인에게 있습니다.</p>'; }],
+   ['king','킹의 추천 읽기',function(){ return '<p>정해 둔 조건에 맞는 자리가 나오면 진입가·익절·손절을 한 번에 보여 줍니다. 한 번 나온 추천은 끝날 때까지 방향과 진입가가 바뀌지 않습니다.</p>'+states()+'<h4>추천은 이렇게 끝납니다</h4>'+ln([['익절','정해 둔 이익 자리에 닿았습니다.'],['약익절','목표 전에 작은 이익에서 정리했습니다.'],['약손절','진입가 부근에서 작게 정리했습니다.'],['손절','손절가에 닿았습니다.'],['시간 종료','정해 둔 시간이 지나 추천만 끝났습니다.']])+'<p>중간에 손절가를 옮기라는 안내가 뜨면 거래소의 손절 주문도 직접 옮겨 주세요. 먼저 정리했다면 <b>포지션 종료</b>를 눌러 다음 자리부터 받을 수 있습니다.</p>'; },'king'],
+   ['chart','차트 보기',function(){ return FIG+'<p>롱 자리 예시입니다. 숏은 익절과 손절이 위아래로 바뀝니다.</p><p><b>박스</b>는 가격이 한동안 오르내린 위아래 구간입니다. 선에 닿은 횟수가 3회 미만이면 흐린 점선으로 그립니다. 흰 점선은 현재가입니다.</p><p>차트를 끌면 지난 봉이 보이고, <b>− / +</b>로 크기를 바꿉니다. <b>지표설정</b>에서는 삼각수렴, 피보나치, RSI 같은 그림을 켜고 끄고, 선 색도 고를 수 있습니다.'+($('dwb')?' <b>선 긋기</b>로 추세선도 직접 그을 수 있습니다.':'')+'</p>'; },'chart'],
+   ['card','카드 숫자 뜻',function(){ return ln([['1차 진입','처음 들어가는 가격입니다.'],['2차 진입','가격이 반대로 갔을 때 같은 금액을 더 넣는 자리(물타기)입니다. 늦게 온 분이 들어가는 자리가 아닙니다.'],['평단','1차와 2차 가격의 평균입니다.'],['익절','이익을 확정하고 닫는 가격입니다.'],['손절','더 크게 잃지 않도록 닫는 가격입니다.'],['원금 대비 %','넣은 증거금이 몇 % 늘거나 줄었는지입니다. 가격 변화에 배율을 곱한 값입니다.']])+'<p>%는 수수료를 빼기 전과 뺀 뒤를 함께 적습니다. 2차까지 들어가면 넣은 금액이 두 배라, 손절 때 잃는 금액도 커집니다.</p>'; },'card'],
+   ['tabs','역추세와 추세',function(){ return '<p>고른 봉에서 자리를 직접 볼 때 쓰는 탭입니다. 킹의 추천과 따로 계산한 참고용이라 방향이 다를 수 있습니다.</p><div class="gd-2"><div>'+mini('롱','M14 58L40 38L70 84L100 40L132 86L164 52L190 60L224 40',[132,86,124,113])+'<b>역추세</b>박스 바닥에서 롱, 천장에서 숏</div><div>'+mini('롱','M14 70L40 42L68 84L98 40L126 78L160 34L182 20L198 28L226 10',[160,34,142,24])+'<b>추세</b>위로 깨면 롱, 아래로 깨면 숏</div></div><p>같은 탭 안에서 <b>스윙</b>은 다음 저항·지지까지 보고 가는 자리, <b>단타</b>는 짧게 끊는 자리입니다.</p>'; },'tabs'],
+   ['seed','시드·배율·마진',function(){ return ln([['총 시드','거래소에 있는 전체 금액입니다.'],['진입 시드','한 번 들어갈 때 넣는 증거금입니다. <b>권장 10%</b>를 누르면 총 시드의 10%로 계산하고, <b>Free</b>는 직접 적습니다.'],['x20 ~ x100','거래소에서 쓰는 배율과 같게 고르세요. 앱의 % 계산만 바뀌고, 거래소 배율은 거래소에서 따로 맞춥니다.'],['교차','계좌 전체가 담보입니다. 청산은 멀지만 손절을 안 지키면 계좌 전체가 위험합니다.'],['격리','그 포지션에 넣은 증거금만 담보입니다. 대신 청산이 가깝습니다.']]); },'seed'],
+   ['push','폰 알림 켜기',function(){ return '<ol><li>코인·봉 버튼 옆의 <b>폰 알림</b>을 누릅니다.</li><li>받을 코인과 소식을 고릅니다. 밤 12시부터 아침 8시까지 끌 수도 있습니다.</li><li><b>알림 켜기</b>를 누르고, 허용할지 묻는 창에서 <b>허용</b>을 누릅니다. 시험 알림이 오면 끝입니다.</li></ol><p>아이폰은 홈 화면에 추가한 앱에서만 알림이 옵니다(iOS 16.4 이상). 카카오톡 안에서 연 화면에서는 켤 수 없습니다.</p>'; },'push'],
+   ['inst','앱처럼 설치하기',function(){ return '<p>홈 화면에 추가하면 아이콘을 눌러 바로 열 수 있습니다.</p>'+(AND?INST.a+INST.i:INST.i+INST.a)+'<p>코드 하나로 쓸 수 있는 기기 수가 정해져 있습니다. 새 버전 안내가 뜨면 <b>새로고침</b>만 누르면 됩니다.</p>'; }],
+   ['mkt','시장 소식 보기',function(){ return ln([['지금 시장 읽기','뉴스와 시장 분위기를 정리한 글입니다. 중요한 발표가 나오면 속보가 먼저 올라오기도 합니다.'],['오늘의 꿀팁','1시간봉이 마감될 때마다 바뀌는 차트 설명입니다.'],['지표 일정','금리·물가 같은 큰 발표 시각과 새로 들어가지 않는 쉬는 시간입니다. 모두 한국시간입니다.'],['나스닥·유가','코인과 함께 움직일 때가 있어 참고로 봅니다.']])+'<p>글의 분위기와 킹의 추천 방향은 다를 수 있습니다. 넓은 PC 화면에서는 양옆에, 휴대폰에서는 아래쪽에 있습니다.</p>'; }],
+   ['rule','꼭 지킬 것',function(){ return '<ol><li><b>손절 주문부터 겁니다.</b> 들어가자마자 거래소에 걸어 두세요.</li><li><b>진행 중인 추천을 늦게 따라가지 않습니다.</b> 다음 자리를 기다리세요.</li><li><b>정해진 2차 자리 말고는 더 넣지 않습니다.</b></li><li><b>큰 발표 앞뒤로는 쉽니다.</b> 위아래로 크게 튀는 일이 잦습니다.</li><li><b>3번 연속 손절이면 그날은 쉽니다.</b> 잃어도 생활에 지장이 없는 돈으로만 하세요.</li></ol><p>더 궁금한 말은 <b>차트 질문</b> 버튼에 적어 보세요.</p>'; },'ask']
+  ];
+  function open(k){
+    ls('bx_guide','1'); bt.classList.remove('nw'); var n=$('gd-n'), b=$('gd-b'); n.textContent=b.textContent='';
+    GD.forEach(function(g){ var s=document.createElement('section'); s.id='gs-'+g[0]; s.innerHTML='<h3>'+g[1]+'</h3>'+g[2]();
+      if(g[3]&&TR.some(function(x){ return x.k===g[3]&&find(x.s); })) s.appendChild(btn('화면에서 보기','gd-s',function(){ gd.close(); start(g[3]); one=g[0]; }));
+      b.appendChild(s); var q=btn(g[1],'',function(){ jump(g[0],!CALM); }); q.dataset.g=g[0]; n.appendChild(q); });
+    if(!gd.open) gd.showModal(); if(k) jump(k,false); else b.scrollTop=0; spy(); $('gd-t').focus({preventScroll:true});
+  }
+  function jump(k,sm){ var s=$('gs-'+k); $('gd-b').scrollTo({top:s.offsetTop,behavior:sm?'smooth':'auto'}); }
+  function spy(){ var b=$('gd-b'), c=null; [].forEach.call(b.children,function(s){ if(s.offsetTop<=b.scrollTop+60) c=s.id.slice(3); });
+    [].forEach.call($('gd-n').children,function(q){ var on=q.dataset.g===c; if(on&&!q.classList.contains('on')){ var n=$('gd-n'); n.scrollTo({left:q.offsetLeft-n.offsetLeft-(n.clientWidth-q.offsetWidth)/2,behavior:CALM?'auto':'smooth'}); } q.classList.toggle('on',on); if(on) q.setAttribute('aria-current','true'); else q.removeAttribute('aria-current'); }); }
+  $('gd-b').addEventListener('scroll',spy,{passive:true});
+  $('gd-x').addEventListener('click',function(){ gd.close(); });
+  $('gd-r').addEventListener('click',function(){ gd.close(); start(); go(0); });
+  gd.addEventListener('click',function(e){ if(e.target===gd) gd.close(); });
+  bt.addEventListener('click',function(){ open(); });
+  if(!ls('bx_guide')) bt.classList.add('nw');
+
+  /* 저절로 뜨는 때: 기기마다 한 번. 끝내기 전에 앱을 닫았으면 다음에 다시. 알림을 눌러 들어온 때는 그 소식부터 봐야 하니 다음으로 미루고, 지금 진입 추천이나 결과 배너가 떠 있는 동안은 기다린다 */
+  var url=location.search; try{ url+=performance.getEntriesByType('navigation')[0].name; }catch(e){}
+  if(ls('bx_tour')===null) ls('bx_tour','0');   /* 저장이 안 되는 브라우저에서는 열 때마다 뜨지 않게 아예 안 띄운다 */
+  if(ls('bx_tour')==='0'&&!/[?&](pick|go|push)=/.test(url)){ var n=0, t=setInterval(function(){
+    if(!document.body.classList.contains('unlocked')||document.hidden) return;
+    if(ls('bx_tour')!=='0'){ clearInterval(t); return; }
+    if(++n>5&&(vis($('hl'))||n>30)&&!tr.open&&!gd.open&&$('pushsheet').hidden&&$('aq').hidden&&!$('rb')&&!vis($('oth'))&&!/^지금/.test($('kvsub').textContent)&&!/^(INPUT|SELECT)$/.test((document.activeElement||{}).tagName||'')){ clearInterval(t); start(); } },200); }
+  if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data&&(e.data.pick||e.data.go)){ if(tr.open) end(true); if(gd.open) gd.close(); } });
+  window.__GUIDE={start:start,open:open,miss:function(){ return TR.filter(function(x){ return !find(x.s); }).map(function(x){ return x.k; }); }}; /* 자동 점검용 */
 })();
 </script>
 
