@@ -259,6 +259,24 @@ async def main():
             both = (await pg.is_visible('#su-l')) and (await pg.is_visible('#su-s'))
             await pg.click('[data-only="1"]'); await pg.wait_for_timeout(400)
             one = (await pg.is_visible('#su-l')) != (await pg.is_visible('#su-s'))
+            # 선 긋기 9가지 + 확대 양 끝: 선이 저장되고, 라벨·판정·가로 폭이 그대로인지
+            await pg.click('#dwb'); await pg.wait_for_timeout(300)
+            for i,k in enumerate(('tr','ray','inf','ext','ang','h','hr','v','x')):
+                await pg.click(f'[data-dw="{k}"]'); await pg.evaluate("document.querySelector('#cv').scrollIntoView({block:'center'})")
+                bx=await (await pg.query_selector('#cv')).bounding_box(); pt=lambda u,v:(bx['x']+bx['width']*u,bx['y']+bx['height']*v)
+                await pg.mouse.click(*pt(.08+i*.03,.75-i*.05))
+                if i<5: await pg.mouse.move(*pt(.4+i*.05,.3+i*.04)); await pg.mouse.click(*pt(.4+i*.05,.3+i*.04))
+                await pg.wait_for_timeout(80)
+            nd=await pg.evaluate("(JSON.parse(localStorage.getItem('bx_dw')||'{}').BTC||[]).length")
+            if nd!=9: incons.append(f'{vw}px 선 긋기 9가지 중 {nd}개만 저장됨')
+            for z,want in (('#zin','최근 8봉'),('#zout','봉 보는 중')):
+                for _ in range(12):
+                    if not await pg.is_disabled(z): await pg.click(z)
+                await pg.wait_for_timeout(300); combos+=1; overlaps+=await pg.evaluate(OVER)
+                if want not in await pg.inner_text('#cmeta'): incons.append(f'{vw}px 확대 끝({z}): '+await pg.inner_text('#cmeta'))
+                if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                for x in (await pg.evaluate('window.__CONS()'))['bad']: incons.append(f'{vw}px 선·확대({z}): {x}')
+            await pg.click('#dwc'); await pg.click('#dwb'); await pg.wait_for_timeout(100)
             # 코인 전환
             await pg.click('[data-coin="ETH"]'); await pg.wait_for_timeout(900)
             eth = (await pg.inner_text('#chtitle'))

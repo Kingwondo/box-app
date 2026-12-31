@@ -490,6 +490,16 @@ body:not(.unlocked) .wrap{display:none}
 .zm button{background:#101816;border:0;color:var(--tx2);font-family:var(--mono);font-size:14px;
   font-weight:700;width:30px;height:26px;cursor:pointer;line-height:1}
 .zm button:disabled{opacity:.35;cursor:default}
+/* 선 긋기 */
+#cvd{position:absolute;left:0;top:0;pointer-events:none}.cvw.dwon #cv{touch-action:none}.cvw.dwh #cv{cursor:pointer}
+#dwp{padding:12px 16px 11px;border-bottom:1px solid var(--line);background:#0E1614}#dwp[hidden]{display:none}#dwp.in{animation:vwIn .22s ease-out}
+.dwg{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.dwg button{min-width:0;min-height:62px;padding:7px 2px 6px;border:1px solid var(--line);border-radius:9px;background:#101816;color:var(--tx2);font:700 12px var(--body);white-space:nowrap;cursor:pointer;transition:border-color .2s,background .2s,transform .12s}.dwg button:active{transform:scale(.96)}
+.dwg svg{display:block;width:26px;height:20px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.dwg svg circle{fill:#101816}.dwg small{display:block;margin-top:1px;font:500 10px var(--mono);color:var(--tx3)}
+.dwg [aria-pressed="true"]{border-color:var(--mtd);background:var(--mtg);color:var(--mt)}.dwg [aria-pressed="true"] circle{fill:var(--mtg)}
+#dwh{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--tx2);word-break:keep-all}#dwh.on{color:var(--mt);font-weight:700}
+@media (max-width:720px){.dwg{grid-template-columns:repeat(3,1fr)}.dwg button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 9px;color:var(--tx1)}.dwg svg{flex:none;margin:0}#dwh{min-height:38px}}@media not all and (hover:hover){.dwg small{display:none}}
+#dwm{position:absolute;left:12px;bottom:30px;display:flex;align-items:center;padding:2px;border:1px solid var(--line);border-radius:9px;background:rgba(16,24,22,.95)}#dwm[hidden]{display:none}#dwm button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:0;background:none;cursor:pointer}#dwm u{width:14px;height:14px;border-radius:50%;background:var(--c)}#dwm [aria-pressed="true"] u{box-shadow:0 0 0 2px #101816,0 0 0 4px var(--c)}
+#dwm #dwx{width:auto;margin-left:3px;padding:0 10px;border-left:1px solid var(--line);color:var(--co);font:700 12px var(--body)}@media (max-width:560px){#dwm{bottom:64px}}#dwm.up{top:32px;bottom:auto}
 .zm button[aria-pressed="true"]{background:var(--mtg);color:var(--mt)}.zm a#lqmap,.zm a#hlmap{display:flex;height:26px;align-items:center;background:#101816;color:var(--tx2);font-size:12px;padding:0 11px;text-decoration:none;white-space:nowrap}.zm a#lqmap:hover,.zm a#hlmap:hover{color:var(--mt)}.brand .ver{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#C8D4D0;
   background:rgba(11,18,17,.55);border:1px solid rgba(234,240,238,.18);padding:2px 7px;border-radius:4px}
 .side.r .tv{left:12px;right:10px}
@@ -909,7 +919,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 16:00</span>
+      <span class="ver">v12.31 17:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -988,10 +998,11 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   <div class="warn" id="neterr" hidden></div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="vwb" aria-expanded="false" aria-controls="vwp" title="차트에 그릴 것 고르기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">지표설정 <em id="vwn"></em> <i>▾</i></button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="vwb" aria-expanded="false" aria-controls="vwp" title="차트에 그릴 것 고르기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">지표설정 <em id="vwn"></em> <i>▾</i></button><button type="button" id="dwb" aria-expanded="false" aria-controls="dwp" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">선 긋기</button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div id="vwp" hidden><div class="vwh"><b>차트에 그릴 것</b><span>누르면 켜지고, 다시 누르면 꺼집니다</span><button type="button" id="vwx">모두 끄기</button></div><p class="vwn">칸 아래 시간은 그 지표를 <b>보기 좋은 봉</b>입니다. 누르면 그 봉에서 켜집니다. <span><i></i>는 지금 그 모양이 나와 있는 봉입니다.</span> 흔히 쓰는 기준이고, 성적을 재서 고른 것은 아닙니다.</p><h5>모양과 흐름</h5><div class="vwg"><button type="button" id="v-wv" data-vw="wv" aria-pressed="false" style="--c:#EAF0EE;--n:1"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 8 9l4 5L20 3l4 7 4-4"/></svg></i><span><b>엘리엇 파동</b><small>지금 몇 파인지 추측</small></span><u></u></button><button type="button" id="tbtn" data-vw="tri" aria-pressed="false" style="--c:#FF9F43;--n:2"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 3 28 11M2 19 28 11"/><path d="M4 16 8 6l5 9 4-6 4 4" opacity=".55"/></svg></i><span><b>삼각수렴</b><small>폭이 좁아지는 모양</small></span><u></u></button><button type="button" id="v-pat" data-vw="pat" aria-pressed="false" style="--c:#FF9F43;--n:3"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 4 8 17l6-9 6 9L28 3"/><path d="M4 8h22" stroke-dasharray="2 2.5" opacity=".6"/></svg></i><span><b>바닥·천장</b><small>쌍바닥·헤드앤숄더</small></span><u></u></button></div><h5>멈칫하기 쉬운 가격대</h5><div class="vwg"><button type="button" id="v-fib" data-vw="fib" aria-pressed="false" style="--c:#F2C879;--n:4"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 4h26M2 11h26M2 18h26" opacity=".6"/><path d="M4 18 14 4l6 7"/></svg></i><span><b>피보나치</b><small>얼마나 되돌렸는지</small></span><u></u></button><button type="button" id="v-ob" data-vw="ob" aria-pressed="false" style="--c:#C9A66B;--n:5"><i><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="7" y="11" width="21" height="7" rx="1" fill="currentColor" fill-opacity=".25"/><path d="M4 11v7M10 9 16 3"/></svg></i><span><b>오더블록</b><small>급등락 직전 봉</small></span><u></u></button><button type="button" id="v-fvg" data-vw="fvg" aria-pressed="false" style="--c:#8FB8B0;--n:6"><i><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="3" y="12" width="5" height="7" fill="currentColor"/><rect x="22" y="3" width="5" height="6" fill="currentColor"/><path d="M9 9h12M9 12h12" stroke-dasharray="2 2"/></svg></i><span><b>FVG</b><small>비어 있는 가격대</small></span><u></u></button><button type="button" id="v-vp" data-vw="vp" aria-pressed="false" style="--c:#9FB3AD;--n:7"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M28 4H20M28 8H13M28 12H4M28 16H11M28 20h-6" stroke-width="2.6"/></svg></i><span><b>매물대</b><small>많이 거래된 가격대</small></span><u></u></button></div><h5>평균과 폭</h5><div class="vwg"><button type="button" id="v-vw" data-vw="vw" aria-pressed="false" style="--c:#E8B4A0;--n:8"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 17c6 0 8-9 14-9s7 1 12-3" stroke-dasharray="5 2 1.5 2"/></svg></i><span><b>VWAP</b><small>오늘 평균 가격</small></span><u></u></button><button type="button" id="v-ma" data-vw="ma" aria-pressed="false" style="--c:#C6E86B;--n:9"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 17C9 17 13 5 28 4"/><path d="M2 13c10 2 16-1 26-5" opacity=".5"/></svg></i><span><b>이평선</b><small>골든·데드크로스</small></span><u></u></button><button type="button" id="v-rsi" data-vw="rsi" aria-pressed="false" style="--c:#DDE6E3;--n:10"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 5h26M2 17h26" stroke-dasharray="2 2.5" opacity=".6"/><path d="M2 12c4 0 5-9 9-9s5 16 9 16 4-7 8-7"/></svg></i><span><b>RSI</b><small>과열·다이버전스</small></span><u></u></button><button type="button" id="bbtn" data-vw="bb" aria-pressed="false" style="--c:#9AA6A3;--n:11"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 7c8-6 14 3 26-4M2 17c8 5 14-3 26 2"/><path d="M2 12h26" stroke-dasharray="2 2.5" opacity=".6"/></svg></i><span><b>볼린저밴드</b><small>평소 움직이는 폭</small></span><u></u></button></div></div>
+    <div id="dwp" hidden><div class="vwh"><b>선 긋기</b><span></span><button type="button" id="dwu" disabled>되돌리기</button><button type="button" id="dwc" disabled>모두 지우기</button></div><div class="dwg"><button type="button" data-dw="tr" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M6 17 24 5"/><circle cx="6" cy="17" r="2.3"/><circle cx="24" cy="5" r="2.3"/></svg><span>추세선</span><small>Alt+T</small></button><button type="button" data-dw="ray" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 18 29 2"/><circle cx="4" cy="18" r="2.3"/><circle cx="15" cy="11" r="2.3"/></svg><span>레이</span></button><button type="button" data-dw="inf" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 14 18 4"/><rect x="17" y="12" width="11" height="8" rx="2"/><circle cx="4" cy="14" r="2.3"/><circle cx="18" cy="4" r="2.3"/></svg><span>정보 라인</span></button><button type="button" data-dw="ext" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21 29 1"/><circle cx="10" cy="14.6" r="2.3"/><circle cx="20" cy="7.4" r="2.3"/></svg><span>연장선</span></button><button type="button" data-dw="ang" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M4 18 22 4M4 18h22M15 18a11 11 0 0 0-3-6.5"/><circle cx="4" cy="18" r="2.3"/><circle cx="22" cy="4" r="2.3"/></svg><span>추세 각도</span></button><button type="button" data-dw="h" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 11h28"/><circle cx="15" cy="11" r="2.3"/></svg><span>수평선</span><small>Alt+H</small></button><button type="button" data-dw="hr" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M5 11h24"/><circle cx="5" cy="11" r="2.3"/></svg><span>수평 레이</span><small>Alt+J</small></button><button type="button" data-dw="v" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M15 1v20"/><circle cx="15" cy="11" r="2.3"/></svg><span>수직선</span><small>Alt+V</small></button><button type="button" data-dw="x" aria-pressed="false"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 11h28M15 1v20"/><circle cx="15" cy="11" r="2.3"/></svg><span>크로스라인</span><small>Alt+C</small></button></div><p id="dwh"></p></div>
     <div class="pad">
-      <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직이고, 마우스를 올리면 그 자리 가격이 보입니다"></canvas><canvas id="cvx" aria-hidden="true"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><span id="wvd" hidden></span><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
+      <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직이고, 마우스를 올리면 그 자리 가격이 보입니다"></canvas><canvas id="cvd" aria-hidden="true"></canvas><canvas id="cvx" aria-hidden="true"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><span id="wvd" hidden></span><div id="dwm" role="group" aria-label="고른 선" hidden></div><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
       <div id="rsw" hidden><canvas id="cvr" aria-label="RSI 지표. 70 위는 과매수, 30 아래는 과매도"></canvas></div>
       <div class="leg">
         <span><i style="background:#FFFFFF"></i>현재가 (흰 점선) · 아래는 봉 마감까지 남은 시간</span>
@@ -1288,7 +1299,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
 window.__startApp=function(){
 var $=function(i){return document.getElementById(i);};
 var TF='5m', EX='binance', COIN='BTC', LIVE=true, AUTO=true, MODE='range', SETUP=null, BRK=null;
-var ZOOMS=[50,80,120,180,260], ZI=2, LSET='swing';
+var ZOOMS=[8,12,20,32,50,80,120,180,260,400,600,800], ZI=6, LSET='swing';
 var COINS={
   BTC:{ko:'비트코인', binance:'BTCUSDT', bybit:'BTCUSDT', okx:'BTC-USDT-SWAP'},
   ETH:{ko:'이더리움', binance:'ETHUSDT', bybit:'ETHUSDT', okx:'ETH-USDT-SWAP'}
@@ -3647,7 +3658,7 @@ function vpFix(){
 }
 /* 왼쪽 끝에 가까워지면 지난 봉을 더 받는다 (그리기 전용) */
 function chMore(){
-  if(CHBUSY||CHEND||(VP===null&&ZN===null)||!CH.length||CH.length>=5000||CHK!==chKey(TF)) return;
+  if(CHBUSY||CHEND||(VP===null&&ZN===null&&zn()<=260)||!CH.length||CH.length>=5000||CHK!==chKey(TF)) return;
   if(CH.length-(VP||0)-zn()>60) return;
   var k=CHK, t0=CH[0].t, a=API[EX]; CHBUSY=true;
   get(a.kb(TF,t0)).then(function(j){
@@ -3693,7 +3704,7 @@ function drawCv(){
   if(VP===null) VG=Math.round(Math.min(n*0.4,Math.max(n*0.04,TR?TR.ap-candles.length+4:TX?Math.min(n*0.15,TX.ap-candles.length+4):0)));
   if(VP===null&&WV) VG=Math.max(VG,Math.round(n*(W<560?.3:.24))); /* 파동 예상 길 자리 */
   var end=TOT+VG-(VP||0), st0=end-n-VG, i0=Math.max(0,Math.floor(st0)), i1=Math.min(TOT,Math.ceil(end)), view=CH.slice(i0,i1), live=end>=TOT;
-  var mvd=VP!==null||YM!==null, dt=VP!==null||ZN!==null, nb=$('cvnow'), nt=mvd?'지금으로 ▸':'원래 크기로';
+  var mvd=VP!==null||YM!==null, dt=VP!==null||ZN!==null||n>300, nb=$('cvnow'), nt=mvd?'지금으로 ▸':'원래 크기로';
   nb.hidden=!mvd&&YZ===1&&ZN===null; if(nb.textContent!==nt) nb.textContent=nt;
   var lo=Infinity,hi=-Infinity;
   view.forEach(function(c){if(c.l<lo)lo=c.l;if(c.h>hi)hi=c.h;});
@@ -3707,6 +3718,8 @@ function drawCv(){
   if(live) extra.forEach(function(v){if(isFinite(v)&&v>0){if(v<lo)lo=v;if(v>hi)hi=v;}});
   /* 파동 예상 길이 보이게 넓히되, 캔들이 화면 높이의 6할 아래로 납작해지지는 않게 */
   if(live&&WV){ var wr=(hi-lo)*.65, w0=lo, w1=hi; WF.forEach(function(q){ w0=Math.min(w0,q[1]); w1=Math.max(w1,q[1]); }); var wd=Math.min(1,wr/((lo-w0)+(w1-hi)||1)); w0=lo-(lo-w0)*wd; hi+=(w1-hi)*wd; lo=w0; }
+  /* 60봉보다 가까이 확대하면 세로도 캔들 쪽으로 좁힌다 (20봉부터는 캔들에 딱 맞춤). 안 그러면 가로만 커지고 캔들은 납작하다 */
+  if(n<60){ var c0=live?last:Infinity, c1=live?last:-Infinity, zw=Math.max(0,(n-20)/40); view.forEach(function(c){ c0=Math.min(c0,c.l); c1=Math.max(c1,c.h); }); lo=c0+(lo-c0)*zw; hi=c1+(hi-c1)*zw; }
   var pad=(hi-lo)*0.05||1; lo-=pad; hi+=pad;
   /* 세로 크기: 지금 가격이 보이면 그 자리를 붙잡고, 아니면 가운데를 붙잡고 늘고 준다 */
   var ar=hi-lo, am=(hi+lo)/2;
@@ -3714,7 +3727,7 @@ function drawCv(){
     var ap=live&&last>lo&&last<hi?last:am, mid=YM!==null?am+YM*ar:ap+(am-ap)*YZ; lo=mid-ar*YZ/2; hi=mid+ar*YZ/2;
   }
   var pw=W-PR-PL, ph=H-PB-PT, Y=function(p){return PT+(hi-p)/(hi-lo)*ph;};
-  var cw=pw/(n+VG), X=function(i){return PL+cw*(i-st0+0.5);}, bw2=Math.max(1,Math.min(40,cw*0.62));
+  var cw=pw/(n+VG), X=function(i){return PL+cw*(i-st0+0.5);}, bw2=Math.max(1,Math.min(90,cw*0.62));
 
   $('legob').hidden=!(AUTO&&box&&box.old);
   VW={cw:cw,ph:ph,pw:pw,n:n,ym:((hi+lo)/2-am)/ar,lo:lo,hi:hi,st0:st0,PL:PL,PT:PT};
@@ -3987,7 +4000,9 @@ function drawCv(){
   IL.forEach(function(q){ if(q[2]>PT+6&&q[2]<PT+ph-2) lab(q[0],q[1],q[2],q[3]); });
   var nAx=AX.length; line(last,'#FFFFFF',[5,4],null,1.8);
   if(AX.length>nAx) AX[AX.length-1].p=2;
+  dwList().forEach(function(o){ if('h hr x'.split(' ').indexOf(o.k)<0) return; var y=Y(o.a[1]); if(y>=PT&&y<=PT+ph) AX.push({v:o.a[1],y:y,c:DWC[o.c],p:0}); }); /* 내가 그은 수평선의 가격표 */
   flushAx();
+  clip(); dwLines(x,dwList(),DWS); x.restore(); /* 글자표보다 먼저 그려서 이름표를 가리지 않게 */
   flushLab();
   x.fillStyle='#8DA09B';x.font='11px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace';
   /* 시각 글자는 봉에 붙어 있어 끌면 같이 움직인다. 움직인 화면에서는 날짜도 적는다 */
@@ -3996,7 +4011,70 @@ function drawCv(){
     var d=new Date(c.t), hm=z2(d.getHours())+':'+z2(d.getMinutes());
     x.fillText(!dt?hm:(d.getMonth()+1)+'/'+d.getDate()+(TF==='1d'?'':' '+hm),Math.max(cx,!dt?0:PL+38),H-6);
   });
-  x.textAlign='left'; xhPaint();
+  x.textAlign='left'; dwPaint(); xhPaint();
+}
+/* 선 긋기: 회원이 직접 그은 선. 시각·가격으로 이 기기에만 저장하고(localStorage bx_dw, 코인별), 박스·판정·추천은 이 선을 보지 않는다.
+   o = {k 종류, a:[시각,가격,그은 봉(분)], b:같은 모양(두 점짜리만), c:색 번호}. 위에 겹친 #cvd 에 그린다.
+   DWT 고른 도구, DWP 긋는 중인 선, DWS 고른 선 번호(-1 없음) */
+var DWC=['#7FB0FF','#EAF0EE','#FF9F43','#4ADE9E','#FF7A85'], DW={}, DWT=null, DWP=null, DWS=-1, DW2={tr:1,ray:1,inf:1,ext:1,ang:1}, DWK=0;
+(function(){ try{ var j=JSON.parse(localStorage.getItem('bx_dw')||'{}'), ok=function(p){return Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&p[2]>0;};
+  Object.keys(j).forEach(function(c){ if(Array.isArray(j[c])) DW[c]=j[c].filter(function(o){return o&&(DW2[o.k]?ok(o.a)&&ok(o.b):/^(h|hr|v|x)$/.test(o.k)&&ok(o.a))&&DWC[o.c];}); }); DWK=+localStorage.getItem('bx_dwc')||0; if(!DWC[DWK]) DWK=0; }catch(e){} })();
+function dwCoin(){ return CHK.split('|')[0]||COIN; }
+function dwList(){ return DW[dwCoin()]||[]; }
+function dwMin(){ return CDMS[CHK.split('|')[2]]||1; }
+/* 시각 → 봉 번호. 그은 봉보다 긴 봉에서는 그 봉 안의 제 시각 자리에 놓아 기울기가 틀어지지 않게 한다 */
+function dwI(p){
+  var ms=dwMin()*60000, n=CH.length, z=CH[n-1], t=p[0], i, f;
+  if(t>=z.t) i=n-1+Math.floor((t-z.t)/ms); else if(t<CH[0].t) i=Math.floor((t-CH[0].t)/ms); else { var l=0, h=n-1; while(l<h){ var m=(l+h+1)>>1; if(CH[m].t<=t) l=m; else h=m-1; } i=l; }
+  if(dwMin()<=p[2]) return i; f=(t-dwTm(i)+p[2]*30000)/ms; return i-.5+Math.max(0,Math.min(1,f));
+}
+function dwTm(i){ var n=CH.length, ms=dwMin()*60000; return i<0?CH[0].t+i*ms:i>=n?CH[n-1].t+(i-n+1)*ms:CH[i].t; }
+function dwXY(p){ return {x:VW.PL+VW.cw*(dwI(p)-VW.st0+.5),y:VW.PT+(VW.hi-p[1])/(VW.hi-VW.lo)*VW.ph}; }
+/* 화면 자리 → [시각,가격,봉]. 가로는 가장 가까운 봉에 맞춘다 */
+function dwPt(x,y){ var L=VW.PL, T=VW.PT; x=Math.max(L,Math.min(L+VW.pw-1,x)); y=Math.max(T,Math.min(T+VW.ph,y)); return [dwTm(Math.floor((x-L)/VW.cw+VW.st0)),VW.hi-(y-T)/VW.ph*(VW.hi-VW.lo),dwMin()]; }
+function dwSeg(o){
+  var A=dwXY(o.a), L=VW.PL, R=L+VW.pw, T=VW.PT, B=T+VW.ph, H=[L,A.y,R,A.y], V=[A.x,T,A.x,B];
+  if(o.k==='h') return [H]; if(o.k==='hr') return A.x<R?[[A.x,A.y,R,A.y]]:[]; if(o.k==='v') return [V]; if(o.k==='x') return [H,V];
+  var C=dwXY(o.b), dx=C.x-A.x, dy=C.y-A.y, far=function(P,s){ /* P 에서 s 방향으로 차트 끝까지 */
+    if(!dx&&!dy) return P; if(Math.abs(dx)<.01) return {x:P.x,y:dy*s>0?Math.max(B,P.y):Math.min(T,P.y)};
+    var e=dx*s>0?Math.max(R,P.x):Math.min(L,P.x); return {x:e,y:P.y+(e-P.x)*dy/dx}; }, S=o.k==='ext'?far(A,-1):A, E=o.k==='ext'||o.k==='ray'?far(C,1):C;
+  return [[S.x,S.y,E.x,E.y]];
+}
+function dwTx(o){
+  var A=dwXY(o.a), B=dwXY(o.b);
+  if(o.k==='ang') return [(function(v){v=Math.round(v*10)/10; return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°';})(Math.atan2(A.y-B.y,Math.abs(B.x-A.x))*180/Math.PI)];
+  var d=o.b[1]-o.a[1], g=last<10000?2:0, m=Math.round(Math.abs(o.b[0]-o.a[0])/60000), dd=Math.floor(m/1440), hh=Math.floor(m%1440/60), mm=m%60;
+  return [(d>0?'+':d<0?'−':'')+Math.abs(d).toLocaleString('en-US',{minimumFractionDigits:g,maximumFractionDigits:g})+' ('+pw0(d/o.a[1]*100)+')',
+    Math.round(Math.abs(dwI(o.b)-dwI(o.a)))+'봉 · '+([dd?dd+'일':'',hh?hh+'시간':'',mm?mm+'분':''].filter(Boolean).join(' ')||'0분')];
+}
+function dwLines(x,A,on){
+  x.setLineDash([]); x.lineCap='round';
+  A.forEach(function(o,i){
+    x.strokeStyle=DWC[o.c]; x.lineWidth=i===on?2.6:2; dwSeg(o).forEach(function(s){ x.beginPath(); x.moveTo(s[0],s[1]); x.lineTo(s[2],s[3]); x.stroke(); });
+    if(o.k!=='ang') return; var P=dwXY(o.a), Q=dwXY(o.b), w=Q.x<P.x?-1:1, g=Math.atan2(Q.y-P.y,Q.x-P.x), z=w>0?0:Math.PI; if(w<0&&g<0) g+=2*Math.PI;
+    x.save(); x.lineWidth=1.2; x.globalAlpha=.75; x.setLineDash([3,3]); x.beginPath(); x.moveTo(P.x,P.y); x.lineTo(P.x+w*46,P.y); x.stroke(); x.setLineDash([]); x.beginPath(); x.arc(P.x,P.y,30,Math.min(g,z),Math.max(g,z)); x.stroke(); x.restore();
+  });
+}
+/* 겹친 #cvd 에는 긋는 중인 선, 고른 선의 손잡이, 정보·각도 글자만 */
+function dwPaint(){
+  var cv=$('cvd'), W=$('cv').clientWidth, H=$('cv').clientHeight, d=window.devicePixelRatio||1; if(!W||!H) return;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); cv.style.width=W+'px'; cv.style.height=H+'px'; }
+  var x=cv.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H); if(!VW||!CH.length||!candles.length) return;
+  var A=dwList().slice(), L=VW.PL, T=VW.PT, S=A[DWS]; x.save(); x.beginPath(); x.rect(L,T,VW.pw,VW.ph); x.clip();
+  if(DWP&&DWP.a){ A.push(DWP); dwLines(x,[DWP],0); }
+  A.forEach(function(o){
+    var c=DWC[o.c], P=dwXY(o.a), Q=o.b?dwXY(o.b):null;
+    if(o.k==='inf'||o.k==='ang'){
+      var t=dwTx(o); x.font='bold 11.5px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; var tw=Math.max.apply(0,t.map(function(q){return x.measureText(q).width;}))+14, th=t.length*16+6;
+      var tx=o.k==='ang'?P.x+(Q.x<P.x?-52-tw:52):Q.x+12, ty=o.k==='ang'?P.y+(Q.y<P.y?5:-th-5):Q.y-th/2; if(o.k==='inf'&&tx+tw>L+VW.pw-4) tx=Q.x-12-tw;
+      tx=Math.max(L+2,Math.min(L+VW.pw-tw-2,tx)); ty=Math.max(T+2,Math.min(T+VW.ph-th-2,ty));
+      if(Math.max(P.x,Q.x)>L&&Math.min(P.x,Q.x)<L+VW.pw){ x.fillStyle='rgba(11,18,17,.92)'; x.fillRect(tx,ty,tw,th); x.strokeStyle=c; x.lineWidth=1; x.strokeRect(tx+.5,ty+.5,tw-1,th-1); x.fillStyle='#EAF0EE'; t.forEach(function(q,j){ x.fillText(q,tx+7,ty+15+j*16); }); }
+    }
+    if(o===S||o===DWP) [P,Q].forEach(function(q){ if(!q) return; x.beginPath(); x.arc(o.k==='h'?L+VW.pw/2:q.x,o.k==='v'?T+VW.ph/2:q.y,5,0,7); x.fillStyle='#0B1211'; x.fill(); x.strokeStyle=c; x.lineWidth=2; x.stroke(); });
+  });
+  /* 색·지우기 칸은 고른 선이 없는 쪽(위·아래)에 */
+  if(S){ var my=S.k==='v'?0:S.b?(dwXY(S.a).y+dwXY(S.b).y)/2:dwXY(S.a).y; $('dwm').classList.toggle('up',my>T+VW.ph*.5); }
+  x.restore(); window.__DW={n:dwList().length,s:DWS,t:DWT};
 }
 /* 십자선: 마우스를 올린 자리(휴대폰은 길게 누른 자리)의 가격·시각과 그 봉의 시가·고가·저가·종가.
    위에 겹친 #cvx 에만 그려서 차트는 다시 그리지 않는다. XH: 차트 안 좌표(null = 안 보임) */
@@ -4153,12 +4231,25 @@ function meta(){
   $('cmeta').textContent='최근 '+Math.min(zn(),Math.max(CH.length,candles.length))+'봉 보는 중 · '+nm+
     (!box||!AUTO?'':box.left?' · 새 박스 만드는 중 '+(BXK-box.left)+'/'+BXK+'봉':box.old?' · 현 박스는 깨진 뒤 '+candles.filter(function(c){return c.t>=box.t0;}).length+'봉 기준':' · 박스는 120봉 기준');
 }
+/* 보이는 봉 수를 n 으로. px(차트 안 가로 자리, null = 가운데)에 있던 봉을 붙잡고 늘고 준다.
+   지금 화면(VP=null)은 오른쪽 끝을 붙잡되, 왼쪽 7할 안에서 확대하면 그 자리로 들어간다 */
+function zAt(n,px){
+  n=Math.round(Math.max(ZOOMS[0],Math.min(ZOOMS[ZOOMS.length-1],n)));
+  var n0=Math.min(zn(),CH.length), n1=Math.min(n,CH.length);
+  if(VW&&n0&&n1!==n0&&(VP!==null||(px!==null&&n1<n0&&px<VW.PL+VW.pw*.7))){
+    var q=(px===null?VW.pw/2:Math.max(0,Math.min(VW.pw,px-VW.PL)))/VW.pw, a=CH.length-(VP||0)-n0+q*(n0+VG);
+    VG*=n1/n0; VP=CH.length-n1-(a-q*(n1+VG));
+  }
+  ZN=n; zBtn();
+}
+var ZF=0; /* 휠·두 손가락의 소수점 아래까지 이어 가는 봉 수 */
+function zMul(f,px){ if(Math.round(ZF)!==zn()) ZF=zn(); ZF=Math.max(ZOOMS[0],Math.min(ZOOMS[ZOOMS.length-1],ZF*f)); if(Math.round(ZF)!==zn()){ zAt(ZF,px); vpDraw(); } }
 function zoom(d){
   var k=ZI+d;
   if(ZN!==null){ /* 시간 축으로 정한 폭에서 −/+ 를 누르면 가장 가까운 다음 단계로 */
     k=-1; ZOOMS.forEach(function(v,i){ if(d>0?(v>ZN&&k<0):v<ZN) k=i; });
   }
-  if(k<0||k>=ZOOMS.length) return; ZI=k; ZN=null; vpFix(); zBtn();
+  if(k<0||k>=ZOOMS.length) return; zAt(ZOOMS[k],null); ZI=k; ZN=null; vpFix(); zBtn();
   draw(); meta(); chMore();
 }
 document.querySelectorAll('[data-only]').forEach(function(b){
@@ -4173,7 +4264,7 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
     document.querySelectorAll('[data-lset]').forEach(function(o){o.setAttribute('aria-pressed','false');});
     b.setAttribute('aria-pressed','true');
     LSET=b.dataset.lset;
-    if(LSET==='scalp'&&ZI>1){ZI=1;zBtn();}
+    if(LSET==='scalp'&&ZI>5){ZI=5;zBtn();}
     render(); meta();
   });
 });
@@ -4183,7 +4274,7 @@ $('trt-g').addEventListener('click',function(){ var b=$('trt'); b.hidden=true; V
 document.querySelectorAll('.vwg [data-vw]').forEach(function(b){ var c=mkEl('div','vwc'), r=mkEl('div','vwt'); c.style.setProperty('--n',b.style.getPropertyValue('--n')); b.parentNode.insertBefore(c,b); c.appendChild(b); c.appendChild(r); VTF[b.dataset.vw].forEach(function(t){ r.appendChild(tfbOf(b.dataset.vw,t)); }); });
 [$('vwp'),$('ivs')].forEach(function(e){ e.addEventListener('click',function(x){ var b=x.target.closest('.tfb'); if(b) vwGo(b.dataset.k,b.dataset.go); }); });
 function vwCount(){ var n=0; document.querySelectorAll('[data-vw]').forEach(function(b){ if(b.getAttribute('aria-pressed')==='true') n++; }); $('vwn').textContent=n||''; $('vwx').disabled=!n; }
-$('vwb').addEventListener('click',function(){ var p=$('vwp'); p.hidden=!p.hidden; if(!p.hidden) vwTf(); p.classList.toggle('in',!p.hidden); setTimeout(function(){ p.classList.remove('in'); },700); this.setAttribute('aria-expanded',p.hidden?'false':'true'); });
+$('vwb').addEventListener('click',function(){ var p=$('vwp'); p.hidden=!p.hidden; if(!p.hidden&&!$('dwp').hidden) $('dwb').click(); if(!p.hidden) vwTf(); p.classList.toggle('in',!p.hidden); setTimeout(function(){ p.classList.remove('in'); },700); this.setAttribute('aria-expanded',p.hidden?'false':'true'); });
 document.querySelectorAll('[data-vw]').forEach(function(b){ var k=b.dataset.vw; if(k==='tri'||k==='bb') return; b.setAttribute('aria-pressed',VWS[k]?'true':'false');
   b.addEventListener('click',function(){ if(VWS[k]) delete VWS[k]; else { VWS[k]=true; anGo(k); b.classList.remove('dr'); void b.offsetWidth; b.classList.add('dr'); } if(k==='wv') WVF=!!VWS.wv; try{localStorage.setItem('bx_vw',Object.keys(VWS).join(','));}catch(e){} b.setAttribute('aria-pressed',VWS[k]?'true':'false'); vwCount(); draw(); meta(); }); });
 /* 추천 사유의 그림을 1시간봉 차트에 한꺼번에 켠다 (소유자 12/31 "근거를 표현할 수 있기 때문에") */
@@ -4202,7 +4293,8 @@ $('zin').addEventListener('click',function(){zoom(-1);});
 $('zout').addEventListener('click',function(){zoom(1);});
 $('cvw').addEventListener('wheel',function(e){e.preventDefault();
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){ if(VW){ VP=(VP||0)-e.deltaX/VW.cw; vpDraw(); } return; } /* 터치패드 옆으로 밀기 */
-  if(e.deltaY) zoom(e.deltaY>0?1:-1);},{passive:false});
+  var u=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?100:1); /* 마우스 휠 한 칸에 약 20%, 터치패드는 민 만큼 */
+  if(u) zMul(Math.exp(Math.max(-120,Math.min(120,u))*(e.ctrlKey&&Math.abs(u)<50?.01:.0018)),e.clientX-$('cv').getBoundingClientRect().left);},{passive:false});
 /* 눌러서 끌기: 마우스는 상하좌우, 손가락은 좌우만 (위아래는 페이지 넘기기, touch-action:pan-y). 두 번 누르면 지금 화면으로 */
 (function(){
   var cv=$('cv'), D=null, ids={}, LT=null, LP=false; /* LT: 길게 누름 재는 중, LP: 손가락 십자선 */
@@ -4237,11 +4329,95 @@ $('cvw').addEventListener('wheel',function(e){e.preventDefault();
   cv.addEventListener('pointerup',off); cv.addEventListener('pointercancel',off);
   cv.addEventListener('dblclick',vpNow); $('cvnow').addEventListener('click',vpNow);
 })();
+/* 선 긋기 조작: 도구를 고르고 누르면(또는 끌면) 선이 생긴다. 그은 선을 누르면 옮기기·색·지우기.
+   차트 끌기(#cv)보다 먼저 받아야 하는 동작만 #cvw 에서 가로챈다 */
+(function(){
+  var w=$('cvw'), cv=$('cv'), D=null, F={}, U=[], TAP=null, END=0, HINT='선을 고르고 차트를 누르면 그어집니다. 그은 선은 이 기기에만 저장되고, 박스와 추천에는 영향을 주지 않습니다.',
+    N={tr:'추세선',ray:'레이',inf:'정보 라인',ext:'연장선',ang:'추세 각도',h:'수평선',hr:'수평 레이',v:'수직선',x:'크로스라인'}, m=$('dwm');
+  function cp(){ return JSON.stringify(dwList()); }
+  function snap(q){ U.push([dwCoin(),q||cp()]); if(U.length>50) U.shift(); }
+  function save(){ try{ localStorage.setItem('bx_dw',JSON.stringify(DW)); localStorage.setItem('bx_dwc',DWK); }catch(e){} }
+  function ui(){
+    var o=dwList()[DWS]; if(!o) DWS=-1; w.classList.toggle('dwon',!!DWT); m.hidden=!o||!!D; if(o) m.querySelectorAll('[data-c]').forEach(function(b){ b.setAttribute('aria-pressed',+b.dataset.c===o.c?'true':'false'); });
+    document.querySelectorAll('[data-dw]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.dw===DWT?'true':'false'); });
+    $('dwb').setAttribute('aria-pressed',$('dwp').hidden&&!DWT?'false':'true'); $('dwu').disabled=!U.length; $('dwc').disabled=!dwList().length;
+    var h=$('dwh'), t=!DWT?(o?N[o.k]+'을 골랐습니다. 끌면 옮겨집니다.'+(o.b?' 끝의 동그라미를 끌면 그 점만 움직입니다.':''):HINT):N[DWT]+': '+(!DW2[DWT]?'그을 자리를 누르세요.':DWP&&DWP.a?'이제 끝점을 누르세요.':'시작점을 누르고, 이어서 끝점을 누르세요.')+(DWT==='ang'?' 각도는 화면 기준이라 확대하면 달라집니다.':'');
+    if(o&&!DWT) t=t.replace(/^(레이|수평 레이|추세 각도)을/,'$1를'); if(h.textContent!==t) h.textContent=t; h.classList.toggle('on',!!DWT);
+  }
+  function re(){ ui(); vpDraw(); }
+  function pick(k){ DWT=DWT===k?null:k; DWP=null; D=null; DWS=-1; XH=null; xhPaint(); re(); }
+  function del(){ if(!dwList()[DWS]) return; snap(); dwList().splice(DWS,1); DWS=-1; save(); re(); }
+  function put(){ var c=dwCoin(); snap(); (DW[c]=DW[c]||[]).push(DWP); if(DW[c].length>100) DW[c].shift(); DWS=DW[c].length-1; DWP=null; DWT=null; END=Date.now(); XH=null; xhPaint(); save(); }
+  function at(e){ var b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; }
+  function inn(q){ return q.x>=VW.PL&&q.x<=VW.PL+VW.pw&&q.y>=VW.PT-8&&q.y<=VW.PT+VW.ph+4; }
+  /* 누른 자리의 선: {i 번호, h 끝점('a'·'b') 또는 null(몸통)} */
+  function hit(q,r){
+    var A=dwList(), i, o, s=A[DWS], P; if(!inn(q)) return null;
+    if(s&&s.b){ P=['b','a'].filter(function(k){ var z=dwXY(s[k]); return Math.hypot(z.x-q.x,z.y-q.y)<=r+4; })[0]; if(P) return {i:DWS,h:P}; }
+    var on=function(o){ return dwSeg(o).some(function(g){ var dx=g[2]-g[0], dy=g[3]-g[1], l=dx*dx+dy*dy, t=l?Math.max(0,Math.min(1,((q.x-g[0])*dx+(q.y-g[1])*dy)/l)):0; return Math.hypot(g[0]+t*dx-q.x,g[1]+t*dy-q.y)<=r; }); };
+    if(s&&on(s)) return {i:DWS,h:null}; for(i=A.length-1;i>=0;i--) if(on(A[i])) return {i:i,h:null}; return null;
+  }
+  function xh(q,e){ XH={x:q.x,y:q.y,f:e.pointerType==='touch'}; xhPaint(); }
+  function own(e){ e.stopPropagation(); }
+  function undoDrag(){ if(!D) return; if(D.o){ D.o.a=D.a; if(D.b) D.o.b=D.b; } else if(DWP){ if(D.first) DWP=null; else DWP.b=DWP.a; } D=null; XH=null; xhPaint(); re(); }
+  w.addEventListener('pointerdown',function(e){
+    if(e.target!==cv||e.button||!VW||!CH.length||!candles.length) return; F[e.pointerId]=1; TAP=null;
+    if(Object.keys(F).length>1){ undoDrag(); if(DWT) own(e); return; } /* 두 손가락은 확대 */
+    var q=at(e), tc=e.pointerType==='touch';
+    if(DWT){ own(e); if(!inn(q)) return; e.preventDefault(); var p=dwPt(q.x,q.y), f=!DWP;
+      if(f){ DWP={k:DWT,a:p,c:DWK}; if(DW2[DWT]) DWP.b=p; } else DWP.b=p;
+      D={id:e.pointerId,q:q,first:f}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} xh(q,e); ui(); dwPaint(); return; }
+    var g=hit(q,tc?16:7);
+    if(g&&(!tc||g.i===DWS)){ own(e); e.preventDefault(); DWS=g.i; var o=dwList()[g.i]; D={id:e.pointerId,q:q,o:o,h:g.h,a:o.a,b:o.b,s:cp(),on:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} re(); return; }
+    TAP={id:e.pointerId,q:q,g:g,t:Date.now()}; /* 손가락은 톡 눌렀을 때만 고른다 (차트 끌기와 헷갈리지 않게) */
+  },true);
+  w.addEventListener('pointermove',function(e){
+    if(e.target!==cv||!VW||!CH.length) return; var q=at(e);
+    if(TAP&&TAP.id===e.pointerId&&Math.hypot(q.x-TAP.q.x,q.y-TAP.q.y)>8) TAP=null;
+    if(!D){ if(DWT){ own(e); if(e.pointerType!=='touch') xh(q,e); if(DWP&&DWP.b&&e.pointerType!=='touch'){ DWP.b=dwPt(q.x,q.y); dwPaint(); } }
+      else if(e.pointerType==='mouse'&&!e.buttons) w.classList.toggle('dwh',dwList().length>0&&!!hit(q,7)); return; }
+    if(D.id!==e.pointerId) return; own(e); xh(q,e);
+    if(!D.o){ var p=dwPt(q.x,q.y); if(D.first&&DWP.b){ if(Math.hypot(q.x-D.q.x,q.y-D.q.y)>10||D.mv){ D.mv=true; DWP.b=p; } } else if(DWP.b) DWP.b=p; else DWP.a=p; dwPaint(); return; }
+    var dx=q.x-D.q.x, dy=q.y-D.q.y; if(!D.on){ if(Math.hypot(dx,dy)<4) return; D.on=true; ui(); }
+    if(D.h){ var z=dwXY(D[D.h]); D.o[D.h]=dwPt(z.x+dx,z.y+dy); }
+    else { var ms=Math.round(dx/VW.cw)*dwMin()*60000, v=-dy/VW.ph*(VW.hi-VW.lo), mv=function(p){return [p[0]+ms,Math.max(.01,p[1]+v),p[2]];}; D.o.a=mv(D.a); if(D.b) D.o.b=mv(D.b); }
+    vpDraw();
+  },true);
+  function up(e){
+    delete F[e.pointerId]; var q;
+    if(TAP&&TAP.id===e.pointerId){ if(e.type==='pointerup'&&Date.now()-TAP.t<340){ DWS=TAP.g?TAP.g.i:-1; if(TAP.g) END=Date.now(); re(); } TAP=null; return; }
+    if(!D||D.id!==e.pointerId){ if(DWT) own(e); return; } own(e);
+    if(e.type!=='pointerup'){ undoDrag(); return; }
+    var d=D; D=null; END=Date.now();
+    if(d.o){ if(d.on){ snap(d.s); save(); } XH=null; xhPaint(); }
+    else if(!DWP.b||!d.first||d.mv){ if(!DWP.b||DWP.a[0]!==DWP.b[0]||DWP.a[1]!==DWP.b[1]) put(); }
+    re();
+  }
+  w.addEventListener('pointerup',up,true); w.addEventListener('pointercancel',up,true);
+  cv.addEventListener('touchmove',function(e){ if(D&&e.cancelable) e.preventDefault(); },{passive:false});
+  w.addEventListener('dblclick',function(e){ if(e.target===cv&&(DWT||Date.now()-END<600)) own(e); },true); /* 선을 빠르게 두 번 누른 것은 '지금으로'가 아니다 */
+  document.querySelectorAll('[data-dw]').forEach(function(b){ b.addEventListener('click',function(){ pick(b.dataset.dw); }); });
+  $('dwb').addEventListener('click',function(){ var p=$('dwp'); p.hidden=!p.hidden; if(p.hidden){ DWT=null; DWP=null; dwPaint(); } else if(!$('vwp').hidden) $('vwb').click(); p.classList.toggle('in',!p.hidden); this.setAttribute('aria-expanded',p.hidden?'false':'true'); ui(); });
+  DWC.forEach(function(c,i){ var b=mkEl('button'), u=mkEl('u'); b.type='button'; b.dataset.c=i; b.style.setProperty('--c',c); b.setAttribute('aria-label',['파랑','하양','주황','초록','빨강'][i]); b.appendChild(u); m.appendChild(b);
+    b.addEventListener('click',function(){ var o=dwList()[DWS]; if(!o||o.c===i) return; snap(); dwList()[DWS].c=DWK=i; save(); re(); }); });
+  (function(){ var b=mkEl('button','','지우기'); b.type='button'; b.id='dwx'; b.addEventListener('click',del); m.appendChild(b); })();
+  $('dwc').addEventListener('click',function(){ snap(); DW[dwCoin()]=[]; DWS=-1; DWP=null; save(); re(); });
+  $('dwu').addEventListener('click',function(){ var q=U.pop(); if(!q) return; DW[q[0]]=JSON.parse(q[1]); DWS=-1; save(); re(); });
+  document.querySelectorAll('[data-coin]').forEach(function(b){ b.addEventListener('click',function(){ DWS=-1; DWP=null; DWT=null; U=[]; ui(); }); });
+  document.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')) return;
+    var k=e.altKey&&!e.ctrlKey&&!e.metaKey?{KeyT:'tr',KeyH:'h',KeyJ:'hr',KeyV:'v',KeyC:'x'}[e.code]:null;
+    if(k){ e.preventDefault(); DWT=null; pick(k); }
+    else if(e.key==='Escape'&&(DWT||DWS>=0)){ DWT=null; DWP=null; D=null; DWS=-1; XH=null; xhPaint(); re(); }
+    else if((e.key==='Delete'||e.key==='Backspace')&&DWS>=0){ e.preventDefault(); del(); }
+  });
+  ui();
+})();
 /* 축 끌기 (트레이딩뷰와 같은 방향): 가격 축은 위로 = 크게·아래로 = 작게, 시간 축은 왼쪽 = 크게·오른쪽 = 작게. 두 번 누르면 그 축만 원래대로 */
 [['axp',function(e,b,D){ var h=b.height, f=function(y){return Math.max(0,h-y)+h*0.2;};
-    YZ=Math.max(0.1,Math.min(3,D.yz*f(D.y)/f(e.clientY-b.top))); },function(){ YZ=1; YM=null; }],
+    YZ=Math.max(0.03,Math.min(6,D.yz*f(D.y)/f(e.clientY-b.top))); },function(){ YZ=1; YM=null; }],
  ['axt',function(e,b,D){ var w=b.width, f=function(x){return Math.max(0,w-x)+w*0.1;};
-    ZN=Math.round(Math.max(15,Math.min(800,D.n*f(D.x)/f(e.clientX-b.left)))); zBtn(); },function(){ ZN=null; zBtn(); vpFix(); }]].forEach(function(a){
+    ZN=Math.round(Math.max(ZOOMS[0],Math.min(ZOOMS[ZOOMS.length-1],D.n*f(D.x)/f(e.clientX-b.left)))); zBtn(); },function(){ ZN=null; zBtn(); vpFix(); }]].forEach(function(a){
   var el=$(a[0]), D=null;
   function off(){ D=null; el.classList.remove('mv'); }
   el.addEventListener('pointerdown',function(e){
@@ -4257,16 +4433,11 @@ $('cvw').addEventListener('wheel',function(e){e.preventDefault();
   el.addEventListener('pointerup',off); el.addEventListener('pointercancel',off);
   el.addEventListener('dblclick',function(){ a[2](); draw(); meta(); });
 });
-(function(){var d0=0;
-  $('cv').addEventListener('touchstart',function(e){
-    if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
-      e.touches[0].clientY-e.touches[1].clientY);}},{passive:true});
-  $('cv').addEventListener('touchmove',function(e){
-    if(e.touches.length!==2||!d0) return;
-    var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
-      e.touches[0].clientY-e.touches[1].clientY);
-    if(d/d0>1.35){zoom(-1);d0=d;} else if(d/d0<0.75){zoom(1);d0=d;}},{passive:true});
-  $('cv').addEventListener('touchend',function(){d0=0;},{passive:true});
+/* 두 손가락: 벌린 만큼 바로 커지고, 두 손가락 가운데 봉을 붙잡는다 */
+(function(){var d0=0, cv=$('cv'), g=function(e){ var a=e.touches[0], b=e.touches[1]; return {d:Math.max(20,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),x:(a.clientX+b.clientX)/2-cv.getBoundingClientRect().left}; };
+  cv.addEventListener('touchstart',function(e){ d0=e.touches.length===2?g(e).d:0; },{passive:true});
+  cv.addEventListener('touchmove',function(e){ if(e.touches.length!==2||!d0) return; if(e.cancelable) e.preventDefault(); var q=g(e); zMul(d0/q.d,q.x); d0=q.d; },{passive:false});
+  cv.addEventListener('touchend',function(){d0=0;},{passive:true});
 })();
 document.querySelectorAll('[data-mode]').forEach(function(b){
   b.addEventListener('click',function(){
@@ -5050,7 +5221,7 @@ var AQG={
  bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',[],['line','tri']],
  flow:['흐름',/흐름/,'최근 가격이 큰 그림에서 위쪽인지 아래쪽인지입니다.',['봉 50개의 평균이 200개의 평균보다 높으면 위쪽, 낮으면 아래쪽으로 봅니다. 1시간봉이면 최근 50시간과 200시간의 평균이라, 날짜로 세는 50일선·200일선과는 다릅니다.','킹의 추천 단타는 1시간봉 흐름과 같은 방향만 고릅니다.'],['ma','king','sw']],
  bar:['봉(캔들)·분봉',/분봉|캔들|봉차트|봉이|몇분|봉$|시간봉|꼬리/,'봉 하나가 그 시간 동안의 가격 움직임입니다.',['초록은 올라서 끝난 봉, 빨강은 내려서 끝난 봉입니다. 위아래 가는 꼬리는 그 사이 닿은 가장 높은 가격과 낮은 가격입니다.','1분·3분봉은 짧은 움직임, 4시간·1일봉은 큰 그림을 볼 때 씁니다. 현재가 아래 시간은 지금 봉이 끝날 때까지 남은 시간입니다.'],['box','zoom']],
- zoom:['차트 움직이기',/확대|축소|차트(움직|이동|끌)|지난봉|끌어/,'차트를 눌러서 끌면 지난 봉을 볼 수 있습니다.',['− / + 버튼이나 아래쪽 시간 줄, 오른쪽 가격 줄을 끌면 크기가 바뀝니다. 지금으로 버튼을 누르면 돌아옵니다. 화면만 바뀌고 박스와 추천 계산은 그대로입니다.'],['bar','line']],
+ zoom:['차트 움직이기',/확대|축소|차트(움직|이동|끌)|지난봉|끌어|선(긋|그)|추세선|수평선/,'차트를 눌러서 끌면 지난 봉을 볼 수 있습니다.',['− / + 버튼이나 아래쪽 시간 줄, 오른쪽 가격 줄을 끌면 크기가 바뀝니다. 지금으로 버튼을 누르면 돌아옵니다. 화면만 바뀌고 박스와 추천 계산은 그대로입니다.','마우스 휠이나 두 손가락으로도 확대됩니다. 차트 위 선 긋기 버튼에서 추세선·수평선 같은 선 9가지를 직접 그을 수 있습니다.'],['bar','line']],
  cp:['커플링·디커플링',/디?커플링/,'비트코인이 나스닥·유가와 같이 움직이는지 보여 주는 표시입니다.',['최근 1시간에 나스닥이 오르고 유가가 내리면 롱 커플링, 반대면 숏 커플링입니다. 코인이 그 반대로 가면 디커플링입니다.','지난 2년을 재 보니 다음 1시간 방향은 48%로 반반이라, 지금 상태를 보는 참고로만 쓰세요.'],['nq','spk']],
  nq:['나스닥·유가 차트',/나스닥|유가|wti|qqq|참고시장/,'비트코인이 같이 흔들릴 때가 많아 옆에 두고 보는 참고 차트입니다.',['트레이딩뷰에서 제공하는 차트라 비트코인 봉과 따로 바꿀 수 있습니다. 비어 있으면 옆의 새로고침 버튼을 눌러 보세요.'],['cp','spk']],
  spk:['급변 경고',/급변(경고)?|급등경고|급락경고|깜빡/,'나스닥이나 유가가 갑자기 크게 움직였을 때 뜨는 경고입니다.',function(){return [SPKW+'분 안에 나스닥 '+SPK.QQQUSDT.th+'%, 유가 '+SPK.CLUSDT.th+'% 이상 움직이면 뜹니다. 방향 신호가 아니라 흔들림에 조심하라는 뜻입니다.'];},['cp','sched']],
