@@ -591,6 +591,11 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 .aq-a dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:9px 0 0;padding:9px 0 0;border-top:1px solid var(--line)}
 .aq-a dt{color:var(--tx2);white-space:nowrap}.aq-a dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
 .aq-a small{display:block;margin-top:9px;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.aq-f{margin:10px 0 0;padding:10px 10px 6px;max-width:400px;border:1px solid var(--line);border-radius:9px;background:#0E1614}.aq-f svg{display:block;width:100%;overflow:visible;fill:none;stroke-linejoin:round;stroke-linecap:round}@media (min-width:700px){.aq-f{float:right;width:min(300px,42%);margin:8px 0 10px 18px}.aq-a{display:flow-root}}.aq-f figcaption{margin-top:4px;font-size:11px;color:var(--tx3)}
+.aq-f .p{stroke:#EAF0EE;stroke-width:2;stroke-dasharray:1;animation:aqDr 1.3s ease-out both}.aq-f .a{stroke:var(--sd);stroke-width:1.5}.aq-f .d{stroke-dasharray:4 4}.aq-f .g{stroke:var(--tx3);stroke-width:1.5;stroke-dasharray:3 4}.aq-f .b{fill:rgba(242,200,121,.14)}.aq-f .hi{fill:rgba(255,122,133,.12)}.aq-f .lo{fill:rgba(74,222,158,.12)}
+.aq-f text{fill:var(--tx2);stroke:none;font:500 10.5px var(--body)}.aq-f .t text{fill:var(--sd);font-weight:700;font-size:12px}.aq-f .cd path{stroke:var(--tx2);stroke-width:1.6;stroke-linecap:butt}.aq-f .cd .u{stroke:#19E88C;stroke-width:13}.aq-f .cd .w{stroke:#FF4457;stroke-width:13}.aq-f .v path{stroke:#3C4F4A;stroke-width:8;stroke-linecap:butt}.aq-f .v .m{stroke:var(--sd)}.aq-f .o{stroke:var(--mt);stroke-width:2}.aq-f .o.x{stroke:var(--co)}
+@keyframes aqDr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.aq-f.calm .p{animation:none}@media (prefers-reduced-motion:reduce){.aq-f .p{animation:none}}
+.aq-a ul{margin:4px 0 0;padding:0 0 0 17px;color:#C3CECA}.aq-a li{margin-top:4px}.aq-a li::marker{color:var(--tx3)}.aq-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.aq-t .tfb{flex:none;height:36px;padding:0 14px}.aq-t span{flex:1 1 150px;font-size:12px;color:var(--tx2)}
 .aq-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aq-g button{min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:18px;background:#101816;color:var(--mt);font:700 12.5px var(--body);cursor:pointer}
 .aq-a .od{display:none;color:var(--sd)}.aq-a.old .od{display:block}.aq-a.old>b,.aq-a.old p,.aq-a.old dl,.aq-a.old h5{opacity:.55}
 .aq-r{flex:none;display:flex;align-items:flex-start;gap:6px;padding:8px 14px 0}#aq-c{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -3586,8 +3591,8 @@ function anP(k){ var t=ANS[k]; if(!t) return 1; if(!ANV) return 0; var p=(perfor
 Object.keys(VWS).forEach(function(k){ ANS[k]=0; });
 var WVF=!!VWS.wv, IVC={k:'',r:null}, WVC={k:'',r:null};
 /* 파동은 봉마다 다르게 세면 말이 엇갈리므로 언제나 1시간봉 하나로 세고, 다른 봉에는 같은 시간·가격으로 옮겨 그린다. 1일봉은 너무 좁아 그리지 않는다 */
-function wvNow(){
-  var a=PK['1h']; if(!VWS.wv||!a||a.length<62) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|'), i, r;
+function wvNow(f){
+  var a=PK['1h']; if(!(f||VWS.wv)||!a||a.length<62) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|'), i, r;
   if(WVC.k!==k){ r=wvOf(a.slice(0,-1)); if(r) r.tm=r.t.map(function(i){return a[i].t+18e5;}); WVC={k:k,r:r}; }
   /* 봉이 마감되기 전에라도 틀린 가격을 넘으면 바로 지운다 */
   r=WVC.r; if(r&&isFinite(last)&&(r.s===5||r.s===6?r.d*(last-r.x)>=0:r.s===7?r.d*(last-r.x)>=0:r.d*(last-r.x)<=0)) return null; return r;
@@ -5199,8 +5204,8 @@ var AQG={
  weak:['흐린 점선·터치 횟수',/(흐린|하늘색|파란)?점선|터치(횟수)?|[0-9]회|몇회/,'박스 선에 가격이 몇 번 닿았는지로 선이 얼마나 믿을 만한지 봅니다.',['3회 미만이면 아직 약한 선이라 흐린 점선으로, 3회 이상이면 실선으로 그립니다.','초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.'],['box','line']],
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
  box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','직접 보기 스윙에서는 크게 깨진 박스를 회색 전 박스로 남기고, 그 뒤 봉 20개가 쌓이면 새 봉들만으로 현 박스를 그립니다. 킹의 추천과 단타는 최근 120봉 박스를 씁니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
- tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',['삼각형은 폭이 좁아지는 모양, 쐐기는 두 선이 같은 쪽으로 기울면서 좁아지는 모양입니다.','비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 차트를 읽는 참고입니다. 차트 위 지표설정에서 켜고 끕니다.'],['line','box']],
- bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 지표설정에서 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
+ tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',[],['line','box']],
+ bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',[],['line','tri']],
  flow:['흐름',/흐름/,'최근 가격이 큰 그림에서 위쪽인지 아래쪽인지입니다.',['봉 50개의 평균이 200개의 평균보다 높으면 위쪽, 낮으면 아래쪽으로 봅니다. 1시간봉이면 최근 50시간과 200시간의 평균이라, 날짜로 세는 50일선·200일선과는 다릅니다.','킹의 추천 단타는 1시간봉 흐름과 같은 방향만 고릅니다.'],['ma','king','sw']],
  bar:['봉(캔들)·분봉',/분봉|캔들|봉차트|봉이|몇분|봉$|시간봉|꼬리/,'봉 하나가 그 시간 동안의 가격 움직임입니다.',['초록은 올라서 끝난 봉, 빨강은 내려서 끝난 봉입니다. 위아래 가는 꼬리는 그 사이 닿은 가장 높은 가격과 낮은 가격입니다.','1분·3분봉은 짧은 움직임, 4시간·1일봉은 큰 그림을 볼 때 씁니다. 현재가 아래 시간은 지금 봉이 끝날 때까지 남은 시간입니다.'],['box','zoom']],
  zoom:['차트 움직이기',/확대|축소|차트(움직|이동|끌)|지난봉|끌어/,'차트를 눌러서 끌면 지난 봉을 볼 수 있습니다.',['− / + 버튼이나 아래쪽 시간 줄, 오른쪽 가격 줄을 끌면 크기가 바뀝니다. 지금으로 버튼을 누르면 돌아옵니다. 화면만 바뀌고 박스와 추천 계산은 그대로입니다.'],['bar','line']],
@@ -5239,22 +5244,22 @@ var AQGO=['bw','bl','whyt','push','close','rslt','state','small','cut','lqm','fr
 var AQNO='킹의 추천을 고르는 조건은 아닙니다.';
 var AQT=[
 ['선·지표',{
- ma:['20일선·50일선·200일선(이평선)',/(\d+(일|주|시간|분)?선)+|이평선?|이동평균선?|평균선|sma|정배열|역배열|(20|50|60|200)봉(평균|하고|이랑|과)/,'최근 며칠 동안의 마감 가격을 평균 내서 이은 선입니다.',['20일선은 최근 20일 평균으로 짧은 흐름, 50일선은 중간 흐름, 200일선은 큰 흐름을 볼 때 씁니다. 가격이 선 위에 있으면 그 기간의 평균보다 비싸게 거래되는 중이고, 아래면 싸게 거래되는 중입니다.','이 앱의 흐름은 보는 봉으로 셉니다. 1시간봉에서 50봉·200봉이라고 하면 50일이 아니라 최근 50시간과 200시간의 평균입니다.'],['gold','flow','ema','bar'],function(){var d=PK['1d'],n=d?d.length-1:0; return n<200?null:['지금 '+COINS[COIN].ko,[20,50,200].map(function(w){return w+'일선 '+usd(maOf(d,n,w));}).join(' · ')+' · 현재가 '+usd(last)];}],
- gold:['골든크로스·데드크로스',/골든(크로스)?|데드크로스|데드(?!캣)|골크|데크/,'짧은 평균선이 긴 평균선을 위로 넘으면 골든크로스, 아래로 내려가면 데드크로스입니다.',['보통 50선과 200선으로 봅니다. 지나간 가격의 평균이라 이미 많이 움직인 뒤에 나올 때가 많습니다.','이 앱의 흐름이 위쪽이면 50봉 평균이 200봉 평균보다 높은 상태입니다. 차트 위 지표설정에서 이평선을 켜면 엇갈린 자리가 표시됩니다.'],['ma','flow']],
+ ma:['20일선·50일선·200일선(이평선)',/(\d+(일|주|시간|분)?선)+|이평선?|이동평균선?|평균선|sma|정배열|역배열|(20|50|60|200)봉(평균|하고|이랑|과)/,'최근 며칠 동안의 마감 가격을 평균 내서 이은 선입니다.',[],['gold','flow','ema','bar']],
+ gold:['골든크로스·데드크로스',/골든(크로스)?|데드크로스|데드(?!캣)|골크|데크/,'짧은 평균선과 긴 평균선이 엇갈리는 순간입니다.',[],['ma','flow']],
  ema:['EMA(지수이동평균)',/ema|지수이동/,'최근 가격에 더 무게를 둔 평균선입니다.',['그냥 평균선(SMA)보다 가격을 빨리 따라가지만 잔흔들림에도 더 자주 꺾입니다. 이 앱은 그냥 평균선을 씁니다.'],['ma']],
- rsi:['RSI(과열·침체)',/rsi|알에스아이|상대강도|과매수|과매도|과열|침체/,'최근 오른 힘과 내린 힘을 견줘 0에서 100으로 나타낸 숫자입니다.',['보통 70을 넘으면 많이 올라 과열, 30 아래면 많이 내려 침체라고 부릅니다. 힘이 센 장에서는 70 위나 30 아래에 오래 머물기도 해서, 닿았다고 바로 돌아서는 것은 아닙니다. 차트 위 지표설정에서 켤 수 있습니다.',AQNO],['dvg','macd']],
+ rsi:['RSI(과매수·과매도)',/rsi|알에스아이|상대강도|과매수|과매도|과열|침체/,'최근 얼마나 많이 올랐거나 내렸는지를 0에서 100으로 나타낸 숫자입니다.',[],['dvg','macd']],
  macd:['MACD',/macd|맥디|엠에이씨디/,'짧은 평균선과 긴 평균선의 거리로 흐름이 세지는지 약해지는지 보는 지표입니다.',['MACD 선이 신호선을 위로 넘으면 오르는 힘이, 아래로 내려가면 내리는 힘이 붙는 것으로 읽습니다. 가격보다 늦게 나오는 편입니다.',AQNO],['ma','dvg']],
- dvg:['다이버전스',/다이버(전스)?|다이버젼스/,'가격과 지표가 서로 다른 쪽을 가리키는 모습입니다.',['가격은 더 높아졌는데 RSI 고점은 낮아지면 하락 다이버전스, 가격은 더 낮아졌는데 RSI 저점이 높아지면 상승 다이버전스라고 합니다.','힘이 빠지는 신호로 읽지만 그대로 계속 가는 일도 많습니다. 차트 위 지표설정에서 RSI를 켜면 앱이 찾은 다이버전스를 이어서 보여 줍니다. '+AQNO],['rsi','macd']],
+ dvg:['다이버전스',/다이버(전스)?|다이버젼스/,'가격과 RSI가 서로 다른 쪽으로 가는 모습입니다.',[],['rsi','macd']],
  stoch:['스토캐스틱',/스토캐스틱|스토캐|stoch/,'최근 가격 범위에서 지금이 위쪽인지 아래쪽인지를 0에서 100으로 나타낸 지표입니다.',['80 위는 과열, 20 아래는 침체로 봅니다. RSI보다 빨리 움직여서 헛신호도 많은 편입니다.',AQNO],['rsi']],
- vwap:['VWAP(거래량 가중 평균)',/a?vwap|브이왑|거래량가중/,'거래가 많았던 가격에 더 무게를 둔 평균 가격입니다.',['그날 거래한 사람들의 평균 단가에 가깝다고 보고, 가격이 그 위인지 아래인지를 봅니다.',AQNO],['ma','vp']],
- fib:['피보나치',/피보나?치?|0?618|0?382/,'크게 움직인 폭을 38.2%, 50%, 61.8% 같은 비율로 나눠 되돌아올 만한 자리를 보는 선입니다.',['많은 사람이 같은 선을 보기 때문에 참고하지만, 그 자리에서 꼭 멈추는 것은 아닙니다.',AQNO],['pull','box']],
+ vwap:['VWAP(거래량 가중 평균)',/a?vwap|브이왑|거래량가중/,'오늘 거래된 가격의 평균선입니다. 거래가 많았던 가격에 더 무게를 둡니다.',[],['ma','vp']],
+ fib:['피보나치',/피보나?치?|0?618|0?382/,'크게 움직인 가격이 얼마나 되돌아왔는지 재는 눈금입니다.',[],['pull','box']],
  ichi:['일목균형표',/일목(균형표)?|구름대|양운|음운/,'여러 기간의 가운데 가격으로 선과 구름을 그려 흐름을 보는 지표입니다.',['가격이 구름 위면 강한 편, 아래면 약한 편으로 읽고 구름이 두꺼우면 뚫기 어렵다고 봅니다.',AQNO],['ma']],
  atr:['ATR',/atr/,'봉 하나가 평소 얼마나 크게 움직이는지를 평균 낸 값입니다.',['방향은 알려 주지 않습니다. 움직임이 큰 때에는 손절 폭을 너무 좁게 잡으면 잔흔들림에도 걸리기 쉽습니다.'],['vol','sl']],
  adx:['ADX',/adx/,'지금 한쪽으로 가는 힘이 센지 약한지를 0에서 100으로 나타낸 지표입니다.',['보통 20 아래면 횡보, 25 위면 흐름이 있는 것으로 봅니다. 위로 가는지 아래로 가는지는 알려 주지 않습니다.'],['flow','box']],
  cvd:['CVD·OBV',/cvd|obv|누적거래량/,'거래량을 오를 때와 내릴 때로 나눠 쌓아서 어느 쪽 힘이 센지 보는 지표입니다.',['CVD는 시장가로 사들인 양에서 판 양을 뺀 값을 쌓고, OBV는 오른 봉의 거래량을 더하고 내린 봉의 거래량을 뺍니다.',AQNO],['vs','dvg']],
- vp:['매물대·볼륨 프로파일',/매물대?|볼륨프로파일|poc/,'어느 가격에서 거래가 많았는지를 보여 주는 구간입니다.',['거래가 많이 쌓인 가격대에서는 본전에 나오려는 사람이 많아 가격이 멈칫하기 쉽습니다. 거래가 거의 없던 구간은 빠르게 지나가기도 합니다.'],['box','vwap']],
+ vp:['매물대·볼륨 프로파일',/매물대?|볼륨프로파일|poc/,'어느 가격에서 거래가 많았는지 보여 주는 막대입니다.',[],['box','vwap']],
  tline:['추세선·채널',/추세선|평행채널|채널|빗각/,'점점 높아지는 저점끼리, 또는 점점 낮아지는 고점끼리 이은 비스듬한 선입니다.',['위아래로 나란히 두 선을 그으면 채널이라고 합니다. 사람마다 긋는 자리가 조금씩 달라서 정확한 가격보다 대략의 구간으로 보는 편이 낫습니다.'],['tri','box']],
- vset:['지표설정',/지표(설정|켜|끄|넣|추가|고르|선택|어디|목록)|차트에그릴|보기좋은(분)?봉|지표(마다|별)/,'차트에 겹쳐 그릴 그림을 켜고 끄는 목록입니다. 차트 오른쪽 위 지표설정 버튼을 누르면 열립니다.',['엘리엇 파동, 삼각수렴, 바닥·천장, 피보나치, 오더블록, FVG, 매물대, VWAP, 이평선, RSI, 볼린저밴드를 하나씩 고릅니다. 켠 그림마다 차트 아래에 지금 값을 설명합니다.','칸 아래 시간은 그 지표를 보기 좋은 봉이고, 누르면 그 봉으로 넘어갑니다. 흔히 쓰는 기준이며 성적을 재서 고른 것은 아닙니다.','차트를 읽는 참고 그림이고, '+AQNO],['ell','fib','tri']],
+ vset:['지표설정',/지표(설정|켜|끄|넣|추가|고르|선택|어디|목록)|차트에그릴|보기좋은(분)?봉|지표(마다|별)/,'차트에 겹쳐 그릴 그림을 켜고 끄는 목록입니다. 차트 오른쪽 위 지표설정 버튼을 누르면 열립니다.',['엘리엇 파동, 삼각수렴, 바닥·천장, 피보나치, 오더블록, FVG, 매물대, VWAP, 이평선, RSI, 볼린저밴드를 하나씩 고릅니다. 켠 그림마다 차트 아래에 지금 값을 설명합니다.','칸 아래 시간은 그 지표를 보기 좋은 봉이고, 누르면 그 봉으로 넘어갑니다. 흔히 쓰는 기준이며 성적을 재서 고른 것은 아닙니다.','차트를 읽는 참고 그림이고, '+AQNO],['ell','tri','dbl','hns','fib','ob','fvg','vp','vwap','ma','gold','rsi','dvg','bb']],
  aux:['보조지표',/보조지표|기술적(분석|지표)|기본적분석|차트분석/,'가격과 거래량을 계산해서 보기 쉽게 바꾼 숫자나 선입니다.',['평균선, RSI, MACD, 볼린저밴드가 대표적입니다. 모두 지나간 가격으로 만든 값이라 앞날을 맞히는 도구는 아닙니다.'],['ma','rsi','macd','bb']]
 }],
 ['봉·차트 모양',{
@@ -5263,8 +5268,8 @@ var AQT=[
  doji:['도지',/도지(?!코인)|십자(형|봉|캔들)/,'시작한 가격과 끝난 가격이 거의 같아 몸통이 없는 십자 모양 봉입니다.',['오르려는 쪽과 내리려는 쪽의 힘이 비슷했다는 뜻입니다. 이것 하나로 방향을 정하지 말고 다음 봉까지 보세요.'],['bar','hammer']],
  hammer:['망치형·유성형',/역?망치(형|봉)?|유성형?|교수형|핀바/,'몸통은 작고 꼬리가 한쪽으로 긴 봉입니다.',['많이 내린 뒤 아래꼬리가 길면 망치형이라 하고 되돌림이 나올 수 있다고 봅니다. 많이 오른 뒤 위꼬리가 길면 유성형이라 하고 힘이 빠졌을 수 있다고 읽습니다.','같은 모양이라도 어디에서 나왔는지가 더 중요합니다.'],['bar','engulf']],
  engulf:['장악형·잉태형',/장악형?|잉태형?|인걸핑|engulf/,'앞 봉의 몸통을 완전히 덮는 봉이 장악형, 앞 봉 몸통 안에 쏙 들어간 봉이 잉태형입니다.',['장악형은 분위기가 바뀌는 신호로, 잉태형은 움직임이 잠시 멈춘 것으로 읽습니다. 다음 봉에서 그대로 이어지는지 지켜봐야 합니다.'],['hammer','bar']],
- dbl:['쌍바닥·쌍봉',/쌍바닥|쌍봉|쌍천장|이중(바닥|천장)|더블(바텀|탑)|삼중(바닥|천장)|w자|m자/,'비슷한 가격에서 두 번 막히고 돌아서는 모양입니다. 아래에서 두 번이면 쌍바닥, 위에서 두 번이면 쌍봉입니다.',['두 저점 사이의 고점(쌍봉은 두 고점 사이의 저점)을 넘어서 마감해야 모양이 완성된 것으로 봅니다. 그 전에는 아직 모릅니다.'],['hns','box']],
- hns:['헤드앤숄더',/헤드(앤|엔|&)?숄더|헤숄|삼존|넥라인|목선/,'가운데 봉우리가 가장 높고 양쪽 어깨가 낮은 모양입니다.',['두 어깨 아래를 이은 선을 넥라인이라 하고, 그 아래로 마감하면 약해진 것으로 읽습니다. 거꾸로 뒤집힌 모양은 역헤드앤숄더입니다.'],['dbl','tline']],
+ dbl:['쌍바닥·쌍봉(더블바텀·더블탑)',/쌍바닥|쌍봉|쌍천장|바닥천장(모양|지표|패턴)?(?!어디)|이중(바닥|천장)|더블(바텀|탑)|삼중(바닥|천장)|w자|m자/,'비슷한 가격에서 두 번 버티거나 두 번 막히는 모양입니다.',[],['hns','box']],
+ hns:['헤드앤숄더',/헤드(앤|엔|&)?숄더|헤숄|삼존|넥라인|목선/,'봉우리 세 개 중 가운데가 가장 높은 모양입니다.',[],['dbl','tline']],
  flag:['깃발형·페넌트',/깃발형?|플래그|페넌트|페난트/,'크게 움직인 뒤 좁은 폭에서 잠시 쉬어 가는 모양입니다.',['쉬고 나서 원래 가던 쪽으로 이어지는 경우를 기대하고 보지만, 반대로 깨질 때도 있습니다.'],['tri','pull']],
  cup:['컵앤핸들',/컵(앤|엔|&)?핸들/,'둥근 바닥을 만든 뒤 오른쪽에서 살짝 눌리는 찻잔 모양입니다.',['컵의 위쪽 선을 넘어서 마감하는지를 봅니다. 만들어지는 데 오래 걸리는 큰 모양입니다.'],['dbl','flag']],
  gapp:['갭·CME 갭',/cme(갭)?|갭/,'거래가 쉬는 사이 가격이 뛰어 차트에 생긴 빈 칸입니다.',['미국 시카고거래소(CME)의 비트코인 선물이 주말에 쉬어서 CME 갭이 자주 생겼는데, 2026년 5월 말부터는 CME도 주말까지 거래해서 새로 생기는 일이 드뭅니다. 예전에 생긴 갭 가격으로 꼭 돌아오는 것도 아닙니다.'],['fut','ohlc']],
@@ -5272,8 +5277,9 @@ var AQT=[
  pull:['눌림목·되돌림',/눌림목?|되돌림|풀백|리트레이스/,'한쪽으로 크게 간 뒤 잠깐 반대로 돌아오는 움직임입니다.',['오르던 중에 잠시 내려오면 눌림, 내리던 중에 잠시 올라오면 되돌림 반등이라고 합니다. 잠깐 쉬는 것인지 방향이 바뀐 것인지는 지나 봐야 압니다.'],['king','fib','corr']],
  fake:['가짜 돌파·휩쏘',/휩쏘|휩소|휘프쏘|whipsaw|가짜돌파|속임수|페이크|불트랩|베어트랩|(불|베어)트랩/,'선을 뚫는 듯하다가 바로 되돌아오는 움직임입니다.',['위아래로 번갈아 흔들어 손절만 나가게 하는 장을 휩쏘라고 합니다. 위로 속이면 불트랩, 아래로 속이면 베어트랩입니다.','봉이 마감되는 것을 보고 판단하면 조금은 줄일 수 있습니다.'],['fin','ev','sl']],
  retest:['리테스트',/리테스트|재확인|retest/,'뚫은 선으로 다시 돌아와 그 선이 버텨 주는지 확인하는 움직임입니다.',['위로 뚫은 저항선이 이번에는 받쳐 주는 지지선이 되는지 봅니다. 돌아오지 않고 그대로 가는 경우도 있습니다.'],['box','mode']],
- ell:['엘리어트 파동',/엘리(어트|엇|오트)(파동)?|파동|[1-5]파/,'가격이 큰 흐름으로 다섯 번, 되돌림으로 세 번 물결친다고 보는 이론입니다.',['세는 사람마다 지금이 몇 번째 물결인지 다르게 보는 일이 많습니다. '+AQNO,"차트 위 '지표설정'에서 켜면 앱이 센 번호와 예상 길(점선)이 그려집니다. 5년을 재 보니 다음 방향이 맞은 경우는 "+WVM[1]+'%로 반반이었습니다.'],['fib','pull']],
- ob:['오더블록·FVG(SMC)',/오더블(록|럭|락)|fvg|smc|스마트머니|(bos|choch)/,'큰돈이 움직였을 것으로 보이는 가격대를 찾는 방법입니다.',['오더블록은 크게 움직이기 직전의 반대 색 봉 구간, FVG는 빠르게 지나가면서 거래가 비어 있는 구간입니다. 나중에 돌아왔을 때 반응하는지 봅니다.',AQNO],['liqd','box']],
+ ell:['엘리엇 파동',/엘리(어트|엇|오트)(파동)?|파동|([1-5]|몇)파/,'가격이 다섯 번 물결치며 가고 세 번 물결치며 되돌아온다고 보는 이론입니다.',[],['fib','pull']],
+ ob:['오더블록',/오더블(록|럭|락)|smc|스마트머니|(bos|choch)/,'가격이 크게 튀어 나가기 바로 전의 봉 자리입니다.',[],['fvg','liqd','box']],
+ fvg:['FVG(빈 구간)',/fvg|에프브이지|페어밸류(갭)?|(빈|비어있는)(구간|가격대)|불균형/,'가격이 빠르게 지나가며 거래가 비어 버린 구간입니다.',[],['ob','gapp','vp']],
  liqd:['유동성·유동성 스윕',/유동성/,'사고팔려는 주문이 얼마나 두텁게 있는지를 말합니다.',['유동성이 얇으면 작은 주문에도 가격이 크게 튑니다. 스윕은 손절 주문이 몰린 고점·저점을 살짝 넘겼다가 되돌아오는 움직임입니다.'],['fake','slip','obook']]
 }],
 ['주문·포지션',{
@@ -5347,7 +5353,88 @@ AQG.tap=['저항 두드림·지지 두드림',/두드림|두드(린|려)/,'같�
 AQGS[0][1].splice(3,0,'spotn','tap');
 (function(){ var A=[], late=/^(corr|peak|fin|good|part|pull|rate|list|ohlc|bull|moon)$/, L=[]; AQT.forEach(function(g){ var ks=Object.keys(g[1]); ks.forEach(function(k){ AQG[k]=g[1][k]; (late.test(k)?L:A).push(k); }); AQGS.push([g[0],ks]); });
   /* 찾는 순서: 새 용어가 먼저(숏스퀴즈 > 숏, 유지증거금 > 증거금), 넓은 말은 맨 뒤(반등·고점·마감) */
-  AQGO=['spotn','tap','bw','bl'].concat(A,AQGO.filter(function(k){return k!=='bw'&&k!=='bl';}),L); })();
+  AQGO=['spotn','tap','bw','bl','fvg'].concat(A.filter(function(k){return k!=='fvg';}),AQGO.filter(function(k){return k!=='bw'&&k!=='bl';}),L); })();
+/* ── 지표 답 (소유자 12/31 "지표들 물어보면 설명좀 자세하게 넣어줘 알기쉽게"): 쉬운 뜻 → 예시 그림 → 지금 값 → 보는 법 → 보기 좋은 봉 → 조심할 점.
+   v 지표설정 칸 이름(보기 좋은 봉은 VTF 그대로), e 쉬운 뜻, f 예시 그림(실제 차트 아님), now 지금 값 줄, s 보는 법, c 조심할 점. 계산은 차트 그림과 같은 함수만 쓴다 */
+var AQHF='비트·이더 5년을 재 보니 이 지표가 가리키는 쪽으로 먼저 간 경우는 반반이었습니다. 이것만 보고 들어가는 신호로 쓰지 마세요.';
+function aqSrc(t){ var a=t===TF&&CTF===TF&&candles.length?candles:PK[t]; return a&&a.length>61?a:null; }
+function aqTfs(v,f){ return VTF[v].map(function(t){ var a=aqSrc(t), x=a&&f(a,t); return x?[TFN[t]+'봉 지금',x]:null; }).filter(Boolean); }
+function aqZone(q,n){ return !q||(!q.up&&!q.dn)?'가까운 '+n+'이 없습니다':[q.up?'위쪽 '+usdn(q.up.lo)+'~'+usdn(q.up.hi):'',q.dn?'아래쪽 '+usdn(q.dn.lo)+'~'+usdn(q.dn.hi):''].filter(Boolean).join(' · '); }
+function aqCr(a){ var t=trendOf(a,a.length-1), q=crossOf(a.slice(0,-1)); return t===null?null:'50봉 평균이 200봉 평균보다 '+(t?'위':'아래')+(q?' · '+(a.length-1-q.i)+'봉 전 '+(q.g>0?'골든크로스':'데드크로스'):''); }
+function aqBb(a){ var i=a.length-1, m=smaAt(a,20,i), q=0, k, s; for(k=i-19;k<=i;k++) q+=Math.pow(a[k].c-m,2); s=2*Math.sqrt(q/20); return usdn(m-s)+'~'+usdn(m+s)+' · 지금은 '+(a[i].c>m+s?'위쪽 선 밖':a[i].c<m-s?'아래쪽 선 밖':a[i].c>=m?'가운데 선 위':'가운데 선 아래'); }
+function aqPat(w,n){ var r=aqTfs('pat',function(a,t){ var x=patAt(t); return x&&w.indexOf(x.ty)>=0&&PTN[x.ty]+' 모양이 있습니다'; }); return r.length?r:[['지금','1시간봉과 4시간봉에 완성된 '+n+' 모양이 없습니다']]; }
+var AQI={
+ ell:{v:'wv',e:['파도가 밀려왔다 빠지듯, 가격도 크게 나아가고 조금 물러서기를 되풀이한다고 봅니다. 앞으로 나아가는 1·3·5파와 쉬어 가는 2·4파, 다 끝난 뒤 돌아오는 A·B·C파로 셉니다.'],
+  f:'<path class="p" pathLength="1" d="M8 104 50 68 78 86 136 30 164 54 204 14 230 46 250 32 286 74"/><g class="t"><text x="46" y="60">1</text><text x="75" y="101">2</text><text x="132" y="22">3</text><text x="161" y="69">4</text><text x="201" y="11">5</text><text x="226" y="61">A</text><text x="247" y="25">B</text><text x="281" y="89">C</text></g>',
+  now:function(){ var w=wvNow(true); return [['1시간봉 지금',!aqSrc('1h')?'불러오는 중':w?(w.d>0?'오르는 ':'내리는 ')+(w.s<5?'5파 중 '+WVN[w.s]:'5파가 끝난 뒤 조정 '+WVN[w.s])+'로 셀 수 있습니다 (추측)':'규칙에 맞게 세어지는 모양이 없습니다']]; },
+  s:['2파는 1파가 시작한 자리보다 더 내려가면 안 됩니다. 내려가면 잘못 센 것입니다.','3파는 1·3·5파 가운데 가장 짧으면 안 되고, 4파는 1파가 지나간 가격대와 겹치지 않아야 합니다.','내리는 흐름에서는 그림을 뒤집어서 똑같이 셉니다.'],
+  c:function(){ return ['사람마다 번호를 다르게 셉니다. 5년을 재 보니 다음 방향이 맞은 경우는 '+WVM[1]+'%로 반반이었습니다.']; }},
+ tri:{v:'tri',e:['용수철을 꾹 누르는 모습과 비슷합니다. 오르려는 쪽과 내리려는 쪽이 팽팽하다가, 한쪽으로 벗어나면서 다시 크게 움직이곤 합니다.'],
+  f:'<path class="a" d="M14 14 236 56M14 106 236 64"/><path class="p" pathLength="1" d="M8 62 32 18 62 95 94 30 126 84 156 42 184 73 208 60"/><path class="g" d="M208 60 262 20M208 60 262 100"/><g class="t"><text x="268" y="24">?</text><text x="268" y="106">?</text></g><text x="112" y="16">고점이 낮아짐</text><text x="112" y="112">저점이 높아짐</text>',
+  now:function(){ var r=aqTfs('tri',function(a,t){ var x=triAt2(t); return x&&TRN[x.ty][0]+(x.dir?' ('+(x.dir>0?'위로':'아래로')+' 벗어남)':' (아직 두 선 안)'); }); return r.length?r:[['지금','15분·1시간·4시간봉에 보이는 모양이 없습니다']]; },
+  s:['두 선 안에 있는 동안은 아직 정해지지 않은 상태입니다. 봉이 선 밖에서 마감하는지를 봅니다.','위쪽 선은 평평하고 아래쪽만 올라오면 상승 삼각형, 아래쪽 선은 평평하고 위쪽만 내려오면 하락 삼각형입니다. 두 선이 같은 쪽으로 기울면 쐐기라고 합니다.'],
+  c:['비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같았습니다. 벗어났다고 바로 따라가면 되돌림에 걸리기 쉽습니다.']},
+ dbl:{v:'pat',e:['아래에서 두 번 버티고 올라오면 쌍바닥(더블바텀), 위에서 두 번 막히고 내려오면 쌍봉(더블탑)입니다. 쌍바닥은 내리던 흐름이, 쌍봉은 오르던 흐름이 약해졌다고 읽습니다.'],
+  f:'<path class="a d" d="M70 50H292"/><path class="p" pathLength="1" d="M8 14 62 98 112 50 164 98 222 50 240 30 256 44 282 16"/><g class="t"><text x="58" y="114">1</text><text x="160" y="114">2</text></g><text x="256" y="66">목선</text>',
+  now:function(){ return aqPat(['db','dt'],'쌍바닥이나 쌍봉'); },
+  s:['가운데 튀어나온 자리를 목선이라고 합니다. 쌍바닥은 목선 위로, 쌍봉은 목선 아래로 봉이 마감해야 완성으로 봅니다.','완성 뒤 목선으로 다시 돌아왔을 때 그 선을 지키는지도 봅니다.'],
+  c:['두 번째 바닥만 보고 미리 정하면 세 번째로 깨지는 일이 있습니다.',AQHF]},
+ hns:{v:'pat',e:['사람의 머리와 양쪽 어깨처럼 생겨서 붙은 이름입니다. 머리 다음에 온 오른쪽 어깨가 머리만큼 못 올라간 것이라, 오르던 흐름이 약해졌다고 읽습니다.'],
+  f:'<path class="a d" d="M50 82H292"/><path class="p" pathLength="1" d="M8 108 54 50 84 82 138 18 194 82 234 48 262 82 288 110"/><text x="30" y="42">왼쪽 어깨</text><text x="129" y="12">머리</text><text x="206" y="40">오른쪽 어깨</text><text x="136" y="98">목선</text>',
+  now:function(){ return aqPat(['hs','ihs'],'헤드앤숄더'); },
+  s:['두 어깨 밑을 이은 선이 목선입니다. 봉이 목선 아래로 마감하면 완성으로 봅니다.','거꾸로 뒤집힌 모양은 역헤드앤숄더입니다. 내리던 흐름이 약해졌다고 읽고, 목선 위로 마감하는지를 봅니다.'],
+  c:['목선을 깨기 전에는 그냥 오르내리는 중일 수 있습니다.',AQHF]},
+ fib:{v:'fib',e:['크게 움직인 뒤에는 잠깐 되돌아오는 일이 많습니다. 얼마나 되돌아왔는지를 38%·50%·62% 눈금으로 재는 자라고 보면 됩니다.','예를 들어 $100에서 $110까지 올랐다면 38% 되돌림은 $106.2, 50%는 $105, 62%는 $103.8입니다.'],
+  f:'<rect class="b" x="118" y="46" width="176" height="20"/><path class="a d" d="M118 46H294M118 56H294M118 66H294"/><path class="p" pathLength="1" d="M8 98 40 72 58 80 118 14 146 40 158 32 186 58"/><path class="g" d="M186 58 212 34 224 42 256 12"/><g class="t"><text x="266" y="43">38%</text><text x="266" y="78">62%</text></g><text x="10" y="114">시작</text><text x="110" y="10">끝</text>',
+  now:function(){ var a=aqSrc('1h'), f=a&&fibOf(a.slice(0,-1)); return [['1시간봉 지금',!a?'불러오는 중':!f?'잴 만큼 큰 움직임이 없습니다':(f.up?'올라온':'내려온')+' 구간 '+usdn(f.a)+'~'+usdn(f.b)+' 중 '+(f.now<=0?'거의 되돌리지 않았습니다':Math.round(f.now*100)+'%쯤 되돌렸습니다')]]; },
+  s:['되돌아오던 가격이 38~62% 사이에서 멈추는지를 봅니다. 멈추면 원래 가던 쪽으로 이어질 수 있다고 읽습니다.','62%를 훌쩍 넘게 되돌리면 잠깐 쉬는 것이 아니라 흐름이 바뀌는 쪽으로 읽기도 합니다.','박스 선이나 매물대와 같은 자리에 겹치는지도 같이 봅니다.'],
+  c:['어디를 시작과 끝으로 잡느냐에 따라 선이 달라집니다.',AQHF]},
+ ob:{v:'ob',e:['큰 주문이 들어온 자리라고 보고, 그때 못 채운 주문이 남아 있을 수 있다고 생각합니다.'],
+  f:'<rect class="b" x="66" y="72" width="228" height="26"/><g class="cd"><path d="M20 66V94M44 70V98M100 44V90M124 18V56M148 8V32"/><path class="u" d="M20 72V86M100 50V84M124 22V50M148 12V24"/><path class="w" d="M44 76V90"/><path class="w" d="M72 72V98" style="stroke-width:1.6"/><path class="w" d="M72 77V94"/></g><path class="g" d="M158 16 186 34 200 28 232 72 246 80 262 56 284 30"/><text x="80" y="112">크게 오르기 전 마지막 내린 봉</text>',
+  now:function(){ return aqTfs('ob',function(a){ return aqZone(obOf(a.slice(0,-1)),'오더블록'); }); },
+  s:['가격이 그 봉의 자리로 돌아왔을 때 멈칫하는지를 봅니다. 아래쪽에 있으면 받쳐 주는지, 위쪽에 있으면 막히는지 봅니다.','봉이 그 자리를 완전히 지나서 마감하면 더는 오더블록으로 보지 않고, 앱도 차트에서 지웁니다.'],
+  c:['실제로 누가 주문을 넣었는지 보이는 것은 아니고, 봉 모양으로 짐작한 자리입니다.',AQHF]},
+ fvg:{v:'fvg',e:['계단을 몇 칸 건너뛴 것과 비슷합니다. 건너뛴 칸으로 가격이 나중에 돌아와 채우는 일이 있다고 봅니다.'],
+  f:'<rect class="b" x="60" y="44" width="234" height="28"/><g class="cd"><path d="M46 72V108M82 24V88M118 8V44"/><path class="u" d="M46 80V100M82 30V82M118 14V36"/></g><path class="g" d="M128 20 156 12 184 34 208 26 236 60 254 40 282 18"/><text x="134" y="90">첫 봉의 꼭대기와 셋째 봉의 바닥 사이</text>',
+  now:function(){ return aqTfs('fvg',function(a){ return aqZone(fvgOf(a.slice(0,-1)),'빈 구간'); }); },
+  s:['봉 세 개를 봅니다. 첫 봉과 셋째 봉이 서로 닿지 않고 사이가 비어 있으면 FVG입니다.','가격이 그 구간으로 돌아왔을 때 멈칫하는지, 그대로 지나가는지를 봅니다. 다 채워지면 앱이 차트에서 지웁니다.'],
+  c:['모든 빈 구간이 채워지는 것은 아닙니다. 며칠씩 그대로 남아 있기도 합니다.',AQHF]},
+ vp:{v:'vp',e:['가격대마다 거래가 얼마나 있었는지를 옆으로 누운 막대로 쌓은 것입니다. 막대가 길수록 그 가격에 들어간 사람이 많다는 뜻입니다.','그 가격으로 돌아오면 본전에 나오려는 사람이 많아서 가격이 멈칫하기 쉽습니다.'],
+  f:'<g class="v"><path d="M294 16H266M294 28H248M294 40H222M294 64H214M294 76H240M294 88H262M294 100H276"/><path class="m" d="M294 52H178"/></g><path class="a d" d="M8 52H176"/><path class="p" pathLength="1" d="M8 94 30 58 46 66 62 44 80 58 96 46 112 56 130 20 146 30 160 50"/><text x="150" y="117">가장 긴 막대 = 거래 최다 가격</text>',
+  now:function(){ return aqTfs('vp',function(a){ var v=vpOf(a.slice(0,-1)); return v&&usdn(v.poc)+' 부근에 거래가 가장 많았고, 지금은 그 '+(a[a.length-1].c>=v.poc?'위':'아래')+'입니다'; }); },
+  s:['가장 긴 막대 부근에서는 움직임이 느려지는지를 봅니다. 가격이 위에 있으면 받쳐 주는 자리, 아래에 있으면 막히는 자리로 읽습니다.','막대가 짧은 가격대는 거래가 적어 빠르게 지나가기도 합니다.'],
+  c:['어느 봉으로 보느냐에 따라 막대 모양이 달라집니다. 앱은 화면에 받은 봉 전체로 셉니다.',AQHF]},
+ vwap:{v:'vw',e:['오늘 거래한 사람들의 평균 단가라고 보면 쉽습니다. 거래가 많았던 가격은 더 크게, 적었던 가격은 작게 쳐서 평균을 냅니다.','가격이 이 선 위면 오늘 들어간 롱이 평균적으로 이익, 아래면 손해라는 뜻입니다.'],
+  f:'<path class="a" pathLength="1" d="M14 78C60 70 96 66 140 62S230 54 288 48"/><path class="p" pathLength="1" d="M14 80 40 52 62 66 92 34 122 60 150 84 176 72 200 90 226 54 252 34 286 20"/><path class="g" d="M14 14V108"/><text x="19" y="18">아침 9시부터</text><text x="244" y="66">평균 가격</text>',
+  now:function(){ return aqTfs('vw',function(a){ var w=vwapOf(a.slice(0,-1)), u=w&&w[w.length-1][1]; return u&&'평균 '+usdn(u)+' · 지금은 그 '+(a[a.length-1].c>=u?'위':'아래')+'입니다'; }); },
+  s:['가격이 선 위에 머물면 오늘은 오르는 쪽 힘이, 아래에 머물면 내리는 쪽 힘이 더 센 것으로 읽습니다.','멀리 벌어졌다가 선으로 돌아왔을 때 멈칫하는지도 봅니다.','매일 아침 9시에 새로 시작합니다. 그래서 며칠을 보는 스윙보다 하루 안의 단타에서 많이 씁니다.'],
+  c:['아침 9시 직후에는 거래가 적게 쌓여 선이 가격에 바짝 붙어 있습니다. 몇 시간 지난 뒤에 보는 편이 낫습니다.',AQHF]},
+ ma:{v:'ma',e:['하루하루 들쭉날쭉한 가격을 평균 내서 매끈하게 만든 선입니다. 20일선은 최근 20일, 50일선은 50일, 200일선은 200일의 평균입니다.'],
+  f:'<path class="a" d="M8 96C70 92 170 82 292 62" style="opacity:.5"/><path class="a" d="M8 92C70 86 150 68 292 42" style="opacity:.75"/><path class="a" d="M8 86C60 74 100 58 150 50S240 36 292 22"/><path class="p" pathLength="1" d="M8 90 34 64 56 78 86 42 112 58 144 32 172 52 204 24 232 40 262 12 290 18"/><text x="100" y="94">200</text><text x="160" y="77">50</text><text x="222" y="56">20</text>',
+  now:function(){ var d=PK['1d'], n=d?d.length-1:0; return n<200?null:[[COINS[COIN].ko,[20,50,200].map(function(w){return w+'일선 '+usd(maOf(d,n,w));}).join(' · ')],['현재가',usd(last)+' · 세 선 중 '+[20,50,200].filter(function(w){return last>=maOf(d,n,w);}).length+'개 위']]; },
+  s:['가격이 선 위에 있으면 그 기간의 평균보다 비싸게, 아래면 싸게 거래되는 중입니다.','20일선은 짧은 흐름, 50일선은 중간 흐름, 200일선은 큰 흐름을 볼 때 씁니다. 위에서부터 20·50·200 순서면 오르는 흐름(정배열), 거꾸로면 내리는 흐름(역배열)으로 읽습니다.','선까지 내려왔을 때 받쳐 주는지, 올라왔을 때 막히는지도 봅니다.','앱 차트의 이평선은 보는 봉으로 셉니다. 1시간봉에서 50봉은 50일이 아니라 최근 50시간의 평균입니다.'],
+  c:['지나간 가격의 평균이라 늘 한발 늦습니다. 옆으로 가는 장에서는 가격이 선을 자꾸 넘나들어 헷갈리기 쉽습니다.',AQHF]},
+ gold:{v:'ma',e:['최근 가격의 평균(짧은 선)이 오래된 평균(긴 선)을 위로 지나가면 골든크로스, 아래로 지나가면 데드크로스입니다. 최근 분위기가 예전보다 좋아졌는지 나빠졌는지가 바뀐 순간입니다.'],
+  f:'<path class="a" d="M8 62C80 74 190 60 292 58" style="opacity:.55"/><path class="p" pathLength="1" d="M8 96C46 100 66 88 92 68S140 20 170 22 214 46 232 60 268 92 292 100"/><circle class="o" cx="93" cy="67" r="7"/><circle class="o x" cx="231" cy="59" r="7"/><g class="t"><text x="50" y="50">골든크로스</text></g><text x="226" y="44">데드크로스</text><text x="8" y="54">긴 선</text><text x="8" y="114">짧은 선</text>',
+  now:function(){ return aqTfs('ma',function(a){ return a.length>201&&aqCr(a); }); },
+  s:['이 앱은 많이 쓰는 50봉 평균과 200봉 평균으로 봅니다.','짧은 선이 위에 있는 동안은 오르는 흐름, 아래에 있는 동안은 내리는 흐름으로 읽습니다. 앱의 흐름도 같은 기준입니다.'],
+  c:function(){ return ['이미 많이 움직인 뒤에 나오는 늦은 표시입니다. 5년을 재 보니 그 뒤 그쪽으로 간 경우는 '+RSM.cr[1]+'%로 반반이었습니다.','옆으로 가는 장에서는 골든과 데드가 번갈아 나오기도 합니다.']; }},
+ bb:{v:'bb',e:['가격이 평소 다니는 길에 울타리를 친 것과 비슷합니다. 가운데 선은 최근 20봉 평균이고, 위아래 선은 평소 흔들리는 만큼 벌려 놓은 울타리 선입니다.'],
+  f:'<path class="b" d="M8 26C70 34 110 50 160 50S240 26 292 6V88C240 88 210 74 160 74S70 96 8 104Z"/><path class="a" d="M8 26C70 34 110 50 160 50S240 26 292 6M8 104C70 96 110 74 160 74S240 88 292 88"/><path class="a d" d="M8 65C80 65 160 64 200 60S260 50 292 46"/><path class="p" pathLength="1" d="M8 70 30 38 54 88 78 50 104 76 128 56 150 68 174 56 200 46 222 34 240 40 264 18 290 10"/><text x="130" y="96">좁으면 조용함</text><text x="206" y="112">넓으면 크게 움직임</text>',
+  now:function(){ return aqTfs('bb',function(a){ return aqBb(a); }); },
+  s:['폭이 좁아지면 조용한 때, 넓어지면 크게 움직이는 때입니다. 좁은 뒤에는 어느 쪽으로든 움직임이 커지는지 지켜봅니다.','옆으로 가는 장에서는 위아래 선 부근에서 가운데로 돌아오는 일이 많습니다.','한쪽으로 세게 갈 때는 선 밖으로 나간 채 선을 타고 계속 가기도 합니다.'],
+  c:['위쪽 선에 닿았다고 꼭 내리거나 아래쪽 선에 닿았다고 꼭 오르는 것은 아닙니다.',AQHF]},
+ rsi:{v:'rsi',e:['최근 14봉 동안 오른 힘과 내린 힘 중 어느 쪽이 셌는지를 0에서 100 사이 숫자로 나타낸 것입니다. 달리기로 치면 지금 얼마나 숨이 찬지를 보는 숫자입니다.','70을 넘으면 과매수(짧은 동안 많이 오름), 30 아래면 과매도(짧은 동안 많이 내림)라고 합니다.'],
+  f:'<path class="hi" d="M34 8H294V34H34Z"/><path class="lo" d="M34 84H294V110H34Z"/><path class="a d" d="M34 34H294M34 84H294"/><path class="p" pathLength="1" d="M34 66 58 52 78 60 104 24 124 16 142 30 164 58 186 72 206 98 224 92 244 70 266 50 292 56"/><g class="t"><text x="10" y="38">70</text><text x="10" y="88">30</text></g><text x="168" y="25">많이 오름 (과매수)</text><text x="66" y="102">많이 내림 (과매도)</text>',
+  now:function(){ return aqTfs('rsi',function(a){ var r=rsiOf(a).pop(); return r===null?null:Math.round(r)+(r>=70?' (과매수)':r<=30?' (과매도)':' (가운데)'); }); },
+  s:['50보다 위면 최근에 오른 힘이, 아래면 내린 힘이 더 셌다는 뜻입니다.','70 위나 30 아래로 갔다가 다시 안쪽으로 돌아오는지를 봅니다.','가격과 RSI가 서로 다른 쪽으로 가면 다이버전스라고 합니다. 힘이 약해지는 모습으로 읽습니다.'],
+  c:function(){ return ['세게 오르거나 내릴 때는 70 위나 30 아래에 오래 머뭅니다. 과매수라고 곧 내린다는 뜻이 아닙니다.','5년을 재 보니 70이나 30에 닿은 뒤 되돌아온 경우는 '+RSM.ob[1]+'%로 반반에 가까웠습니다.']; }},
+ dvg:{v:'rsi',e:['가격은 더 갔는데 힘은 오히려 약해진 모습입니다. 공을 더 높이 던졌는데 던지는 힘은 전보다 빠진 것과 비슷합니다.'],
+  f:'<path class="p" pathLength="1" d="M8 14 60 44 96 22 148 58 186 34"/><path class="a" d="M60 44 148 58"/><path class="p" pathLength="1" d="M8 80 60 112 96 88 148 98 186 80" style="opacity:.7"/><path class="a" d="M60 112 148 98"/><path class="g" d="M8 68H292"/><text x="198" y="34">가격 저점은 낮아짐</text><text x="198" y="98">RSI 저점은 높아짐</text>',
+  now:function(){ var r=aqTfs('rsi',function(a){ var d=dvgOf(a.slice(0,-1)); return d&&(d.g>0?'상승':'하락')+' 다이버전스가 보입니다'; }); return r.length?r:[['지금','15분·1시간·4시간봉에 보이는 다이버전스가 없습니다']]; },
+  s:['상승 다이버전스: 가격 저점은 낮아졌는데 RSI 저점은 높아진 것입니다. 내리는 힘이 약해졌다고 읽습니다. 위 그림이 이 모양입니다.','하락 다이버전스: 가격 고점은 높아졌는데 RSI 고점은 낮아진 것입니다. 오르는 힘이 약해졌다고 읽습니다.','지표설정에서 RSI를 켜면 앱이 찾은 두 자리를 이어서 보여 줍니다.'],
+  c:function(){ return ['힘이 약해져도 가격은 그대로 더 갈 수 있고, 다이버전스가 여러 번 이어지기도 합니다. 5년을 재 보니 그쪽으로 간 경우는 '+RSM.dv[1]+'%로 반반에 가까웠습니다.']; }}
+};
 /* 지금 값으로 답할 수 있는 말: 뜻을 묻는 게 아니면 지금 상황 답으로 */
 var AQLV={king:1,box:1,sl:1,tp:1,tri:1,flow:1,brief:1,sched:1,seed:1,e2:1,ls:1,lev:1,be:1,avg:1};
 var AQD=/뭐|뭔|뭥|무엇|무슨|뜻|의미|설명|이란|란$|알려|가르|어떻게|사용법|[쓰보하읽]는법|차이|모르|기능|왜있|용어|언제(떠|뜨|나|켜)|어디에?써/;
@@ -5364,7 +5451,8 @@ function aqFuzz(n){
 }
 function aqHit(n){ for(var i=0;i<AQGO.length;i++){ var m=n.match(AQG[AQGO[i]][1]); if(m) return {k:AQGO[i],r:n.replace(m[0],'')}; } return null; }
 function aqGA(k){
-  var g=AQG[k], a={h:g[0]+': '+g[2],p:typeof g[3]==='function'?g[3]():g[3],r:[],s:[],n:1,g:g[4].filter(function(x){return !AQOFF[x];})}, v=g[5]&&g[5]();
+  var I=AQI[k], g=AQG[k], a={h:g[0]+': '+g[2],p:typeof g[3]==='function'?g[3]():g[3],r:[],s:[],n:1,g:g[4].filter(function(x){return !AQOFF[x];})}, v=g[5]&&g[5]();
+  if(I){ a.f=I.f; a.p=I.e; a.r=I.now()||[]; a.top=1; a.v=I.v; a.s=[['차트에서 보는 법',I.s],['조심할 점',typeof I.c==='function'?I.c():I.c]]; return a; }
   if(v) a.r.push(typeof v==='string'?['지금 화면 값',v]:v); return a;
 }
 function aqWhyQ(){ return LK()?'왜 이 추천이야?':'왜 추천이 없어?'; }
@@ -5593,6 +5681,8 @@ function aqFind(t){
   }
   if(AQD.test(n)&&(k=aqHit(n))&&/^(alts|btc|eth|doji|dom)$/.test(k.k)) return 'g:'+k.k;
   if(/리플|솔라나|도지|xrp|sol|알트/i.test(t)) return 'coin';
+  if(/^(ell|gold|rsi|dvg)$/.test((h=aqHit(n)||{}).k)&&!E.test(n)&&!O.test(n)&&/지금|현재|몇파|나왔|떴|있|야$/.test(n)) return 'g:'+h.k;
+  if(/지표/.test(n)&&AQD.test(n)&&(!h.k||h.k==='sched')&&!/오늘|내일|이번주|경제|발표|언제|몇시|미국|지표설정/.test(n)) return 'g:vset';
   h=aqHit(n); if(h&&h.k==='stuck'&&(E.test(n)||/추천|보면/.test(n))) h=null; if(h&&h.k==='box'&&/가격|얼마/.test(n)) return 'box'; if(h&&h.k==='e2'&&/물려|물렸/.test(n)) return 'mine';
   if(h&&/^(fomc|infl|job|rate|sched)$/.test(h.k)&&/언제|몇시|오늘|내일|이번주/.test(n)&&!/뭐|뜻/.test(n)) return 'news';
   if(h&&h.k==='liq'&&/청산당했/.test(n)) return 'mine';
@@ -5613,10 +5703,14 @@ function aqKey(){ var k=LK(); return [COIN,RLON,k?k.at+(lkNew(k,last)?'n':'r'):$
 function aqChips(){ var c=$('aq-c'); if(!c.firstChild) AQC.forEach(function(q){ var b=mkEl('button','',q[1]); b.type='button'; b.dataset.q=q[0]; c.appendChild(b); });
   var w=c.querySelector('[data-q=why]'), t=aqWhyQ(); if(w.textContent!==t) w.textContent=t; }
 function aqPut(q,id){
-  var L=$('aq-l'), a=aqAns(id), e=mkEl('div','aq-a'), d, u=mkEl('div','aq-q',q);
-  L.appendChild(u); e.appendChild(mkEl('b','',a.h)); a.p.forEach(function(t){ e.appendChild(mkEl('p','',t)); });
-  a.s.forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); g[1].forEach(function(t){ e.appendChild(mkEl('p','',t)); }); });
-  if(a.r.length){ d=mkEl('dl'); a.r.forEach(function(r){ d.appendChild(mkEl('dt','',r[0])); d.appendChild(mkEl('dd','',r[1])); }); e.appendChild(d); }
+  var L=$('aq-l'), a=aqAns(id), e=mkEl('div','aq-a'), d, u=mkEl('div','aq-q',q), dl=function(){ if(!a.r.length) return; d=mkEl('dl'); a.r.forEach(function(r){ d.appendChild(mkEl('dt','',r[0])); d.appendChild(mkEl('dd','',r[1])); }); e.appendChild(d); };
+  L.appendChild(u); e.appendChild(mkEl('b','',a.h));
+  if(a.f){ d=mkEl('figure','aq-f'+(CALM?' calm':'')); d.innerHTML='<svg viewBox="0 0 300 120" aria-hidden="true">'+a.f+'</svg>'; d.appendChild(mkEl('figcaption','','예시 그림')); e.appendChild(d); } /* a.f 는 AQI 에 적어 둔 그림뿐, 회원이 적은 글은 넣지 않는다 */
+  a.p.forEach(function(t){ e.appendChild(mkEl('p','',t)); });
+  if(a.top) dl();
+  a.s.forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); if(a.top&&g[1].length>1){ d=mkEl('ul'); g[1].forEach(function(t){ d.appendChild(mkEl('li','',t)); }); e.appendChild(d); } else g[1].forEach(function(t){ e.appendChild(mkEl('p','',t)); }); });
+  if(!a.top) dl();
+  if(a.v){ e.appendChild(mkEl('h5','','보기 좋은 봉')); d=mkEl('div','aq-t'); VTF[a.v].forEach(function(t){ d.appendChild(tfbOf(a.v,t)); }); d.appendChild(mkEl('span','','누르면 차트에 켜집니다. 흔히 쓰는 기준입니다.')); e.appendChild(d); }
   (a.gs||(a.g&&a.g.length?[['함께 보면 좋은 것',a.g]]:[])).forEach(function(g){ e.appendChild(mkEl('h5','',g[0])); d=mkEl('div','aq-g'); g[1].forEach(function(k){ var b=mkEl('button','',AQG[k][0]); b.type='button'; b.dataset.g=k; d.appendChild(b); }); e.appendChild(d); });
   if(a.q&&a.q.length){ e.appendChild(mkEl('h5','','이런 뜻이었나요?')); d=mkEl('div','aq-g'); a.q.forEach(function(x){ var b=mkEl('button','',x[1]); b.type='button'; b.dataset.q=x[0]; d.appendChild(b); }); e.appendChild(d); }
   if(!a.n&&last!==null){ e.dataset.k=aqKey(); e.appendChild(mkEl('small','',fmtT(new Date(Date.now()-RLSKEW))+' 기준 · '+COINS[COIN].ko+' '+usd(last))); e.appendChild(mkEl('small','od','이 답 뒤로 추천이나 종목이 바뀌었습니다. 다시 물어봐 주세요.')); }
@@ -5652,7 +5746,8 @@ $('aq-m').addEventListener('click',function(){ aqMore(!$('aq').classList.contain
 $('aqb').hidden=false; $('aqb').addEventListener('click',function(){ aqOpen(true); }); $('aq-x').addEventListener('click',function(){ aqOpen(false); });
 $('aq').addEventListener('keydown',function(e){ if(e.key==='Escape') aqOpen(false); });
 $('aq-c').addEventListener('click',function(e){ var b=e.target.closest('[data-q]'); if(b) aqPut(b.textContent,b.dataset.q); });
-$('aq-l').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) aqPut(b.textContent,b.dataset.q||'g:'+b.dataset.g); });
+$('aq-l').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b&&b.dataset.go){ var sm=innerWidth<700; if(sm) aqOpen(false); vwGo(b.dataset.k,b.dataset.go); vwTf(); if(!sm) aqFit(); } /* 휴대폰은 창이 차트를 가리므로 닫고 보여 준다. 답은 다시 열면 그대로 있다 */
+  else if(b) aqPut(b.textContent,b.dataset.q||'g:'+b.dataset.g); });
 $('aq-f').addEventListener('submit',function(e){ e.preventDefault(); var i=$('aq-i'), t=i.value.trim(); if(!t) return; i.value=''; aqPut(t,aqFind(t)); });
 if(window.visualViewport) ['resize','scroll'].forEach(function(n){ visualViewport.addEventListener(n,function(){ /* 휴대폰 자판이 올라오면 그 위로 */
   var h=innerWidth<700&&visualViewport.scale<1.05?Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop):0; $('aq').style.setProperty('--kb',(h>80?Math.round(h):0)+'px'); }); });
@@ -5662,7 +5757,7 @@ function aqBad(){
   var k=LK(), bad=[], n=k?lkSide(k):'', o=k?(k.L?'숏':'롱'):'', tx={};
   ['now','side','side:L','side:S','alt','tab','rev','tf@1h','tf','bars','late','when','nosl','big','differ','trust','again','last','swsc','sl','why','box','flow','ask','tri','news','mine','seed','coin','none','hi','thx','dict'].concat(AQGO.map(function(k){return 'g:'+k;})).forEach(function(i){ var a=aqAns(i), t=tx[i]=[a.h].concat(a.p,a.r.map(function(r){return r.join(' ');}),a.s.map(function(g){return g[0]+' '+g[1].join(' ');})).join(' ');
     if(!a.h||/NaN|undefined|null|Infinity|(^|[ (~])—(?! \S*[\d가-힣])/.test(i==='news'?a.h:t)) bad.push('차트 질문 답에 빈 값('+i+')');
-    if(i!=='news'&&/매수|매도/.test(t)) bad.push('차트 질문 답에 금지어('+i+')');
+    if(i!=='news'&&/(^|[^과])매(수|도)/.test(t)) bad.push('차트 질문 답에 금지어('+i+')');
     if(k&&t.indexOf('킹의 추천 '+o)>=0) bad.push('차트 질문 답이 추천과 반대('+i+')');
     if(RLON&&!k&&/킹의 추천 (롱|숏)이/.test(t)) bad.push('추천이 없는데 차트 질문 답이 추천이 있다고 함('+i+')'); });
   if(k){ ['now','side'].forEach(function(i){ if(tx[i].indexOf('킹의 추천 '+n+'이 '+(lkNew(k,last)?'방금 나왔':'진행 중'))<0) bad.push('차트 질문 답≠추천 상태('+i+')'); });
