@@ -266,7 +266,7 @@ async def main():
                 if x: incons.append(f'{vw}px 둘러보기 {x}')
             if i<5: incons.append(f'{vw}px 둘러보기가 {i}단계에서 끝남')
             await pg.keyboard.press('Escape'); await pg.click('#gdb'); await pg.wait_for_timeout(300)
-            if await pg.evaluate("(()=>{var b=document.getElementById('gd-b');return b.children.length<5||b.scrollWidth>b.clientWidth||/NaN|undefined/.test(b.textContent)})()"): incons.append(f'{vw}px 사용법 창이 비었거나 넘침')
+            if await pg.evaluate("(()=>{var b=document.getElementById('gd-b');return b.children.length<5||b.querySelectorAll('.gi').length<10||[].some.call(b.querySelectorAll('.gi'),function(d){d.open=true;return !d.querySelector('svg path')||d.scrollWidth>d.clientWidth})||b.scrollWidth>b.clientWidth||/NaN|undefined/.test(b.textContent)})()"): incons.append(f'{vw}px 사용법 창이 비었거나 넘침')
             await pg.click('#gd-x')
             # 둘 다 보기
             await pg.click('[data-only="0"]'); await pg.wait_for_timeout(400)
