@@ -213,6 +213,7 @@ body:not(.unlocked) .wrap{display:none}
 .ps-h{display:block;margin:14px 0 6px;font-size:12px;color:var(--mt)}.ps-h small{margin-left:8px;font-weight:400;color:var(--tx3);font-size:11.5px}
 .ps-2{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.ps-t{margin-top:8px}#ps-k .ps-o,.ps-2 .ps-o,.ps-t{padding:7px 0}
 .ps-o input{width:20px;height:20px;accent-color:#3DDC97}
+.ps-i{position:relative;align-items:flex-start;flex-wrap:wrap;align-content:flex-start;padding-right:28px!important;font-weight:500}.ps-i small{flex-basis:100%;margin-top:1px;font-size:11.5px;line-height:1.45;color:var(--tx2);font-weight:400;word-break:keep-all}.ps-i em{font-style:normal;color:var(--tx3)}.ps-i input{position:absolute;right:0;top:8px;margin:0}.ps-all{float:right;min-height:28px;margin-top:-5px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx2);font:700 11.5px var(--body);cursor:pointer}
 .ps-msg{font-size:12.5px;color:var(--mt);min-height:1em;margin:8px 0 0;line-height:1.5}.ps-msg.err{color:#FF8A8A}
 .ps-ok{width:100%;margin-top:10px;background:#3DDC97;color:#0B1211;border:0;border-radius:9px;padding:11px;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
 .ps-ok:disabled{opacity:.6}.ps-chrome{display:block;text-align:center;text-decoration:none;background:#FFE600;box-sizing:border-box}.ps-chrome[hidden]{display:none}.ps-row{display:flex;justify-content:center;gap:18px;margin-top:8px}
@@ -587,6 +588,7 @@ body:not(.unlocked) .wrap{display:none}
 /* 차트 질문 (AI 없이 앱이 계산한 값으로만 답하는 칸) */
 #aqb{position:fixed;z-index:900;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 7px;border-radius:23px;border:1px solid var(--mtd);background:var(--mtg);color:var(--mt);font:700 14px var(--body);box-shadow:0 8px 24px rgba(0,0,0,.55);cursor:pointer}
 #aqb img,.aq-h img{border-radius:50%;display:block}#aqb[hidden],#aq[hidden]{display:none}
+body:has(#ixb:not([hidden])) #aqb{visibility:hidden}
 body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #aq{position:fixed;z-index:950;left:0;right:0;bottom:var(--kb,0px);height:min(var(--ah,54dvh),calc(100dvh - var(--kb,0px) - 10px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.6);overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .aq-h{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;flex:none;display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;background:#101816;border-bottom:1px solid var(--line)}
@@ -627,6 +629,19 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 @media (min-width:700px){#trt{left:50%;right:auto;width:500px;margin-left:-250px;bottom:24px}}
 #upd[hidden]{display:none!important}
 /* 다른 코인 소식 (소유자 12/31): 보고 있지 않은 코인의 새 자리·결과를 위쪽에 띄운다 */
+/* 지표 알림 배너: 추천이 아니므로 롱·숏 색(민트·코랄)을 쓰지 않고, 차트에 그리는 그 지표의 색을 쓴다 */
+#ixb{--c:#EAF0EE;position:fixed;z-index:1385;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:14px 14px 13px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#18231F,#0E1614);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 20px 54px rgba(0,0,0,.72);word-break:keep-all;animation:xIn .46s cubic-bezier(.2,1.2,.35,1) both}
+#ixb[hidden]{display:none}#ixb.up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#ixb:before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:var(--c);transform-origin:left;animation:xLn .6s .12s ease-out both}
+@keyframes xIn{from{opacity:0;transform:translateY(36px)}}@keyframes xLn{from{transform:scaleX(0)}}@keyframes xDr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes xPt{from{opacity:0;transform:scale(0)}}@keyframes xTx{from{opacity:0;transform:translateY(7px)}}
+.ix-h{display:flex;align-items:center;gap:7px;padding-right:34px;font-size:12px;color:var(--tx2)}.ix-h i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#0B1211;color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}.ix-h svg{width:18px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ix-b{display:block;margin:8px 0 2px;font:800 21px/1.3 var(--body);letter-spacing:-.02em;color:var(--tx1)}#ix-w{margin:0;font-size:13.5px;line-height:1.5;color:var(--tx1)}
+#ix-m{display:block;width:100%;height:92px;margin:10px 0 0;border-radius:10px;background:#0B1211;overflow:hidden}#ix-m .p{fill:none;stroke:#7F918C;stroke-width:1.6}#ix-m .a{fill:none;stroke:var(--c);stroke-width:2.2}#ix-m .b{fill:none;stroke:#F2C879;stroke-width:2.2}#ix-m .g{stroke:var(--c);stroke-width:1.2;stroke-dasharray:4 4;opacity:.75}#ix-m .z{fill:var(--c);opacity:.16}#ix-m .p,#ix-m .a,#ix-m .b{stroke-dasharray:1;stroke-linejoin:round;animation:xDr .9s .15s ease-out both}#ix-m circle{fill:#fff;stroke:var(--c);stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:xPt .35s .95s cubic-bezier(.2,1.8,.4,1) both}#ix-m text{font:700 11px var(--mono);fill:var(--tx2)}#ix-m .ka{fill:var(--c)}#ix-m .kb{fill:#F2C879}
+#ix-y{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:#101B18;font-size:13px;line-height:1.55;color:var(--tx1);animation:xTx .4s .25s ease-out both}#ix-y b{margin-right:7px;color:var(--c)}
+#ix-o{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--sd)}#ix-o:empty{display:none}#ix-s{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--tx2)}
+.ix-f{display:flex;gap:8px;margin-top:11px}.ix-f button{height:42px;border-radius:10px;font:700 14px var(--body);cursor:pointer}#ix-g{flex:1;border:0;background:var(--mt);color:#0B1211}#ix-n{padding:0 14px;border:1px solid var(--line);background:var(--panel2);color:var(--tx1)}#ix-n[hidden]{display:none}
+#ix-q{display:block;margin:8px auto -5px;padding:5px 8px;border:0;background:none;color:var(--tx2);font:400 12px var(--body);text-decoration:underline;cursor:pointer}#ix-x{position:absolute;right:5px;top:6px;width:40px;height:40px;border:0;background:none;color:var(--tx2);font-size:21px;line-height:1;cursor:pointer}
+@media (min-width:700px){#ixb{left:auto;right:24px;bottom:24px;width:420px}}
+@media (prefers-reduced-motion:reduce){#ixb,#ixb *,#ixb:before{animation:none!important}}
 #oth{--c:#4ADE9E;--g:74,222,158;position:fixed;z-index:1390;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:18px;padding:2px;overflow:hidden;background:rgba(var(--g),.55);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 42px rgba(var(--g),.32),0 22px 60px rgba(0,0,0,.75);word-break:keep-all;animation:oIn .62s cubic-bezier(.2,1.35,.35,1) both}
 #oth[hidden]{display:none}#oth.S,#oth.lose,#oth.cut{--c:#FF7A85;--g:255,122,133}#oth.small{--c:#F2C879;--g:242,200,121}#oth.win{--c:#FFE600;--g:255,214,0}
 #oth.lose,#oth.cut,#oth.small{animation:oIn2 .4s ease-out both;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 22px 60px rgba(0,0,0,.75)}#oth.out{animation:oOut .26s ease-in both!important}
@@ -919,7 +934,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 17:00</span>
+      <span class="ver">v12.31 18:00</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -1294,6 +1309,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
 <g id="o-btc"><circle cx="29" cy="29" r="28" fill="url(#o-g1)"/><circle cx="29" cy="29" r="22.5" fill="#D9920F" stroke="#FFE9A0" stroke-width="1.4"/><path d="M23 17h8.5c4 0 6.5 2 6.5 5.400 0 2.600-1.500 4.200-3.600 4.900 2.700.6 4.600 2.500 4.600 5.500 0 4-3 6.200-7.300 6.200H23zM26.500 13v4M31.500 13v4M26.500 39v4M31.500 39v4M27.500 21v5.500h3.300c2 0 3-1 3-2.800s-1-2.700-3-2.700zM27.500 30v5h4c2.200 0 3.300-.9 3.300-2.500s-1.100-2.500-3.300-2.500z" fill="#FFF8DC" fill-rule="evenodd" stroke="#FFF8DC" stroke-width="1.300"/></g>
 <g id="o-eth"><circle cx="29" cy="29" r="28" fill="url(#o-g2)"/><circle cx="29" cy="29" r="22.5" fill="#4A5D7E" stroke="#DCE7F8" stroke-width="1.4"/><path d="M29 11 18 29.500 29 36z" fill="#fff"/><path d="M29 11 40 29.500 29 36z" fill="#C3D0E6"/><path d="M18 32 29 47V38.500z" fill="#fff"/><path d="M40 32 29 47V38.500z" fill="#C3D0E6"/></g></svg></div><div><small id="oth-e"></small><b id="oth-b"></b></div></div>
 <div id="oth-n"><b></b><span></span><em></em></div><div class="o-tr" id="oth-t"><div></div><u></u><s></s></div><div id="oth-s"><span class="s">손절<b></b></span><span class="e">추천 진입가<b></b></span><span class="t">익절<b></b></span></div><p id="oth-d"></p><button type="button" id="oth-g"></button><button type="button" id="oth-x" aria-label="닫기">×</button><div class="o-tm"></div></div></div>
+<div id="ixb" role="status" hidden><div class="ix-h"><i id="ix-i"></i><span id="ix-e"></span></div><b id="ix-b"></b><p id="ix-w"></p><svg id="ix-m" aria-hidden="true"></svg><p id="ix-y"><b>뜻</b><span></span></p><p id="ix-o"></p><p id="ix-s"></p><div class="ix-f"><button type="button" id="ix-g">차트에서 보기</button><button type="button" id="ix-n" hidden></button></div><button type="button" id="ix-q"></button><button type="button" id="ix-x" aria-label="닫기">×</button></div>
 <div id="trt" role="status" hidden><div><b id="trt-b"></b><span>가격 폭이 좁아지는 모양입니다. 진입 신호가 아니라 차트 참고입니다</span></div><button type="button" id="trt-g">보기</button><button type="button" id="trt-x" aria-label="닫기">×</button></div>
 <script>
 window.__startApp=function(){
@@ -1397,7 +1413,7 @@ var PK={}, PICK=null, CTF=null, TFS=['1m','3m','5m','15m','30m','1h','4h','1d'],
 function pullPick(){
   var a=API[EX], c=COIN+EX;
   TFS.forEach(function(t){
-    get(a.k(t)).then(function(j){ if(c!==COIN+EX) return; PK[t]=a.pk(j); paintPick(); triWatch(t); }).catch(function(){});
+    get(a.k(t)).then(function(j){ if(c!==COIN+EX) return; PK[t]=a.pk(j); paintPick(); triWatch(t); ixWatch(t); }).catch(function(){});
   });
 }
 /* 소유자 12/8: 킹의 추천에서 4시간봉은 뺀다 (보유가 길어 현물처럼 되고 손실이 크며 회전이 안 됨). 4시간 탭 자체는 그대로 */
@@ -2046,12 +2062,92 @@ function bwOf(cs,ms){
     t=x.t; z={at:x.t+9e5, mv:dn<-2&&x.c>x.o?dn:up}; }
   return z&&ms-z.at<BWSHOW?z:null;
 }
+/* ── 지표마다 폰 알림 (소유자 12/31 "지표마다 좋은 자리·이탈·돌파·엘리엇 도달을 알려 달라").
+   차트에 그리는 함수를 그대로 부르므로 알림과 차트가 다른 말을 하지 않는다. 마감된 봉만 보고, 방금 마감된 봉에서 새로 생긴 일만 돌려준다.
+   IXT = 지표마다 보는 봉. ty = 일, g = 그 일이 가리키는 쪽(1 위, −1 아래), p = 가격, id = 같은 일을 두 번 알리지 않으려는 표시 */
+var IXT={wv:['1h'],pat:['1h','4h'],fib:['1h','4h'],ob:['1h','4h'],fvg:['1h','4h'],vp:['1h','4h'],vw:['1h'],ma:['1h','4h','1d'],bb:['1h','4h'],rsi:['1h','4h']}, IXCOOL=12;
+/* 종가가 선에서 b 넘게 떨어진 쪽이 바뀌었는가. 선 근처에서 오르내리는 것은 세지 않는다 */
+function ixFlip(cs,f,b,s){
+  var N=cs.length, i=N-1, d=function(i){ var v=f(i); return v===null?0:cs[i].c>v+b?1:cs[i].c<v-b?-1:0; }, a=d(i), q=0; if(!a) return 0;
+  for(i=N-2;i>=(s||0)&&!q;i--) q=d(i); return q&&q!==a?a:0;
+}
+function ixEv(k,cs){
+  var N=cs.length, o=[], x=cs[N-1], y=cs[N-2], P, A, g, z, w, f; if(N<80) return o;
+  P=cs.slice(0,-1); A=indAtr(P); if(!(A>0)) return o;
+  function add(ty,g,p,id,q){ o.push({ty:ty,g:g,p:p,id:String(id),q:q}); }
+  if(k==='wv'){
+    w=wvOf(P); if(!w) return o; f=w.f[0]; g=f[1]>y.c?1:-1;
+    /* 이미 간 자리까지 늘려 잡은 예상점은 도달로 치지 않는다 */
+    if(!(w.v!==null&&w.v!==undefined&&g*(f[1]-w.v)<=A*.05)&&(g>0?x.h>=f[1]&&y.h<f[1]:x.l<=f[1]&&y.l>f[1])) add('hit',-g,f[1],f[0]+'|'+P[w.t[w.s]].t,f[0]);
+    g=(w.s>=5?1:-1)*w.d; if(g*(x.c-w.x)>0&&g*(y.c-w.x)<=0) add('bad',g,w.x,P[w.t[0]].t);
+  }
+  if(k==='pat'){ z=patOf(cs); if(z&&z.b===N-1) add(z.ty,z.g,z.nk[1]+z.nk[2]*(N-1-z.nk[0]),cs[z.z[z.z.length-1].i].t); }
+  if(k==='fib'){ z=fibOf(P); if(z){ g=z.up?1:-1; f=function(c){ return (c-z.b)/(z.a-z.b); };
+    w=0; for(var i=z.ib+1;i<P.length;i++) w=Math.max(w,f(P[i].c));
+    if(w<.382&&f(x.c)>=.382&&f(x.c)<=.65) add('in',g,x.c,P[z.ib].t,f(x.c)); else if(w<=.65&&f(x.c)>.65) add('out',-g,z.lv[2][1],P[z.ib].t,f(x.c)); } }
+  if(k==='ob'||k==='fvg'){ z=k==='ob'?obOf(P):fvgOf(P); [['dn',1],['up',-1]].forEach(function(e){ var b=z[e[0]], g=e[1]; if(!b) return;
+    if(g>0?x.c<b.lo:x.c>b.hi) add('out',-g,g>0?b.lo:b.hi,P[b.i].t,[b.lo,b.hi]); else if(g>0?x.l<=b.hi&&y.l>b.hi:x.h>=b.lo&&y.h<b.lo) add('in',g,g>0?b.hi:b.lo,P[b.i].t,[b.lo,b.hi]); }); }
+  if(k==='vp'){ z=vpOf(P); if(z){ g=ixFlip(cs,function(){ return z.poc; },A*.5); if(g) add('x',g,z.poc,x.t); } }
+  if(k==='vw'){ z=vwapOf(cs); if(z&&z.length>4){ g=ixFlip(cs,function(i){ var u=z[i-(N-z.length)]; return u?u[1]:null; },A*.5,N-z.length); if(g) add('x',g,z[z.length-1][1],x.t); } }
+  if(k==='ma'){ f=function(n,e){ return smaAt(cs,n,e); }; z=crossOf(cs); if(z&&z.i===N-1) add('cr',z.g,f(200,N-1),x.t);
+    if(N>=260){ g=ixFlip(cs,function(e){ return f(200,e); },A*.5); if(g) add('m2',g,f(200,N-1),x.t); } }
+  if(k==='bb'){ z=ixBb(cs); if(z) add('out',z.g,z.p,x.t); }
+  if(k==='rsi'){ z=rsiOf(cs); w=z[N-1]; f=z[N-2]; if(w!==null&&f!==null){ if(w>=70&&f<70) add('ob',-1,x.c,x.t,w); if(w<=30&&f>30) add('os',1,x.c,x.t,w); }
+    z=dvgOf(cs); if(z&&z.at===N-1) add('dv',z.g,z.b.p,cs[z.b.i].t,[z.a,z.b]); }
+  return o;
+}
+/* 볼린저밴드(20봉, 2배) 밖으로 처음 마감. 가운데 선으로 돌아오기 전까지는 다시 치지 않는다 */
+function ixBb(cs){
+  var N=cs.length, u=0, r=null, i, j, m, d, g;
+  for(i=Math.max(19,N-120);i<N;i++){ m=0; d=0; for(j=i-19;j<=i;j++) m+=cs[j].c/20; for(j=i-19;j<=i;j++) d+=(cs[j].c-m)*(cs[j].c-m)/20; d=Math.sqrt(d)*2;
+    if(u&&u*(cs[i].c-m)<=0) u=0; g=cs[i].c>m+d?1:cs[i].c<m-d?-1:0; r=null; if(g&&g!==u){ u=g; r={g:g,p:m+g*d}; } }
+  return r;
+}
+/* 2022-01~2026-12 비트·이더 측정: 다이버전스 확정 10봉 뒤 그쪽이었던 비율(15분·1시간·4시간), 과매수·과매도에 처음 닿고 10봉 뒤 되돌아온 비율(같은 봉), 크로스 20봉 뒤 그쪽이었던 비율(1시간·4시간·1일). 평균 움직임은 모두 0 안팎. 원본 차트보기목록/측정결과-RSI-1231.txt */
+var RSM={dv:[4250,54],ob:[12187,54],cr:[722,49]};
+/* 5년 재 본 값 [번, 가리킨 쪽으로 먼저 간 %]: 2022-01~2026-12 비트·이더, ixEv 그대로. 알린 뒤 그 봉 ATR 2배를 어느 쪽으로 먼저 갔는지. 반반이라 진입 신호로 쓰지 않는다 */
+var IXM={wv:[1297,49],pat:[756,47],fib:[1598,49],ob:[5717,49],fvg:[6559,50],vp:[1892,51],vw:[3864,53],ma:[1635,52],bb:[3994,51]};
+var PTN={db:'더블바텀',dt:'더블탑',hs:'헤드앤숄더',ihs:'역헤드앤숄더'};
+/* 알림 글 [제목, 무슨 일, 쉬운 뜻]. 폰 알림과 화면 배너가 같이 쓴다 (소유자 12/31 "골든크로스인지 과매수인지 모르는 사람이 많으니 알려 주자") */
+function ixTx(k,e){
+  var d=function(v){ return '$'+(v<100?v.toFixed(2):Math.round(v).toLocaleString('en-US')); }, up=e.g>0, go=up?'위로 돌파':'아래로 이탈', sd=up?' 위로':' 아래로', q=e.q;
+  if(k==='wv') return e.ty==='bad'?['엘리엇 파동을 다시 셉니다',d(e.p)+sd+' 마감해, 지금까지 세던 파동은 맞지 않게 됐습니다.','파동을 세는 규칙에 어긋나는 가격까지 갔다는 뜻입니다. 차트의 번호도 처음부터 다시 셉니다.']:
+    ['엘리엇 '+q+'파 예상 자리 도달',q+'파가 갈 만한 자리로 본 '+d(e.p)+'에 닿았습니다. 교과서대로면 '+({3:'다음은 4파 되돌림입니다.',4:'다음은 5파입니다.',5:'다음은 A파 조정입니다.',A:'다음은 B파 되돌림입니다.',B:'다음은 C파입니다.',C:'조정이 끝나는 자리입니다.'}[q]),'가격이 물결치며 간다고 보는 이론에서, 지금 물결이 끝날 만하다고 보는 자리입니다. 세는 사람마다 다를 수 있는 추측입니다.'];
+  if(k==='pat') return [PTN[e.ty]+' 완성','목선 '+d(e.p)+sd+' 마감했습니다.',{db:'비슷한 바닥을 두 번 찍고 올라온 모양입니다. 내리던 흐름이 약해졌다고 읽습니다.',dt:'비슷한 천장을 두 번 찍고 내려온 모양입니다. 오르던 흐름이 약해졌다고 읽습니다.',hs:'봉우리 세 개 중 가운데가 가장 높고, 그 뒤 내려온 모양입니다. 오르던 흐름이 약해졌다고 읽습니다.',ihs:'골짜기 세 개 중 가운데가 가장 깊고, 그 뒤 올라온 모양입니다. 내리던 흐름이 약해졌다고 읽습니다.'}[e.ty]+' 목선을 지키는지 지켜봐야 합니다.'];
+  if(k==='fib') return e.ty==='in'?['피보나치 되돌림 자리 도착',(up?'올라온':'내려온')+' 구간의 '+Math.round(q*100)+'%를 되돌려 38~62% 사이에 들어왔습니다.','크게 움직인 뒤 절반쯤 되돌리는 자리입니다. 여기서 멈추는지 많이들 지켜봅니다.']:
+    ['피보나치 62% 선 '+go,(up?'내려온':'올라온')+' 구간의 '+Math.round(q*100)+'%를 되돌렸습니다.','절반을 훌쩍 넘게 되돌렸다는 뜻입니다. 잠깐 쉬는 것이 아니라 흐름이 바뀌는 쪽으로 읽기도 합니다.'];
+  if(k==='ob'||k==='fvg'){ var z=d(q[0])+'~'+d(q[1]), b=k==='ob', n=b?'오더블록':'FVG', w=b?(e.ty==='in')===up?'급하게 올랐던 출발 봉 ':'급하게 내렸던 출발 봉 ':'비어 있던 가격대 ';
+    return e.ty==='in'?[n+' 자리 도착',w+z+'에 닿았습니다. 여기서 '+(up?'버티는지':'막히는지')+' 보는 자리입니다.',b?'크게 움직이기 바로 전의 봉입니다. 그때 못 채운 큰 주문이 남아 있을 수 있다고 보는 가격대입니다.':'가격이 너무 빨리 지나가 거래가 거의 없던 구간입니다. 다시 돌아와 채우는지 지켜보는 자리입니다.']:
+      [n+' '+go,w+z+sd+' 마감했습니다.',(up?'막아':'받쳐')+' 줄 수 있다고 보던 가격대를 지나갔다는 뜻입니다. 이 자리는 이제 '+(b?'오더블록':'빈 구간')+'으로 보지 않습니다.']; }
+  if(k==='vp') return ['매물대 '+go,'거래가 가장 많았던 '+d(e.p)+' 부근'+sd+' 마감했습니다.','매물대는 많은 사람이 거래한 가격대입니다. 본전에 나오려는 사람이 있어, 이 가격으로 돌아왔을 때 멈칫하는지 봅니다.'];
+  if(k==='vw') return ['VWAP '+go,'오늘 평균 거래 가격 '+d(e.p)+sd+' 마감했습니다.','오늘 거래한 사람들의 평균보다 '+(up?'비싸게':'싸게')+' 거래되기 시작했다는 뜻입니다.'];
+  if(k==='ma') return e.ty==='cr'?['이평선 '+(up?'골든크로스':'데드크로스'),'50봉 평균이 200봉 평균 '+d(e.p)+sd+(up?' 올라섰습니다.':' 내려갔습니다.'),(up?'골든':'데드')+'크로스는 짧은 평균선이 긴 평균선을 '+(up?'위로':'아래로')+' 지나가는 것입니다. 최근 흐름이 '+(up?'오르는':'내리는')+' 쪽으로 바뀌었다고 읽지만, 이미 '+(up?'오른':'내린')+' 뒤에 나오는 늦은 표시입니다.']:
+    ['200봉 평균선 '+go,'200봉 평균 '+d(e.p)+sd+' 마감했습니다.','긴 흐름을 보는 기준선입니다. 가격이 위에 있으면 오르는 흐름, 아래에 있으면 내리는 흐름으로 읽습니다.'];
+  if(k==='bb') return ['볼린저밴드 '+go,(up?'위쪽':'아래쪽')+' 선 '+d(e.p)+' 밖에서 마감했습니다.','평소 움직이던 폭을 벗어났다는 뜻입니다. 그쪽으로 더 뻗기도 하고 되돌아오기도 합니다.'];
+  if(k==='rsi') return e.ty==='dv'?['RSI '+(up?'상승':'하락')+' 다이버전스','가격 '+(up?'저점은 ':'고점은 ')+d(q[0].p)+' → '+d(q[1].p)+(up?' 낮아졌는데':' 높아졌는데')+' RSI는 '+Math.round(q[0].r)+' → '+Math.round(q[1].r)+(up?' 높아졌습니다.':' 낮아졌습니다.'),'가격은 더 '+(up?'내렸는데 내리는':'올랐는데 오르는')+' 힘은 약해졌다는 뜻입니다. 흐름이 바뀌기 전에 보이기도 하지만, 그대로 더 '+(up?'내리는':'오르는')+' 일도 있습니다.']:
+    ['RSI '+(e.ty==='ob'?'과매수':'과매도')+' 진입','RSI가 '+(Math.abs(q-Math.round(q/10)*10)<1?q.toFixed(1):Math.round(q))+'까지 '+(e.ty==='ob'?'올라 70을 넘었습니다.':'내려 30 아래로 들어왔습니다.'),e.ty==='ob'?'과매수는 짧은 동안 많이 올라 과열된 상태라는 뜻입니다. 곧 내린다는 뜻은 아니고, 강하게 오를 때는 오래 이어지기도 합니다.':'과매도는 짧은 동안 많이 내려 지친 상태라는 뜻입니다. 곧 오른다는 뜻은 아니고, 강하게 내릴 때는 오래 이어지기도 합니다.'];
+  return ['삼각수렴 '+go,TRN[e.ty][0]+'의 '+(up?'위쪽':'아래쪽')+' 선 밖에서 마감했습니다.','좁아지던 가격이 한쪽으로 벗어났다는 뜻입니다. 3년을 재 보니 그쪽으로 더 간 경우와 되돌아온 경우가 44%씩 같았습니다.'];
+}
+/* 지난 5년 성적 한 줄. RSI 와 골든·데드크로스는 차트 아래 설명과 같은 숫자(RSM)를 쓴다 */
+function ixSt(k,e){
+  if(k==='rsi') return e.ty==='dv'?'5년 '+RSM.dv[0].toLocaleString('en-US')+'번 중 그쪽으로 간 경우는 '+RSM.dv[1]+'%로 거의 반반이었습니다.':'5년 '+RSM.ob[0].toLocaleString('en-US')+'번 중 되돌아온 경우는 '+RSM.ob[1]+'%로 거의 반반이었습니다.';
+  var m=k==='ma'&&e.ty==='cr'?RSM.cr:IXM[k]; return m?'5년 '+m[0].toLocaleString('en-US')+'번 중 그쪽으로 간 경우는 '+m[1]+'%로 거의 반반이었습니다.':'';
+}
+/* 진행 중인 킹의 추천과 반대쪽을 가리키면 그렇다고 적어 말이 엇갈려 보이지 않게 한다 */
+function ixOp(r,g){ return r&&(r.L?1:-1)!==g?'진행 중인 킹의 추천('+(r.L?'롱':'숏')+')과는 반대쪽 표시입니다. 추천은 이 지표로 고르지 않습니다.':''; }
+/* 방금 마감된 봉에서 새로 생긴 일. a = 마지막이 진행 중인 봉인 봉 묶음, M = 기억 {ix, ic}, lim = 마감 뒤 이 시간 안의 것만, st = 처음 보는 봉도 알릴지. 서버와 앱이 같이 쓴다 */
+function ixNew(M,c,k,t,a,ms,lim,st){
+  var I=M.ix||(M.ix={}), D=M.ic||(M.ic={}), id=c+'|'+k+'|'+t, w=IXW[t][1], z, q; if(!a||a.length<82) return [];
+  z=a[a.length-2].t; q=I[id]; if(q>=z) return []; I[id]=z; if((!q&&!st)||ms-z-w>lim) return [];
+  return ixEv(k,a.slice(0,-1).slice(-299)).filter(function(e){ var u=id+'|'+e.ty+e.g, v=D[u]; if(v&&(v[1]===e.id||z-v[0]<IXCOOL*w)) return false; D[u]=[z,e.id]; e.z=z+w; return true; });
+}
 /* ── 앱 소식 폰 알림 (소유자 12/30 "앱내의 업데이트 사항 모두"). 알림 서버(push-tick)가 1분마다 alertsOf 를 부르고, 돌려준 것을 그대로 보낸다.
    새 종류의 알림은 여기만 고치면 된다 (서버 코드를 다시 붙여 넣지 않음).
    ALK [종류, 알림 창 이름, 처음 값]. AL_SRC = 서버가 같이 읽어 줄 사이트 파일, AL_K = 더 받아 줄 봉 [심볼, 봉] */
-var ALK=[['oth','안 켠 코인의 새 자리 · 결과',1],['brief','시장 읽기 새 글',1],['rel','발표 속보 · 발표 전 안내',1],['bw','빅웨이브 주의',1],['spk','나스닥·유가 급등락',1],['tri','삼각수렴 출현',1],['ta','비트코인 4시간봉 분석',0]];
+var ALK=[['oth','안 켠 코인의 새 자리 · 결과',1],['brief','시장 읽기 새 글',1],['rel','발표 속보 · 발표 전 안내',1],['bw','빅웨이브 주의',1],['spk','나스닥·유가 급등락',1],['ta','비트코인 4시간봉 분석',0],
+  ['wv','엘리엇 파동',1],['tri','삼각수렴',1],['pat','바닥·천장',1],['fib','피보나치',1],['ob','오더블록',0],['fvg','FVG',0],['vp','매물대',1],['vw','VWAP',0],['ma','이평선',1],['bb','볼린저밴드',0],['rsi','RSI',1]];
 var AL_SRC={brief:'brief.json',sched:'schedule.json'}, AL_K=[['BTCUSDT','4h'],['ETHUSDT','4h']];
-var ALTRI={'15m':['15분',9e5],'30m':['30분',18e5],'1h':['1시간',36e5],'4h':['4시간',144e5]};
+var ALTRI={'15m':['15분',9e5],'30m':['30분',18e5],'1h':['1시간',36e5],'4h':['4시간',144e5]}, IXW={'15m':['15분',9e5],'1h':['1시간',36e5],'4h':['4시간',144e5],'1d':['1일',864e5]};
 /* 다른 코인 소식 (소유자 12/31 "비트만 보는 사람은 이더가 어떻게 되고 있는지 모른다", "비트 추천이 없는데 이더에 나오면 자리 발생이라고 알려 달라").
    앱 안 안내(othCheck)와 폰 알림(alertsOf)이 같은 제목을 쓴다. 자리를 알린 뒤 손절된 것을 숨기면 들어간 회원이 모르므로 손절도 알린다. OTHT = 알리는 결과와 제목 */
 var OTHT={win:'수익 도달!',small:'약익절로 정리',cut:'약손절로 정리',lose:'손절가 도달'}, OTHMS=600e3;
@@ -2120,8 +2216,16 @@ function alertsOf(x){
       O[c]={n:Math.max(q?q.n:0,k?k.at:0),e:Math.max(q?q.e:0,z&&z.end||0)};
     });
   });
+  /* 지표 알림 하나. 한꺼번에 몰리면(서버가 1분에 8건까지) 다음 분으로 넘긴다 */
+  function ix(c,k,t,e,z){
+    var q=ixTx(k,e), o=ixOp(((x.reco||{})[c]||{}).cur,e.g), n=ixSt(k,e);
+    (M.q=M.q||[]).push([ms,{k:k,coin:c,tag:'ix-'+k+'-'+c+'-'+t,title:(c==='ETH'?'이더리움':'비트코인')+' '+(IXW[t]||ALTRI[t])[0]+'봉 · '+q[0],
+      body:q[1]+'\n뜻: '+q[2]+(o&&'\n'+o)+(n&&'\n'+n)+'\n'+hm(z)+' 마감 기준 · 참고용이며 진입 신호가 아닙니다',
+      url:'./?go=ix|'+c+'|'+t+'|'+k,ttl:1800,silent:new Date(ms+9*36e5).getUTCHours()<8}]);
+  }
   Object.keys(x.K||{}).forEach(function(c){
     var K=x.K[c], ko=c==='ETH'?'이더리움':'비트코인';
+    Object.keys(IXT).forEach(function(k){ part(function ixs(){ IXT[k].forEach(function(t){ ixNew(M,c,k,t,K[t]||(x.X||{})[c+'USDT|'+t],ms,6e5).forEach(function(e){ ix(c,k,t,e,e.z); }); }); }); });
     part(function bw(){
       var z=bwOf(K['15m'],ms), B=M.bw||(M.bw={}), q=BWM[c]; if(!z||!q||z.at<=(B[c]||0)) return;
       if(ms-z.at<9e5) add('bw','bw-'+c,'⚠ 빅웨이브 주의 · '+ko,'4시간 동안 '+(z.mv<0?'−':'+')+Math.abs(z.mv).toFixed(1)+'% 움직인 뒤 '+hm(z.at)+'에 되돌림이 나왔습니다. 이런 때 4시간 안에 1.5% 이상 움직인 비율이 '+q[1]+'%였습니다 (평소 '+q[2]+'%).\n어느 쪽으로 갈지는 반반이라 롱·숏 신호가 아닙니다. 손절 자리를 먼저 확인하세요.',{coin:c,ttl:1800});
@@ -2135,10 +2239,13 @@ function alertsOf(x){
         /* 앱 안 안내(triWatch)와 같은 조건 */
         if(q&&r&&!r.dir&&!q.on&&z-q.z<=2*w&&(q.s===null||z-q.at>10*w||Math.abs(s-q.s)>10*w))
           add('tri','tri-'+c,ko+' '+ALTRI[t][0]+'봉에 '+n+(/쐐기$/.test(n)?'가':'이')+' 나타났습니다',TRN[r.ty][1]+'.\n모양 안내이며 진입 신호가 아닙니다 · '+hm(z+w)+' 기준',{coin:c,ttl:1800,url:'./?go=tri|'+c+'|'+t});
+        if(w>=36e5&&q&&q.on&&r&&r.dir&&r.age===1&&z-q.z<=2*w) ix(c,'tri',t,{ty:r.ty,g:r.dir},z+w);
         T[id]={z:z,on:!!r,s:r?s:q?q.s:null,at:r?z:q?q.at:0};
       });
     });
   });
+  M.q=(M.q||[]).filter(function(a){ return ms-a[0]<6e5; });
+  while(M.q.length&&out.length<8) out.push(M.q.shift()[1]);
   return {msgs:out,mem:M};
 }
 /* 킹의 추천 알림 문구를 앱에서 덧붙이는 자리. m = 서버가 만든 {title,body,…} */
@@ -3506,9 +3613,7 @@ function ivNow(){
   if(IVC.k!==k){ var a=candles.slice(0,-1), q=CDMS[TF]<5&&PK['5m']&&PK['5m'].length>290?PK['5m'].slice(0,-1):a; IVC={k:k,r:{fib:fibOf(a),ob:obOf(a),fvg:fvgOf(a),vp:vpOf(a),pat:patOf(a),vw:CDMS[TF]<=60?vwapOf(q):null,dv:dvgOf(a),cr:crossOf(a)}}; }
   return IVC.r;
 }
-/* 2022-01~2026-12 비트·이더 측정: 다이버전스 확정 10봉 뒤 그쪽이었던 비율(15분·1시간·4시간), 과매수·과매도에 처음 닿고 10봉 뒤 되돌아온 비율(같은 봉), 크로스 20봉 뒤 그쪽이었던 비율(1시간·4시간·1일). 평균 움직임은 모두 0 안팎. 원본 차트보기목록/측정결과-RSI-1231.txt */
-var RSM={dv:[4250,54],ob:[12187,54],cr:[722,49]};
-var PTN={db:'더블바텀',dt:'더블탑',hs:'헤드앤숄더',ihs:'역헤드앤숄더'}, WVN=['','','3파','4파','5파','A파','B파','C파'];
+var WVN=['','','3파','4파','5파','A파','B파','C파'];
 function ivPaint(){
   var o=[], b=$('ivs'), I=ivNow(), W=wvNow(), K=RLON?LK():null, T=TFN[TF]+'봉', c={wv:'#EAF0EE',pat:'#FF9F43',fib:'#F2C879',ob:'#C9A66B',fvg:'#8FB8B0',vp:'#7C8F8A',vw:'#E8B4A0',ma:'#C6E86B',rsi:'#DDE6E3'}, z=function(q){return usdn(q.lo)+'~'+usdn(q.hi);},
       two=function(q,n){ return !q||(!q.up&&!q.dn)?'지금 가까운 '+n+'이 없습니다.':[q.up?'위쪽 '+z(q.up):'',q.dn?'아래쪽 '+z(q.dn):''].filter(Boolean).join(', ')+'에 있습니다. 가격이 돌아왔을 때 멈칫하는지 봅니다.'; };
@@ -3581,6 +3686,8 @@ function triWatch(t){
   triDots(); var ms=TRW[t], a=PK[t]; if(!ms||!a||a.length<42) return;
   var k=[COIN,EX,t].join('|'), z=a[a.length-2].t, r=triAt2(t), q=TRS[k], s=r?a[r.s].t:null;
   if(q&&q.z===z) return;
+  if(ms>=36e5&&q&&q.on&&r&&r.dir&&r.age===1&&z-q.z<=2*ms&&ixOn('tri')) /* 벗어난 것은 1시간봉부터: 15분·30분봉까지 알리면 하루 4번 넘게 울린다 */
+    ixPush('tri',t,{ty:r.ty,g:r.dir,z:z+ms,tr:[r.u,r.d]});
   if(q&&TRON&&r&&!r.dir&&!q.on&&z-q.z<=2*ms&&(q.s===null||z-q.at>10*ms||Math.abs(s-q.s)>10*ms)) triToast(t,r.ty);
   TRS[k]={z:z,on:!!r,s:r?s:q?q.s:null,at:r?z:q?q.at:0};
 }
@@ -3594,11 +3701,62 @@ function vwGo(k,t){ var v=document.querySelector('[data-vw="'+k+'"]'); if(v.getA
 function vwTf(){ document.querySelectorAll('.tfb').forEach(function(b){ var k=b.dataset.k, t=b.dataset.go, h=k==='tri'?!!triAt2(t):k==='pat'?!!patAt(t):k==='rsi'?!!rsAt(t):false; b.classList.toggle('on',t===TF); b.classList.toggle('has',h); b.setAttribute('aria-label',TFN[t]+'봉으로 보기'+(h?', 지금 모양 있음':'')); }); }
 function triDots(){ if(!$('vwp').hidden) vwTf(); document.querySelectorAll('[data-tf]').forEach(function(b){ var t=b.dataset.tf; b.classList.toggle('trd',TRON&&!!(t===TF?triNow():triAt2(t))); b.classList.toggle('x',t!==TF); }); }
 function triToast(t,ty){
-  if($('rb')){ setTimeout(function(){ triToast(t,ty); },3000); return; } /* 결과 배너가 떠 있으면 닫힌 뒤에 */
+  if($('rb')||!$('ixb').hidden){ setTimeout(function(){ triToast(t,ty); },3000); return; } /* 결과 배너가 떠 있으면 닫힌 뒤에 */
   var b=$('trt'), n=TRN[ty][0]; clearTimeout(trT); b.dataset.t=t; b.dataset.c=COIN;
   $('trt-b').textContent=TFN[t]+'봉에 '+n+(/쐐기$/.test(n)?'가':'이')+' 나타났습니다';
   b.classList.toggle('x',t!==TF); b.classList.toggle('up',!!($('upd')&&!$('upd').hidden)); b.hidden=false; trT=setTimeout(function(){ b.hidden=true; },30000);
 }
+/* 지표 알림 배너 (소유자 12/31 "발생되면 화면에 배너로도"). 폰 알림과 같은 규칙(ixNew)·같은 글(ixTx). 앱을 켰을 때는 30분 안에 마감된 봉의 일까지 보여 준다.
+   한 번에 하나: 결과 배너 > 다른 코인 소식 > 새 삼각수렴 메시지 > 지표 알림 순서로 앞의 것이 닫힌 뒤에 뜬다. 어떤 지표를 띄울지는 폰 알림 설정을 따르고, '그만 보기'는 이 배너에서만 끈다 */
+var IXQ=[], IXV=null, ixTm=0, ixW=0, IXS=null;
+function ixOn(k){ var o={}, p={}; try{ o=JSON.parse(localStorage.getItem('bx_ixk')||'{}'); p=(JSON.parse(localStorage.getItem('bx_push')||'null')||{}).k||{}; }catch(e){} return o[k]!==undefined?o[k]:p[k]!==undefined?!!p[k]:!!ALK.filter(function(a){ return a[0]===k; })[0][2]; }
+function ixWatch(t){
+  var a=PK[t], n=0; if(!IXW[t]) return; if(!IXS){ try{ IXS=JSON.parse(localStorage.getItem('bx_ixs')||'{}'); }catch(e){ IXS={}; } }
+  Object.keys(IXT).forEach(function(k){ if(IXT[k].indexOf(t)<0) return; var id=COIN+'|'+k+'|'+t, z=(IXS.ix||{})[id];
+    try{ ixNew(IXS,COIN,k,t,a,Date.now(),18e5,true).forEach(function(e){ if(ixOn(k)) ixPush(k,t,e); }); }catch(e){} if((IXS.ix||{})[id]!==z) n=1; });
+  if(n) try{ localStorage.setItem('bx_ixs',JSON.stringify(IXS)); }catch(e){}
+}
+function ixPush(k,t,e){ IXQ.push({k:k,t:t,e:e,c:COIN,cs:PK[t].slice(0,-1)}); if(IXV||Date.now()>=ixW) ixNext(); }
+function ixNext(){
+  IXQ=IXQ.filter(function(v){ return v.c===COIN&&Date.now()-v.e.z<36e5; });
+  if(IXV){ var b=$('ix-n'); b.hidden=!IXQ.length; b.textContent='다음 '+IXQ.length+'개'; return; }
+  clearTimeout(ixTm); if(!IXQ.length) return;
+  if($('rb')||OTHV||!$('trt').hidden||document.hidden||$('gate').classList.contains('show')){ ixTm=setTimeout(ixNext,3000); return; }
+  ixShow(IXQ.shift());
+}
+function ixHide(all,w){ /* w = 차트를 보러 간 동안 다음 배너를 미루는 시간 */ clearTimeout(ixTm); IXV=null; $('ixb').hidden=true; ixW=w?Date.now()+w:0; if(all) IXQ=[]; else ixTm=setTimeout(ixNext,w||400); }
+function ixShow(v){
+  var b=$('ixb'), q=ixTx(v.k,v.e), w=document.querySelector('[data-vw="'+v.k+'"]'), s=w&&w.querySelector('svg'), i=$('ix-i'), n=ALK.filter(function(a){ return a[0]===v.k; })[0][1]; IXV=v; clearTimeout(ixTm);
+  b.style.setProperty('--c',w&&w.style.getPropertyValue('--c')||'#EAF0EE'); i.textContent=''; if(s) i.appendChild(s.cloneNode(true)); else i.innerHTML='<svg viewBox="0 0 30 22"><path d="M2 5h26M2 17h26" opacity=".45"/><path d="M2 12 8 7l5 9 6-13 4 9 5-3"/></svg>';
+  $('ix-e').textContent=n+' · '+COINS[v.c].ko+' '+TFN[v.t]+'봉 · '+new Date(v.e.z+9*36e5).toISOString().slice(11,16)+' 마감'; $('ix-b').textContent=q[0]; $('ix-w').textContent=q[1]; $('ix-y').querySelector('span').textContent=q[2];
+  $('ix-o').textContent=ixOp(LK()||null,v.e.g); $('ix-s').textContent=(ixSt(v.k,v.e)+' 참고용이며 진입 신호가 아닙니다.').trim(); $('ix-q').textContent=n+' 배너 그만 보기'; ixMini(v);
+  b.classList.toggle('up',!!($('upd')&&!$('upd').hidden)); b.hidden=true; void b.offsetWidth; b.hidden=false; ixNext(); ixTm=setTimeout(function(){ ixHide(); },45000);
+}
+/* 배너 안 작은 그림: 실제 최근 48봉. 이평선은 두 평균선, RSI는 RSI와 70·30 선, 나머지는 종가와 그 가격(대) */
+function ixMini(v){
+  var m=$('ix-m'), a=v.cs.slice(-299), n=v.e.ty==='dv'?Math.min(72,a.length):48, s=a.length-n, W=Math.min(innerWidth-20,420)-30, H=92, k=v.k, e=v.e, L=[], G=[], Z=null, V=null, lo=Infinity, hi=-Infinity, h='', y, x=function(i){ return 8+i*(W-24)/(n-1); }, i, r;
+  function ser(f){ var o=[]; for(var j=0;j<n;j++) o.push(f(s+j)); return o; }
+  var px=ser(function(j){ return a[j].c; });
+  if(k==='rsi'){ r=rsiOf(a); L.push(['a',ser(function(j){ return r[j]; })]); G=[70,30]; lo=15; hi=85; if(e.ty==='dv') V=e.q.map(function(q){ return [q.i-s,q.r]; }); }
+  else if(k==='ma'&&e.ty==='cr') L=[['p',px],['a',ser(function(j){ return smaAt(a,50,j); })],['b',ser(function(j){ return smaAt(a,200,j); })]];
+  else if(k==='ma') L=[['p',px],['a',ser(function(j){ return smaAt(a,200,j); })]];
+  else { L=[['p',px]]; if(k==='ob'||k==='fvg') Z=e.q; else if(e.p) G=[e.p]; }
+  if(e.tr) e.tr.forEach(function(u){ L.push(['a',ser(function(j){ j+=v.cs.length-a.length; return j<u.i?null:u.p+u.m*(j-u.i); })]); }); /* 삼각수렴: 찾은 두 선 */
+  L.forEach(function(l){ l[1].forEach(function(q){ if(q!==null){ lo=Math.min(lo,q); hi=Math.max(hi,q); } }); }); if(k!=='rsi') G.concat(Z||[]).forEach(function(q){ lo=Math.min(lo,q); hi=Math.max(hi,q); });
+  y=function(q){ return H-12-(q-lo)/((hi-lo)||1)*(H-(k==='ma'&&e.ty==='cr'?36:24)); };
+  if(Z) h+='<rect class="z" x="0" width="'+W+'" y="'+y(Z[1]).toFixed(1)+'" height="'+Math.max(2,y(Z[0])-y(Z[1])).toFixed(1)+'"/>';
+  G.forEach(function(q){ h+='<line class="g" x1="0" x2="'+W+'" y1="'+y(q).toFixed(1)+'" y2="'+y(q).toFixed(1)+'"/>'; });
+  L.forEach(function(l){ var p=l[1].map(function(q,j){ return q===null?'':x(j).toFixed(1)+','+y(q).toFixed(1); }).filter(Boolean); if(p.length>1) h+='<polyline class="'+l[0]+'" pathLength="1" points="'+p.join(' ')+'"/>'; });
+  if(V&&V[0][0]>=0) h+='<line x1="'+x(V[0][0]).toFixed(1)+'" y1="'+y(V[0][1]).toFixed(1)+'" x2="'+x(V[1][0]).toFixed(1)+'" y2="'+y(V[1][1]).toFixed(1)+'" stroke="#F2C879" stroke-width="2"/>'; /* 다이버전스: 견준 두 자리 */
+  i=L[k==='ma'&&e.ty==='cr'?1:0][1][n-1]; h+='<circle cx="'+x(n-1).toFixed(1)+'" cy="'+y(i).toFixed(1)+'" r="4.5"/>';
+  if(k==='rsi') h+='<text x="6" y="'+(y(70)-4).toFixed(1)+'">70</text><text x="6" y="'+(y(30)+13).toFixed(1)+'">30</text>';
+  if(k==='ma'&&e.ty==='cr') h+='<text class="ka" x="8" y="14">50봉 평균</text><text class="kb" x="82" y="14">200봉 평균</text>';
+  m.setAttribute('viewBox','0 0 '+W+' '+H); m.innerHTML=h;
+}
+$('ix-x').addEventListener('click',function(){ ixHide(); }); $('ix-n').addEventListener('click',function(){ ixHide(); clearTimeout(ixTm); ixNext(); });
+function ixGo(k,t){ if(document.querySelector('[data-vw="'+k+'"]')) return vwGo(k,t); VSFOCUS=false; EVFOCUS=null; if(TF!==t) document.querySelector('[data-tf="'+t+'"]').click(); $('cv').scrollIntoView({behavior:'smooth',block:'center'}); }
+$('ix-g').addEventListener('click',function(){ var v=IXV; ixHide(false,25000); if(v) ixGo(v.k,v.t); });
+$('ix-q').addEventListener('click',function(){ var v=IXV, o={}; try{ o=JSON.parse(localStorage.getItem('bx_ixk')||'{}'); }catch(e){} o[v.k]=false; try{ localStorage.setItem('bx_ixk',JSON.stringify(o)); }catch(e){} IXQ=IXQ.filter(function(q){ return q.k!==v.k; }); ixHide(); });
 function paintTriNo(){
   var L=TFS.filter(function(t){return t!==TF&&triAt2(t);}), o=$('tr-o'), j=L.map(function(t){return t+TROC[t].r.ty;}).join('|'), put=function(i,t){ if($(i).textContent!==t) $(i).textContent=t; };
   put('tr-b','지금 '+TFN[TF]+'봉에는 수렴 모양이 없습니다');
@@ -4453,7 +4611,7 @@ document.querySelectorAll('[data-coin]').forEach(function(b){
     COIN=b.dataset.coin;
     $('chtitle').textContent=COINS[COIN].ko+' 무기한';
     mkReset();
-    last=null; prev=null; candles=[]; CH=[]; CHK=''; VP=null; YM=null; YZ=1; box=null; CTF=null; PK={}; PICK=null; rbClose(); othHide(); $('trt').hidden=true; triDots(); setTimeout(rbCheck,1500);
+    last=null; prev=null; candles=[]; CH=[]; CHK=''; VP=null; YM=null; YZ=1; box=null; CTF=null; PK={}; PICK=null; rbClose(); othHide(); ixHide(true); $('trt').hidden=true; triDots(); setTimeout(rbCheck,1500);
     $('lp').textContent='—'; $('cmeta').textContent='차트 불러오는 중…';
     pullP(); pullK(); pullV(); pullPick();});
 });
@@ -5921,7 +6079,7 @@ window.__CONS=function(){
   Object.keys(EVNOW).forEach(function(t){ var x=EVNOW[t];
     if(x&&evLive(x,last)&&list.some(function(c){return c.go&&c.t===t&&c.m==='range'&&c.L!==x.L;})) bad.push(TFN[t]+' 이탈 경보 중 반대 역추세 추천'); });
   var P2=kl.filter(function(c){return c.go;}); if(P2.length&&P2.some(function(c){return c.m==='ev';})){ var T2=pickTop(P2); if(T2.second&&T2.second.L!==T2.first.L) bad.push('경보 아래 줄 방향 엇갈림'); }
-  var kq=[].map.call(document.querySelectorAll('#ps-k input'),function(i){ return i.dataset.k+i.parentNode.textContent.trim()+(i.defaultChecked?1:0); }).join(); if(kq!==ALK.map(function(a){ return a.join(''); }).join()) bad.push('폰 알림 종류가 알림 서버 기준과 다름');
+  var kq=[].map.call(document.querySelectorAll('#ps-k input'),function(i){ return i.dataset.k+i.parentNode.firstChild.textContent.trim()+(i.defaultChecked?1:0); }).join(); if(kq!==ALK.map(function(a){ return a.join(''); }).join()) bad.push('폰 알림 종류가 알림 서버 기준과 다름');
   return {bad:bad, st:D.st, go:cardGo};
 };
 
@@ -5942,9 +6100,10 @@ function goTo(p){
   },a[0]!==COIN?900:0);
 }
 try{ var _pk=new URLSearchParams(location.search).get('pick'); if(_pk){ setTimeout(function(){ goTo(_pk); },1200); history.replaceState(null,'',location.pathname); } }catch(e){}
-/* 소식 알림: ?go=brief·sched → 그 칸으로, ?go=tri|코인|봉 → 그 차트로 */
+/* 소식 알림: ?go=brief·sched → 그 칸으로, ?go=tri|코인|봉 → 그 차트로, ?go=ix|코인|봉|지표 → 그 차트에 그 그림을 켜서 */
 function goSec(g){
   var a=String(g||'').split('|'), el, cb;
+  if(a[0]==='ix'&&IXW[a[2]]||a[0]==='ix'&&ALTRI[a[2]]){ cb=document.querySelector('[data-coin="'+a[1]+'"]'); var cw=cb&&COIN!==a[1]; if(cw) cb.click(); setTimeout(function(){ ixGo(a[3],a[2]); },cw?900:0); return; } /* 지표 알림: 그 봉으로 바꾸고 그 그림을 켠다 */
   if(a[0]==='tri'){ cb=document.querySelector('[data-coin="'+a[1]+'"]'); if(cb&&COIN!==a[1]) cb.click(); cb=document.querySelector('[data-tf="'+a[2]+'"]'); if(cb&&TF!==a[2]) cb.click(); el=$('cv'); }
   else el=a[0]==='brief'?($('brief').offsetParent?$('brief'):$('br-body-s')):a[0]==='sched'?$('bo'):null;
   if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth',block:a[0]==='brief'?'start':'center'}); },300);
@@ -5976,8 +6135,21 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
       <label class="ps-o">발표 속보 · 발표 전 안내<input type="checkbox" data-k="rel" checked></label>
       <label class="ps-o">빅웨이브 주의<input type="checkbox" data-k="bw" checked></label>
       <label class="ps-o">나스닥·유가 급등락<input type="checkbox" data-k="spk" checked></label>
-      <label class="ps-o">삼각수렴 출현<input type="checkbox" data-k="tri" checked></label>
       <label class="ps-o">비트코인 4시간봉 분석<input type="checkbox" data-k="ta"></label>
+      <b class="ps-h">지표<small>차트에서 그 일이 생겼을 때</small><button type="button" class="ps-all" id="ps-all">모두 켜기</button></b>
+      <div class="ps-2">
+      <label class="ps-o ps-i">엘리엇 파동<small>도달 · 다시 셀 때<br><em>3일에 1번쯤</em></small><input type="checkbox" data-k="wv" checked></label>
+      <label class="ps-o ps-i">삼각수렴<small>출현 · 돌파 · 이탈<br><em>하루 4번쯤</em></small><input type="checkbox" data-k="tri" checked></label>
+      <label class="ps-o ps-i">바닥·천장<small>목선 돌파 · 이탈<br><em>5일에 1번쯤</em></small><input type="checkbox" data-k="pat" checked></label>
+      <label class="ps-o ps-i">피보나치<small>되돌림 자리 도착 · 이탈<br><em>2일에 1번쯤</em></small><input type="checkbox" data-k="fib" checked></label>
+      <label class="ps-o ps-i">오더블록<small>자리 도착 · 돌파 · 이탈<br><em>하루 1~2번쯤</em></small><input type="checkbox" data-k="ob"></label>
+      <label class="ps-o ps-i">FVG<small>자리 도착 · 돌파 · 이탈<br><em>하루 2번쯤</em></small><input type="checkbox" data-k="fvg"></label>
+      <label class="ps-o ps-i">매물대<small>돌파 · 이탈<br><em>2일에 1번쯤</em></small><input type="checkbox" data-k="vp" checked></label>
+      <label class="ps-o ps-i">VWAP<small>돌파 · 이탈<br><em>하루 1번쯤</em></small><input type="checkbox" data-k="vw"></label>
+      <label class="ps-o ps-i">이평선<small>골든·데드크로스 · 200봉<br><em>3일에 2번쯤</em></small><input type="checkbox" data-k="ma" checked></label>
+      <label class="ps-o ps-i">볼린저밴드<small>돌파 · 이탈<br><em>하루 1번쯤</em></small><input type="checkbox" data-k="bb"></label>
+      <label class="ps-o ps-i">RSI<small>과매수 · 과매도 · 다이버전스<br><em>하루 1번쯤</em></small><input type="checkbox" data-k="rsi" checked></label>
+      </div>
     </div>
     <label class="ps-o ps-t">밤 12시~아침 8시 끄기<input type="checkbox" id="ps-q"></label>
     <p class="ps-msg" id="ps-msg"></p>
@@ -5985,7 +6157,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     <button type="button" class="ps-ok" id="ps-on">알림 켜기</button>
     <div class="ps-row"><button type="button" class="ps-ln" id="ps-off" hidden>알림 끄기</button><button type="button" class="ps-ln" id="ps-x">닫기</button></div>
     <p class="ps-diag" id="ps-diag"></p>
-    <p class="ps-note">추천 하나가 끝나야 다음 추천이 나옵니다. 밤 12시~아침 8시의 시장 읽기는 소리 없이 옵니다. 서버 기준은 교차 50배이고, 1~2분 늦을 수 있어 알림에 기준 시각을 적습니다. 참고용 정보이며 진입 여부는 직접 판단하세요.</p>
+    <p class="ps-note">추천 하나가 끝나야 다음 추천이 나옵니다. 밤 12시~아침 8시의 시장 읽기는 소리 없이 옵니다. 지표 알림은 마감된 봉으로 알리고, 옆의 횟수는 5년을 재 본 평균(코인 하나 기준)입니다. 지표 알림은 밤 12시~아침 8시에 소리 없이 옵니다. 서버 기준은 교차 50배이고, 1~2분 늦을 수 있어 알림에 기준 시각을 적습니다. 참고용 정보이며 진입 여부는 직접 판단하세요.</p>
   </div>
 </div>
 
@@ -6129,6 +6301,9 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
   function prefs(){ var c=[]; if($('ps-btc').checked) c.push('BTC'); if($('ps-eth').checked) c.push('ETH');
     return {coins:c, sw:$('ps-sw').checked, sc:$('ps-sc').checked, quiet:$('ps-q').checked, k:kP(), out:outP()}; }
   function kEls(){ return [].slice.call(document.querySelectorAll('#ps-k input')); } /* 종류·처음 값은 core 의 ALK 와 같아야 한다 (__CONS 가 견줌) */
+  function ixEls(){ return [].slice.call(document.querySelectorAll('#ps-k .ps-i input')); }
+  function allP(){ $('ps-all').textContent=ixEls().every(function(i){ return i.checked; })?'모두 끄기':'모두 켜기'; }
+  $('ps-all').addEventListener('click',function(){ var v=!ixEls().every(function(i){ return i.checked; }); ixEls().forEach(function(i){ i.checked=v; }); allP(); }); $('ps-k').addEventListener('change',allP);
   function kP(){ var r={}; kEls().forEach(function(i){ r[i.dataset.k]=i.checked; }); return r; }
   function outP(){ var r={}; try{ var o=JSON.parse(localStorage.getItem('bx_out')||'{}')||{}; Object.keys(o).forEach(function(c){ r[c]={t:o[c].t,at:o[c].at}; }); }catch(e){} return r; }
   /* 포지션 종료·되돌리기를 누르면 알림 서버도 같은 추천을 따라가게 설정만 다시 저장 */
@@ -6159,7 +6334,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
     var r=atob(s), u=new Uint8Array(r.length); for(var i=0;i<r.length;i++) u[i]=r.charCodeAt(i); return u; }
   cur().then(function(s){ paint(!!s&&!!localStorage.getItem('bx_push')); });
   try{ if(/[?&]push=1/.test(location.search)){ history.replaceState(null,'',location.pathname); setTimeout(function(){ btn.click(); say('"알림 켜기"를 누른 뒤 허용해 주세요. 창이 안 뜨면 주소창의 종 아이콘을 누르세요.'); },1500); } }catch(e){}
-  btn.addEventListener('click',function(){ load(); say(''); sh.hidden=false; diag();
+  btn.addEventListener('click',function(){ load(); allP(); say(''); sh.hidden=false; diag();
     if(ios&&!standalone) say('아이폰은 Safari에서 공유 → "홈 화면에 추가"로 설치한 킹스박스 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).',true);
     else if(inapp) say('카카오톡 등 앱 안에서 열린 화면이라 알림을 켤 수 없습니다. 오른쪽 위·아래 ⋮ 메뉴 → "다른 브라우저로 열기"(크롬)로 연 뒤 켜 주세요.',true);
     else if(!ok) say('이 브라우저는 알림을 지원하지 않습니다. 안드로이드 크롬이나 설치한 앱에서 열어 주세요.',true);
@@ -6198,7 +6373,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('messa
       return lim(rpc('kb_push_subscribe',{p_code:code, p_device:A().dev(), p_sub:s.toJSON(), p_prefs:p}),15000,'t_save');
     }).then(function(j){
       if(!j||!j.ok) throw new Error(j&&j.reason||'fail');
-      diag('완료'); localStorage.setItem('bx_push',JSON.stringify(p)); paint(true); say('알림을 켰습니다. 방금 온 시험 알림처럼 켜 둔 소식을 알려드립니다.');
+      diag('완료'); localStorage.setItem('bx_push',JSON.stringify(p)); localStorage.removeItem('bx_ixk'); paint(true); say('알림을 켰습니다. 방금 온 시험 알림처럼 켜 둔 소식을 알려드립니다.');
       navigator.serviceWorker.ready.then(function(reg){ return reg.showNotification('킹스박스 알림이 켜졌습니다',{body:'켜 둔 소식이 있으면 이렇게 알려드립니다. 소리·진동은 폰 설정을 따릅니다.',icon:'./icon-192.png',badge:'./icon-192.png',vibrate:[250,120,250],tag:'kb-test'}); }).catch(function(){});
     }).catch(function(e){
       var m=String(e&&e.message); diag('멈춤 '+m.slice(0,60));

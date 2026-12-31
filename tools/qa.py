@@ -87,7 +87,7 @@ async def main():
                 rt.fulfill(status=200,content_type='application/javascript',body='/*x*/')))
             await pg.add_init_script("window.WebSocket=function(u){this.url=u;};"
                                      "window.WebSocket.prototype.close=function(){};"
-                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_SHOW','')}')}}catch(e){{}}")
+                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_SHOW','')}');localStorage.setItem('bx_ixk',JSON.stringify(Object.fromEntries('wv tri pat fib ob fvg vp vw ma bb rsi'.split(' ').map(k=>[k,false]))))}}catch(e){{}}")   # 지표 알림 배너는 가짜 봉마다 떠서 단추를 가리므로 끈다
             await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(600)
             assert await pg.is_visible('#gate'), '게이트가 안 보임'
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
