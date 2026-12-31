@@ -183,7 +183,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   <div id="list"></div>
 
   <footer>
-    <b>접속중</b>은 지금 앱을 켜 둔 회원입니다. 앱을 닫으면 2~3분 안에 '몇 분 전'으로 바뀌고, 이 화면은 30초마다 저절로 갱신됩니다.<br>
+    <b>접속중</b>은 지금 앱을 켜 둔 회원입니다. 앱을 닫으면 2~3분 안에 '몇 분 전'으로 바뀌고, 이 화면은 30초마다 저절로 갱신됩니다. 목록은 <b>상단 고정 → 접속중 → 나머지</b> 순서입니다.<br>
     노란색으로 표시된 회원은 <b>오늘 기기 전환이 3회 이상</b>인 경우입니다. 코드를 여러 사람이 나눠 쓰고 있을 가능성이 있습니다.<br>
     기기를 바꾸셨거나 폰을 새로 사신 회원은 <b>기기 초기화</b>를 눌러 주시면 다음 접속부터 다시 등록됩니다.<br>
     <b>상단 고정</b>한 코드는 회원이 늘어나도 맨 위에 있습니다. <b>기기 한도</b>는 코드마다 1~20대로 바꿀 수 있습니다 (새 코드는 2대).<br>
@@ -297,7 +297,30 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
     return d;
   }
 
+  /* 순서: 상단 고정 → 접속중 → 나머지. 같은 묶음 안에서는 발급 순서 그대로 */
+  function rank(r){ return r.pinned ? 0 : online(r) ? 1 : 2; }
+  function sorted(){ return rows.slice().sort(function(a, b){ return rank(a) - rank(b); }); }
+  function orderKey(){ return sorted().map(function(r){ return r.id; }).join(); }
+  var drawn = '', dirty = false, lastAct = 0, movedAt = 0;
+
+  /* 저절로 자리를 옮길 때 다른 회원의 버튼이 눌리지 않게: 손대는 중(5초)이거나 마우스가 버튼 위면 미루고,
+     옮긴 직후 0.8초 동안은 카드 버튼을 받지 않습니다. */
+  ['pointerdown','pointermove','touchmove','wheel','scroll','keydown'].forEach(function(n){
+    window.addEventListener(n, function(){ lastAct = Date.now(); }, { passive: true, capture: true });
+  });
+  function settle(){
+    if(document.hidden || $('app').hidden || !(dirty || orderKey() !== drawn)) return;
+    if(Date.now() - lastAct < 5000) return;
+    if(window.matchMedia('(hover:hover)').matches && document.querySelector('#list button:hover')) return;
+    render(); movedAt = Date.now();
+  }
+  setInterval(settle, 1000);
+  $('list').addEventListener('click', function(e){
+    if(Date.now() - movedAt < 800){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
   function render(){
+    drawn = orderKey(); dirty = false;
     var list = $('list');
     list.textContent = '';
     seenEl = {}; found = '';
@@ -310,12 +333,11 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
     var q = ($('q').value || '').trim().toLowerCase();
     var qc = q.replace(/[^a-z0-9]/g,'');
-    var shown = rows.filter(function(r){
+    var shown = sorted().filter(function(r){
       if(!q) return true;
       if(qc && (r.code || '').toLowerCase().indexOf(qc) >= 0) return true;
       return ((r.name || '') + ' ' + (r.memo || '')).toLowerCase().indexOf(q) >= 0;
     });
-    shown.sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
     if(q){ found = ' · 검색 ' + shown.length + '건'; paintSeen(); }
     if(!shown.length){
       list.appendChild(el('div','empty','"' + $('q').value.trim() + '" 에 맞는 회원이 없습니다.'));
@@ -346,6 +368,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       box.appendChild(g);
 
       var a = el('div','ma');
+      var who = r.code + (r.name ? ' (' + r.name + ')' : '');   /* 확인창에서 누구인지 보이게 */
 
       var bCopy = el('button', null, '코드 복사');
       bCopy.addEventListener('click', function(){
@@ -355,7 +378,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
       var bReset = el('button', null, '기기 초기화');
       bReset.addEventListener('click', function(){
-        if(!confirm(r.code + ' 의 등록된 기기를 지웁니다. 회원은 다음 접속 때 코드를 다시 넣으면 됩니다.')) return;
+        if(!confirm(who + ' 의 등록된 기기를 지웁니다. 회원은 다음 접속 때 코드를 다시 넣으면 됩니다.')) return;
         var body = { device_a: null, device_b: null, switch_count: 0, switch_day: null };
         if(NEWCOLS) body.devices = [];
         patch(r.id, body);
@@ -394,14 +417,14 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
 
       var bTog = el('button', r.active ? 'danger' : 'go', r.active ? '사용 중지' : '사용 재개');
       bTog.addEventListener('click', function(){
-        if(r.active && !confirm(r.code + ' 를 중지합니다. 이 회원은 1분 안에 앱이 잠깁니다.')) return;
+        if(r.active && !confirm(who + ' 를 중지합니다. 이 회원은 1분 안에 앱이 잠깁니다.')) return;
         patch(r.id, { active: !r.active });
       });
       a.appendChild(bTog);
 
       var bDel = el('button', 'danger', '삭제');
       bDel.addEventListener('click', function(){
-        if(!confirm(r.code + ' 를 완전히 삭제합니다. 되돌릴 수 없습니다.')) return;
+        if(!confirm(who + ' 를 완전히 삭제합니다. 되돌릴 수 없습니다.')) return;
         api('members?id=eq.' + r.id, { method: 'DELETE' }).then(load).catch(function(e){ showErr('삭제 실패: ' + e.message); });
       });
       a.appendChild(bDel);
@@ -451,7 +474,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       d = d || [];
       var same = sig(d) === sig(rows);
       rows = d;
-      if(same) paintSeen(); else render();
+      if(!same) dirty = true;
+      paintSeen(); settle();
     }).catch(function(){ paintSeen(); }).then(function(){ quietBusy = false; });
   }
   setInterval(quiet, 30000);
