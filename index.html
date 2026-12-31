@@ -3620,7 +3620,7 @@ var ANV=true; /* 차트가 화면 밖이면 기다렸다가, 보일 때 그리�
 if(window.IntersectionObserver) new IntersectionObserver(function(e){ var v=e[e.length-1].intersectionRatio>=.5; if(v===ANV) return; ANV=v; if(v){ var K=Object.keys(ANS); K.forEach(function(k,n){ ANS[k]=Math.max(ANS[k],performance.now()+n*90); }); if(K.length) draw(); } },{threshold:[0,.5]}).observe($('cv'));
 function anP(k){ var t=ANS[k]; if(!t) return 1; if(!ANV) return 0; var p=(performance.now()-t)/(AND[k]||750); if(p>=1){ delete ANS[k]; return 1; } if(!ANR) ANR=requestAnimationFrame(function(){ ANR=0; draw(); }); return p<=0?0:1-Math.pow(1-p,k==='wv'?1.6:3); }
 Object.keys(VWS).forEach(function(k){ ANS[k]=0; });
-var WVF=!!VWS.wv, IVC={k:'',r:null}, WVC={k:'',r:null};
+var WVF=!!VWS.wv, WVZ=null, /* WVZ: 파동 때문에 넓힌 크기 [넓힌 값, 그 전 값] */  IVC={k:'',r:null}, WVC={k:'',r:null};
 /* 파동은 봉마다 다르게 세면 말이 엇갈리므로 언제나 1시간봉 하나로 세고, 다른 봉에는 같은 시간·가격으로 옮겨 그린다. 1일봉은 너무 좁아 그리지 않는다 */
 function wvNow(f){
   var a=PK['1h']; if(!(f||VWS.wv)||!a||a.length<62) return null; var z=a[a.length-2], k=[COIN,EX,a.length,z.t,z.c].join('|'), i, r;
@@ -3634,6 +3634,13 @@ function ivNow(){
   return IVC.r;
 }
 var WVN=['','','3파','4파','5파','A파','B파','C파'];
+/* 파동 설명의 가격 문장. 4파 예상 자리와 틀린 셈 가격(1파 끝)이 거의 같으면 두 숫자를 한 문장으로 묶는다 */
+function wvSay(W){
+  var n=W.f[0], u=W.d>0, x=usdn(W.x), z=W.p[W.s], t=W.s%2?u:!u, a=W.s>=5?(u?' 위로':' 아래로'):(u?' 아래로':' 위로');
+  return (W.s===3&&Math.abs(n[1]-W.x)<W.atr?'4파는 1파가 끝난 '+x+' '+(u?'위':'아래')+'에서 멈춰야 하고, 교과서 비율로 잰 자리도 그 부근입니다. '+x+a+' 가면 4파가 아니라서 처음부터 다시 셉니다.'
+    :'교과서 비율이면 ('+n[0]+')는 '+usdn(n[1])+' 부근입니다. '+x+a+' 가면 틀린 셈이라 다시 셉니다.')
+    +(z!==W.x?' 앞 '+(t?'고점 ':'저점 ')+usdn(z)+(t?' 위로':' 아래로')+' 꼬리라도 다시 가면 '+(W.s<6?W.s+'파':'AB'[W.s-6]+'파')+'가 아직 안 끝난 것으로 보고 다시 셉니다.':'');
+}
 function ivPaint(){
   var o=[], b=$('ivs'), I=ivNow(), W=wvNow(), K=RLON?LK():null, T=TFN[TF]+'봉', c={wv:vc('wv'),pat:vc('pat'),fib:vc('fib'),ob:vc('ob'),fvg:vc('fvg'),vp:vc('vp'),vw:vc('vw'),ma:vc('ma'),rsi:vc('rsi')}, z=function(q){return usdn(q.lo)+'~'+usdn(q.hi);},
       two=function(q,n){ return !q||(!q.up&&!q.dn)?'지금 가까운 '+n+'이 없습니다.':[q.up?'위쪽 '+z(q.up):'',q.dn?'아래쪽 '+z(q.dn):''].filter(Boolean).join(', ')+'에 있습니다. 가격이 돌아왔을 때 멈칫하는지 봅니다.'; };
@@ -3643,7 +3650,7 @@ function ivPaint(){
   if(VWS.wv){
     if(!W) o.push(['wv','엘리엇 파동','지금은 1시간봉에서 파동 규칙에 맞게 세어지는 모양이 없습니다.']);
     else { var nx=W.f[0], up=nx[1]>last, g=up?1:-1, w=W.s<5?'5파 중 '+WVN[W.s]:'5파가 끝난 뒤 조정 '+WVN[W.s];
-      o.push(['wv','엘리엇 파동 (1시간봉 기준, 추측)','지금은 '+(W.d>0?'오르는 ':'내리는 ')+w+'를 지나는 것으로 셀 수 있습니다. 교과서 비율이면 ('+nx[0]+')는 '+usdn(nx[1])+' 부근입니다. '+usdn(W.x)+(W.s>=5?(W.d>0?' 위로':' 아래로'):(W.d>0?' 아래로':' 위로'))+' 가면 틀린 셈이라 다시 셉니다. 세는 사람마다 답이 다를 수 있고, 5년을 재 보니 다음 방향이 맞은 경우는 '+WVM[1]+'%로 반반이었습니다.'+(K&&(K.L?1:-1)!==g?' 지금 추천('+lkSide(K)+')과는 반대쪽 그림이고, 추천은 이 그림으로 고르지 않습니다.':'')+(TF==='1d'?' 1일봉에서는 너무 좁아 그리지 않습니다.':CDMS[TF]<60?' 번호는 1시간봉이나 4시간봉에서 다 보입니다.':'')]); }
+      o.push(['wv','엘리엇 파동 (1시간봉 기준, 추측)','지금은 '+(W.d>0?'오르는 ':'내리는 ')+w+'를 지나는 것으로 셀 수 있습니다. '+wvSay(W)+' 세는 사람마다 답이 다를 수 있고, 5년을 재 보니 다음 방향이 맞은 경우는 '+WVM[1]+'%로 반반이었습니다.'+(K&&(K.L?1:-1)!==g?' 지금 추천('+lkSide(K)+')과는 반대쪽 그림이고, 추천은 이 그림으로 고르지 않습니다.':'')+(TF==='1d'?' 1일봉에서는 너무 좁아 그리지 않습니다.':CDMS[TF]<60?' 번호는 1시간봉이나 4시간봉에서 다 보입니다.':'')]); }
   }
   if(I){
     if(VWS.pat) o.push(['pat','바닥·천장 모양',I.pat?T+'에 '+PTN[I.pat.ty]+' 모양이 있고 목선 '+usdn(I.pat.nk[1]+I.pat.nk[2]*(candles.length-2-I.pat.nk[0]))+(I.pat.g>0?' 위로':' 아래로')+' 마감했습니다. 목선을 지키는지 지켜봐야 합니다.':T+'에는 지금 완성된 모양이 없습니다.']);
@@ -3830,6 +3837,8 @@ function chSet(k,cs){
   if(VP!==null&&VP>VG) VP+=cs.filter(function(c){return c.t>z.t;}).length;
   CH=CH.filter(function(c){return c.t<cs[0].t;}).concat(cs);
 }
+/* 그림을 끄면 그 그림 때문에 넓힌 크기와 오른쪽 빈자리도 되돌린다. 지난 봉을 보는 중이면 그대로 둔다 */
+function vwBack(k){ if(k==='wv'&&WVZ){ if(ZN===WVZ[0]){ ZN=WVZ[1]; zBtn(); } WVZ=null; } if(VP!==null&&VP<=VG) VP=null; }
 function vpFix(){
   if(VP===null) return;
   var N=Math.min(zn(),CH.length);
@@ -3877,7 +3886,7 @@ function drawCv(){
   cv.width=W*dpr; cv.height=H*dpr;
   var x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
   /* 파동을 켜거나 봉을 바꾼 직후 한 번: 파동 시작부터 보이게 넓힌다 (다 들어올 때만) */
-  if(WVF&&candles.length&&CTF===TF&&PK['1h']){ WVF=false; var wf=TF!=='1d'&&wvNow(), wn=wf?Math.ceil((candles[candles.length-1].t-wf.tm[0])/(CDMS[TF]*60000))+6:0; if(wn>zn()&&wn<=candles.length&&VP===null){ ZN=wn; zBtn(); setTimeout(meta,0); } }
+  if(WVF&&candles.length&&CTF===TF&&PK['1h']){ WVF=false; var wf=TF!=='1d'&&wvNow(), wn=wf?Math.ceil((candles[candles.length-1].t-wf.tm[0])/(CDMS[TF]*60000))+6:0; if(wn>zn()&&wn<=candles.length&&VP===null){ WVZ=[wn,ZN]; ZN=wn; zBtn(); setTimeout(meta,0); } }
   if(!candles.length){x.fillStyle='#64756F';x.font='14px "Noto Sans KR",sans-serif';x.fillText('차트 불러오는 중…',10,22);return;}
   var PR=70,PB=22,PT=10,PL=4, TOT=CH.length, n=Math.min(zn(),TOT), TR=triNow(), TX=triX(TR), tf0=TOT-candles.length, IV=ivNow(), WV=CTF===TF&&TF!=='1d'?wvNow():null, WF=WV?(CDMS[TF]<15?WV.f.slice(0,1):WV.f):[]; /* 5분봉 아래에서는 다음 한 자리만 */
   /* 오른쪽 빈칸: 삼각수렴이 있으면 두 선이 만나는 꼭짓점까지 보이게 넓힌다 */
@@ -4491,14 +4500,14 @@ function vcOpen(k,b){ var p=$('vcp'), same=VCK===k&&!p.hidden; document.querySel
 function vwCount(){ var n=0; document.querySelectorAll('[data-vw]').forEach(function(b){ if(b.getAttribute('aria-pressed')==='true') n++; }); $('vwn').textContent=n||''; $('vwx').disabled=!n; }
 $('vwb').addEventListener('click',function(){ var p=$('vwp'); p.hidden=!p.hidden; if(!p.hidden&&!$('dwp').hidden) $('dwb').click(); if(!p.hidden) vwTf(); p.classList.toggle('in',!p.hidden); setTimeout(function(){ p.classList.remove('in'); },700); this.setAttribute('aria-expanded',p.hidden?'false':'true'); });
 document.querySelectorAll('[data-vw]').forEach(function(b){ var k=b.dataset.vw; if(k==='tri'||k==='bb') return; b.setAttribute('aria-pressed',VWS[k]?'true':'false');
-  b.addEventListener('click',function(){ if(VWS[k]) delete VWS[k]; else { VWS[k]=true; anGo(k); b.classList.remove('dr'); void b.offsetWidth; b.classList.add('dr'); } if(k==='wv') WVF=!!VWS.wv; try{localStorage.setItem('bx_vw',Object.keys(VWS).join(','));}catch(e){} b.setAttribute('aria-pressed',VWS[k]?'true':'false'); vwCount(); draw(); meta(); }); });
+  b.addEventListener('click',function(){ if(VWS[k]){ delete VWS[k]; if(k==='wv') vwBack(k); } else { VWS[k]=true; anGo(k); b.classList.remove('dr'); void b.offsetWidth; b.classList.add('dr'); } if(k==='wv') WVF=!!VWS.wv; try{localStorage.setItem('bx_vw',Object.keys(VWS).join(','));}catch(e){} b.setAttribute('aria-pressed',VWS[k]?'true':'false'); vwCount(); draw(); meta(); }); });
 /* 추천 사유의 그림을 1시간봉 차트에 한꺼번에 켠다 (소유자 12/31 "근거를 표현할 수 있기 때문에") */
 $('k-in').addEventListener('click',function(){ var L=inIds(LK(),1); if(!L.length) return; document.querySelectorAll('[data-vw]').forEach(function(b){ var w=L.indexOf(b.dataset.vw); if((w>=0)!==(b.getAttribute('aria-pressed')==='true')) b.click(); });
   L.forEach(function(k,n){ anGo(k,500+n*350); });
   VSFOCUS=false; EVFOCUS=null; if(TF!=='1h') document.querySelector('[data-tf="1h"]').click(); draw(); $('cv').scrollIntoView({behavior:'smooth',block:'center'}); });
 $('vwx').addEventListener('click',function(){ document.querySelectorAll('[data-vw][aria-pressed="true"]').forEach(function(b){ b.click(); }); });
 (function(){var b=$('tbtn'); function p(){b.setAttribute('aria-pressed',TRON?'true':'false'); triDots(); if(!TRON) $('trt').hidden=true;} p();
-  b.addEventListener('click',function(){TRON=!TRON; try{localStorage.setItem('bx_tr',TRON?'1':'0');}catch(e){} p(); vwCount(); draw();}); })();
+  b.addEventListener('click',function(){TRON=!TRON; if(!TRON) vwBack('tri'); try{localStorage.setItem('bx_tr',TRON?'1':'0');}catch(e){} p(); vwCount(); draw();}); })();
 (function(){var b=$('bbtn'), lg=$('legbb');
   function paint(){b.setAttribute('aria-pressed',BB?'true':'false'); if(lg) lg.hidden=!BB;}
   paint(); b.addEventListener('click',function(){BB=!BB; try{localStorage.setItem('bx_bb',BB?'1':'0');}catch(e){} paint(); vwCount(); render(); tvRender();});
