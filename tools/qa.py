@@ -204,7 +204,7 @@ async def main():
                 za=dict(alt,r='win',x=alt['tp'],end=int(time.time()*1000)); await reco(None,z,[],[z,za])
                 if not await pg.query_selector('#rb.win'): incons.append(f'{vw}px 새 자리의 결과 배너가 안 뜸')
                 else: await pg.click('#rb button')
-                await xs('','새 자리도 끝난 뒤'); await pg.evaluate("localStorage.removeItem('bx_out')"); await pg.evaluate('window.__outReset()'); await reco(cur,prev)
+                await xs('','새 자리도 끝난 뒤'); await reco(cur,prev); await pg.evaluate("localStorage.removeItem('bx_out')"); await pg.evaluate('window.__outReset()'); await reco(cur,prev)   # 앞 결과를 먼저 치우고 되돌린다 (순서가 반대면 3초마다 도는 시세 갱신이 그 사이 앞 결과 배너를 띄운다)
                 if km=='ev':   # 손절가 옮기기: 옮기기 전(흐름 같은 쪽·반대쪽)과 +25% 뒤 +10%로 올린 상태
                     for ex in (dict(hs=0,hd=1,sl=e*(1-g*.007)),dict(hs=0,hd=0,un=0,sl=e*(1-g*.007)),dict(hs=0,bs=1,sl=round(e*(1+g*.002),2)),dict(hs=1,bs=1,sl=round(e*(1+g*.002),2)),dict(hs=1,e2=None,nx2=1),dict(hs=1,bs=1,e2=None,nx2=1,sl=round(e*(1+g*.002),2))):
                         await reco(dict(cur,**ex),prev); await pg.click('#kvbtn'); await pg.wait_for_timeout(120); combos+=1
