@@ -3802,7 +3802,7 @@ function paintTri(){
   put('tr-b',T+' '+m[0]+(r.dir?' · '+w+'로 벗어남':' · 아직 두 선 안'));
   put('tr-s',(X?T+'에서 찾은 모양을 '+TFN[TF]+'봉에도 같은 자리에 이어 그렸습니다. ':'')+(r.dir?T+'이 '+w+' 선을 넘어 마감했습니다. 그대로 이어지는지, 다시 선 안으로 돌아오는지 지켜봐야 합니다.':(X?T:'봉')+'이 위 선 '+f(r.u)+' 위로 마감하는지, 아래 선 '+f(r.d)+' 아래로 마감하는지 지켜봐야 합니다.'));
   if(!X&&c) put('tr-x',(VCS.tri1?'다른 색 선은 ':'파란 선은 ')+TFN[c.tf]+'봉 '+TRN[c.ty][0]+'입니다'+(c.dir?' ('+(c.dir>0?'위':'아래')+'로 벗어남)':'')+'. 같은 자리에 이어 그렸습니다.');
-  put('tr-1',m[1]+'. 차트의 작은 점은 가격이 위 선과 아래 선에 번갈아 닿은 자리입니다.');
+  put('tr-1',m[1]+'. 차트의 번호는 가격이 위 선과 아래 선에 번갈아 닿은 순서입니다.');
   put('tr-2',(m[2]?'교재에서는 '+(m[2]>0?'위쪽(롱)':'아래쪽(숏)')+'이 우세한 모양으로 설명합니다. ':'교재에서는 앞선 흐름 쪽으로 이어지기 쉬운 모양으로 설명합니다. ')+'비트코인 3년을 재 보니 이 모양 '+m[3].toLocaleString('en-US')+'번 중 위로 벗어난 것이 '+m[4]+'%, 아래로 벗어난 것이 '+(100-m[4])+'%였습니다.');
   put('tr-3','다섯 가지 수렴 모양을 모두 합치면, 벗어난 뒤 그쪽으로 더 간 경우와 되돌아온 경우가 44%씩으로 같았습니다. 그래서 진입 신호가 아니라 차트를 읽는 참고로 보시고, 킹의 추천도 이 모양으로 고르지 않습니다.');
 }
@@ -3837,7 +3837,7 @@ function chSet(k,cs){
   if(VP!==null&&VP>VG) VP+=cs.filter(function(c){return c.t>z.t;}).length;
   CH=CH.filter(function(c){return c.t<cs[0].t;}).concat(cs);
 }
-/* 그림을 끄면 그 그림 때문에 넓힌 크기와 오른쪽 빈자리도 되돌린다 (12/31 회원 "엘리엇선 지워도 차트가 저기 있다"). 지난 봉을 보는 중이면 그대로 둔다 */
+/* 그림을 끄면 그 그림 때문에 넓힌 크기와 오른쪽 빈자리도 되돌린다. 지난 봉을 보는 중이면 그대로 둔다 */
 function vwBack(k){ if(k==='wv'&&WVZ){ if(ZN===WVZ[0]){ ZN=WVZ[1]; zBtn(); } WVZ=null; } if(VP!==null&&VP<=VG) VP=null; }
 function vpFix(){
   if(VP===null) return;
@@ -4013,10 +4013,10 @@ function drawCv(){
     x.globalAlpha=1; x.strokeStyle=col; x.lineWidth=sub?1.7:2; x.setLineDash([]);
     [T.u,T.d].forEach(function(l){ x.beginPath(); x.moveTo(tx0(l.i),ty0(l,l.i)); x.lineTo(tx0(tn),ty0(l,tn)); x.stroke();
       if(te>tn){ x.save(); x.globalAlpha=.75; x.lineWidth=sub?1.3:1.6; x.setLineDash([5,4]); x.beginPath(); x.moveTo(tx0(tn),ty0(l,tn)); x.lineTo(tx0(te),ty0(l,te)); x.stroke(); x.restore(); } }); /* 아직 오지 않은 구간은 점선 */
-    /* 선에 번갈아 닿은 자리는 점으로만. 번호를 붙이면 엘리엇 파동 번호와 섞여 읽힌다 (12/31) */
-    var pg=0;
-    if(!sub&&!(T.w<15)) T.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; var nx=tx0(z[0]), ny=Y(zp(z)); if(nx<PL+4||ny<PT||ny>PT+ph) return;
-      OBS.push([nx-5,ny-5,10,10]); AFT.push(function(){ x.beginPath(); x.arc(nx,ny,4,0,7); x.fillStyle=col; x.fill(); x.lineWidth=1.6; x.strokeStyle='#000'; x.stroke(); }); });
+    /* 위·아래를 번갈아 닿은 순서 번호 */
+    var no=0, pg=0; x.font='bold 10px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; x.textAlign='center';
+    if(!sub&&!(T.w<15)) T.z.forEach(function(z){ if(z[1]===pg) return; pg=z[1]; no++; var nx=tx0(z[0]), ny=Math.max(PT+8,Math.min(PT+ph-8,Y(zp(z))-pg*12));
+      if(nx<PL+7) return; var nn=no; OBS.push([nx-8,ny-8,16,16]); AFT.push(function(){ x.fillStyle='#0B1211'; x.strokeStyle=col; x.lineWidth=1.4; x.beginPath(); x.arc(nx,ny,7,0,7); x.fill(); x.stroke(); x.font='bold 10px "JetBrains Mono","Noto Sans KR",ui-monospace,monospace'; x.textAlign='center'; x.fillStyle=col; x.fillText(nn,nx,ny+3.5); }); });
     x.restore();
   }
   if(TX) triDraw(TX,function(z){return z[2];},!!TR);
