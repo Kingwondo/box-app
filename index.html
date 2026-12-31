@@ -779,7 +779,7 @@ body:has(#trt:not([hidden])) #aqb,body:has(#upd:not([hidden])) #aqb{bottom:calc(
 .why ul{margin:0;padding:0;list-style:none}.why li{position:relative;padding-left:14px;font-size:13px;line-height:1.6;color:var(--tx1);word-break:keep-all}.why li+li{margin-top:4px}
 .why li:before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--mt)}.why ul.c li:before{background:var(--sd)}.why h4.t{margin-top:12px;color:#FF9F43}.why ul.t li:before{background:#FF9F43}
 #k-in{margin-top:10px;min-height:38px;padding:0 13px;border:1px solid var(--mtd);border-radius:8px;background:var(--mtg);color:var(--mt);font:700 13px var(--body);cursor:pointer}#k-in[hidden]{display:none}.why h4[hidden],.why ul[hidden]{display:none}
-/* 차트 보기 목록 */
+/* 차트 지표설정 목록 */
 #vwb em{font-style:normal;color:var(--mt)}#vwp{padding:12px 16px 14px;border-bottom:1px solid var(--line);background:#0E1614}#vwp[hidden]{display:none}
 .vwh{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;color:var(--tx3)}.vwh b{color:var(--tx1);font-size:13.5px}.vwh span{flex:1;word-break:keep-all}.vwh button{flex:none;min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--tx2);font:700 12px var(--body);cursor:pointer}
 #vwp h5{margin:12px 0 6px;font:700 11.5px var(--body);color:var(--tx2)}.vwh+h5{margin-top:0}
@@ -899,7 +899,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
     <div class="tl">
       <span class="ko">박스 구간 실시간 계산기</span>
       <span class="by">BY MR. WON</span>
-      <span class="ver">v12.31 11:10</span>
+      <span class="ver">v12.31 13:30</span>
     </div>
   </div>
   <div class="inst" id="inst">
@@ -978,7 +978,7 @@ setTimeout(function(){if(k.parentNode)k.remove();},3000);})();</script>
   <div class="warn" id="neterr" hidden></div>
 
   <div class="card">
-    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="vwb" aria-expanded="false" aria-controls="vwp" title="차트에 그릴 것 고르기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">보기 <em id="vwn"></em> <i>▾</i></button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
+    <div class="ch"><b id="chtitle">비트코인 무기한</b><span id="cmeta">차트 불러오는 중…</span><span class="cp" id="cpc" data-cp hidden></span><span class="sp"></span><div class="zm" id="onlygrp" role="group" aria-label="보여줄 자리"><button type="button" data-only="1" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">추천</button><button type="button" data-only="0" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">롱·숏</button></div><div class="zm" id="lsetgrp" role="group" aria-label="차트에 표시할 자리"><button type="button" data-lset="swing" aria-pressed="true" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">스윙</button><button type="button" data-lset="scalp" aria-pressed="false" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">단타</button></div><div class="zm"><a id="lqmap" href="https://www.coinglass.com/ko/LiquidationHeatMap/BTC" target="_blank" rel="noopener nofollow" title="코인글래스 BTC 청산 히트맵 (외부 사이트, 새 창으로 열립니다)">청산맵 보기 ↗</a><a id="hlmap" href="https://www.coinglass.com/ko/hyperliquid" target="_blank" rel="noopener nofollow" title="코인글래스 고래 포지션 (외부 사이트, 새 창으로 열립니다)">고래타점 추적 ↗</a></div><div class="zm"><button type="button" id="vwb" aria-expanded="false" aria-controls="vwp" title="차트에 그릴 것 고르기" style="width:auto;padding:0 11px;font-family:inherit;font-size:12px">지표설정 <em id="vwn"></em> <i>▾</i></button><button type="button" id="zout" aria-label="축소">−</button><button type="button" id="zin" aria-label="확대">+</button></div></div>
     <div id="vwp" hidden><div class="vwh"><b>차트에 그릴 것</b><span>누르면 켜지고, 다시 누르면 꺼집니다</span><button type="button" id="vwx">모두 끄기</button></div><h5>모양과 흐름</h5><div class="vwg"><button type="button" id="v-wv" data-vw="wv" aria-pressed="false" style="--c:#EAF0EE;--n:1"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 18 8 9l4 5L20 3l4 7 4-4"/></svg></i><span><b>엘리엇 파동</b><small>지금 몇 파인지 추측</small></span><u></u></button><button type="button" id="tbtn" data-vw="tri" aria-pressed="false" style="--c:#FF9F43;--n:2"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 3 28 11M2 19 28 11"/><path d="M4 16 8 6l5 9 4-6 4 4" opacity=".55"/></svg></i><span><b>삼각수렴</b><small>폭이 좁아지는 모양</small></span><u></u></button><button type="button" id="v-pat" data-vw="pat" aria-pressed="false" style="--c:#FF9F43;--n:3"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 4 8 17l6-9 6 9L28 3"/><path d="M4 8h22" stroke-dasharray="2 2.5" opacity=".6"/></svg></i><span><b>바닥·천장</b><small>쌍바닥·헤드앤숄더</small></span><u></u></button></div><h5>멈칫하기 쉬운 가격대</h5><div class="vwg"><button type="button" id="v-fib" data-vw="fib" aria-pressed="false" style="--c:#F2C879;--n:4"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 4h26M2 11h26M2 18h26" opacity=".6"/><path d="M4 18 14 4l6 7"/></svg></i><span><b>피보나치</b><small>얼마나 되돌렸는지</small></span><u></u></button><button type="button" id="v-ob" data-vw="ob" aria-pressed="false" style="--c:#C9A66B;--n:5"><i><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="7" y="11" width="21" height="7" rx="1" fill="currentColor" fill-opacity=".25"/><path d="M4 11v7M10 9 16 3"/></svg></i><span><b>오더블록</b><small>급등락 직전 봉</small></span><u></u></button><button type="button" id="v-fvg" data-vw="fvg" aria-pressed="false" style="--c:#8FB8B0;--n:6"><i><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="3" y="12" width="5" height="7" fill="currentColor"/><rect x="22" y="3" width="5" height="6" fill="currentColor"/><path d="M9 9h12M9 12h12" stroke-dasharray="2 2"/></svg></i><span><b>FVG</b><small>비어 있는 가격대</small></span><u></u></button><button type="button" id="v-vp" data-vw="vp" aria-pressed="false" style="--c:#9FB3AD;--n:7"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M28 4H20M28 8H13M28 12H4M28 16H11M28 20h-6" stroke-width="2.6"/></svg></i><span><b>매물대</b><small>많이 거래된 가격대</small></span><u></u></button></div><h5>평균과 폭</h5><div class="vwg"><button type="button" id="v-vw" data-vw="vw" aria-pressed="false" style="--c:#E8B4A0;--n:8"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 17c6 0 8-9 14-9s7 1 12-3" stroke-dasharray="5 2 1.5 2"/></svg></i><span><b>VWAP</b><small>오늘 평균 가격</small></span><u></u></button><button type="button" id="v-ma" data-vw="ma" aria-pressed="false" style="--c:#C6E86B;--n:9"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 17C9 17 13 5 28 4"/><path d="M2 13c10 2 16-1 26-5" opacity=".5"/></svg></i><span><b>이평선</b><small>20·50·200봉 평균</small></span><u></u></button><button type="button" id="bbtn" data-vw="bb" aria-pressed="false" style="--c:#9AA6A3;--n:10"><i><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 7c8-6 14 3 26-4M2 17c8 5 14-3 26 2"/><path d="M2 12h26" stroke-dasharray="2 2.5" opacity=".6"/></svg></i><span><b>볼린저밴드</b><small>평소 움직이는 폭</small></span><u></u></button></div></div>
     <div class="pad">
       <div class="cvw" id="cvw"><canvas id="cv" aria-label="캔들 차트와 자동으로 찾은 박스 구간. 눌러서 끌면 움직이고, 마우스를 올리면 그 자리 가격이 보입니다"></canvas><canvas id="cvx" aria-hidden="true"></canvas><div id="axp" title="위아래로 끌면 캔들 높이가 바뀝니다. 두 번 누르면 자동 맞춤"></div><div id="axt" title="좌우로 끌면 캔들 폭이 바뀝니다. 두 번 누르면 원래대로"></div><span id="wvd" hidden></span><button type="button" id="cvnow" hidden>지금으로 ▸</button></div>
@@ -3441,7 +3441,7 @@ function render(){
 
 function usdn(v){return Math.round(v).toLocaleString('en-US');}
 /* 지금 보는 봉의 삼각수렴. 새 봉이 마감될 때만 다시 찾는다 */
-/* 차트 보기 목록: 삼각수렴(TRON)·밴드(BB)는 예전 값을 그대로 쓰고, 나머지는 bx_vw 에 켠 것만 적는다. 처음에는 꺼짐 */
+/* 차트 지표설정 목록: 삼각수렴(TRON)·밴드(BB)는 예전 값을 그대로 쓰고, 나머지는 bx_vw 에 켠 것만 적는다. 처음에는 꺼짐 */
 var VWS={}; try{ (localStorage.getItem('bx_vw')||'').split(',').forEach(function(k){ if(k) VWS[k]=true; }); }catch(e){}
 /* 켠 그림이 펼쳐지는 움직임. ANS: 그림별 시작 시각, 0~1 로 진행(anP). 다 그려지면 더 돌지 않는다. 기기에서 움직임 줄이기를 켰으면 바로 다 그린다 */
 var ANS={}, AND={wv:1900}, ANR=0, CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -4114,7 +4114,7 @@ document.querySelectorAll('[data-lset]').forEach(function(b){
 });
 $('trt-x').addEventListener('click',function(){ $('trt').hidden=true; });
 $('trt-g').addEventListener('click',function(){ var b=$('trt'); b.hidden=true; VSFOCUS=false; EVFOCUS=null; if(COIN===b.dataset.c&&TF!==b.dataset.t) document.querySelector('[data-tf="'+b.dataset.t+'"]').click(); $('cv').scrollIntoView({behavior:'smooth',block:'center'}); });
-/* 차트 보기 목록: 삼각수렴·밴드 단추는 아래 원래 동작을 그대로 쓰고, 나머지는 여기서 */
+/* 차트 지표설정 목록: 삼각수렴·밴드 단추는 아래 원래 동작을 그대로 쓰고, 나머지는 여기서 */
 function vwCount(){ var n=0; document.querySelectorAll('[data-vw]').forEach(function(b){ if(b.getAttribute('aria-pressed')==='true') n++; }); $('vwn').textContent=n||''; $('vwx').disabled=!n; }
 $('vwb').addEventListener('click',function(){ var p=$('vwp'); p.hidden=!p.hidden; p.classList.toggle('in',!p.hidden); setTimeout(function(){ p.classList.remove('in'); },700); this.setAttribute('aria-expanded',p.hidden?'false':'true'); });
 document.querySelectorAll('[data-vw]').forEach(function(b){ var k=b.dataset.vw; if(k==='tri'||k==='bb') return; b.setAttribute('aria-pressed',VWS[k]?'true':'false');
@@ -4979,8 +4979,8 @@ var AQG={
  weak:['흐린 점선·터치 횟수',/(흐린|하늘색|파란)?점선|터치(횟수)?|[0-9]회|몇회/,'박스 선에 가격이 몇 번 닿았는지로 선이 얼마나 믿을 만한지 봅니다.',['3회 미만이면 아직 약한 선이라 흐린 점선으로, 3회 이상이면 실선으로 그립니다.','초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.'],['box','line']],
  line:['차트 선 색깔',/선색깔?|색깔|색상|하늘색(선)?|노란?색?선|노랑|초록색?선|빨간?색?선|흰색?선|주황색?(선|점)?|파란색?(선|점)|무슨선/,'선 색마다 뜻이 다릅니다.',['하늘색은 박스 상단·하단, 노랑은 진입, 초록 점선은 익절, 빨간 긴 점선은 손절, 흰 점선은 현재가입니다.','주황은 지금 보는 봉에서 찾은 수렴 모양, 파랑은 다른 봉에서 찾은 모양입니다. 봉 버튼 위의 작은 점도 같은 뜻입니다.'],['weak','tri','bb']],
  box:['박스',/박스(권|구간|상단|하단)?|지지선?|저항선?|횡보/,'가격이 한동안 오르내리는 위아래 구간입니다.',['위쪽 선(상단, 저항)과 아래쪽 선(하단, 지지)은 가격이 여러 번 닿은 높이를 자동으로 찾은 것입니다.','직접 보기 스윙에서는 크게 깨진 박스를 회색 전 박스로 남기고, 그 뒤 봉 20개가 쌓이면 새 봉들만으로 현 박스를 그립니다. 킹의 추천과 단타는 최근 120봉 박스를 씁니다.','봉을 바꾸면 박스도 달라집니다. 직접 그은 선을 쓰고 싶으면 설정 칸에서 자동을 끄고 적으면 됩니다.'],['weak','mode','ev']],
- tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',['삼각형은 폭이 좁아지는 모양, 쐐기는 두 선이 같은 쪽으로 기울면서 좁아지는 모양입니다.','비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 차트를 읽는 참고입니다. 차트 위 수렴 버튼으로 끄고 켭니다.'],['line','box']],
- bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 보기 목록에서 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
+ tri:['삼각수렴·쐐기',/삼각(수렴|형)?|수렴|쐐기|대칭삼각/,'고점과 저점을 이은 두 선 사이로 가격 폭이 점점 좁아지는 모양입니다.',['삼각형은 폭이 좁아지는 모양, 쐐기는 두 선이 같은 쪽으로 기울면서 좁아지는 모양입니다.','비트코인 3년을 재 보니 벗어난 뒤 더 간 경우와 되돌아온 경우가 44%씩으로 같아서, 진입 신호가 아니라 차트를 읽는 참고입니다. 차트 위 지표설정에서 켜고 끕니다.'],['line','box']],
+ bb:['밴드(볼린저밴드)',/볼린저(밴드)?|볼밴|밴드/,'최근 20봉 평균을 가운데 두고, 가격이 평소 움직이는 폭을 위아래 선으로 그린 것입니다.',['폭이 좁으면 조용한 때, 넓으면 크게 움직이는 때로 읽습니다. 차트 위 지표설정에서 켜고 끄며, 추천을 고르는 조건은 아닙니다.'],['line','tri']],
  flow:['흐름',/흐름/,'최근 가격이 큰 그림에서 위쪽인지 아래쪽인지입니다.',['봉 50개의 평균이 200개의 평균보다 높으면 위쪽, 낮으면 아래쪽으로 봅니다. 1시간봉이면 최근 50시간과 200시간의 평균이라, 날짜로 세는 50일선·200일선과는 다릅니다.','킹의 추천 단타는 1시간봉 흐름과 같은 방향만 고릅니다.'],['ma','king','sw']],
  bar:['봉(캔들)·분봉',/분봉|캔들|봉차트|봉이|몇분|봉$|시간봉|꼬리/,'봉 하나가 그 시간 동안의 가격 움직임입니다.',['초록은 올라서 끝난 봉, 빨강은 내려서 끝난 봉입니다. 위아래 가는 꼬리는 그 사이 닿은 가장 높은 가격과 낮은 가격입니다.','1분·3분봉은 짧은 움직임, 4시간·1일봉은 큰 그림을 볼 때 씁니다. 현재가 아래 시간은 지금 봉이 끝날 때까지 남은 시간입니다.'],['box','zoom']],
  zoom:['차트 움직이기',/확대|축소|차트(움직|이동|끌)|지난봉|끌어/,'차트를 눌러서 끌면 지난 봉을 볼 수 있습니다.',['− / + 버튼이나 아래쪽 시간 줄, 오른쪽 가격 줄을 끌면 크기가 바뀝니다. 지금으로 버튼을 누르면 돌아옵니다. 화면만 바뀌고 박스와 추천 계산은 그대로입니다.'],['bar','line']],
@@ -5034,6 +5034,7 @@ var AQT=[
  cvd:['CVD·OBV',/cvd|obv|누적거래량/,'거래량을 오를 때와 내릴 때로 나눠 쌓아서 어느 쪽 힘이 센지 보는 지표입니다.',['CVD는 시장가로 사들인 양에서 판 양을 뺀 값을 쌓고, OBV는 오른 봉의 거래량을 더하고 내린 봉의 거래량을 뺍니다.',AQNO],['vs','dvg']],
  vp:['매물대·볼륨 프로파일',/매물대?|볼륨프로파일|poc/,'어느 가격에서 거래가 많았는지를 보여 주는 구간입니다.',['거래가 많이 쌓인 가격대에서는 본전에 나오려는 사람이 많아 가격이 멈칫하기 쉽습니다. 거래가 거의 없던 구간은 빠르게 지나가기도 합니다.'],['box','vwap']],
  tline:['추세선·채널',/추세선|평행채널|채널|빗각/,'점점 높아지는 저점끼리, 또는 점점 낮아지는 고점끼리 이은 비스듬한 선입니다.',['위아래로 나란히 두 선을 그으면 채널이라고 합니다. 사람마다 긋는 자리가 조금씩 달라서 정확한 가격보다 대략의 구간으로 보는 편이 낫습니다.'],['tri','box']],
+ vset:['지표설정',/지표(설정|켜|끄|넣|추가|고르|선택|어디|목록)|차트에그릴/,'차트에 겹쳐 그릴 그림을 켜고 끄는 목록입니다. 차트 오른쪽 위 지표설정 버튼을 누르면 열립니다.',['엘리엇 파동, 삼각수렴, 바닥·천장, 피보나치, 오더블록, FVG, 매물대, VWAP, 이평선, 볼린저밴드를 하나씩 고릅니다. 켠 그림마다 차트 아래에 지금 값을 설명합니다.','차트를 읽는 참고 그림이고, '+AQNO],['ell','fib','tri']],
  aux:['보조지표',/보조지표|기술적(분석|지표)|기본적분석|차트분석/,'가격과 거래량을 계산해서 보기 쉽게 바꾼 숫자나 선입니다.',['평균선, RSI, MACD, 볼린저밴드가 대표적입니다. 모두 지나간 가격으로 만든 값이라 앞날을 맞히는 도구는 아닙니다.'],['ma','rsi','macd','bb']]
 }],
 ['봉·차트 모양',{
@@ -5051,7 +5052,7 @@ var AQT=[
  pull:['눌림목·되돌림',/눌림목?|되돌림|풀백|리트레이스/,'한쪽으로 크게 간 뒤 잠깐 반대로 돌아오는 움직임입니다.',['오르던 중에 잠시 내려오면 눌림, 내리던 중에 잠시 올라오면 되돌림 반등이라고 합니다. 잠깐 쉬는 것인지 방향이 바뀐 것인지는 지나 봐야 압니다.'],['king','fib','corr']],
  fake:['가짜 돌파·휩쏘',/휩쏘|휩소|휘프쏘|whipsaw|가짜돌파|속임수|페이크|불트랩|베어트랩|(불|베어)트랩/,'선을 뚫는 듯하다가 바로 되돌아오는 움직임입니다.',['위아래로 번갈아 흔들어 손절만 나가게 하는 장을 휩쏘라고 합니다. 위로 속이면 불트랩, 아래로 속이면 베어트랩입니다.','봉이 마감되는 것을 보고 판단하면 조금은 줄일 수 있습니다.'],['fin','ev','sl']],
  retest:['리테스트',/리테스트|재확인|retest/,'뚫은 선으로 다시 돌아와 그 선이 버텨 주는지 확인하는 움직임입니다.',['위로 뚫은 저항선이 이번에는 받쳐 주는 지지선이 되는지 봅니다. 돌아오지 않고 그대로 가는 경우도 있습니다.'],['box','mode']],
- ell:['엘리어트 파동',/엘리(어트|엇|오트)(파동)?|파동|[1-5]파/,'가격이 큰 흐름으로 다섯 번, 되돌림으로 세 번 물결친다고 보는 이론입니다.',['세는 사람마다 지금이 몇 번째 물결인지 다르게 보는 일이 많습니다. '+AQNO,"차트 위 '보기' 목록에서 켜면 앱이 센 번호와 예상 길(점선)이 그려집니다. 5년을 재 보니 다음 방향이 맞은 경우는 "+WVM[1]+'%로 반반이었습니다.'],['fib','pull']],
+ ell:['엘리어트 파동',/엘리(어트|엇|오트)(파동)?|파동|[1-5]파/,'가격이 큰 흐름으로 다섯 번, 되돌림으로 세 번 물결친다고 보는 이론입니다.',['세는 사람마다 지금이 몇 번째 물결인지 다르게 보는 일이 많습니다. '+AQNO,"차트 위 '지표설정'에서 켜면 앱이 센 번호와 예상 길(점선)이 그려집니다. 5년을 재 보니 다음 방향이 맞은 경우는 "+WVM[1]+'%로 반반이었습니다.'],['fib','pull']],
  ob:['오더블록·FVG(SMC)',/오더블(록|럭|락)|fvg|smc|스마트머니|(bos|choch)/,'큰돈이 움직였을 것으로 보이는 가격대를 찾는 방법입니다.',['오더블록은 크게 움직이기 직전의 반대 색 봉 구간, FVG는 빠르게 지나가면서 거래가 비어 있는 구간입니다. 나중에 돌아왔을 때 반응하는지 봅니다.',AQNO],['liqd','box']],
  liqd:['유동성·유동성 스윕',/유동성/,'사고팔려는 주문이 얼마나 두텁게 있는지를 말합니다.',['유동성이 얇으면 작은 주문에도 가격이 크게 튑니다. 스윕은 손절 주문이 몰린 고점·저점을 살짝 넘겼다가 되돌아오는 움직임입니다.'],['fake','slip','obook']]
 }],
@@ -5376,7 +5377,7 @@ function aqFind(t){
   if(h&&/^(fomc|infl|job|rate|sched)$/.test(h.k)&&/언제|몇시|오늘|내일|이번주/.test(n)&&!/뭐|뜻/.test(n)) return 'news';
   if(h&&h.k==='liq'&&/청산당했/.test(n)) return 'mine';
   if(h){ d=AQD.test(h.r); live=AQLV[h.k]&&/지금|현재|오늘|얼마|어디(야|지|에|냐|임|$)|몇|뭐있|있어|있나|나왔|떴|해야|해도|할까/.test(h.r);
-    if(!live&&(d||h.k==='stuck'||(!AQLV[h.k]&&(h.r.length<=1||/왜/.test(h.r))))) return 'g:'+h.k; }
+    if(!live&&(d||/^(stuck|vset)$/.test(h.k)||(!AQLV[h.k]&&(h.r.length<=1||/왜/.test(h.r))))) return 'g:'+h.k; }
   else if(AQD.test(n)&&!/지금|현재|오늘|[이저]모양/.test(n)&&(k=aqFuzz(n))) return 'g:'+k;
   if(/리플|솔라나|도지|xrp|sol|알트/i.test(t)||(COIN==='BTC'?/이더|eth/i:/비트|btc/i).test(t)) return 'coin';
   /* '들어갈까'의 '갈까'가 방향 예측 질문으로 읽히지 않게 */
