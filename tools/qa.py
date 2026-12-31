@@ -87,7 +87,7 @@ async def main():
                 rt.fulfill(status=200,content_type='application/javascript',body='/*x*/')))
             await pg.add_init_script("window.WebSocket=function(u){this.url=u;};"
                                      "window.WebSocket.prototype.close=function(){};"
-                                     f"try{{localStorage.setItem('bx_vw','{os.environ.get('QA_SHOW','')}');localStorage.setItem('bx_ixk',JSON.stringify(Object.fromEntries('wv tri pat fib ob fvg vp vw ma bb rsi'.split(' ').map(k=>[k,false]))))}}catch(e){{}}")   # 지표 알림 배너는 가짜 봉마다 떠서 단추를 가리므로 끈다
+                                     f"try{{if(!localStorage.getItem('bx_tour'))localStorage.setItem('bx_tour','1');localStorage.setItem('bx_vw','{os.environ.get('QA_SHOW','')}');localStorage.setItem('bx_ixk',JSON.stringify(Object.fromEntries('wv tri pat fib ob fvg vp vw ma bb rsi'.split(' ').map(k=>[k,false]))))}}catch(e){{}}")   # 지표 알림 배너는 가짜 봉마다 떠서 단추를 가리므로 끈다
             await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(600)
             assert await pg.is_visible('#gate'), '게이트가 안 보임'
             await pg.fill('#gcode','T1'*5); await pg.click('#gbtn'); await pg.wait_for_timeout(1800)
@@ -254,6 +254,20 @@ async def main():
             r=await pg.evaluate('window.__CONS()')
             if await pg.is_visible('#kvbtn') or not await pg.is_visible('#onlygrp'): incons.append(f'{vw}px 서버 없는데 예전 화면이 아님')
             for x in r['bad']: incons.append(f'{vw}px 서버 없음: {x}')
+            # 처음 둘러보기·사용법: 짚을 칸이 모두 있고, 테두리와 설명이 화면 안에서 서로 안 겹치는지
+            await pg.evaluate('window.__GUIDE.start()'); await pg.wait_for_timeout(200)
+            miss=await pg.evaluate('window.__GUIDE.miss()')
+            if miss: incons.append(f'{vw}px 둘러보기가 짚을 칸이 없음: {miss}')
+            for i in range(20):
+                nx=pg.locator('#tr .tr-f .m')
+                if not await nx.count() or (await nx.inner_text()) in ('마치기','알림 설정 열기'): break
+                await nx.click(); await pg.wait_for_timeout(900)
+                x=await pg.evaluate("(()=>{var c=document.getElementById('tr-c').getBoundingClientRect(),r=document.getElementById('tr-r').getBoundingClientRect(),t=document.getElementById('tr-t').textContent;return (c.top<0||c.bottom>innerHeight||c.left<0||c.right>innerWidth?t+' 화면 밖 ':'')+(r.height<20||r.bottom<20||r.top>innerHeight-20?t+' 테두리 안 보임 ':'')+(r.height+c.height+40<innerHeight&&r.top<c.bottom-2&&c.top<r.bottom-2?t+' 겹침':'')})()")
+                if x: incons.append(f'{vw}px 둘러보기 {x}')
+            if i<5: incons.append(f'{vw}px 둘러보기가 {i}단계에서 끝남')
+            await pg.keyboard.press('Escape'); await pg.click('#gdb'); await pg.wait_for_timeout(300)
+            if await pg.evaluate("(()=>{var b=document.getElementById('gd-b');return b.children.length<5||b.scrollWidth>b.clientWidth||/NaN|undefined/.test(b.textContent)})()"): incons.append(f'{vw}px 사용법 창이 비었거나 넘침')
+            await pg.click('#gd-x')
             # 둘 다 보기
             await pg.click('[data-only="0"]'); await pg.wait_for_timeout(400)
             both = (await pg.is_visible('#su-l')) and (await pg.is_visible('#su-s'))
