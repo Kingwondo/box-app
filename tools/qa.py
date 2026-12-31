@@ -262,7 +262,7 @@ async def main():
                 nx=pg.locator('#tr .tr-f .m')
                 if not await nx.count() or (await nx.inner_text()) in ('마치기','받을 소식 고르기'): break
                 await nx.click(); await pg.wait_for_timeout(900)
-                x=await pg.evaluate("(()=>{var c=document.getElementById('tr-c').getBoundingClientRect(),r=document.getElementById('tr-r').getBoundingClientRect(),t=document.getElementById('tr-t').textContent;return (c.top<0||c.bottom>innerHeight||c.left<0||c.right>innerWidth?t+' 화면 밖 ':'')+(r.height<20||r.bottom<20||r.top>innerHeight-20?t+' 테두리 안 보임 ':'')+(r.height+c.height+40<innerHeight&&r.top<c.bottom-2&&c.top<r.bottom-2?t+' 겹침':'')})()")
+                x=await pg.evaluate("(()=>{var c=document.getElementById('tr-c').getBoundingClientRect(),r=document.getElementById('tr-r').getBoundingClientRect(),t=document.getElementById('tr-t').textContent;return (c.top<0||c.bottom>innerHeight||c.left<0||c.right>innerWidth?t+' 화면 밖 ':'')+(r.height<20||r.bottom<20||r.top>innerHeight-20?t+' 테두리 안 보임 ':'')+(r.height+c.height+40<innerHeight&&r.top<c.bottom-2&&c.top<r.bottom-2&&r.left<c.right-2&&c.left<r.right-2?t+' 겹침':'')})()")
                 if x: incons.append(f'{vw}px 둘러보기 {x}')
             if i<11: incons.append(f'{vw}px 둘러보기가 {i}단계에서 끝남')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
