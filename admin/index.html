@@ -94,6 +94,7 @@ h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
 .bar .n{color:var(--tx2);font-size:13.5px}
 .bar .sp{flex:1}
+@media (max-width:640px){.bar .n{flex:1 1 100%}}
 .srch{flex:1 1 220px;min-width:0;background:#101816;border:1px solid var(--line);border-radius:8px;
   color:var(--tx1);font-family:var(--body);font-size:14px;padding:8px 12px}
 .srch:focus{outline:2px solid var(--mt);outline-offset:1px}
@@ -118,6 +119,9 @@ h1{font-size:21px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
 .mg .k{display:block;font-size:11.5px;color:var(--tx3);margin-bottom:2px}
 .mg .v{display:block;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .mg .v.hot{color:var(--sd)}
+.mg .v.on{color:#4ADE9E}
+.mg .v.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:#4ADE9E;box-shadow:0 0 0 3px rgba(74,222,158,.18);margin:0 8px 1px 3px}
 .ma{display:flex;gap:7px;flex-wrap:wrap}
 .ma button{background:#101816;border:1px solid var(--line);color:var(--tx2);font-family:var(--body);
   font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer}
@@ -179,6 +183,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   <div id="list"></div>
 
   <footer>
+    <b>접속중</b>은 지금 앱을 켜 둔 회원입니다. 앱을 닫으면 2~3분 안에 '몇 분 전'으로 바뀌고, 이 화면은 30초마다 저절로 갱신됩니다.<br>
     노란색으로 표시된 회원은 <b>오늘 기기 전환이 3회 이상</b>인 경우입니다. 코드를 여러 사람이 나눠 쓰고 있을 가능성이 있습니다.<br>
     기기를 바꾸셨거나 폰을 새로 사신 회원은 <b>기기 초기화</b>를 눌러 주시면 다음 접속부터 다시 등록됩니다.<br>
     <b>상단 고정</b>한 코드는 회원이 늘어나도 맨 위에 있습니다. <b>기기 한도</b>는 코드마다 1~20대로 바꿀 수 있습니다 (새 코드는 2대).<br>
@@ -222,7 +227,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
     return fetch(SB + '/rest/v1/' + path, o).then(function(r){
       if((r.status === 401 || r.status === 403) && !retried){
         return refresh().then(function(){ return api(path, opts, true); })
-          .catch(function(){ signOut('다시 로그인해 주세요.'); throw new Error('auth'); });
+          .catch(function(e){ if(e instanceof TypeError) throw e;   /* 인터넷이 잠깐 끊긴 것이면 로그아웃하지 않음 */
+            signOut('다시 로그인해 주세요.'); throw new Error('auth'); });
       }
       if(r.status === 401 || r.status === 403){ signOut('다시 로그인해 주세요.'); throw new Error('auth'); }
       if(!r.ok) return r.text().then(function(t){ throw new Error(t || ('http ' + r.status)); });
@@ -255,6 +261,22 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
     return (d.getMonth()+1) + '월 ' + d.getDate() + '일';
   }
 
+  /* 회원 앱은 켜져 있는 동안 1분마다 last_seen 을 남깁니다. 한 번 늦어도 깜빡이지 않게 2분 30초까지 접속중으로 봅니다. */
+  var ONMS = 150000;
+  function online(r){ return !!(r.active && r.last_seen && Date.now() - new Date(r.last_seen).getTime() < ONMS); }
+  var seenEl = {};   /* 회원 id → '마지막 접속' 값 칸 */
+  function paintSeen(){
+    rows.forEach(function(r){
+      var s = seenEl[r.id]; if(!s) return;
+      var on = online(r);
+      s.className = on ? 'v on' : 'v';
+      s.textContent = on ? '접속중' : fmt(r.last_seen);
+    });
+    $('count').textContent = '회원 ' + rows.length + '명 · 사용 중 ' + rows.filter(function(r){return r.active;}).length + '명'
+      + ' · 지금 접속중 ' + rows.filter(online).length + '명' + found;
+  }
+  var found = '';
+
   function todayStr(){
     var d = new Date();
     return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
@@ -278,7 +300,8 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
   function render(){
     var list = $('list');
     list.textContent = '';
-    $('count').textContent = '회원 ' + rows.length + '명 · 사용 중 ' + rows.filter(function(r){return r.active;}).length + '명';
+    seenEl = {}; found = '';
+    paintSeen();
 
     if(!rows.length){
       list.appendChild(el('div','empty','아직 발급한 코드가 없습니다. 위에서 만들어 주세요.'));
@@ -293,7 +316,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       return ((r.name || '') + ' ' + (r.memo || '')).toLowerCase().indexOf(q) >= 0;
     });
     shown.sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
-    if(q) $('count').textContent += ' · 검색 ' + shown.length + '건';
+    if(q){ found = ' · 검색 ' + shown.length + '건'; paintSeen(); }
     if(!shown.length){
       list.appendChild(el('div','empty','"' + $('q').value.trim() + '" 에 맞는 회원이 없습니다.'));
       return;
@@ -313,7 +336,9 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       box.appendChild(h);
 
       var g = el('div','mg');
-      g.appendChild(cell('마지막 접속', fmt(r.last_seen)));
+      var cSeen = cell('마지막 접속', '');
+      seenEl[r.id] = cSeen.lastChild;
+      g.appendChild(cSeen);
       var nDev = NEWCOLS ? Math.min((r.devices || []).length, r.max_devices || 2)
                          : (r.device_a ? 1 : 0) + (r.device_b ? 1 : 0);
       g.appendChild(cell('등록된 기기', nDev + ' / ' + (NEWCOLS ? (r.max_devices || 2) : 2)));
@@ -384,6 +409,7 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       box.appendChild(a);
       list.appendChild(box);
     });
+    paintSeen();
   }
 
   function patch(id, body){
@@ -412,6 +438,24 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:v
       if(e.message !== 'auth') showErr('목록을 불러오지 못했습니다: ' + e.message);
     });
   }
+
+  /* 30초마다 조용히 다시 읽기. 접속 시각만 바뀌었으면 그 칸만 고쳐서 누르던 버튼이 사라지지 않게 합니다. */
+  function sig(a){ return JSON.stringify(a.map(function(r){ var c = Object.assign({}, r); delete c.last_seen; return c; })); }
+  var quietBusy = false;
+  function quiet(){
+    if(document.hidden || $('app').hidden || !token || quietBusy) return;
+    quietBusy = true;
+    var before = rows;
+    api('members?select=*&order=created_at.desc').then(function(d){
+      if(rows !== before) return;   /* 그 사이 직접 새로고침·수정했으면 그쪽이 최신 */
+      d = d || [];
+      var same = sig(d) === sig(rows);
+      rows = d;
+      if(same) paintSeen(); else render();
+    }).catch(function(){ paintSeen(); }).then(function(){ quietBusy = false; });
+  }
+  setInterval(quiet, 30000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) quiet(); });
 
   function signIn(){
     var mail = $('lmail').value.trim(), pw = $('lpw').value;
