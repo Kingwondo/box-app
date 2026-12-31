@@ -12,7 +12,7 @@ KING'S BOX 회원앱·관리자앱 자동 점검.
             QA_FAST=1 python3 tools/qa.py   (PC 폭 하나·배율 둘만, 빠른 확인)
             QA_VW=390, QA_PORT=8792     (폭 하나만 · 나란히 돌릴 때 포트를 다르게)
             QA_PART=0/2, 1/2          (상자를 몇 조각으로 나눠 동시에)
-            QA_SHOW=wv,pat,fib,ob,fvg,vp,vw,ma   (차트 보기 목록을 켠 채로)
+            QA_SHOW=wv,pat,fib,ob,fvg,vp,vw,ma,rsi   (차트 보기 목록을 켠 채로)
             QA_CHROME=/경로/chromium        (playwright 기본 브라우저가 없을 때)
 
 라벨 겹침은 index.html 의 flushLab() 이 window.__LBL 에 남기는 좌표로 센다.
