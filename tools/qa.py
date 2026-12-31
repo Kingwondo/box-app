@@ -293,6 +293,21 @@ async def main():
                 if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
                 for x in (await pg.evaluate('window.__CONS()'))['bad']: incons.append(f'{vw}px 선·확대({z}): {x}')
             await pg.click('#dwc'); await pg.click('#dwb'); await pg.wait_for_timeout(100)
+            # 내 평단: 줄이 생기고, 코인별로 따로 남고, 멀면 이름표만, 엉뚱한 값은 안 그리고, 지우면 사라지는지
+            avl="(window.__LBLT||[]).filter(t=>t.indexOf('내 평단')===0).join('|')"
+            now=await pg.evaluate("parseFloat(document.getElementById('lp').textContent.replace(/,/g,''))")
+            for mul,want in ((1.001,'내 평단 '),(1.3,'화면 위쪽'),(.7,'화면 아래쪽'),(.03,'')):
+                await pg.fill('#f-av',f'{now*mul:.1f}'); await pg.press('#f-av','Enter'); await pg.wait_for_timeout(120)
+                got=await pg.evaluate(avl); combos+=1; overlaps+=await pg.evaluate(OVER)
+                if (want not in got) if want else (got or not await pg.is_visible('#avm')): incons.append(f'{vw}px 내 평단 x{mul}: "{got}"')
+                if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+                for x in (await pg.evaluate('window.__CONS()'))['bad']: incons.append(f'{vw}px 내 평단: {x}')
+            await pg.fill('#f-av',f'{now:.1f}'); await pg.click('[data-coin="ETH"]'); await pg.wait_for_timeout(500)
+            if await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 이더로 넘어감')
+            await pg.click('[data-coin="BTC"]'); await pg.wait_for_timeout(700)
+            if not await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 코인 전환 뒤 사라짐')
+            await pg.click('#avx'); await pg.wait_for_timeout(120)
+            if await pg.evaluate(avl) or await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 안 지워짐')
             # 코인 전환
             await pg.click('[data-coin="ETH"]'); await pg.wait_for_timeout(900)
             eth = (await pg.inner_text('#chtitle'))
