@@ -306,7 +306,15 @@ async def main():
             if await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 이더로 넘어감')
             await pg.click('[data-coin="BTC"]'); await pg.wait_for_timeout(700)
             if not await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 코인 전환 뒤 사라짐')
+            # 평단 줄 색: 고른 색이 남고, 지표설정의 컬러 칸과 서로 안 엉키고, 처음 색으로 돌아오는지
+            cs="[localStorage.getItem('bx_vc')||'',getComputedStyle(document.documentElement).getPropertyValue('--avc').trim(),document.querySelector('#vcp').offsetParent!==null].join()"
+            await pg.click('#avc'); await pg.click('#vcp [data-h="#FFFFFF"]'); await pg.wait_for_timeout(120); c1=await pg.evaluate(cs)
+            if await pg.evaluate('document.documentElement.scrollWidth>window.innerWidth'): over_w+=1
+            await pg.click('#vwb'); await pg.click('.vwc:has(#v-fib) .vcb'); await pg.click('#vcx'); await pg.click('#vwb')
+            await pg.click('#avc'); await pg.click('#vc0'); await pg.wait_for_timeout(120); c2=await pg.evaluate(cs)
+            if c1!='{"av0":"#FFFFFF"},#FFFFFF,true' or c2!='{},#FF6A00,true': incons.append(f'{vw}px 평단 색: {c1} / {c2}')
             await pg.click('#avx'); await pg.wait_for_timeout(120)
+            if await pg.is_visible('#vcp'): incons.append(f'{vw}px 평단을 지웠는데 색 칸이 남음')
             if await pg.evaluate(avl) or await pg.input_value('#f-av'): incons.append(f'{vw}px 내 평단이 안 지워짐')
             # 코인 전환
             await pg.click('[data-coin="ETH"]'); await pg.wait_for_timeout(900)
